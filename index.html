@@ -42,12 +42,14 @@ h1,h2,h3,.serif{font-family:Fraunces,Georgia,serif;font-weight:600;margin:0}
 .tile p{margin:0}
 .water{background:var(--blush)}
 .water .mut{color:#6E3A2A}
-.plus{position:absolute;right:10px;top:10px;width:32px;height:32px;border-radius:50%;background:#fff;border:0;display:flex;align-items:center;justify-content:center;color:var(--terra);font-size:20px;line-height:1}
-.minus{position:absolute;right:48px;top:10px;width:32px;height:32px;border-radius:50%;background:rgba(255,255,255,.55);border:0;color:#6E3A2A;font-size:20px;line-height:1}
+.wb{display:flex;gap:8px;margin-top:10px}
+.plus{flex:1;height:40px;border-radius:14px;background:#fff;border:0;display:flex;align-items:center;justify-content:center;color:var(--terra);font-size:15px;font-weight:700;white-space:nowrap;line-height:1}
+.minus{width:48px;height:40px;border-radius:14px;background:rgba(255,255,255,.55);border:0;color:#6E3A2A;font-size:22px;line-height:1}
 .bar{height:8px;border-radius:99px;margin-top:4px;overflow:hidden}
 .bar i{display:block;height:100%;border-radius:99px;transform-origin:left;animation:grow 1.4s cubic-bezier(.2,.8,.2,1) both}
 .lnk{display:flex;align-items:center;gap:14px;background:var(--card);border-radius:24px;padding:14px 16px;text-decoration:none;color:inherit;border:0;width:100%;text-align:left}
 .ic{width:48px;height:48px;border-radius:16px;background:var(--sageL);display:flex;align-items:center;justify-content:center;flex:none}
+nav[hidden]{display:none}
 nav{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 12px);width:min(452px,calc(100% - 28px));height:64px;background:var(--nav);border-radius:24px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));align-items:center;z-index:5}
 nav button{border:0;background:none;color:#C8CFC2;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11px;height:100%}
 nav button.on{color:#fff;font-weight:700}
@@ -58,7 +60,8 @@ nav button.on svg{stroke:#B7D3AE}
 .danger{color:#9A3B2A}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
 .chip{border:0;min-height:44px;padding:0 16px;border-radius:999px;background:var(--card);font-weight:500;transition:background .2s,color .2s}
-.chip.on{background:var(--sageD);color:#fff}
+.card .chip,.card .opt{background:var(--bg)}
+.chip.on,.card .chip.on{background:var(--sageD);color:#fff}
 .chip small{display:block;font-weight:400;font-size:11px;opacity:.8}
 .opt{border:0;width:100%;text-align:left;background:var(--card);border-radius:18px;padding:14px 16px;min-height:56px;transition:background .2s,box-shadow .2s}
 .opt b{display:block;font-weight:700}
@@ -66,6 +69,11 @@ nav button.on svg{stroke:#B7D3AE}
 .opt.on{background:var(--sageL);box-shadow:inset 0 0 0 2px var(--sageD)}
 label.f{display:flex;flex-direction:column;gap:6px;font-size:13px;color:var(--mut);font-weight:500}
 input.in,select.in{height:50px;border:0;border-radius:16px;background:var(--card);padding:0 16px;font-size:16px;color:var(--ink);width:100%}
+.card input.in,.card select.in{background:var(--bg);box-shadow:inset 0 0 0 1px var(--line)}
+input.in:focus{outline:2px solid var(--sage);outline-offset:1px}
+.mac b{white-space:nowrap}
+.rsvg{width:118px;height:118px}
+@media (max-width:359px){.rsvg{width:92px;height:92px}.mac .sm{font-size:12px}}
 .dots{display:flex;gap:6px}
 .dots i{width:22px;height:6px;border-radius:9px;background:#D7DED2}
 .dots i.on{background:var(--sageD)}
@@ -257,22 +265,23 @@ function tip() {
   return t[(d.getDate() + d.getMonth()) % t.length];
 }
 function homeView() {
-  const c = calc() || { kcal: 0, prot: 0, carb: 0, fat: 0, water: 8 };
+  if (!calc() || profErr()) return `<div class="col"><div class="hd"><h1>Hallo${S.prof.name ? ' ' + esc(S.prof.name) : ''}</h1><button class="ib" data-a="tab" data-v="set" aria-label="Einstellungen">${ico('gear', 22)}</button></div><div class="hero">${cat('sit', 90)}<div><p class="serif" style="font-size:19px">Bitte prüfe dein Profil.</p><p class="sm" style="margin-top:5px">${esc(profErr() || 'Es fehlen Angaben.')}</p></div></div><button class="btn" data-a="tab" data-v="set">Profil öffnen</button></div>`;
+  const c = calc();
   const d = day(), eaten = d.kcal || 0, rest = Math.max(0, c.kcal - eaten);
   const frac = c.kcal ? Math.min(1, eaten / c.kcal) : 0, off = (301.6 * (1 - frac)).toFixed(1);
   const now = new Date();
   const date = now.toLocaleDateString('de-DE', { weekday: 'long', day: 'numeric', month: 'long' });
   const hello = now.getHours() < 11 ? 'Guten Morgen' : now.getHours() < 18 ? 'Hallo' : 'Guten Abend';
-  const glasses = d.water || 0, liters = de(glasses * 0.25, glasses % 4 ? 2 : 1).replace(/,(\d)0$/, ',$1');
+  const glasses = d.water || 0, liters = (glasses * 0.25).toLocaleString('de-DE', { maximumFractionDigits: 2 });
   const wleft = Math.max(0, c.water - glasses);
-  const mac = (l, v, g, bg, col, dl) => `<div><div class="hd sm"><span>${l}</span><b>${v} / ${g} g</b></div><div class="bar" style="background:${bg}"><i style="width:${g ? Math.min(100, v / g * 100) : 0}%;background:${col};animation-delay:${dl}s"></i></div></div>`;
+  const mac = (l, v, g, bg, col, dl) => `<div class="mac"><div class="hd sm"><span>${l}</span><b>${v} / ${g} g</b></div><div class="bar" style="background:${bg}"><i style="width:${g ? Math.min(100, v / g * 100) : 0}%;background:${col};animation-delay:${dl}s"></i></div></div>`;
   const place = S.prof.place === 'home' ? 'zu Hause' : 'im Studio';
   return `<div class="col">
   <div class="hd"><div><p class="sm mut" style="margin:0">${esc(date)}</p><h1>${hello}${S.prof.name ? ' ' + esc(S.prof.name) : ''}</h1></div>
   <button class="ib" data-a="tab" data-v="set" aria-label="Einstellungen">${ico('gear', 22)}</button></div>
   <div class="hero rise">${cat('sit', 100)}<div><p class="serif" style="font-size:19px;line-height:1.2">${eaten ? `Noch ${de(rest)} kcal heute.` : `Dein Ziel heute: ${de(c.kcal)} kcal.`}</p><p class="sm" style="margin-top:5px;color:#3F5443">${esc(tip())}</p></div></div>
-  <div class="card row rise" style="gap:18px;animation-delay:.05s">
-   <svg viewBox="0 0 120 120" width="118" height="118" role="img" aria-label="${eaten} von ${c.kcal} kcal" style="flex:none">
+  <div class="card row rise" style="gap:14px;animation-delay:.05s">
+   <svg class="rsvg" viewBox="0 0 120 120" role="img" aria-label="${eaten} von ${c.kcal} kcal" style="flex:none">
     <circle cx="60" cy="60" r="48" fill="none" stroke="#E6ECE2" stroke-width="12"/>
     <circle class="ring" cx="60" cy="60" r="48" fill="none" stroke="var(--sage)" stroke-width="12" stroke-linecap="round" stroke-dasharray="301.6" stroke-dashoffset="${off}" transform="rotate(-90 60 60)" style="${frac ? '' : 'opacity:0'}"/>
     <text x="60" y="58" text-anchor="middle" font-family="Fraunces,serif" font-size="23" font-weight="600" fill="${CI}">${de(eaten)}</text>
@@ -283,7 +292,7 @@ function homeView() {
   <div class="grid2 rise" style="animation-delay:.1s">
    <div class="tile"><p class="sm mut">Schritte</p><p class="big">${d.steps != null ? de(d.steps) : '–'}</p><p class="xs mut">${d.steps != null ? 'Ziel 10.000' : 'Apple Health folgt'}</p></div>
    <div class="tile water"><p class="sm mut">Wasser</p><p class="big">${liters} l</p><p class="xs mut">${wleft ? `noch ${wleft} ${wleft === 1 ? 'Glas' : 'Gläser'}` : 'Ziel erreicht'}</p>
-    ${glasses ? '<button class="minus" data-a="water" data-v="-1" aria-label="Ein Glas weniger">−</button>' : ''}<button class="plus" data-a="water" data-v="1" aria-label="Ein Glas Wasser eintragen">+</button></div>
+    <div class="wb">${glasses ? '<button class="minus" data-a="water" data-v="-1" aria-label="Ein Glas weniger">−</button>' : ''}<button class="plus" data-a="water" data-v="1" aria-label="Ein Glas Wasser eintragen">+ Glas</button></div></div>
   </div>
   <button class="lnk rise" data-a="tab" data-v="train" style="animation-delay:.15s"><span class="ic">${ico('train', 26, 'var(--sageD)')}</span><span style="flex:1"><span class="xs mut" style="display:block">${S.prof.days || 3} Tage pro Woche ${place}</span><span class="serif" style="display:block;font-weight:500;font-size:17px">Dein Trainingsplan folgt</span></span><span class="sm" style="font-weight:700;color:var(--sageD)">Ansehen</span></button>
   ${U.cheer ? `<div class="ok row">${cat('cheer', 56)}<span>Wasserziel geschafft.</span></div>` : ''}
@@ -305,7 +314,8 @@ function onbView() {
   const dots = `<div class="dots" aria-label="Schritt ${i + 1} von ${OBN}">${Array.from({ length: OBN }, (_, k) => `<i class="${k <= i ? 'on' : ''}"></i>`).join('')}</div>`;
   const nav = (next = 'Weiter') => `${U.err ? `<div class="err" role="alert">${esc(U.err)}</div>` : ''}<button class="btn" data-a="obn">${next}</button>${i ? '<button class="btn3" data-a="obb">Zurück</button>' : ''}`;
   let body;
-  if (i === 0) body = `<div style="display:flex;justify-content:center;padding:20px 0 0">${catSVG('sit', 150)}</div><h1 style="font-size:40px;text-align:center">Lumi</h1><p class="mut" style="text-align:center;margin:0">Fitness, Training, Essen und Hautpflege an einem Ort. Ein paar Fragen, dann rechnet Lumi deine Ziele aus.</p>${nav('Los geht’s')}`;
+  if (U.login || (CL.step === 'newpw' && CL.st === 'in')) body = `<h1>Anmelden</h1>${acctCard()}${CL.st === 'in' && CL.step !== 'newpw' ? `<p class="sm mut" style="margin:0">${CL.busy ? 'Deine Daten werden geladen …' : 'In diesem Konto ist noch kein Profil. Beantworte kurz die Fragen.'}</p><button class="btn" data-a="obl" data-v="0">Weiter</button>` : '<button class="btn3" data-a="obl" data-v="0">Zurück</button>'}`;
+  else if (i === 0) body = `<div style="display:flex;justify-content:center;padding:20px 0 0">${catSVG('sit', 150)}</div><h1 style="font-size:40px;text-align:center">Lumi</h1><p class="mut" style="text-align:center;margin:0">Fitness, Training, Essen und Hautpflege an einem Ort. Ein paar Fragen, dann rechnet Lumi deine Ziele aus.</p>${nav('Los geht’s')}${CL.st !== 'off' ? '<button class="btn3" data-a="obl" data-v="1">Ich habe schon ein Konto</button>' : ''}`;
   else if (i === 1) body = `${dots}<h1>Wer bist du?</h1>${field('name', 'Vorname', 'zum Beispiel Marvin', 'text')}<p class="sm mut" style="margin:0">Profil</p><div class="chips">${chip('sex', 'm', 'Herren')}${chip('sex', 'f', 'Damen')}</div><p class="xs mut" style="margin:0">Das Profil bestimmt die Kalorienformel und passende Pläne. Du kannst es später ändern.</p>${nav()}`;
   else if (i === 2) body = `${dots}<h1>Deine Körperdaten</h1><div class="grid2">${field('age', 'Alter', 'Jahre', 'numeric')}${field('h', 'Größe in cm', 'z. B. 178', 'numeric')}${field('w', 'Gewicht in kg', 'z. B. 72,5')}${field('gw', 'Zielgewicht in kg', 'optional')}</div>${nav()}`;
   else if (i === 3) body = `${dots}<h1>Dein Alltag</h1><p class="mut sm" style="margin:0">Ohne Training gerechnet. Sport kommt später über Apple Health dazu.</p><div class="col" style="gap:10px">${ACT.map(([t, s], k) => opt('act', k, t, s)).join('')}</div>${nav()}`;
@@ -329,12 +339,14 @@ function obCheck() {
 }
 
 /* ---------- Einstellungen ---------- */
+function goalsCard() {
+  const c = calc(), e = profErr();
+  return `<div class="card col" id="goals"><h2 style="font-size:20px">Deine Ziele</h2>${c && !e ? `<div class="sumg"><div><b>${de(c.kcal)} kcal</b><span class="xs mut">pro Tag</span></div><div><b>${c.prot} g</b><span class="xs mut">Eiweiß</span></div><div><b>${c.carb} g</b><span class="xs mut">Kohlenhydrate</span></div><div><b>${c.fat} g</b><span class="xs mut">Fett</span></div></div><p class="xs mut" style="margin:0">Grundumsatz ${de(c.bmr)} kcal, Bedarf ohne Sport ${de(c.tdee)} kcal.</p>` : ''}${e ? `<div class="err">${esc(e)}</div>` : ''}</div>`;
+}
 function setView() {
-  const p = S.prof, c = calc();
-  const e = profErr();
   return `<div class="col">
   <div class="hd"><div class="row"><button class="ib" data-a="tab" data-v="start" aria-label="Zurück">${ico('back', 20)}</button><h1>Einstellungen</h1></div></div>
-  <div class="card col"><h2 style="font-size:20px">Deine Ziele</h2>${c ? `<div class="sumg"><div><b>${de(c.kcal)} kcal</b><span class="xs mut">pro Tag</span></div><div><b>${c.prot} g</b><span class="xs mut">Eiweiß</span></div><div><b>${c.carb} g</b><span class="xs mut">Kohlenhydrate</span></div><div><b>${c.fat} g</b><span class="xs mut">Fett</span></div></div><p class="xs mut" style="margin:0">Grundumsatz ${de(c.bmr)} kcal, Bedarf ohne Sport ${de(c.tdee)} kcal.</p>` : ''}${e ? `<div class="err">${esc(e)}</div>` : ''}</div>
+  ${goalsCard()}
   <div class="card col"><h2 style="font-size:20px">Profil</h2>
    ${field('name', 'Vorname', 'Vorname', 'text')}
    <div class="chips">${chip('sex', 'm', 'Herren')}${chip('sex', 'f', 'Damen')}</div>
@@ -374,6 +386,7 @@ const H = {
     if (U.ob >= OBN - 1) { S.onb = 1; U.tab = 'start'; save(); render(); scrollTo(0, 0); return; }
     U.ob++; save(); render(); scrollTo(0, 0);
   },
+  obl(v) { U.login = +v; CL.err = ''; CL.msg = ''; if (!+v && CL.st === 'in' && CL.step !== 'newpw') U.ob = 1; render(); },
   obb() { syncFields(); U.err = ''; U.ob = Math.max(0, U.ob - 1); render(); },
   consent(v, el) { S.prof.consent = el.checked ? 1 : 0; U.err = ''; save(); },
   water(v) {
@@ -384,9 +397,12 @@ const H = {
     save(); render();
   },
   catt() { S.set.cat = S.set.cat ? 0 : 1; save(); render(); },
-  dexp() {
-    const blob = new Blob([JSON.stringify({ app: 'Lumi', exportiert: new Date().toISOString(), konto: CL.email || null, daten: S }, null, 2)], { type: 'application/json' });
-    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'lumi-meine-daten-' + dkey() + '.json'; document.body.appendChild(a); a.click(); a.remove();
+  async dexp() {
+    const name = 'lumi-meine-daten-' + dkey() + '.json';
+    const txt = JSON.stringify({ app: 'Lumi', exportiert: new Date().toISOString(), konto: CL.email || null, daten: S }, null, 2);
+    try { const f = new File([txt], name, { type: 'application/json' }); if (navigator.canShare && navigator.canShare({ files: [f] }) && /iPhone|iPad|Macintosh/.test(navigator.userAgent) && 'ontouchend' in document) { await navigator.share({ files: [f], title: name }); return; } } catch (e) { if (e && e.name === 'AbortError') return; }
+    const blob = new Blob([txt], { type: 'application/json' });
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); a.remove();
     setTimeout(() => URL.revokeObjectURL(a.href), 5000);
   },
   async dwipe() {
@@ -406,6 +422,13 @@ document.addEventListener('click', e => {
   const fn = H[el.dataset.a];
   if (fn) { if (el.tagName !== 'INPUT') e.preventDefault(); fn(el.dataset.v, el, e); }
 });
+document.addEventListener('keydown', e => {
+  if (e.key !== 'Enter' || !e.target.matches('input')) return;
+  if (e.target.id === 'em' || e.target.id === 'pw') { e.preventDefault(); H.login(); }
+  else if (e.target.id === 'pw1') { e.preventDefault(); H.newpw(); }
+  else if (!S.onb && e.target.dataset.f) { e.preventDefault(); H.obn(); }
+  else e.target.blur();
+});
 document.addEventListener('input', e => {
   const el = e.target;
   if (el.dataset && el.dataset.f) {
@@ -414,10 +437,8 @@ document.addEventListener('input', e => {
   }
 });
 function updSummary() {
-  // Zusammenfassung neu zeichnen, ohne das gerade benutzte Feld zu verlieren
-  const a = document.activeElement, f = a && a.dataset && a.dataset.f, pos = f ? a.selectionStart : null;
-  render();
-  if (f) { const n = document.querySelector(`[data-f="${f}"]`); if (n) { n.focus(); try { n.setSelectionRange(pos, pos); } catch (e) { } } }
+  // Nur die Ziele neu zeichnen: das Feld, in dem getippt wird, bleibt unberührt (Tastatur bleibt offen)
+  const g = $('#goals'); if (g) g.outerHTML = goalsCard();
 }
 
 /* ========== Konto und Abgleich (Supabase) ========== */
@@ -449,7 +470,7 @@ let dirtyT;
 function cDirty() {
   if (!CL.uid) return;
   const now = Date.now();
-  for (const [k, v] of Object.entries(keysOf())) if (M.h[k] !== hsh(v) && !M.mt[k]) M.mt[k] = now;
+  for (const [k, v] of Object.entries(keysOf())) if (M.h[k] !== hsh(v)) M.mt[k] = now;
   saveM();
   clearTimeout(dirtyT); dirtyT = setTimeout(cSync, 1500);
 }
@@ -498,10 +519,10 @@ async function cSync() {
     CL.err = 'Abgleich fehlgeschlagen. Deine Daten bleiben auf dem Gerät und werden später abgeglichen.';
   }
   CL.busy = 0;
-  if (changed) { save(true); render(); } else acctR();
+  if (changed) { if (S.onb) U.login = 0; save(true); render(); } else if (U.login && !S.onb) render(); else acctR();
   if (CL.again) { CL.again = 0; setTimeout(cSync, 400); }
 }
-function acctR() { if (U.tab === 'set' && S.onb) { const n = $('#acct'); if (n) n.outerHTML = acctCard(); } }
+function acctR() { const n = $('#acct'); if (n) n.outerHTML = acctCard(); }
 function acctCard() {
   if (CL.st === 'off') return `<div class="card col" id="acct"><h2 style="font-size:20px">Konto</h2><p class="sm mut" style="margin:0">Konten sind noch nicht eingerichtet. Lumi läuft nur auf diesem Gerät. Einrichten: siehe Anleitung SETUP.md.</p></div>`;
   const m = (CL.err ? `<div class="err">${esc(CL.err)}</div>` : '') + (CL.msg ? `<div class="ok">${esc(CL.msg)}</div>` : '');
@@ -543,7 +564,7 @@ Object.assign(H, {
     const pw = $('#pw1')?.value || '';
     const { error } = await sb.auth.updateUser({ password: pw });
     if (error) { CL.err = AUTHERR(error.message); CL.msg = ''; } else { CL.step = 'login'; CL.err = ''; CL.msg = 'Passwort geändert.'; }
-    acctR();
+    render();
   },
   async logout() { await sb.auth.signOut(); CL.msg = 'Abgemeldet. Deine Daten bleiben auf diesem Gerät.'; acctR(); },
   syncnow() { cSync(); }
@@ -555,7 +576,7 @@ async function onSession(sess) {
   if (CL.uid === uid) { acctR(); return; }
   if (M.uid && M.uid !== uid) {
     if (!confirm('Auf diesem Gerät sind Daten eines anderen Kontos. Sollen sie durch die Daten dieses Kontos ersetzt werden?')) { await sb.auth.signOut(); return; }
-    S = clone(DEF); M = clone(MDEF); await kvSet('state', S); await saveM();
+    S = clone(DEF); M = clone(MDEF); U.ob = 0; U.tab = 'start'; await kvSet('state', S); await saveM(); render();
   }
   CL.uid = uid;
   if (U.tab === 'set') acctR();
@@ -565,9 +586,9 @@ async function cloudInit() {
   if (!CFG.supabaseUrl || !CFG.supabaseKey || !window.supabase) return;
   try {
     sb = window.supabase.createClient(CFG.supabaseUrl, CFG.supabaseKey, { auth: { persistSession: true, autoRefreshToken: true, storageKey: 'lumi-auth' } });
-    CL.st = 'out';
+    CL.st = 'out'; if (!S.onb) render();
     sb.auth.onAuthStateChange((ev, sess) => {
-      if (ev === 'PASSWORD_RECOVERY') { CL.step = 'newpw'; U.tab = 'set'; S.onb && render(); }
+      if (ev === 'PASSWORD_RECOVERY') { CL.step = 'newpw'; U.tab = 'set'; U.login = !S.onb; render(); }
       setTimeout(() => onSession(sess), 0);
     });
     const { data } = await sb.auth.getSession();
