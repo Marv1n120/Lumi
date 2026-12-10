@@ -1,0 +1,599 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#F4F1EA">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Lumi">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<title>Lumi</title>
+<style>
+@font-face{font-family:Fraunces;font-weight:500;font-display:swap;src:url(fonts/fraunces-latin-500-normal.woff2) format('woff2')}
+@font-face{font-family:Fraunces;font-weight:600;font-display:swap;src:url(fonts/fraunces-latin-600-normal.woff2) format('woff2')}
+@font-face{font-family:'DM Sans';font-weight:400;font-display:swap;src:url(fonts/dm-sans-latin-400-normal.woff2) format('woff2')}
+@font-face{font-family:'DM Sans';font-weight:500;font-display:swap;src:url(fonts/dm-sans-latin-500-normal.woff2) format('woff2')}
+@font-face{font-family:'DM Sans';font-weight:700;font-display:swap;src:url(fonts/dm-sans-latin-700-normal.woff2) format('woff2')}
+:root{--bg:#F4F1EA;--card:#FFFFFF;--ink:#26302A;--mut:#5E6858;--sage:#7FA084;--sageD:#4E7356;--sageL:#DCE6D8;--sageX:#EEF2EA;--fur:#F3D9B8;--furD:#D9A877;--pink:#F2B9A6;--terra:#C9705A;--blush:#F2D4C8;--line:#ECE8DE;--redBg:#FDE3E7;--red:#8A2438;--nav:#26302A}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{min-height:calc(100% + env(safe-area-inset-top));background:var(--bg)}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 15px/1.45 'DM Sans',system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+h1,h2,h3,.serif{font-family:Fraunces,Georgia,serif;font-weight:600;margin:0}
+#app{max-width:480px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 20px) 18px calc(env(safe-area-inset-bottom) + 104px);min-height:100vh}
+.col{display:flex;flex-direction:column;gap:14px}
+.row{display:flex;align-items:center;gap:12px}
+.card{background:var(--card);border-radius:26px;padding:18px}
+.mut{color:var(--mut)}
+.sm{font-size:13px}.xs{font-size:12px}
+.hd{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.hd h1{font-size:30px}
+.ib{width:44px;height:44px;border:0;border-radius:50%;background:var(--card);display:flex;align-items:center;justify-content:center;flex:none}
+.hero{background:var(--sageL);border-radius:28px;padding:16px 18px;display:flex;align-items:center;gap:12px;min-height:120px}
+.hero p{margin:0}
+.big{font-family:Fraunces,serif;font-weight:600;font-size:26px;margin:2px 0 0}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.tile{border:0;text-align:left;background:var(--card);border-radius:24px;padding:16px;position:relative;width:100%}
+.tile p{margin:0}
+.water{background:var(--blush)}
+.water .mut{color:#6E3A2A}
+.plus{position:absolute;right:10px;top:10px;width:32px;height:32px;border-radius:50%;background:#fff;border:0;display:flex;align-items:center;justify-content:center;color:var(--terra);font-size:20px;line-height:1}
+.minus{position:absolute;right:48px;top:10px;width:32px;height:32px;border-radius:50%;background:rgba(255,255,255,.55);border:0;color:#6E3A2A;font-size:20px;line-height:1}
+.bar{height:8px;border-radius:99px;margin-top:4px;overflow:hidden}
+.bar i{display:block;height:100%;border-radius:99px;transform-origin:left;animation:grow 1.4s cubic-bezier(.2,.8,.2,1) both}
+.lnk{display:flex;align-items:center;gap:14px;background:var(--card);border-radius:24px;padding:14px 16px;text-decoration:none;color:inherit;border:0;width:100%;text-align:left}
+.ic{width:48px;height:48px;border-radius:16px;background:var(--sageL);display:flex;align-items:center;justify-content:center;flex:none}
+nav{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 12px);width:min(452px,calc(100% - 28px));height:64px;background:var(--nav);border-radius:24px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));align-items:center;z-index:5}
+nav button{border:0;background:none;color:#C8CFC2;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11px;height:100%}
+nav button.on{color:#fff;font-weight:700}
+nav button.on svg{stroke:#B7D3AE}
+.btn{border:0;min-height:52px;border-radius:18px;background:var(--sageD);color:#fff;font-weight:700;font-size:16px;padding:0 22px;width:100%}
+.btn2{border:0;min-height:48px;border-radius:16px;background:var(--sageX);color:var(--ink);font-weight:500;padding:0 18px}
+.btn3{border:0;background:none;color:var(--mut);padding:10px 4px;font-weight:500}
+.danger{color:#9A3B2A}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:0;min-height:44px;padding:0 16px;border-radius:999px;background:var(--card);font-weight:500;transition:background .2s,color .2s}
+.chip.on{background:var(--sageD);color:#fff}
+.chip small{display:block;font-weight:400;font-size:11px;opacity:.8}
+.opt{border:0;width:100%;text-align:left;background:var(--card);border-radius:18px;padding:14px 16px;min-height:56px;transition:background .2s,box-shadow .2s}
+.opt b{display:block;font-weight:700}
+.opt span{font-size:13px;color:var(--mut)}
+.opt.on{background:var(--sageL);box-shadow:inset 0 0 0 2px var(--sageD)}
+label.f{display:flex;flex-direction:column;gap:6px;font-size:13px;color:var(--mut);font-weight:500}
+input.in,select.in{height:50px;border:0;border-radius:16px;background:var(--card);padding:0 16px;font-size:16px;color:var(--ink);width:100%}
+.dots{display:flex;gap:6px}
+.dots i{width:22px;height:6px;border-radius:9px;background:#D7DED2}
+.dots i.on{background:var(--sageD)}
+.err{background:var(--redBg);color:var(--red);border-radius:14px;padding:10px 14px;font-size:14px}
+.ok{background:var(--sageL);color:#2F4A36;border-radius:14px;padding:10px 14px;font-size:14px}
+.sw{width:50px;height:30px;border-radius:999px;background:#DAD6CC;border:0;padding:3px;flex:none;transition:background .25s;display:flex}
+.sw i{width:24px;height:24px;border-radius:50%;background:#fff;transition:transform .3s cubic-bezier(.3,1.6,.5,1)}
+.sw.on{background:var(--sage)}
+.sw.on i{transform:translateX(20px)}
+.set{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 0;border-top:1px solid var(--line)}
+.set:first-of-type{border-top:0}
+.sumg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.sumg div{background:var(--bg);border-radius:16px;padding:10px 12px}
+.sumg b{display:block;font-size:18px}
+ul.soon{margin:0;padding-left:18px;color:var(--mut)}
+ul.soon li{margin:4px 0}
+#upd{position:fixed;top:calc(env(safe-area-inset-top) + 8px);left:50%;transform:translateX(-50%);background:var(--nav);color:#fff;border:0;border-radius:999px;padding:10px 18px;font-weight:500;z-index:9;display:none}
+.rise{animation:rise .55s cubic-bezier(.2,.8,.2,1) both}
+.pop{animation:pop .6s both}
+.blink{transform-box:fill-box;transform-origin:center;animation:blink 4s infinite}
+.tail{transform-box:fill-box;transform-origin:0% 100%;animation:swish 2.4s ease-in-out infinite}
+.bob{animation:bob 3s ease-in-out infinite}
+.lift{animation:lift 1.6s ease-in-out infinite}
+.squat{animation:squat 1.6s ease-in-out infinite}
+.hop{animation:hop 1.4s ease-in-out infinite}
+.tw{transform-box:fill-box;transform-origin:center;animation:tw 1.4s ease-in-out infinite}
+.zz{animation:zz 2.6s ease-out infinite}
+.ring{animation:ring 1.8s cubic-bezier(.2,.8,.2,1) both}
+@keyframes blink{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.1)}}
+@keyframes swish{0%,100%{transform:rotate(0)}50%{transform:rotate(16deg)}}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+@keyframes lift{0%,100%{transform:translateY(10px)}50%{transform:translateY(-6px)}}
+@keyframes squat{0%,100%{transform:translateY(0)}50%{transform:translateY(5px)}}
+@keyframes hop{0%,100%{transform:translateY(0)}40%,60%{transform:translateY(-12px)}}
+@keyframes tw{0%,100%{opacity:.2;transform:scale(.6)}50%{opacity:1;transform:scale(1)}}
+@keyframes zz{0%{opacity:0;transform:translate(0,6px)}30%{opacity:1}100%{opacity:0;transform:translate(10px,-18px)}}
+@keyframes ring{from{stroke-dashoffset:301.6}}
+@keyframes grow{from{transform:scaleX(0)}}
+@keyframes rise{from{transform:translateY(10px);opacity:0}}
+@keyframes pop{0%{transform:scale(.6);opacity:0}70%{transform:scale(1.08)}100%{transform:scale(1);opacity:1}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<button id="upd" data-a="upd">Neue Version da. Tippen zum Aktualisieren.</button>
+<div id="app"></div>
+<nav id="nav" hidden></nav>
+<script src="config.js"></script>
+<script src="vendor/supabase.js"></script>
+<script>
+'use strict';
+/* ========== Zustand ========== */
+const DEF = {
+  v: 1, onb: 0,
+  prof: { name: '', sex: '', age: '', h: '', w: '', gw: '', act: 1, goal: '', lvl: '', place: '', days: 3, consent: 0 },
+  set: { cat: 1 },
+  days: {}
+};
+const clone = o => JSON.parse(JSON.stringify(o));
+let S = clone(DEF);
+const U = { tab: 'start', ob: 0, err: '', msg: '' };
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const pad = n => String(n).padStart(2, '0');
+const dkey = (d = new Date()) => d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
+const num = v => { const n = parseFloat(String(v).replace(',', '.')); return isFinite(n) ? n : NaN; };
+const de = (n, d = 0) => n.toLocaleString('de-DE', { minimumFractionDigits: d, maximumFractionDigits: d });
+
+/* ========== Speicher (IndexedDB) ========== */
+let DB;
+function idb() {
+  return DB || (DB = new Promise((ok, no) => {
+    const r = indexedDB.open('lumi', 1);
+    r.onupgradeneeded = () => r.result.createObjectStore('kv');
+    r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error);
+  }));
+}
+async function kvGet(k) { const d = await idb(); return new Promise((ok, no) => { const r = d.transaction('kv').objectStore('kv').get(k); r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error); }); }
+async function kvSet(k, v) { const d = await idb(); return new Promise((ok, no) => { const t = d.transaction('kv', 'readwrite'); t.objectStore('kv').put(v, k); t.oncomplete = () => ok(); t.onerror = () => no(t.error); }); }
+async function kvDel(k) { const d = await idb(); return new Promise(ok => { const t = d.transaction('kv', 'readwrite'); t.objectStore('kv').delete(k); t.oncomplete = () => ok(); }); }
+let saveT;
+function save(quiet) {
+  clearTimeout(saveT);
+  saveT = setTimeout(() => kvSet('state', S).catch(() => {}), 120);
+  if (!quiet) cDirty();
+}
+function fixS() {
+  const d = clone(DEF);
+  S = Object.assign(d, S || {});
+  S.prof = Object.assign(clone(DEF.prof), S.prof || {});
+  S.set = Object.assign(clone(DEF.set), S.set || {});
+  S.days = S.days || {};
+}
+function day(k = dkey()) { return S.days[k] || (S.days[k] = { water: 0 }); }
+
+/* ========== Berechnung ========== */
+const ACT = [['Sitzend', 'Büro, wenig Bewegung'], ['Leicht aktiv', 'viel auf den Beinen'], ['Aktiv', 'körperliche Arbeit oder viel unterwegs'], ['Sehr aktiv', 'harte körperliche Arbeit']];
+const ACTF = [1.2, 1.375, 1.55, 1.725];
+const GOALS = { lose: ['Abnehmen', 'etwa 500 kcal unter dem Bedarf'], keep: ['Gewicht halten', 'genau der Bedarf'], gain: ['Zunehmen', 'etwa 300 kcal über dem Bedarf'], muscle: ['Muskeln aufbauen', 'leicht über dem Bedarf, viel Eiweiß'] };
+const LVL = { beg: ['Anfänger', 'noch neu oder lange Pause'], adv: ['Fortgeschritten', 'trainiere seit einiger Zeit regelmäßig'], pro: ['Profi', 'trainiere seit Jahren intensiv'] };
+function calc(p = S.prof) {
+  const a = num(p.age), h = num(p.h), w = num(p.w);
+  if (!(a > 0 && h > 0 && w > 0) || !p.sex) return null;
+  const bmr = 10 * w + 6.25 * h - 5 * a + (p.sex === 'f' ? -161 : 5);
+  const tdee = bmr * ACTF[p.act ?? 1];
+  let kcal = tdee + ({ lose: -500, keep: 0, gain: 300, muscle: 250 }[p.goal] ?? 0);
+  if (p.goal === 'lose') kcal = Math.min(tdee, Math.max(kcal, tdee * 0.75, p.sex === 'f' ? 1200 : 1500));
+  kcal = Math.round(kcal / 10) * 10;
+  const prot = Math.round(({ lose: 2, keep: 1.4, gain: 1.8, muscle: 2 }[p.goal] ?? 1.6) * w);
+  const fat = Math.round(kcal * 0.28 / 9);
+  const carb = Math.max(0, Math.round((kcal - prot * 4 - fat * 9) / 4));
+  const water = Math.max(6, Math.round(w * 35 / 250));
+  return { bmr: Math.round(bmr), tdee: Math.round(tdee / 10) * 10, kcal, prot, fat, carb, water };
+}
+function profErr(p = S.prof) {
+  const a = num(p.age), h = num(p.h), w = num(p.w), g = num(p.gw);
+  if (!(a >= 14 && a <= 100)) return 'Bitte ein Alter zwischen 14 und 100 eintragen.';
+  if (!(h >= 120 && h <= 230)) return 'Bitte die Größe in Zentimetern eintragen, zum Beispiel 178.';
+  if (!(w >= 35 && w <= 300)) return 'Bitte das Gewicht in Kilogramm eintragen, zum Beispiel 72,5.';
+  if (String(p.gw).trim() && !(g >= 35 && g <= 300)) return 'Das Zielgewicht bitte in Kilogramm eintragen oder leer lassen.';
+  return '';
+}
+
+/* ========== Katze ========== */
+const CI = '#26302A';
+function catSVG(pose, size = 100) {
+  const F = 'var(--fur)', P = 'var(--pink)', st = `stroke="${CI}" stroke-width="3"`;
+  const ears = (y = 0) => `<path d="M30 ${42 + y} L33 ${12 + y} L54 ${30 + y} Z" fill="${F}" ${st} stroke-linejoin="round"/><path d="M90 ${42 + y} L87 ${12 + y} L66 ${30 + y} Z" fill="${F}" ${st} stroke-linejoin="round"/><path d="M35 ${34 + y} L36 ${20 + y} L47 ${29 + y} Z" fill="${P}"/><path d="M85 ${34 + y} L84 ${20 + y} L73 ${29 + y} Z" fill="${P}"/>`;
+  const head = (y = 0, eyes = 'open') => `${ears(y)}<ellipse cx="60" cy="${50 + y}" rx="34" ry="28" fill="${F}" ${st}/><path d="M52 ${26 + y} L54 ${34 + y} M60 ${24 + y} L60 ${33 + y} M68 ${26 + y} L66 ${34 + y}" stroke="var(--furD)" stroke-width="3" stroke-linecap="round"/>` +
+    (eyes === 'open' ? `<g class="blink"><ellipse cx="47" cy="${49 + y}" rx="4" ry="5" fill="${CI}"/><ellipse cx="73" cy="${49 + y}" rx="4" ry="5" fill="${CI}"/></g>`
+      : eyes === 'happy' ? `<path d="M43 ${50 + y} Q47 ${45 + y} 51 ${50 + y} M69 ${50 + y} Q73 ${45 + y} 77 ${50 + y}" fill="none" stroke="${CI}" stroke-width="3" stroke-linecap="round"/>`
+        : `<path d="M43 ${49 + y} Q47 ${53 + y} 51 ${49 + y} M69 ${49 + y} Q73 ${53 + y} 77 ${49 + y}" fill="none" stroke="${CI}" stroke-width="2.5" stroke-linecap="round"/>`) +
+    `<ellipse cx="39" cy="${60 + y}" rx="6" ry="3.5" fill="${P}"/><ellipse cx="81" cy="${60 + y}" rx="6" ry="3.5" fill="${P}"/><path d="M57 ${56 + y} L63 ${56 + y} L60 ${59.5 + y} Z" fill="var(--terra)"/>` +
+    (eyes === 'happy' ? `<path d="M54 ${62 + y} Q60 ${70 + y} 66 ${62 + y} Z" fill="var(--terra)" stroke="${CI}" stroke-width="2" stroke-linejoin="round"/>` : `<path d="M54 ${62 + y} Q57 ${66 + y} 60 ${62 + y} Q63 ${66 + y} 66 ${62 + y}" fill="none" stroke="${CI}" stroke-width="2" stroke-linecap="round"/>`);
+  const body = `<ellipse cx="60" cy="90" rx="28" ry="22" fill="${F}" ${st}/><ellipse cx="47" cy="110" rx="8" ry="5" fill="${F}" ${st}/><ellipse cx="73" cy="110" rx="8" ry="5" fill="${F}" ${st}/>`;
+  const tail = `<g class="tail"><path d="M84 94 C106 94 110 70 98 58" fill="none" stroke="${CI}" stroke-width="10" stroke-linecap="round"/><path d="M84 94 C106 94 110 70 98 58" fill="none" stroke="${F}" stroke-width="4.5" stroke-linecap="round"/></g>`;
+  let inner;
+  if (pose === 'lift') inner = `<g class="lift"><rect x="14" y="-6" width="92" height="5" rx="2.5" fill="${CI}"/><rect x="8" y="-14" width="12" height="21" rx="4" fill="var(--terra)"/><rect x="100" y="-14" width="12" height="21" rx="4" fill="var(--terra)"/><path d="M36 30 L30 0 M84 30 L90 0" stroke="${CI}" stroke-width="10" stroke-linecap="round"/><path d="M36 30 L30 0 M84 30 L90 0" stroke="${F}" stroke-width="5" stroke-linecap="round"/></g><g class="squat">${body}<g>${head(0, 'closed')}</g></g>`;
+  else if (pose === 'cheer') inner = `<path class="tw" d="M10 20 l3 7 7 3 -7 3 -3 7 -3 -7 -7 -3 7 -3z" fill="var(--furD)"/><path class="tw" style="animation-delay:.5s" d="M108 14 l2.5 6 6 2.5 -6 2.5 -2.5 6 -2.5 -6 -6 -2.5 6 -2.5z" fill="var(--terra)"/><path class="tw" style="animation-delay:.9s" d="M110 70 l2 5 5 2 -5 2 -2 5 -2 -5 -5 -2 5 -2z" fill="var(--sage)"/><g class="hop"><path d="M38 84 L22 58 M82 84 L98 58" stroke="${CI}" stroke-width="11" stroke-linecap="round"/><path d="M38 84 L22 58 M82 84 L98 58" stroke="${F}" stroke-width="5.5" stroke-linecap="round"/>${body}${head(0, 'happy')}</g>`;
+  else if (pose === 'sleep') inner = `<text class="zz" x="92" y="40" font-family="Fraunces,serif" font-size="18" font-weight="600" fill="var(--sageD)">z</text><text class="zz" style="animation-delay:1.3s" x="102" y="30" font-family="Fraunces,serif" font-size="13" font-weight="600" fill="var(--sageD)">z</text>${tail}${body}<g transform="translate(0 14)">${head(0, 'closed')}</g>`;
+  else if (pose === 'mask') inner = `${body}${ears()}<ellipse cx="60" cy="50" rx="34" ry="28" fill="#E7F4DF" ${st}/><circle cx="47" cy="48" r="8" fill="#B9DE9E" stroke="#5E9A4B" stroke-width="2.5"/><circle cx="47" cy="48" r="2.6" fill="#E7F4DF"/><circle cx="73" cy="48" r="8" fill="#B9DE9E" stroke="#5E9A4B" stroke-width="2.5"/><circle cx="73" cy="48" r="2.6" fill="#E7F4DF"/><path d="M54 63 Q60 68 66 63" fill="none" stroke="${CI}" stroke-width="2.5" stroke-linecap="round"/>`;
+  else if (pose === 'bowl') inner = `${tail}${body}<g class="bob">${head(0, 'open')}</g><path d="M36 96 h48 a24 18 0 0 1 -48 0z" fill="var(--sageL)" ${st}/><path d="M48 92 q4 -8 8 0 M62 90 q4 -8 8 0" fill="none" stroke="var(--sage)" stroke-width="3" stroke-linecap="round"/>`;
+  else inner = `${tail}${body}<g class="bob">${head()}</g>`;
+  const vb = pose === 'lift' ? '0 -18 120 140' : '0 0 120 120';
+  return `<svg class="pop" viewBox="${vb}" width="${size}" height="${size}" aria-hidden="true" style="flex:none;overflow:visible">${inner}</svg>`;
+}
+const cat = (pose, size) => S.set.cat ? catSVG(pose, size) : '';
+
+/* ========== Symbole ========== */
+const IC = {
+  fit: '<path d="M3 12h4l2-5 4 10 2-5h6"/>',
+  train: '<path d="M6 7v10M18 7v10M3 10v4M21 10v4M6 12h12"/>',
+  food: '<path d="M4 11h16a8 8 0 0 1-16 0zM8 7c0-2 2-2 2-4M13 7c0-2 2-2 2-4"/>',
+  skin: '<path d="M12 3c3 4 6 7 6 11a6 6 0 0 1-12 0c0-4 3-7 6-11z"/>',
+  gear: '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>',
+  back: '<path d="M15 5l-7 7 7 7"/>'
+};
+const ico = (n, s = 22, c = 'currentColor') => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[n]}</svg>`;
+
+/* ========== Ansichten ========== */
+const TABS = [['start', 'Fitness', 'fit'], ['train', 'Training', 'train'], ['food', 'Essen', 'food'], ['skin', 'Haut', 'skin']];
+function navR() {
+  const n = $('#nav');
+  if (!S.onb) { n.hidden = true; return; }
+  n.hidden = false;
+  n.innerHTML = TABS.map(([k, l, i]) => `<button data-a="tab" data-v="${k}" class="${U.tab === k ? 'on' : ''}" aria-current="${U.tab === k ? 'page' : 'false'}">${ico(i)}${l}</button>`).join('');
+}
+
+function render() {
+  try { fixS(); $('#app').innerHTML = S.onb ? view() : onbView(); navR(); }
+  catch (e) { console.error(e); $('#app').innerHTML = `<div class="card col"><h2>Da ist etwas schiefgelaufen</h2><p class="mut sm">${esc(e && e.message)}</p><button class="btn2" data-a="tab" data-v="start">Zur Startseite</button></div>`; }
+}
+function view() {
+  if (U.tab === 'set') return setView();
+  if (U.tab === 'train') return soonView('Training', 'lift', 'Schritt 3', ['Fertiger Wochenplan nach Level, Ziel und Ort', 'Übungen tauschen, wenn du eine nicht magst', 'Sätze und Gewichte mitschreiben, auch offline im Studio', 'Aufwärmen, Dehnen, Ruhetage, Cardio']);
+  if (U.tab === 'food') return soonView('Essen', 'bowl', 'Schritt 4', ['Barcode-Scanner und einzelne Lebensmittel mit roh oder gekocht', 'Rezepte nach Ziel und Budget, Kochen zu zweit, Meal Prep', 'Allergien und Abneigungen werden überall ausgeschlossen', 'Einkaufsliste mit Wochenbudget, später mit Angeboten']);
+  if (U.tab === 'skin') return soonView('Haut', 'mask', 'Schritt 7', ['Hautanalyse mit Claude über dein eigenes Konto', 'Eigene Produkte prüfen und Routine für morgens und abends', 'TikTok- und Web-Links prüfen', 'Eigene Skincare-Einkaufsliste']);
+  return homeView();
+}
+
+const TIPS = {
+  lose: ['Eiweißreich essen hält länger satt.', 'Gemüse zuerst, dann der Rest: so wird der Teller leichter.', 'Ein Glas Wasser vor dem Essen hilft gegen Heißhunger.', 'Langsam essen, das Sättigungsgefühl kommt nach etwa 20 Minuten.'],
+  keep: ['Regelmäßige Mahlzeiten halten die Energie stabil.', 'Bunt essen: je mehr Farben, desto mehr Nährstoffe.', 'Bewegung im Alltag zählt mit, jede Treppe hilft.'],
+  gain: ['Nüsse, Haferflocken und Bananen sind einfache Extra-Kalorien.', 'Lieber eine Mahlzeit mehr als riesige Portionen.', 'Ein Shake mit Milch, Hafer und Banane geht schnell.'],
+  muscle: ['Eiweiß über den Tag verteilen, etwa 4 Mahlzeiten.', 'Schlaf ist Training für die Muskeln.', 'Nach dem Training ruhig etwas Eiweiß und Kohlenhydrate.']
+};
+function tip() {
+  const t = TIPS[S.prof.goal] || TIPS.keep, d = new Date();
+  return t[(d.getDate() + d.getMonth()) % t.length];
+}
+function homeView() {
+  const c = calc() || { kcal: 0, prot: 0, carb: 0, fat: 0, water: 8 };
+  const d = day(), eaten = d.kcal || 0, rest = Math.max(0, c.kcal - eaten);
+  const frac = c.kcal ? Math.min(1, eaten / c.kcal) : 0, off = (301.6 * (1 - frac)).toFixed(1);
+  const now = new Date();
+  const date = now.toLocaleDateString('de-DE', { weekday: 'long', day: 'numeric', month: 'long' });
+  const hello = now.getHours() < 11 ? 'Guten Morgen' : now.getHours() < 18 ? 'Hallo' : 'Guten Abend';
+  const glasses = d.water || 0, liters = de(glasses * 0.25, glasses % 4 ? 2 : 1).replace(/,(\d)0$/, ',$1');
+  const wleft = Math.max(0, c.water - glasses);
+  const mac = (l, v, g, bg, col, dl) => `<div><div class="hd sm"><span>${l}</span><b>${v} / ${g} g</b></div><div class="bar" style="background:${bg}"><i style="width:${g ? Math.min(100, v / g * 100) : 0}%;background:${col};animation-delay:${dl}s"></i></div></div>`;
+  const place = S.prof.place === 'home' ? 'zu Hause' : 'im Studio';
+  return `<div class="col">
+  <div class="hd"><div><p class="sm mut" style="margin:0">${esc(date)}</p><h1>${hello}${S.prof.name ? ' ' + esc(S.prof.name) : ''}</h1></div>
+  <button class="ib" data-a="tab" data-v="set" aria-label="Einstellungen">${ico('gear', 22)}</button></div>
+  <div class="hero rise">${cat('sit', 100)}<div><p class="serif" style="font-size:19px;line-height:1.2">${eaten ? `Noch ${de(rest)} kcal heute.` : `Dein Ziel heute: ${de(c.kcal)} kcal.`}</p><p class="sm" style="margin-top:5px;color:#3F5443">${esc(tip())}</p></div></div>
+  <div class="card row rise" style="gap:18px;animation-delay:.05s">
+   <svg viewBox="0 0 120 120" width="118" height="118" role="img" aria-label="${eaten} von ${c.kcal} kcal" style="flex:none">
+    <circle cx="60" cy="60" r="48" fill="none" stroke="#E6ECE2" stroke-width="12"/>
+    <circle class="ring" cx="60" cy="60" r="48" fill="none" stroke="var(--sage)" stroke-width="12" stroke-linecap="round" stroke-dasharray="301.6" stroke-dashoffset="${off}" transform="rotate(-90 60 60)" style="${frac ? '' : 'opacity:0'}"/>
+    <text x="60" y="58" text-anchor="middle" font-family="Fraunces,serif" font-size="23" font-weight="600" fill="${CI}">${de(eaten)}</text>
+    <text x="60" y="76" text-anchor="middle" font-family="DM Sans,sans-serif" font-size="11" fill="#5E6858">von ${de(c.kcal)} kcal</text>
+   </svg>
+   <div class="col" style="gap:10px;flex:1">${mac('Eiweiß', d.p || 0, c.prot, '#E6ECE2', 'var(--sage)', 0)}${mac('Kohlenhydrate', d.c || 0, c.carb, '#F3EADB', 'var(--furD)', .15)}${mac('Fett', d.f || 0, c.fat, '#F6E3DC', 'var(--terra)', .3)}</div>
+  </div>
+  <div class="grid2 rise" style="animation-delay:.1s">
+   <div class="tile"><p class="sm mut">Schritte</p><p class="big">${d.steps != null ? de(d.steps) : '–'}</p><p class="xs mut">${d.steps != null ? 'Ziel 10.000' : 'Apple Health folgt'}</p></div>
+   <div class="tile water"><p class="sm mut">Wasser</p><p class="big">${liters} l</p><p class="xs mut">${wleft ? `noch ${wleft} ${wleft === 1 ? 'Glas' : 'Gläser'}` : 'Ziel erreicht'}</p>
+    ${glasses ? '<button class="minus" data-a="water" data-v="-1" aria-label="Ein Glas weniger">−</button>' : ''}<button class="plus" data-a="water" data-v="1" aria-label="Ein Glas Wasser eintragen">+</button></div>
+  </div>
+  <button class="lnk rise" data-a="tab" data-v="train" style="animation-delay:.15s"><span class="ic">${ico('train', 26, 'var(--sageD)')}</span><span style="flex:1"><span class="xs mut" style="display:block">${S.prof.days || 3} Tage pro Woche ${place}</span><span class="serif" style="display:block;font-weight:500;font-size:17px">Dein Trainingsplan folgt</span></span><span class="sm" style="font-weight:700;color:var(--sageD)">Ansehen</span></button>
+  ${U.cheer ? `<div class="ok row">${cat('cheer', 56)}<span>Wasserziel geschafft.</span></div>` : ''}
+ </div>`;
+}
+function soonView(title, pose, step, items) {
+  return `<div class="col"><div class="hd"><h1>${title}</h1><button class="ib" data-a="tab" data-v="set" aria-label="Einstellungen">${ico('gear', 22)}</button></div>
+  <div class="hero rise">${cat(pose, 100)}<div><p class="serif" style="font-size:19px">Kommt in ${step}</p><p class="sm" style="margin-top:5px;color:#3F5443">Lumi wird Schritt für Schritt gebaut.</p></div></div>
+  <div class="card rise" style="animation-delay:.05s"><p class="sm" style="margin:0 0 6px;font-weight:700">Das ist geplant</p><ul class="soon">${items.map(i => `<li>${esc(i)}</li>`).join('')}</ul></div></div>`;
+}
+
+/* ---------- Einführung ---------- */
+const OBN = 7;
+function chip(group, val, label, sub) { const on = String(S.prof[group]) === String(val); return `<button class="chip ${on ? 'on' : ''}" data-a="pv" data-v="${group}:${val}" aria-pressed="${on}">${label}${sub ? `<small>${sub}</small>` : ''}</button>`; }
+function opt(group, val, t, s) { const on = String(S.prof[group]) === String(val); return `<button class="opt ${on ? 'on' : ''}" data-a="pv" data-v="${group}:${val}" aria-pressed="${on}"><b>${t}</b><span>${s}</span></button>`; }
+function field(f, label, ph, mode = 'decimal') { return `<label class="f">${label}<input class="in" data-f="${f}" inputmode="${mode}" placeholder="${ph}" value="${esc(S.prof[f])}" autocomplete="off"></label>`; }
+function onbView() {
+  const i = U.ob, p = S.prof;
+  const dots = `<div class="dots" aria-label="Schritt ${i + 1} von ${OBN}">${Array.from({ length: OBN }, (_, k) => `<i class="${k <= i ? 'on' : ''}"></i>`).join('')}</div>`;
+  const nav = (next = 'Weiter') => `${U.err ? `<div class="err" role="alert">${esc(U.err)}</div>` : ''}<button class="btn" data-a="obn">${next}</button>${i ? '<button class="btn3" data-a="obb">Zurück</button>' : ''}`;
+  let body;
+  if (i === 0) body = `<div style="display:flex;justify-content:center;padding:20px 0 0">${catSVG('sit', 150)}</div><h1 style="font-size:40px;text-align:center">Lumi</h1><p class="mut" style="text-align:center;margin:0">Fitness, Training, Essen und Hautpflege an einem Ort. Ein paar Fragen, dann rechnet Lumi deine Ziele aus.</p>${nav('Los geht’s')}`;
+  else if (i === 1) body = `${dots}<h1>Wer bist du?</h1>${field('name', 'Vorname', 'zum Beispiel Marvin', 'text')}<p class="sm mut" style="margin:0">Profil</p><div class="chips">${chip('sex', 'm', 'Herren')}${chip('sex', 'f', 'Damen')}</div><p class="xs mut" style="margin:0">Das Profil bestimmt die Kalorienformel und passende Pläne. Du kannst es später ändern.</p>${nav()}`;
+  else if (i === 2) body = `${dots}<h1>Deine Körperdaten</h1><div class="grid2">${field('age', 'Alter', 'Jahre', 'numeric')}${field('h', 'Größe in cm', 'z. B. 178', 'numeric')}${field('w', 'Gewicht in kg', 'z. B. 72,5')}${field('gw', 'Zielgewicht in kg', 'optional')}</div>${nav()}`;
+  else if (i === 3) body = `${dots}<h1>Dein Alltag</h1><p class="mut sm" style="margin:0">Ohne Training gerechnet. Sport kommt später über Apple Health dazu.</p><div class="col" style="gap:10px">${ACT.map(([t, s], k) => opt('act', k, t, s)).join('')}</div>${nav()}`;
+  else if (i === 4) body = `${dots}<h1>Dein Ziel</h1><div class="col" style="gap:10px">${Object.entries(GOALS).map(([k, [t, s]]) => opt('goal', k, t, s)).join('')}</div>${nav()}`;
+  else if (i === 5) body = `${dots}<h1>Dein Training</h1><p class="sm mut" style="margin:0">Level</p><div class="col" style="gap:10px">${Object.entries(LVL).map(([k, [t, s]]) => opt('lvl', k, t, s)).join('')}</div><p class="sm mut" style="margin:0">Wo trainierst du?</p><div class="chips">${chip('place', 'gym', 'Im Studio')}${chip('place', 'home', 'Zu Hause')}</div><p class="sm mut" style="margin:0">Tage pro Woche</p><div class="chips">${[2, 3, 4, 5, 6].map(n => chip('days', n, String(n))).join('')}</div>${nav()}`;
+  else {
+    const c = calc();
+    body = `${dots}<h1>Fast fertig</h1>${c ? `<div class="card col" style="gap:10px"><div class="row">${catSVG('cheer', 70)}<div><p class="sm mut" style="margin:0">Dein Tagesziel</p><p class="big" style="margin:0">${de(c.kcal)} kcal</p></div></div><div class="sumg"><div><b>${c.prot} g</b><span class="xs mut">Eiweiß</span></div><div><b>${c.carb} g</b><span class="xs mut">Kohlenhydrate</span></div><div><b>${c.fat} g</b><span class="xs mut">Fett</span></div><div><b>${de(c.water * 0.25, 1)} l</b><span class="xs mut">Wasser</span></div></div><p class="xs mut" style="margin:0">Bedarf ohne Sport etwa ${de(c.tdee)} kcal. ${p.goal === 'lose' ? 'Lumi bleibt beim Abnehmen über einer gesunden Untergrenze.' : ''}</p></div>` : ''}
+    <label class="row card" style="gap:14px;align-items:flex-start"><input type="checkbox" data-a="consent" ${p.consent ? 'checked' : ''} style="width:24px;height:24px;flex:none;margin:2px 0 0;accent-color:#4E7356"><span class="sm">Ich bin einverstanden, dass Lumi meine Gesundheitsdaten (Körperdaten, Essen, Training, später Apple-Health-Werte) speichert. Sie liegen auf diesem Gerät und, wenn ich ein Konto nutze, verschlüsselt übertragen in meinem eigenen Speicher bei Supabase in Frankfurt. Ich kann sie jederzeit löschen.</span></label>${nav('Fertig')}`;
+  }
+  return `<div class="col rise" style="gap:16px;padding-top:8px">${body}</div>`;
+}
+function obCheck() {
+  const p = S.prof;
+  if (U.ob === 1 && !p.sex) return 'Bitte Herren oder Damen wählen.';
+  if (U.ob === 2) return profErr();
+  if (U.ob === 4 && !p.goal) return 'Bitte ein Ziel wählen.';
+  if (U.ob === 5 && (!p.lvl || !p.place)) return 'Bitte Level und Ort wählen.';
+  if (U.ob === 6 && !p.consent) return 'Ohne Einverständnis kann Lumi keine Gesundheitsdaten speichern.';
+  return '';
+}
+
+/* ---------- Einstellungen ---------- */
+function setView() {
+  const p = S.prof, c = calc();
+  const e = profErr();
+  return `<div class="col">
+  <div class="hd"><div class="row"><button class="ib" data-a="tab" data-v="start" aria-label="Zurück">${ico('back', 20)}</button><h1>Einstellungen</h1></div></div>
+  <div class="card col"><h2 style="font-size:20px">Deine Ziele</h2>${c ? `<div class="sumg"><div><b>${de(c.kcal)} kcal</b><span class="xs mut">pro Tag</span></div><div><b>${c.prot} g</b><span class="xs mut">Eiweiß</span></div><div><b>${c.carb} g</b><span class="xs mut">Kohlenhydrate</span></div><div><b>${c.fat} g</b><span class="xs mut">Fett</span></div></div><p class="xs mut" style="margin:0">Grundumsatz ${de(c.bmr)} kcal, Bedarf ohne Sport ${de(c.tdee)} kcal.</p>` : ''}${e ? `<div class="err">${esc(e)}</div>` : ''}</div>
+  <div class="card col"><h2 style="font-size:20px">Profil</h2>
+   ${field('name', 'Vorname', 'Vorname', 'text')}
+   <div class="chips">${chip('sex', 'm', 'Herren')}${chip('sex', 'f', 'Damen')}</div>
+   <div class="grid2">${field('age', 'Alter', 'Jahre', 'numeric')}${field('h', 'Größe in cm', 'cm', 'numeric')}${field('w', 'Gewicht in kg', 'kg')}${field('gw', 'Zielgewicht in kg', 'optional')}</div>
+   <p class="sm mut" style="margin:0">Alltag</p><div class="chips">${ACT.map(([t], k) => chip('act', k, t)).join('')}</div>
+   <p class="sm mut" style="margin:0">Ziel</p><div class="chips">${Object.entries(GOALS).map(([k, [t]]) => chip('goal', k, t)).join('')}</div>
+   <p class="sm mut" style="margin:0">Training</p><div class="chips">${Object.entries(LVL).map(([k, [t]]) => chip('lvl', k, t)).join('')}</div>
+   <div class="chips">${chip('place', 'gym', 'Im Studio')}${chip('place', 'home', 'Zu Hause')}</div>
+   <p class="sm mut" style="margin:0">Tage pro Woche</p><div class="chips">${[2, 3, 4, 5, 6].map(n => chip('days', n, String(n))).join('')}</div>
+  </div>
+  <div class="card"><h2 style="font-size:20px;margin-bottom:6px">Anzeige</h2>
+   <div class="set"><span>Katze<br><span class="xs mut">Kleine Animationen in der App</span></span><button class="sw ${S.set.cat ? 'on' : ''}" data-a="catt" role="switch" aria-checked="${!!S.set.cat}" aria-label="Katze an oder aus"><i></i></button></div>
+  </div>
+  ${acctCard()}
+  <div class="card col"><h2 style="font-size:20px">Daten</h2>
+   <button class="btn2" data-a="dexp">Meine Daten herunterladen</button>
+   <button class="btn3 danger" data-a="dwipe">Alle Daten auf diesem Gerät löschen</button>
+   <p class="xs mut" style="margin:0">Lumi speichert alles auf diesem Gerät. Mit Konto wird zusätzlich in deinen eigenen Speicher bei Supabase (Frankfurt) abgeglichen, nur du kannst ihn lesen. Es gibt keine Werbung und kein Tracking.</p>
+  </div>
+  <p class="xs mut" style="text-align:center">Lumi · Schritt 1</p>
+ </div>`;
+}
+
+/* ========== Bedienung ========== */
+const H = {
+  tab(v) { U.tab = v; U.cheer = 0; render(); scrollTo(0, 0); },
+  pv(v) {
+    const [g, val] = v.split(':');
+    S.prof[g] = /^(act|days)$/.test(g) ? +val : val;
+    U.err = ''; save(); render();
+  },
+  obn() {
+    syncFields();
+    const e = obCheck();
+    if (e) { U.err = e; render(); return; }
+    U.err = '';
+    if (U.ob >= OBN - 1) { S.onb = 1; U.tab = 'start'; save(); render(); scrollTo(0, 0); return; }
+    U.ob++; save(); render(); scrollTo(0, 0);
+  },
+  obb() { syncFields(); U.err = ''; U.ob = Math.max(0, U.ob - 1); render(); },
+  consent(v, el) { S.prof.consent = el.checked ? 1 : 0; U.err = ''; save(); },
+  water(v) {
+    const d = day(), c = calc();
+    const before = d.water || 0;
+    d.water = Math.max(0, before + (+v));
+    U.cheer = c && before < c.water && d.water >= c.water ? 1 : 0;
+    save(); render();
+  },
+  catt() { S.set.cat = S.set.cat ? 0 : 1; save(); render(); },
+  dexp() {
+    const blob = new Blob([JSON.stringify({ app: 'Lumi', exportiert: new Date().toISOString(), konto: CL.email || null, daten: S }, null, 2)], { type: 'application/json' });
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'lumi-meine-daten-' + dkey() + '.json'; document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+  },
+  async dwipe() {
+    if (!confirm('Alle Lumi-Daten auf diesem Gerät löschen? ' + (CL.uid ? 'Deine Daten im Konto bleiben erhalten.' : 'Das lässt sich nicht rückgängig machen.'))) return;
+    if (CL.uid && sb) await sb.auth.signOut().catch(() => {});
+    S = clone(DEF); M = clone(MDEF); U.ob = 0; U.tab = 'start';
+    await kvSet('state', S); await kvDel('sync'); render();
+  },
+  upd() { location.reload(); }
+};
+function syncFields() {
+  document.querySelectorAll('[data-f]').forEach(el => { S.prof[el.dataset.f] = el.value.trim(); });
+}
+document.addEventListener('click', e => {
+  const el = e.target.closest('[data-a]');
+  if (!el) return;
+  const fn = H[el.dataset.a];
+  if (fn) { if (el.tagName !== 'INPUT') e.preventDefault(); fn(el.dataset.v, el, e); }
+});
+document.addEventListener('input', e => {
+  const el = e.target;
+  if (el.dataset && el.dataset.f) {
+    S.prof[el.dataset.f] = el.value.trim(); save();
+    if (U.tab === 'set' && S.onb) { clearTimeout(H._t); H._t = setTimeout(updSummary, 400); }
+  }
+});
+function updSummary() {
+  // Zusammenfassung neu zeichnen, ohne das gerade benutzte Feld zu verlieren
+  const a = document.activeElement, f = a && a.dataset && a.dataset.f, pos = f ? a.selectionStart : null;
+  render();
+  if (f) { const n = document.querySelector(`[data-f="${f}"]`); if (n) { n.focus(); try { n.setSelectionRange(pos, pos); } catch (e) { } } }
+}
+
+/* ========== Konto und Abgleich (Supabase) ========== */
+const CFG = window.LUMI_CONFIG || {};
+const MDEF = { uid: '', cur: '', h: {}, mt: {} };
+let M = clone(MDEF);
+let sb = null;
+const CL = { st: 'off', uid: '', email: '', msg: '', err: '', step: 'login', busy: 0, again: 0 };
+
+function stab(v) {
+  if (Array.isArray(v)) return '[' + v.map(stab).join(',') + ']';
+  if (v && typeof v === 'object') return '{' + Object.keys(v).sort().filter(k => v[k] !== undefined).map(k => JSON.stringify(k) + ':' + stab(v[k])).join(',') + '}';
+  return JSON.stringify(v ?? null);
+}
+function hsh(v) { const s = stab(v); let h = 5381; for (let i = 0; i < s.length; i++) h = (h * 33 ^ s.charCodeAt(i)) >>> 0; return h.toString(36) + '.' + s.length; }
+function keysOf() {
+  const o = { prof: S.prof, set: S.set, onb: S.onb };
+  for (const [d, v] of Object.entries(S.days)) o['d/' + d] = v;
+  return o;
+}
+function setK(k, v) {
+  if (k === 'prof') S.prof = Object.assign(clone(DEF.prof), v || {});
+  else if (k === 'set') S.set = Object.assign(clone(DEF.set), v || {});
+  else if (k === 'onb') S.onb = v ? 1 : 0;
+  else if (k.startsWith('d/')) { if (v) S.days[k.slice(2)] = v; else delete S.days[k.slice(2)]; }
+}
+const saveM = () => kvSet('sync', M).catch(() => {});
+let dirtyT;
+function cDirty() {
+  if (!CL.uid) return;
+  const now = Date.now();
+  for (const [k, v] of Object.entries(keysOf())) if (M.h[k] !== hsh(v) && !M.mt[k]) M.mt[k] = now;
+  saveM();
+  clearTimeout(dirtyT); dirtyT = setTimeout(cSync, 1500);
+}
+async function cSync() {
+  if (!sb || !CL.uid) return;
+  if (CL.busy) { CL.again = 1; return; }
+  if (!navigator.onLine) { CL.msg = 'Offline. Wird abgeglichen, sobald du wieder online bist.'; acctR(); return; }
+  CL.busy = 1; CL.err = ''; acctR();
+  let changed = false;
+  try {
+    const first = !M.cur;
+    const from = M.cur ? new Date(Date.parse(M.cur) - 60000).toISOString() : '1970-01-01T00:00:00Z';
+    let maxT = M.cur || '';
+    for (let page = 0; ; page++) {
+      const { data, error } = await sb.from('records').select('k,data,deleted,updated_at').gt('updated_at', from).order('updated_at').range(page * 500, page * 500 + 499);
+      if (error) throw error;
+      const loc = keysOf();
+      for (const r of data) {
+        const rv = r.deleted ? null : r.data, rh = hsh(rv), lh = hsh(loc[r.k]);
+        if (rh !== lh) {
+          const localNewer = M.h[r.k] !== lh && (M.mt[r.k] || 0) > Date.parse(r.updated_at);
+          if (first || !localNewer) { setK(r.k, rv); M.h[r.k] = rh; delete M.mt[r.k]; changed = true; }
+        } else { M.h[r.k] = rh; delete M.mt[r.k]; }
+        if (r.updated_at > maxT) maxT = r.updated_at;
+      }
+      if (data.length < 500) break;
+    }
+    const all = keysOf(), rows = [];
+    for (const [k, v] of Object.entries(all)) if (M.h[k] !== hsh(v)) rows.push({ k, data: v ?? null, deleted: false });
+    for (const k of Object.keys(M.h)) if (!(k in all) && M.h[k] !== hsh(null)) rows.push({ k, data: null, deleted: true });
+    for (let i = 0; i < rows.length; i += 200) {
+      const part = rows.slice(i, i + 200);
+      const { data, error } = await sb.from('records').upsert(part, { onConflict: 'user_id,k' }).select('k,updated_at');
+      if (error) throw error;
+      for (const r of data) {
+        const row = part.find(x => x.k === r.k);
+        M.h[r.k] = hsh(row.deleted ? null : row.data); delete M.mt[r.k];
+        if (r.updated_at > maxT) maxT = r.updated_at;
+      }
+    }
+    M.cur = maxT || new Date().toISOString(); M.uid = CL.uid;
+    await saveM();
+    CL.msg = 'Abgeglichen um ' + new Date().toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' });
+  } catch (e) {
+    console.warn(e);
+    CL.err = 'Abgleich fehlgeschlagen. Deine Daten bleiben auf dem Gerät und werden später abgeglichen.';
+  }
+  CL.busy = 0;
+  if (changed) { save(true); render(); } else acctR();
+  if (CL.again) { CL.again = 0; setTimeout(cSync, 400); }
+}
+function acctR() { if (U.tab === 'set' && S.onb) { const n = $('#acct'); if (n) n.outerHTML = acctCard(); } }
+function acctCard() {
+  if (CL.st === 'off') return `<div class="card col" id="acct"><h2 style="font-size:20px">Konto</h2><p class="sm mut" style="margin:0">Konten sind noch nicht eingerichtet. Lumi läuft nur auf diesem Gerät. Einrichten: siehe Anleitung SETUP.md.</p></div>`;
+  const m = (CL.err ? `<div class="err">${esc(CL.err)}</div>` : '') + (CL.msg ? `<div class="ok">${esc(CL.msg)}</div>` : '');
+  if (CL.st === 'in' && CL.step === 'newpw') return `<div class="card col" id="acct"><h2 style="font-size:20px">Neues Passwort</h2><label class="f">Neues Passwort<input class="in" type="password" id="pw1" autocomplete="new-password"></label>${m}<button class="btn" data-a="newpw">Speichern</button></div>`;
+  if (CL.st === 'in') return `<div class="card col" id="acct"><h2 style="font-size:20px">Konto</h2><p class="sm" style="margin:0">Angemeldet als <b>${esc(CL.email)}</b>. Deine Daten werden zwischen deinen Geräten abgeglichen.</p>${m}<button class="btn2" data-a="syncnow" ${CL.busy ? 'disabled' : ''}>${CL.busy ? 'Wird abgeglichen …' : 'Jetzt abgleichen'}</button><button class="btn3" data-a="logout">Abmelden</button></div>`;
+  return `<div class="card col" id="acct"><h2 style="font-size:20px">Konto</h2><p class="sm mut" style="margin:0">Mit Konto sind deine Daten auf allen deinen Geräten.</p>
+   <label class="f">E-Mail<input class="in" type="email" id="em" autocomplete="email" inputmode="email" value="${esc(CL.email)}"></label>
+   <label class="f">Passwort<input class="in" type="password" id="pw" autocomplete="current-password"></label>${m}
+   <button class="btn" data-a="login" ${CL.busy ? 'disabled' : ''}>Anmelden</button>
+   <div class="hd"><button class="btn3" data-a="signup">Neues Konto anlegen</button><button class="btn3" data-a="forgot">Passwort vergessen</button></div></div>`;
+}
+const AUTHERR = m => /invalid login/i.test(m) ? 'E-Mail oder Passwort stimmt nicht.' : /not confirmed/i.test(m) ? 'Bitte bestätige zuerst deine E-Mail (Link in der Mail).' : /already registered/i.test(m) ? 'Für diese E-Mail gibt es schon ein Konto. Bitte anmelden.' : /password should be at least/i.test(m) ? 'Das Passwort braucht mindestens 6 Zeichen.' : /rate limit|too many/i.test(m) ? 'Zu viele Versuche. Bitte kurz warten.' : 'Das hat nicht geklappt: ' + m;
+function creds() { CL.email = ($('#em')?.value || '').trim(); return [CL.email, $('#pw')?.value || '']; }
+Object.assign(H, {
+  async login() {
+    const [email, password] = creds();
+    if (!email || !password) { CL.err = 'Bitte E-Mail und Passwort eintragen.'; CL.msg = ''; acctR(); return; }
+    CL.busy = 1; CL.err = ''; CL.msg = ''; acctR();
+    const { error } = await sb.auth.signInWithPassword({ email, password });
+    CL.busy = 0; if (error) CL.err = AUTHERR(error.message); acctR();
+  },
+  async signup() {
+    const [email, password] = creds();
+    if (!email || !password) { CL.err = 'Bitte E-Mail und ein Passwort (mindestens 6 Zeichen) eintragen.'; CL.msg = ''; acctR(); return; }
+    CL.busy = 1; CL.err = ''; CL.msg = ''; acctR();
+    const { data, error } = await sb.auth.signUp({ email, password, options: { emailRedirectTo: location.origin + location.pathname } });
+    CL.busy = 0;
+    if (error) CL.err = AUTHERR(error.message);
+    else if (!data.session) CL.msg = 'Fast geschafft: Bitte bestätige deine E-Mail über den Link in der Mail und melde dich dann hier an.';
+    acctR();
+  },
+  async forgot() {
+    const [email] = creds();
+    if (!email) { CL.err = 'Bitte zuerst deine E-Mail eintragen.'; CL.msg = ''; acctR(); return; }
+    const { error } = await sb.auth.resetPasswordForEmail(email, { redirectTo: location.origin + location.pathname });
+    CL.err = error ? AUTHERR(error.message) : ''; CL.msg = error ? '' : 'Wir haben dir eine Mail zum Zurücksetzen geschickt.'; acctR();
+  },
+  async newpw() {
+    const pw = $('#pw1')?.value || '';
+    const { error } = await sb.auth.updateUser({ password: pw });
+    if (error) { CL.err = AUTHERR(error.message); CL.msg = ''; } else { CL.step = 'login'; CL.err = ''; CL.msg = 'Passwort geändert.'; }
+    acctR();
+  },
+  async logout() { await sb.auth.signOut(); CL.msg = 'Abgemeldet. Deine Daten bleiben auf diesem Gerät.'; acctR(); },
+  syncnow() { cSync(); }
+});
+async function onSession(sess) {
+  const uid = sess?.user?.id || '';
+  if (!uid) { CL.st = 'out'; CL.uid = ''; acctR(); return; }
+  CL.email = sess.user.email || ''; CL.st = 'in';
+  if (CL.uid === uid) { acctR(); return; }
+  if (M.uid && M.uid !== uid) {
+    if (!confirm('Auf diesem Gerät sind Daten eines anderen Kontos. Sollen sie durch die Daten dieses Kontos ersetzt werden?')) { await sb.auth.signOut(); return; }
+    S = clone(DEF); M = clone(MDEF); await kvSet('state', S); await saveM();
+  }
+  CL.uid = uid;
+  if (U.tab === 'set') acctR();
+  cSync();
+}
+async function cloudInit() {
+  if (!CFG.supabaseUrl || !CFG.supabaseKey || !window.supabase) return;
+  try {
+    sb = window.supabase.createClient(CFG.supabaseUrl, CFG.supabaseKey, { auth: { persistSession: true, autoRefreshToken: true, storageKey: 'lumi-auth' } });
+    CL.st = 'out';
+    sb.auth.onAuthStateChange((ev, sess) => {
+      if (ev === 'PASSWORD_RECOVERY') { CL.step = 'newpw'; U.tab = 'set'; S.onb && render(); }
+      setTimeout(() => onSession(sess), 0);
+    });
+    const { data } = await sb.auth.getSession();
+    await onSession(data.session);
+  } catch (e) { console.warn(e); CL.st = 'off'; }
+}
+addEventListener('online', () => CL.uid && cSync());
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState !== 'visible') return;
+  if (CL.uid) cSync();
+  if (window.__swr) window.__swr.update().catch(() => {});
+  if (U.tab === 'start' && S.onb) render();
+});
+
+/* ========== Start ========== */
+(async function start() {
+  try { const s = await kvGet('state'); if (s) S = s; } catch (e) { }
+  try { const m = await kvGet('sync'); if (m) M = Object.assign(clone(MDEF), m); } catch (e) { }
+  fixS(); render();
+  cloudInit();
+  if ('serviceWorker' in navigator && location.protocol !== 'file:') {
+    const had = !!navigator.serviceWorker.controller;
+    navigator.serviceWorker.register('sw.js').then(r => { window.__swr = r; }).catch(() => {});
+    navigator.serviceWorker.addEventListener('controllerchange', () => { if (had) $('#upd').style.display = 'block'; });
+  }
+})();
+</script>
+</body>
+</html>
