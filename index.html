@@ -166,8 +166,12 @@ function fixS() {
   S.prof = Object.assign(clone(DEF.prof), S.prof || {});
   S.set = Object.assign(clone(DEF.set), S.set || {});
   S.days = S.days || {};
+  // alt: Gläser zu 250 ml
+  for (const d of Object.values(S.days)) if (d && d.water != null) { if (d.ml == null) d.ml = d.water * 250; delete d.water; }
 }
-function day(k = dkey()) { return S.days[k] || (S.days[k] = { water: 0 }); }
+function day(k = dkey()) { return S.days[k] || (S.days[k] = { ml: 0 }); }
+// Wassermenge lesbar: unter 1 Liter in ml, sonst in Litern (1,25 l)
+const fmtMl = ml => ml >= 1000 ? (ml / 1000).toLocaleString('de-DE', { maximumFractionDigits: 2 }) + ' l' : de(ml) + ' ml';
 
 /* ========== Berechnung ========== */
 const ACT = [['Sitzend', 'Büro, wenig Bewegung'], ['Leicht aktiv', 'viel auf den Beinen'], ['Aktiv', 'körperliche Arbeit oder viel unterwegs'], ['Sehr aktiv', 'harte körperliche Arbeit']];
@@ -185,7 +189,7 @@ function calc(p = S.prof) {
   const prot = Math.round(({ lose: 2, keep: 1.4, gain: 1.8, muscle: 2 }[p.goal] ?? 1.6) * w);
   const fat = Math.round(kcal * 0.28 / 9);
   const carb = Math.max(0, Math.round((kcal - prot * 4 - fat * 9) / 4));
-  const water = Math.max(6, Math.round(w * 35 / 250));
+  const water = Math.max(1500, Math.round(w * 35 / 100) * 100);
   return { bmr: Math.round(bmr), tdee: Math.round(tdee / 10) * 10, kcal, prot, fat, carb, water };
 }
 function profErr(p = S.prof) {
@@ -272,8 +276,7 @@ function homeView() {
   const now = new Date();
   const date = now.toLocaleDateString('de-DE', { weekday: 'long', day: 'numeric', month: 'long' });
   const hello = now.getHours() < 11 ? 'Guten Morgen' : now.getHours() < 18 ? 'Hallo' : 'Guten Abend';
-  const glasses = d.water || 0, liters = (glasses * 0.25).toLocaleString('de-DE', { maximumFractionDigits: 2 });
-  const wleft = Math.max(0, c.water - glasses);
+  const ml = d.ml || 0, wleft = Math.max(0, c.water - ml);
   const mac = (l, v, g, bg, col, dl) => `<div class="mac"><div class="hd sm"><span>${l}</span><b>${v} / ${g} g</b></div><div class="bar" style="background:${bg}"><i style="width:${g ? Math.min(100, v / g * 100) : 0}%;background:${col};animation-delay:${dl}s"></i></div></div>`;
   const place = S.prof.place === 'home' ? 'zu Hause' : 'im Studio';
   return `<div class="col">
@@ -291,11 +294,11 @@ function homeView() {
   </div>
   <div class="grid2 rise" style="animation-delay:.1s">
    <div class="tile"><p class="sm mut">Schritte</p><p class="big">${d.steps != null ? de(d.steps) : '–'}</p><p class="xs mut">${d.steps != null ? 'Ziel 10.000' : 'Apple Health folgt'}</p></div>
-   <div class="tile water"><p class="sm mut">Wasser</p><p class="big">${liters} l</p><p class="xs mut">${wleft ? `noch ${wleft} ${wleft === 1 ? 'Glas' : 'Gläser'}` : 'Ziel erreicht'}</p>
-    <div class="wb">${glasses ? '<button class="minus" data-a="water" data-v="-1" aria-label="Ein Glas weniger">−</button>' : ''}<button class="plus" data-a="water" data-v="1" aria-label="Ein Glas Wasser eintragen">+ Glas</button></div></div>
+   <div class="tile water"><p class="sm mut">Wasser</p><p class="big">${fmtMl(ml)}</p><p class="xs mut">${wleft ? `noch ${fmtMl(wleft)}` : 'Ziel erreicht'}</p>
+    <div class="wb">${ml ? '<button class="minus" data-a="water" data-v="-100" aria-label="100 ml weniger">−</button>' : ''}<button class="plus" data-a="water" data-v="100" aria-label="100 ml Wasser eintragen">+ 100 ml</button></div></div>
   </div>
   <button class="lnk rise" data-a="tab" data-v="train" style="animation-delay:.15s"><span class="ic">${ico('train', 26, 'var(--sageD)')}</span><span style="flex:1"><span class="xs mut" style="display:block">${S.prof.days || 3} Tage pro Woche ${place}</span><span class="serif" style="display:block;font-weight:500;font-size:17px">Dein Trainingsplan folgt</span></span><span class="sm" style="font-weight:700;color:var(--sageD)">Ansehen</span></button>
-  ${U.cheer ? `<div class="ok row">${cat('cheer', 56)}<span>Wasserziel geschafft.</span></div>` : ''}
+  ${U.cheer && ml >= c.water ? `<div class="ok row">${cat('cheer', 56)}<span>Wasserziel geschafft.</span></div>` : ''}
  </div>`;
 }
 function soonView(title, pose, step, items) {
@@ -323,7 +326,7 @@ function onbView() {
   else if (i === 5) body = `${dots}<h1>Dein Training</h1><p class="sm mut" style="margin:0">Level</p><div class="col" style="gap:10px">${Object.entries(LVL).map(([k, [t, s]]) => opt('lvl', k, t, s)).join('')}</div><p class="sm mut" style="margin:0">Wo trainierst du?</p><div class="chips">${chip('place', 'gym', 'Im Studio')}${chip('place', 'home', 'Zu Hause')}</div><p class="sm mut" style="margin:0">Tage pro Woche</p><div class="chips">${[2, 3, 4, 5, 6].map(n => chip('days', n, String(n))).join('')}</div>${nav()}`;
   else {
     const c = calc();
-    body = `${dots}<h1>Fast fertig</h1>${c ? `<div class="card col" style="gap:10px"><div class="row">${catSVG('cheer', 70)}<div><p class="sm mut" style="margin:0">Dein Tagesziel</p><p class="big" style="margin:0">${de(c.kcal)} kcal</p></div></div><div class="sumg"><div><b>${c.prot} g</b><span class="xs mut">Eiweiß</span></div><div><b>${c.carb} g</b><span class="xs mut">Kohlenhydrate</span></div><div><b>${c.fat} g</b><span class="xs mut">Fett</span></div><div><b>${de(c.water * 0.25, 1)} l</b><span class="xs mut">Wasser</span></div></div><p class="xs mut" style="margin:0">Bedarf ohne Sport etwa ${de(c.tdee)} kcal. ${p.goal === 'lose' ? 'Lumi bleibt beim Abnehmen über einer gesunden Untergrenze.' : ''}</p></div>` : ''}
+    body = `${dots}<h1>Fast fertig</h1>${c ? `<div class="card col" style="gap:10px"><div class="row">${catSVG('cheer', 70)}<div><p class="sm mut" style="margin:0">Dein Tagesziel</p><p class="big" style="margin:0">${de(c.kcal)} kcal</p></div></div><div class="sumg"><div><b>${c.prot} g</b><span class="xs mut">Eiweiß</span></div><div><b>${c.carb} g</b><span class="xs mut">Kohlenhydrate</span></div><div><b>${c.fat} g</b><span class="xs mut">Fett</span></div><div><b>${fmtMl(c.water)}</b><span class="xs mut">Wasser</span></div></div><p class="xs mut" style="margin:0">Bedarf ohne Sport etwa ${de(c.tdee)} kcal. ${p.goal === 'lose' ? 'Lumi bleibt beim Abnehmen über einer gesunden Untergrenze.' : ''}</p></div>` : ''}
     <label class="row card" style="gap:14px;align-items:flex-start"><input type="checkbox" data-a="consent" ${p.consent ? 'checked' : ''} style="width:24px;height:24px;flex:none;margin:2px 0 0;accent-color:#4E7356"><span class="sm">Ich bin einverstanden, dass Lumi meine Gesundheitsdaten (Körperdaten, Essen, Training, später Apple-Health-Werte) speichert. Sie liegen auf diesem Gerät und, wenn ich ein Konto nutze, verschlüsselt übertragen in meinem eigenen Speicher bei Supabase in Frankfurt. Ich kann sie jederzeit löschen.</span></label>${nav('Fertig')}`;
   }
   return `<div class="col rise" style="gap:16px;padding-top:8px">${body}</div>`;
@@ -391,9 +394,9 @@ const H = {
   consent(v, el) { S.prof.consent = el.checked ? 1 : 0; U.err = ''; save(); },
   water(v) {
     const d = day(), c = calc();
-    const before = d.water || 0;
-    d.water = Math.max(0, before + (+v));
-    U.cheer = c && before < c.water && d.water >= c.water ? 1 : 0;
+    const before = d.ml || 0;
+    d.ml = Math.max(0, before + (+v));
+    U.cheer = c && before < c.water && d.ml >= c.water ? 1 : 0;
     save(); render();
   },
   catt() { S.set.cat = S.set.cat ? 0 : 1; save(); render(); },

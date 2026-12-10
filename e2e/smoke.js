@@ -31,8 +31,8 @@ const TYPES = { html: 'text/html', js: 'text/javascript', json: 'application/jso
   await pg.check('[data-a=consent]'); await pg.click('[data-a=obn]');
   ok(await pg.isVisible('nav'), 'Startseite mit Leiste');
   ok((await pg.textContent('h1')).includes('Marvin'), 'Begrüßung mit Name');
-  await pg.click('[data-a=water][data-v="1"]'); await pg.click('[data-a=water][data-v="1"]');
-  ok((await pg.textContent('.water')).includes('0,5 l'), 'Wasser 0,5 l');
+  await pg.click('[data-a=water][data-v="100"]'); await pg.click('[data-a=water][data-v="100"]');
+  ok((await pg.textContent('.water')).includes('200 ml'), 'Wasser 200 ml');
   for (const t of ['Training', 'Essen', 'Haut']) { await pg.click(`nav >> text=${t}`); ok((await pg.textContent('h1')) === t, 'Tab ' + t); }
   await pg.click('nav >> text=Fitness'); await pg.click('[aria-label=Einstellungen]');
   await pg.click('[data-a=catt]'); ok(!(await pg.$('#app svg.pop')), 'Katze aus');
@@ -40,7 +40,7 @@ const TYPES = { html: 'text/html', js: 'text/javascript', json: 'application/jso
   ok((await pg.inputValue('[data-f=w]')) === '90', 'Feld bleibt nach Neuzeichnen');
   ok((await pg.textContent('#app')).includes('2.120 kcal'), 'Neu berechnet bei 90 kg');
   await pg.waitForTimeout(400); await pg.reload();
-  ok((await pg.textContent('h1')).includes('Marvin') && (await pg.textContent('.water')).includes('0,5 l'), 'Nach Neuladen gespeichert');
+  ok((await pg.textContent('h1')).includes('Marvin') && (await pg.textContent('.water')).includes('200 ml'), 'Nach Neuladen gespeichert');
   await pg.screenshot({ path: process.env.SHOT || '/tmp/lumi.png' });
   ok(!errs.length, 'Keine JS-Fehler ' + errs.join(' | '));
   await b.close();

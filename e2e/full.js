@@ -92,10 +92,10 @@ const small = pg => pg.evaluate(() => [...document.querySelectorAll('#app button
     await A.fill('#pw', 'geheim1'); await A.click('[data-a=login]'); await A.waitForTimeout(800);
     ok((await A.textContent('#acct')).includes('Angemeldet als'), 'Anmelden');
     ok(DB.rows.some(r => r.k === 'prof' && r.data.name === 'Marvin'), 'Profil in der Cloud');
-    await A.evaluate(() => H.tab('start')); await A.click('[data-a=water][data-v="1"]'); await A.click('[data-a=water][data-v="1"]');
+    await A.evaluate(() => H.tab('start')); await A.click('[data-a=water][data-v="100"]'); await A.click('[data-a=water][data-v="100"]');
     await A.waitForTimeout(2200);
     const today = await A.evaluate(() => dkey());
-    ok(DB.rows.find(r => r.k === 'd/' + today)?.data.water === 2, 'Wasser in der Cloud (2 Gläser)');
+    ok(DB.rows.find(r => r.k === 'd/' + today)?.data.ml === 200, 'Wasser in der Cloud (200 ml)');
     // Gerät B: frisch, Anmelden ohne Einführung
     const B = await dev(b, { mock: 1 });
     if (await B.isVisible('text=Ich habe schon ein Konto')) {
@@ -103,14 +103,14 @@ const small = pg => pg.evaluate(() => [...document.querySelectorAll('#app button
       await B.fill('#em', 'm@x.de'); await B.fill('#pw', 'geheim1'); await B.click('[data-a=login]'); await B.waitForTimeout(1000);
     }
     ok(await B.isVisible('nav') && (await B.textContent('h1')).includes('Marvin'), 'Gerät B: nach Anmelden direkt Startseite mit Profil');
-    ok((await B.textContent('.water')).includes('0,5 l'), 'Gerät B: Wasser übernommen');
+    ok((await B.textContent('.water')).includes('200 ml'), 'Gerät B: Wasser übernommen');
     // Konflikt: B ändert, dann A ändert später -> A gewinnt überall
-    await B.click('[data-a=water][data-v="1"]'); await B.waitForTimeout(2200);
+    await B.click('[data-a=water][data-v="100"]'); await B.waitForTimeout(2200);
     await A.evaluate(() => cSync()); await A.waitForTimeout(500);
-    ok((await A.textContent('.water')).includes('0,75 l'), 'Gerät A: Änderung von B angekommen');
-    await A.click('[data-a=water][data-v="-1"]'); await A.waitForTimeout(300); await A.click('[data-a=water][data-v="-1"]'); await A.waitForTimeout(2200);
+    ok((await A.textContent('.water')).includes('300 ml'), 'Gerät A: Änderung von B angekommen');
+    await A.click('[data-a=water][data-v="-100"]'); await A.waitForTimeout(300); await A.click('[data-a=water][data-v="-100"]'); await A.waitForTimeout(2200);
     await B.evaluate(() => cSync()); await B.waitForTimeout(500);
-    ok((await B.textContent('.water')).includes('0,25 l'), 'Gerät B: spätere Änderung von A gewinnt');
+    ok((await B.textContent('.water')).includes('100 ml'), 'Gerät B: spätere Änderung von A gewinnt');
     // Gleichzeitig offline geändert: spätere gewinnt
     DB.offline = 1;
     await B.evaluate(() => { S.prof.name = 'Alt'; save(); }); await B.waitForTimeout(300);
