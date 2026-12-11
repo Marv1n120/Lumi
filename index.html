@@ -831,7 +831,7 @@ document.addEventListener('click', e => {
 });
 document.addEventListener('keydown', e => {
   if (e.key !== 'Enter' || !e.target.matches('input')) return;
-  if (e.target.id === 'em' || e.target.id === 'pw') { e.preventDefault(); H.login(); }
+  if (e.target.id === 'em' || e.target.id === 'pw') { e.preventDefault(); e.target.blur(); CL.mode === 'new' ? H.signup() : H.login(); }
   else if (e.target.id === 'pw1') { e.preventDefault(); H.newpw(); }
   else if (!S.onb && e.target.dataset.f) { e.preventDefault(); H.obn(); }
   else e.target.blur();
@@ -4140,13 +4140,16 @@ function acctCard() {
   const m = (CL.err ? `<div class="err">${esc(CL.err)}</div>` : '') + (CL.msg ? `<div class="ok">${esc(CL.msg)}</div>` : '');
   if (CL.st === 'in' && CL.step === 'newpw') return `<div class="card col" id="acct"><h2 style="font-size:20px">Neues Passwort</h2><label class="f">Neues Passwort<input class="in" type="password" id="pw1" autocomplete="new-password"></label>${m}<button class="btn" data-a="newpw">Speichern</button></div>`;
   if (CL.st === 'in') return `<div class="card col" id="acct"><h2 style="font-size:20px">Konto</h2><p class="sm" style="margin:0">Angemeldet als <b>${esc(CL.email)}</b>. Deine Daten werden zwischen deinen Geräten abgeglichen.</p>${m}<button class="btn2" data-a="syncnow" ${CL.busy ? 'disabled' : ''}>${CL.busy ? 'Wird abgeglichen …' : 'Jetzt abgleichen'}</button><button class="btn3" data-a="logout">Abmelden</button></div>`;
-  return `<div class="card col" id="acct"><h2 style="font-size:20px">Konto</h2><p class="sm mut" style="margin:0">Mit Konto sind deine Daten auf allen deinen Geräten.</p>
-   <label class="f">E-Mail<input class="in" type="email" id="em" autocomplete="email" inputmode="email" value="${esc(CL.email)}"></label>
-   <label class="f">Passwort<input class="in" type="password" id="pw" autocomplete="current-password"></label>${m}
-   <button class="btn" data-a="login" ${CL.busy ? 'disabled' : ''}>Anmelden</button>
-   <div class="hd"><button class="btn3" data-a="signup">Neues Konto anlegen</button><button class="btn3" data-a="forgot">Passwort vergessen</button></div></div>`;
+  const nw = CL.mode === 'new';
+  return `<div class="card col" id="acct"><h2 style="font-size:20px">Konto</h2>
+   <div class="seg sm2"><button class="${nw ? '' : 'on'}" data-a="amode" data-v="in">Anmelden</button><button class="${nw ? 'on' : ''}" data-a="amode" data-v="new">Neues Konto</button></div>
+   <p class="sm mut" style="margin:0">${nw ? 'Neu hier? Trag deine E-Mail ein und denk dir ein Passwort aus (mindestens 8 Zeichen). Danach kommt eine Mail mit einem Link zum Bestätigen.' : 'Du hast schon ein Konto, auch aus armoire? Dann meldest du dich hier mit denselben Daten an.'}</p>
+   <label class="f">E-Mail<input class="in" type="email" id="em" autocomplete="email" inputmode="email" autocapitalize="none" autocorrect="off" spellcheck="false" value="${esc(CL.email)}"></label>
+   <label class="f">${nw ? 'Neues Passwort (mind. 8 Zeichen)' : 'Passwort'}<input class="in" type="password" id="pw" autocomplete="${nw ? 'new-password' : 'current-password'}"></label>${m}
+   <button class="btn" data-a="${nw ? 'signup' : 'login'}" ${CL.busy ? 'disabled' : ''}>${nw ? 'Konto anlegen' : 'Anmelden'}</button>
+   ${nw ? '' : '<div class="hd"><button class="btn3" data-a="forgot">Passwort vergessen</button></div>'}</div>`;
 }
-const AUTHERR = m => /invalid login/i.test(m) ? 'E-Mail oder Passwort stimmt nicht.' : /not confirmed/i.test(m) ? 'Bitte bestätige zuerst deine E-Mail (Link in der Mail).' : /already registered/i.test(m) ? 'Für diese E-Mail gibt es schon ein Konto. Bitte anmelden.' : /password should be at least/i.test(m) ? 'Das Passwort braucht mindestens 6 Zeichen.' : /rate limit|too many/i.test(m) ? 'Zu viele Versuche. Bitte kurz warten.' : 'Das hat nicht geklappt: ' + m;
+const AUTHERR = m => /invalid login/i.test(m) ? 'E-Mail oder Passwort stimmt nicht.' : /not confirmed/i.test(m) ? 'Bitte bestätige zuerst deine E-Mail: Tippe auf den Link in der Mail (auch im Spam-Ordner nachsehen). Danach hier anmelden.' : /already registered/i.test(m) ? 'Für diese E-Mail gibt es schon ein Konto (vielleicht aus armoire). Bitte anmelden.' : /password should be at least|weak/i.test(m) ? 'Das Passwort ist zu kurz oder zu einfach. Nimm mindestens 8 Zeichen.' : /rate limit|too many/i.test(m) ? 'Zu viele Versuche. Bitte kurz warten.' : 'Das hat nicht geklappt: ' + m;
 function creds() { CL.email = ($('#em')?.value || '').trim(); return [CL.email, $('#pw')?.value || '']; }
 Object.assign(H, {
   async login() {
@@ -4154,16 +4157,19 @@ Object.assign(H, {
     if (!email || !password) { CL.err = 'Bitte E-Mail und Passwort eintragen.'; CL.msg = ''; acctR(); return; }
     CL.busy = 1; CL.err = ''; CL.msg = ''; acctR();
     const { error } = await sb.auth.signInWithPassword({ email, password });
-    CL.busy = 0; if (error) CL.err = AUTHERR(error.message); acctR();
+    CL.busy = 0; if (error) CL.err = AUTHERR(error.message) + (/invalid login/i.test(error.message) ? ' Noch kein Konto? Tippe oben auf „Neues Konto“.' : ''); acctR();
   },
+  amode(v) { CL.mode = v; CL.err = ''; CL.msg = ''; CL.email = ($('#em')?.value || CL.email || '').trim(); acctR(); },
   async signup() {
     const [email, password] = creds();
-    if (!email || !password) { CL.err = 'Bitte E-Mail und ein Passwort (mindestens 6 Zeichen) eintragen.'; CL.msg = ''; acctR(); return; }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { CL.err = 'Bitte gib eine gültige E-Mail-Adresse ein.'; CL.msg = ''; acctR(); return; }
+    if (password.length < 8) { CL.err = 'Bitte wähle ein Passwort mit mindestens 8 Zeichen.'; CL.msg = ''; acctR(); return; }
     CL.busy = 1; CL.err = ''; CL.msg = ''; acctR();
     const { data, error } = await sb.auth.signUp({ email, password, options: { emailRedirectTo: location.origin + location.pathname } });
     CL.busy = 0;
-    if (error) CL.err = AUTHERR(error.message);
-    else if (!data.session) CL.msg = 'Fast geschafft: Bitte bestätige deine E-Mail über den Link in der Mail und melde dich dann hier an.';
+    if (error) { CL.err = AUTHERR(error.message); if (/already registered/i.test(error.message)) CL.mode = 'in'; }
+    else if (data.user && Array.isArray(data.user.identities) && !data.user.identities.length) { CL.mode = 'in'; CL.err = 'Für diese E-Mail gibt es schon ein Konto (vielleicht aus armoire). Melde dich mit deinem Passwort an oder tippe auf „Passwort vergessen“.'; }
+    else if (!data.session) { CL.mode = 'in'; CL.msg = 'Fast geschafft: Bitte bestätige deine E-Mail über den Link in der Mail und melde dich dann hier an. Keine Mail da? Schau im Spam-Ordner nach.'; }
     acctR();
   },
   async forgot() {

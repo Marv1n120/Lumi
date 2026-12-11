@@ -85,11 +85,20 @@ const small = pg => pg.evaluate(() => [...document.querySelectorAll('#app button
     ok(await A.isVisible('text=Ich habe schon ein Konto'), 'Einführung: Anmelden für bestehendes Konto möglich');
     await onboard(A);
     await A.evaluate(() => H.tab('set'));
-    await A.fill('#em', 'm@x.de'); await A.fill('#pw', 'geheim1'); await A.click('[data-a=signup]');
-    await A.waitForTimeout(200); ok((await A.textContent('#acct')).includes('bestätige'), 'Konto anlegen: Bestätigungshinweis');
+    await A.fill('#em', 'm@x.de'); await A.fill('#pw', 'geheim12'); await A.press('#pw', 'Enter'); await A.waitForTimeout(200);
+    ok((await A.textContent('#acct')).includes('Noch kein Konto'), 'Anmelden ohne Konto: Hinweis auf Neues Konto');
+    await A.click('[data-a=amode][data-v=new]');
+    ok(await A.inputValue('#em') === 'm@x.de' && await A.getAttribute('#pw', 'autocomplete') === 'new-password', 'Neues Konto: E-Mail bleibt, neues Passwort');
+    await A.fill('#pw', 'kurz12'); await A.click('[data-a=signup]'); await A.waitForTimeout(100);
+    ok((await A.textContent('#acct')).includes('mindestens 8'), 'Neues Konto: Passwort zu kurz');
+    await A.fill('#pw', 'geheim12'); await A.press('#pw', 'Enter');
+    await A.waitForTimeout(200); ok((await A.textContent('#acct')).includes('bestätige') && DB.users['m@x.de'], 'Konto anlegen per Eingabetaste: Bestätigungshinweis');
+    ok(await A.isVisible('[data-a=login]'), 'Nach Konto anlegen: zurück zu Anmelden');
+    await A.click('[data-a=amode][data-v=new]'); await A.fill('#pw', 'geheim12'); await A.click('[data-a=signup]'); await A.waitForTimeout(200);
+    ok((await A.textContent('#acct')).includes('schon ein Konto') && await A.isVisible('[data-a=login]'), 'Neues Konto mit vorhandener E-Mail: Hinweis, Anmelden');
     await A.fill('#pw', 'falsch'); await A.click('[data-a=login]'); await A.waitForTimeout(200);
     ok((await A.textContent('#acct')).includes('stimmt nicht'), 'Falsches Passwort: deutscher Hinweis');
-    await A.fill('#pw', 'geheim1'); await A.click('[data-a=login]'); await A.waitForTimeout(800);
+    await A.fill('#pw', 'geheim12'); await A.click('[data-a=login]'); await A.waitForTimeout(800);
     ok((await A.textContent('#acct')).includes('Angemeldet als'), 'Anmelden');
     ok(DB.rows.some(r => r.k === 'prof' && r.data.name === 'Marvin'), 'Profil in der Cloud');
     await A.evaluate(() => H.tab('start')); await A.click('[data-a=water][data-v="100"]'); await A.click('[data-a=water][data-v="100"]');
@@ -100,7 +109,7 @@ const small = pg => pg.evaluate(() => [...document.querySelectorAll('#app button
     const B = await dev(b, { mock: 1 });
     if (await B.isVisible('text=Ich habe schon ein Konto')) {
       await B.click('text=Ich habe schon ein Konto');
-      await B.fill('#em', 'm@x.de'); await B.fill('#pw', 'geheim1'); await B.click('[data-a=login]'); await B.waitForTimeout(1000);
+      await B.fill('#em', 'm@x.de'); await B.fill('#pw', 'geheim12'); await B.click('[data-a=login]'); await B.waitForTimeout(1000);
     }
     ok(await B.isVisible('nav') && (await B.textContent('h1')).includes('Marvin'), 'Gerät B: nach Anmelden direkt Startseite mit Profil');
     ok((await B.textContent('.water')).includes('200 ml'), 'Gerät B: Wasser übernommen');
