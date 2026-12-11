@@ -5,6 +5,8 @@ const TYPES = { html: 'text/html', js: 'text/javascript', json: 'application/jso
 const DB = { users: {}, rows: [], t: 0, fail: 0, offline: 0 };
 function tick() { DB.t = Math.max(DB.t + 1, Date.now()); return new Date(DB.t).toISOString(); }
 async function serve(ctx, opts = {}) {
+  // Einstellungen: in den älteren Tests alle Bereiche aufgeklappt (eigener Test e2e/set.js prüft das Aufklappen)
+  if (!opts.secReal) await ctx.addInitScript(() => { window.__secAll = 1; });
   await ctx.route('http://mock.test/**', async r => {
     const p = new URL(r.request().url()).pathname.slice(1), b = JSON.parse(r.request().postData() || '{}');
     const j = o => r.fulfill({ status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify(o) });

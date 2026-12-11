@@ -35,8 +35,8 @@ const TYPES = { html: 'text/html', js: 'text/javascript', json: 'application/jso
   ok((await pg.textContent('.water')).includes('200 ml'), 'Wasser 200 ml');
   for (const t of ['Training', 'Essen', 'Haut']) { await pg.click(`nav >> text=${t}`); ok((await pg.textContent('h1')) === t, 'Tab ' + t); }
   await pg.click('nav >> text=Fitness'); await pg.click('[aria-label=Einstellungen]');
-  await pg.click('[data-a=catt]'); ok(!(await pg.$('#app svg.pop')), 'Katze aus');
-  await pg.fill('[data-f=w]', '90'); await pg.waitForTimeout(600);
+  await pg.click('[data-a=sec][data-v=look]'); await pg.click('[data-a=catt]'); ok(!(await pg.$('#app svg.pop')), 'Katze aus');
+  await pg.click('[data-a=sec][data-v=prof]'); await pg.fill('[data-f=w]', '90'); await pg.waitForTimeout(600);
   ok((await pg.inputValue('[data-f=w]')) === '90', 'Feld bleibt nach Neuzeichnen');
   ok((await pg.textContent('#app')).includes('2.120 kcal'), 'Neu berechnet bei 90 kg');
   await pg.waitForTimeout(400); await pg.reload();

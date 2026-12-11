@@ -155,6 +155,13 @@ ul.soon li{margin:4px 0}
 .tags{display:flex;flex-wrap:wrap;gap:5px;margin:6px 0 0}
 .tags span{font-size:11px;padding:3px 8px;border-radius:99px;background:var(--sageX);color:#2F4A36}
 .tags span.on{background:var(--blush);color:#6E3A2A}
+.secl{display:flex;flex-direction:column;gap:8px}
+.secw{border-radius:20px}.secw.on{background:var(--sageX);padding:0 0 8px}
+.sech{display:flex;align-items:center;gap:12px;width:100%;min-height:64px;border:0;border-radius:20px;background:var(--card);padding:12px 18px;text-align:left}
+.sech>span{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}.sech b{font-size:16px}.sech .xs{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sech>i{font-style:normal;font-size:22px;color:var(--sageD);flex:none;width:24px;text-align:center}
+.secb{display:flex;flex-direction:column;gap:10px;margin-top:8px}.secb>.card>h2:first-child{display:none}
+html[data-look=data] .sech,html[data-look=data] .secw{border-radius:12px}html[data-look=data] .sech{box-shadow:0 0 0 1px var(--line)}
 ol.steps{margin:0;padding-left:20px}
 ol.steps li{margin:4px 0}
 .hkx{border-top:1px solid var(--line);padding-top:8px}.hkx summary{font-weight:700;font-size:14px;cursor:pointer;min-height:44px;display:flex;align-items:center;list-style:none}.hkx summary::-webkit-details-marker{display:none}.hkx summary::after{content:'+';margin-left:auto;font-size:20px;color:var(--sageD)}.hkx[open] summary::after{content:'–'}.hkx ol{margin-top:4px}
@@ -395,11 +402,12 @@ function lookApply() {
   if (h.dataset.look !== l) { h.dataset.look = l; const m = document.querySelector('meta[name=theme-color]'); if (m) m.content = l === 'data' ? '#F2F3F5' : '#F4F1EA'; }
 }
 function render() {
-  try { fixS(); lookApply(); $('#app').innerHTML = S.onb ? view() : onbView(); navR(); scanSync(); }
+  try { fixS(); lookApply(); $('#app').innerHTML = S.onb || U.tab === 'legal' ? view() : onbView(); navR(); scanSync(); }
   catch (e) { console.error(e); $('#app').innerHTML = `<div class="card col"><h2>Da ist etwas schiefgelaufen</h2><p class="mut sm">${esc(e && e.message)}</p><button class="btn2" data-a="tab" data-v="start">Zur Startseite</button></div>`; }
 }
 function view() {
   if (U.tab === 'set') return setView();
+  if (U.tab === 'legal') return legalView();
   if (U.tab === 'train') return trainView();
   if (U.tab === 'food') return foodView();
   if (U.tab === 'skin') return skinView();
@@ -478,7 +486,7 @@ function onbView() {
   else {
     const c = calc();
     body = `${dots}<h1>Fast fertig</h1>${c ? `<div class="card col" style="gap:10px"><div class="row">${catSVG('cheer', 70)}<div><p class="sm mut" style="margin:0">Dein Tagesziel</p><p class="big" style="margin:0">${de(c.kcal)} kcal</p></div></div><div class="sumg"><div><b>${c.prot} g</b><span class="xs mut">Eiweiß</span></div><div><b>${c.carb} g</b><span class="xs mut">Kohlenhydrate</span></div><div><b>${c.fat} g</b><span class="xs mut">Fett</span></div><div><b>${fmtMl(c.water)}</b><span class="xs mut">Wasser</span></div></div><p class="xs mut" style="margin:0">Bedarf ohne Sport etwa ${de(c.tdee)} kcal. ${p.goal === 'lose' ? 'Lumi bleibt beim Abnehmen über einer gesunden Untergrenze.' : ''}</p></div>` : ''}
-    <label class="row card" style="gap:14px;align-items:flex-start"><input type="checkbox" data-a="consent" ${p.consent ? 'checked' : ''} style="width:24px;height:24px;flex:none;margin:2px 0 0;accent-color:#4E7356"><span class="sm">Ich bin einverstanden, dass Lumi meine Gesundheitsdaten (Körperdaten, Essen, Training, später Apple-Health-Werte) speichert. Sie liegen auf diesem Gerät und, wenn ich ein Konto nutze, verschlüsselt übertragen in meinem eigenen Speicher bei Supabase in Frankfurt. Ich kann sie jederzeit löschen.</span></label>${nav('Fertig')}`;
+    <label class="row card" style="gap:14px;align-items:flex-start"><input type="checkbox" data-a="consent" ${p.consent ? 'checked' : ''} style="width:24px;height:24px;flex:none;margin:2px 0 0;accent-color:#4E7356"><span class="sm">Ich bin einverstanden, dass Lumi meine Gesundheitsdaten (Körperdaten, Essen, Training, später Apple-Health-Werte) speichert. Sie liegen auf diesem Gerät und, wenn ich ein Konto nutze, verschlüsselt übertragen in meinem eigenen Speicher bei Supabase in Frankfurt. Ich kann sie jederzeit löschen.</span></label><button class="btn3" data-a="legal" style="text-align:left">Datenschutz lesen</button>${nav('Fertig')}`;
   }
   return `<div class="col rise" style="gap:16px;padding-top:8px">${body}</div>`;
 }
@@ -497,43 +505,71 @@ function goalsCard() {
   const c = calc(), e = profErr();
   return `<div class="card col" id="goals"><h2 style="font-size:20px">Deine Ziele</h2>${c && !e ? `<div class="sumg"><div><b>${de(c.kcal)} kcal</b><span class="xs mut">pro Tag</span></div><div><b>${c.prot} g</b><span class="xs mut">Eiweiß</span></div><div><b>${c.carb} g</b><span class="xs mut">Kohlenhydrate</span></div><div><b>${c.fat} g</b><span class="xs mut">Fett</span></div></div><p class="xs mut" style="margin:0">Grundumsatz ${de(c.bmr)} kcal, Bedarf ohne Sport ${de(c.tdee)} kcal.</p>` : ''}${e ? `<div class="err">${esc(e)}</div>` : ''}</div>`;
 }
+// Datenschutz und Impressum (kein Rechtsrat). Impressumsdaten aus config.js → legal
+function legalView() {
+  const L = (window.LUMI_CONFIG || {}).legal || {}, has = L.name && L.mail;
+  const h = t => `<h2 style="font-size:18px;margin-top:6px">${t}</h2>`, P = t => `<p class="sm" style="margin:0">${t}</p>`;
+  const who = has ? `${esc(L.name)}<br>${esc(L.strasse || '')}<br>${esc(L.ort || '')}<br>E-Mail: ${esc(L.mail)}` : 'Angaben folgen.';
+  return `<div class="col"><div class="hd"><div class="row"><button class="ib" data-a="tab" data-v="${U.lgback && U.lgback !== 'legal' ? U.lgback : 'set'}" aria-label="Zurück">${ico('back', 20)}</button><h1 style="font-size:24px">Datenschutz</h1></div></div>
+  <div class="card col legal" style="gap:8px">
+   ${h('Kurz gesagt')}${P('Lumi speichert deine Daten zuerst auf deinem Gerät. Mit Konto werden sie in deinen eigenen, geschützten Speicher in Frankfurt abgeglichen, damit sie auf deinen Geräten gleich sind. Keine Werbung, kein Tracking, kein Verkauf von Daten.')}
+   ${h('1. Verantwortlich')}${P(who)}
+   ${h('2. Gesundheitsdaten und Einwilligung')}${P('Gewicht, Größe, Essen, Training, Schlaf, Schritte und Zyklus sind Gesundheitsdaten. Lumi speichert sie nur mit deiner Einwilligung (Art. 9 Abs. 2 lit. a und Art. 6 Abs. 1 lit. a DSGVO), die du beim Einrichten gibst. Du kannst sie jederzeit widerrufen, indem du deine Daten löschst.')}
+   ${h('3. Speicherung auf deinem Gerät')}${P('Alles liegt im Speicher des Browsers auf deinem Gerät (IndexedDB). Fotos vom Barcode werden nur auf dem Gerät ausgewertet und nicht gespeichert.')}
+   ${h('4. Aufruf der App')}${P('Lumi wird über GitHub Pages (GitHub Inc., USA) ausgeliefert. Beim Aufruf verarbeitet GitHub technisch nötige Daten wie deine IP-Adresse, um die Seite auszuliefern und vor Missbrauch zu schützen (Art. 6 Abs. 1 lit. f DSGVO).')}
+   ${h('5. Konto und Abgleich')}${P('Mit Konto nutzt Lumi Supabase (Supabase Inc., USA) mit Servern in Frankfurt am Main. Gespeichert werden deine E-Mail-Adresse, dein Passwort (nur als verschlüsselter Hash) und deine Lumi-Daten. Nur du kannst sie lesen. Mit Supabase besteht ein Vertrag zur Auftragsverarbeitung, für mögliche Zugriffe aus den USA gelten Standardvertragsklauseln. Die Daten bleiben, bis du dein Konto löschst.')}
+   ${h('6. Gemeinsames Konto mit armoire')}${P('Dasselbe Konto gilt für die App armoire. Nutzt du beide, liest armoire aus Lumi nur, an welchen Tagen Training geplant ist und ob die Periode gerade da oder nah ist, um passende Outfits vorzuschlagen. Lumi liest aus armoire nur Ziel und Datum deiner Reise. Beides bleibt in deinem Konto.')}
+   ${h('7. Apple Health')}${P('Lumi liest Health nicht selbst. Ein Kurzbefehl, den du baust, gibt Schritte, aktive Kalorien, Strecke, Gewicht und Schlaf weiter: per Zwischenablage oder, mit Konto, direkt an deinen Speicher. Dafür gibt es einen persönlichen Schlüssel, gespeichert wird nur ein Prüfwert davon. Er kann nur Werte schreiben, nichts lesen.')}
+   ${h('8. Lebensmittel und Pflegeprodukte')}${P('Beim Barcode-Scannen und bei der Online-Suche schickt Lumi nur die Nummer oder das Suchwort an die freien Datenbanken Open Food Facts und Open Beauty Facts (Open Food Facts, Frankreich). Persönliche Daten werden dabei nicht übertragen.')}
+   ${h('9. Deine Rechte')}${P('Du hast das Recht auf Auskunft, Berichtigung, Löschung, Einschränkung, Datenübertragbarkeit und Widerspruch. Deine Daten bekommst du unter Einstellungen › Meine Daten › Herunterladen. Löschen: auf dem Gerät unter Meine Daten, das Konto in armoire unter Konto › Konto löschen (löscht auch die Lumi-Daten in der Cloud). Du kannst dich bei einer Datenschutz-Aufsichtsbehörde beschweren, zum Beispiel bei der Landesbeauftragten für den Datenschutz Niedersachsen.')}
+   ${h('Impressum')}${P(who)}
+   <p class="xs mut" style="margin:0">Stand: Dezember 2026</p>
+  </div></div>`;
+}
+// Einstellungen: kurze Liste, ein Bereich klappt beim Antippen auf (U.sec)
+function setSecs() {
+  const c = calc(), p = S.prof, g = GOALS[p.goal];
+  return [
+    ['ziel', 'Deine Ziele', [g ? g[0] : 'Kein Ziel', c && !profErr() ? de(c.kcal) + ' kcal' : '', p.gw ? 'Ziel ' + esc(p.gw) + ' kg' : ''].filter(Boolean).join(' · '), () => `${goalsCard()}
+     <div class="card col"><p class="sm mut" style="margin:0">Was willst du erreichen?</p><div class="col" style="gap:8px">${Object.entries(GOALS).map(([k, [t, d]]) => opt('goal', k, t, d)).join('')}</div>
+     ${field('gw', 'Zielgewicht in kg', 'optional')}</div>`],
+    ['prof', 'Profil', [p.name, p.age ? p.age + ' Jahre' : '', p.w ? esc(p.w) + ' kg' : ''].filter(Boolean).join(' · ') || 'Noch leer', () => `<div class="card col">
+     ${field('name', 'Vorname', 'Vorname', 'text')}
+     <div class="chips">${chip('sex', 'm', 'Herren')}${chip('sex', 'f', 'Damen')}</div>
+     <div class="grid2">${field('age', 'Alter', 'Jahre', 'numeric')}${field('h', 'Größe in cm', 'cm', 'numeric')}${field('w', 'Gewicht in kg', 'kg')}</div>
+     <p class="sm mut" style="margin:0">Alltag</p><div class="chips">${ACT.map(([t], k) => chip('act', k, t)).join('')}</div></div>`],
+    ['tr', 'Training', `${(LVL[p.lvl] || [''])[0]}${p.lvl ? ' · ' : ''}${wdOf().length} Tage pro Woche`, () => trainSetCard()],
+    ['fd', 'Essen', [{ '': 'Alles', veg: 'Vegetarisch', vegan: 'Vegan' }[FDF().diet] || 'Alles', FDF().al.length ? FDF().al.length + ' Allergien' : ''].filter(Boolean).join(' · '), () => foodSetCard()],
+    ['look', 'Darstellung', isData() ? 'Daten' : 'Weich', () => `<div class="card col">
+     <button class="opt ${isData() ? '' : 'on'}" data-a="look" data-v="soft" aria-pressed="${!isData()}"><b>Weich</b><span>Freundlich, runde Formen, mit Katze</span></button>
+     <button class="opt ${isData() ? 'on' : ''}" data-a="look" data-v="data" aria-pressed="${isData()}"><b>Daten</b><span>Sachlich, mit Kennzahlen und klaren Anweisungen</span></button>
+     ${isData() ? '' : `<div class="set"><span>Katze<br><span class="xs mut">Kleine Animationen in der App</span></span><button class="sw ${S.set.cat ? 'on' : ''}" data-a="catt" role="switch" aria-checked="${!!S.set.cat}" aria-label="Katze an oder aus"><i></i></button></div>`}</div>`],
+    ['cy', 'Zyklus', cyOn() ? 'An' : 'Aus', () => `<div class="card col">
+     <div class="set"><span>Zyklus anzeigen<br><span class="xs mut">Periode selbst eintragen, Vorhersage und Hinweise für Training und Essen</span></span><button class="sw ${cyOn() ? 'on' : ''}" data-a="cyon" role="switch" aria-checked="${cyOn()}" aria-label="Zyklus an oder aus"><i></i></button></div>
+     ${cyOn() ? '<button class="btn2" data-a="cygo" style="width:100%">Zum Kalender</button>' : ''}</div>`],
+    ['hk', 'Apple Health', hkOn() ? 'Verbunden' : 'Nicht verbunden', () => `<div class="card col"><p class="sm mut" style="margin:0">Schritte, aktive Kalorien, Strecke, Gewicht und Schlaf über einen Kurzbefehl übernehmen.</p><button class="btn2" data-a="hkgo">${hkOn() ? 'Anleitung und Einstellungen' : 'Verbinden'}</button></div>`],
+    ['konto', 'Konto', CL.st === 'in' ? esc(CL.email) : CL.st === 'off' ? 'Nur dieses Gerät' : 'Nicht angemeldet', () => acctCard()],
+    ['daten', 'Meine Daten', 'Herunterladen oder löschen', () => `<div class="card col">
+     <button class="btn2" data-a="dexp">Meine Daten herunterladen</button>
+     <button class="btn3 danger" data-a="dwipe">Alle Daten auf diesem Gerät löschen</button>
+     <p class="xs mut" style="margin:0">Dein Konto löschst du in armoire unter Konto › Konto löschen. Das löscht auch alle Lumi-Daten in der Cloud.</p></div>`]
+  ];
+}
 function setView() {
+  const L = setSecs(), o = U.sec || '', all = window.__secAll; // Tests: alle Bereiche offen
   return `<div class="col">
   <div class="hd"><div class="row"><button class="ib" data-a="tab" data-v="start" aria-label="Zurück">${ico('back', 20)}</button><h1>Einstellungen</h1></div></div>
-  ${goalsCard()}
-  <div class="card col"><h2 style="font-size:20px">Profil</h2>
-   ${field('name', 'Vorname', 'Vorname', 'text')}
-   <div class="chips">${chip('sex', 'm', 'Herren')}${chip('sex', 'f', 'Damen')}</div>
-   <div class="grid2">${field('age', 'Alter', 'Jahre', 'numeric')}${field('h', 'Größe in cm', 'cm', 'numeric')}${field('w', 'Gewicht in kg', 'kg')}${field('gw', 'Zielgewicht in kg', 'optional')}</div>
-   <p class="sm mut" style="margin:0">Alltag</p><div class="chips">${ACT.map(([t], k) => chip('act', k, t)).join('')}</div>
-   <p class="sm mut" style="margin:0">Ziel</p><div class="chips">${Object.entries(GOALS).map(([k, [t]]) => chip('goal', k, t)).join('')}</div>
-  </div>
-  ${trainSetCard()}
-  ${foodSetCard()}
-  <div class="card col"><h2 style="font-size:20px">Darstellung</h2>
-   <button class="opt ${isData() ? '' : 'on'}" data-a="look" data-v="soft" aria-pressed="${!isData()}"><b>Weich</b><span>Freundlich, runde Formen, mit Katze</span></button>
-   <button class="opt ${isData() ? 'on' : ''}" data-a="look" data-v="data" aria-pressed="${isData()}"><b>Daten</b><span>Sachlich, mit Kennzahlen: Durchschnitte, Bilanz, Trainingsvolumen, Trends</span></button>
-  </div>
-  ${isData() ? '' : `  <div class="card"><h2 style="font-size:20px;margin-bottom:6px">Anzeige</h2>
-   <div class="set"><span>Katze<br><span class="xs mut">Kleine Animationen in der App</span></span><button class="sw ${S.set.cat ? 'on' : ''}" data-a="catt" role="switch" aria-checked="${!!S.set.cat}" aria-label="Katze an oder aus"><i></i></button></div>
-  </div>`}
-  <div class="card"><h2 style="font-size:20px;margin-bottom:6px">Zyklus</h2>
-   <div class="set"><span>Zyklus anzeigen<br><span class="xs mut">Periode selbst eintragen, Vorhersage und Hinweise für Training und Essen</span></span><button class="sw ${cyOn() ? 'on' : ''}" data-a="cyon" role="switch" aria-checked="${cyOn()}" aria-label="Zyklus an oder aus"><i></i></button></div>
-   ${cyOn() ? '<button class="btn2" data-a="cygo" style="width:100%;margin-top:8px">Zum Kalender</button>' : ''}</div>
-  <div class="card col"><h2 style="font-size:20px">Apple Health</h2><p class="sm mut" style="margin:0">Schritte, aktive Kalorien, Strecke, Gewicht und Schlaf über einen Kurzbefehl übernehmen.</p><button class="btn2" data-a="hkgo">${hkOn() ? 'Anleitung und Einstellungen' : 'Verbinden'}</button></div>
-  ${acctCard()}
-  <div class="card col"><h2 style="font-size:20px">Daten</h2>
-   <button class="btn2" data-a="dexp">Meine Daten herunterladen</button>
-   <button class="btn3 danger" data-a="dwipe">Alle Daten auf diesem Gerät löschen</button>
-   <p class="xs mut" style="margin:0">Lumi speichert alles auf diesem Gerät. Mit Konto wird zusätzlich in deinen eigenen Speicher bei Supabase (Frankfurt) abgeglichen, nur du kannst ihn lesen. Es gibt keine Werbung und kein Tracking. Beim Barcode-Scannen und bei der Online-Suche schickt Lumi nur die Nummer oder das Suchwort an die freien Datenbanken Open Food Facts und Open Beauty Facts.</p>
-  </div>
-  <p class="xs mut" style="text-align:center">Lumi · Schritt 4 und Apple Health</p>
+  <div class="secl">${L.map(([k, t, sub, body]) => { const on = all || o === k; return `<div class="secw${on ? ' on' : ''}" id="sec-${k}"><button class="sech" data-a="sec" data-v="${k}" aria-expanded="${on}"><span><b>${t}</b><span class="xs mut">${sub}</span></span><i aria-hidden="true">${on ? '–' : '+'}</i></button>${on ? `<div class="secb">${body()}</div>` : ''}</div>`; }).join('')}
+   <button class="sech" data-a="legal"><span><b>Datenschutz und Impressum</b><span class="xs mut">Was Lumi speichert und warum</span></span><i aria-hidden="true">›</i></button></div>
  </div>`;
 }
 
 /* ========== Bedienung ========== */
 const H = {
-  tab(v) { U.tab = v; U.cheer = 0; U.tv = ''; U.fv = ''; U.sv = ''; U.fd = ''; U.msg = ''; U.err = ''; render(); scrollTo(0, 0); },
+  sec(v) { U.sec = U.sec === v ? '' : v; render(); const n = $('#sec-' + v); if (U.sec && n) n.scrollIntoView({ block: 'start' }); },
+  setgo(v) { H.tab('set'); U.sec = v; render(); const n = $('#sec-' + v); if (n) n.scrollIntoView({ block: 'start' }); },
+  legal() { U.lgback = U.tab; U.tab = 'legal'; render(); scrollTo(0, 0); },
+  tab(v) { if (v === 'set' && U.tab !== 'set') U.sec = ''; U.tab = v; U.cheer = 0; U.tv = ''; U.fv = ''; U.sv = ''; U.fd = ''; U.msg = ''; U.err = ''; render(); scrollTo(0, 0); },
   pv(v) {
     const [g, val] = v.split(':');
     S.prof[g] = /^(act|days)$/.test(g) ? +val : val;
@@ -601,7 +637,7 @@ document.addEventListener('input', e => {
 });
 function updSummary() {
   // Nur die Ziele neu zeichnen: das Feld, in dem getippt wird, bleibt unberührt (Tastatur bleibt offen)
-  const g = $('#goals'); if (g) g.outerHTML = goalsCard();
+  const g = $('#goals'); if (g) g.outerHTML = goalsCard(); const z = $('#sec-ziel .sech .xs'); if (z) z.innerHTML = setSecs()[0][2];
 }
 
 /* ========== Training ========== */
@@ -877,7 +913,7 @@ function weekCard() {
   }).join('');
   const s = w.filter(x => x.t === 'kraft').length, n = wdOf().length, cap = { beg: 3, adv: 4, pro: 6 }[S.prof.lvl] || 3;
   const why = isCu() ? (s < n && T().opt.cardio ? `An den übrigen ${n - s} Trainingstagen schlägt Lumi Cardio vor.` : '') : s < n ? (T().opt.cardio ? `${s} Krafttage und ${n - s} Cardio-Tag${n - s > 1 ? 'e' : ''}: so nimmt das Cardio dem Krafttraining keine Energie.` : `Für dein Level reichen ${cap} Krafttage, die übrigen Tage sind locker.`) : '';
-  return `<div class="card col rise" style="animation-delay:.05s"><div class="hd"><h2 style="font-size:18px">Diese Woche</h2><button class="btn3" data-a="tab" data-v="set" style="padding:0 4px;min-height:40px">Tage ändern</button></div><div class="wk">${cells}</div>${why ? `<p class="xs mut" style="margin:0">${why}</p>` : ''}</div>`;
+  return `<div class="card col rise" style="animation-delay:.05s"><div class="hd"><h2 style="font-size:18px">Diese Woche</h2><button class="btn3" data-a="setgo" data-v="tr" style="padding:0 4px;min-height:40px">Tage ändern</button></div><div class="wk">${cells}</div>${why ? `<p class="xs mut" style="margin:0">${why}</p>` : ''}</div>`;
 }
 function recentCard() {
   const items = [];
@@ -894,7 +930,7 @@ function recentCard() {
 function trainHome() {
   const P = T().plan, R = T().run, banner = !P.cu && P.ed && P.k !== planKey();
   const runC = R ? `<button class="lnk" data-a="tv" data-v="run"><span class="ic" style="background:var(--blush)">${ico('run', 24, 'var(--terra)')}</span><span style="flex:1"><span class="xs mut" style="display:block">Laufplan · ${de(R.km, R.km % 1 ? 1 : 0)} km in ${R.wk} Wochen</span><span class="serif" style="display:block;font-weight:500;font-size:16px">${R.done >= R.wk * 3 ? 'Geschafft' : `Lauf ${R.done + 1} von ${R.wk * 3}`}</span></span></button>` : `<button class="lnk" data-a="tv" data-v="run"><span class="ic" style="background:var(--blush)">${ico('run', 24, 'var(--terra)')}</span><span style="flex:1"><span class="serif" style="display:block;font-weight:500;font-size:16px">Laufplan erstellen</span><span class="xs mut">zum Beispiel 5 km in 8 Wochen</span></span></button>`;
-  return `<div class="col"><div class="hd"><h1>Training</h1><button class="ib" data-a="tab" data-v="set" aria-label="Einstellungen">${ico('gear', 22)}</button></div>
+  return `<div class="col"><div class="hd"><h1>Training</h1><button class="ib" data-a="setgo" data-v="tr" aria-label="Einstellungen">${ico('gear', 22)}</button></div>
   ${banner ? `<div class="ok col" style="gap:8px"><span>Deine Einstellungen haben sich geändert. Soll Lumi den Plan neu erstellen? Deine eigenen Änderungen gehen dabei verloren.</span><div class="row"><button class="btn2" data-a="preset">Neu erstellen</button><button class="btn3" data-a="pkeep">Behalten</button></div></div>` : ''}
   ${todayCard()}${cyTrainHint()}${tripHint()}${weekCard()}
   <div class="grid2 rise" style="animation-delay:.1s"><button class="tile" data-a="tv" data-v="plan"><p class="sm mut">Mein Plan</p><p class="serif" style="font-size:17px;margin-top:2px">${esc(planDays().map(dayName).join(', '))}</p></button><button class="tile" data-a="tv" data-v="cardio"><p class="sm mut">Cardio-Tagebuch</p><p class="serif" style="font-size:17px;margin-top:2px">Eintragen</p></button></div>
@@ -2032,7 +2068,7 @@ function foodView() {
   if (v === 'supe' && U.su) return supEditView();
   if (v === 'set') return `<div class="col"><div class="hd"><div class="row"><button class="ib" data-a="fv" data-v="" aria-label="Zurück">${ico('back', 20)}</button><h1 style="font-size:26px">Allergien und Vorlieben</h1></div></div>${foodSetCard()}</div>`;
   const seg = `<div class="seg" role="tablist">${[['', 'Tagebuch'], ['rez', 'Rezepte'], ['ein', 'Einkauf']].map(([k, l]) => `<button role="tab" data-a="fseg" data-v="${k}" class="${(U.fseg || '') === k ? 'on' : ''}" aria-selected="${(U.fseg || '') === k}">${l}</button>`).join('')}</div>`;
-  const head = `<div class="hd"><h1>Essen</h1><button class="ib" data-a="tab" data-v="set" aria-label="Einstellungen">${ico('gear', 22)}</button></div>`;
+  const head = `<div class="hd"><h1>Essen</h1><button class="ib" data-a="setgo" data-v="fd" aria-label="Einstellungen">${ico('gear', 22)}</button></div>`;
   const body = U.fseg === 'rez' ? rcList() : U.fseg === 'ein' ? shopView() : diaryView();
   return `<div class="col">${head}${seg}${body}</div>`;
 }
@@ -3615,7 +3651,7 @@ async function cloudInit() {
     sb = window.supabase.createClient(CFG.supabaseUrl, CFG.supabaseKey, { auth: { persistSession: true, autoRefreshToken: true, storageKey: 'lumi-auth' } });
     CL.st = 'out'; if (!S.onb) render();
     sb.auth.onAuthStateChange((ev, sess) => {
-      if (ev === 'PASSWORD_RECOVERY') { CL.step = 'newpw'; U.tab = 'set'; U.login = !S.onb; render(); }
+      if (ev === 'PASSWORD_RECOVERY') { CL.step = 'newpw'; U.tab = 'set'; U.sec = 'konto'; U.login = !S.onb; render(); }
       setTimeout(() => onSession(sess), 0);
     });
     const { data } = await sb.auth.getSession();
