@@ -50,10 +50,11 @@ h1,h2,h3,.serif{font-family:Fraunces,Georgia,serif;font-weight:600;margin:0}
 .lnk{display:flex;align-items:center;gap:14px;background:var(--card);border-radius:24px;padding:14px 16px;text-decoration:none;color:inherit;border:0;width:100%;text-align:left}
 .ic{width:48px;height:48px;border-radius:16px;background:var(--sageL);display:flex;align-items:center;justify-content:center;flex:none}
 nav[hidden]{display:none}
-nav{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 12px);width:min(452px,calc(100% - 28px));height:64px;background:var(--nav);border-radius:24px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));align-items:center;z-index:5}
-nav button{border:0;background:none;color:#C8CFC2;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11px;height:100%}
-nav button.on{color:#fff;font-weight:700}
-nav button.on svg{stroke:#B7D3AE}
+nav{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 12px);width:min(452px,calc(100% - 28px));height:66px;padding:6px;background:rgba(250,248,243,.62);-webkit-backdrop-filter:blur(22px) saturate(1.6);backdrop-filter:blur(22px) saturate(1.6);border:1px solid rgba(255,255,255,.75);box-shadow:0 10px 30px rgba(38,48,42,.12),inset 0 1px 0 rgba(255,255,255,.6);border-radius:26px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));align-items:center;z-index:5}
+nav button{border:0;background:none;color:var(--mut);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:11px;height:100%;border-radius:20px;transition:background .3s,color .3s}
+nav button.on{color:var(--sageD);font-weight:700;background:rgba(220,230,216,.85)}
+nav button.on svg{stroke:var(--sageD)}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){nav{background:rgba(250,248,243,.96)}}
 .btn{border:0;min-height:52px;border-radius:18px;background:var(--sageD);color:#fff;font-weight:700;font-size:16px;padding:0 22px;width:100%}
 .btn2{border:0;min-height:48px;border-radius:16px;background:var(--sageX);color:var(--ink);font-weight:500;padding:0 18px}
 .btn3{border:0;background:none;color:var(--mut);padding:10px 4px;font-weight:500}

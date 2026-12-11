@@ -3,7 +3,7 @@
 Besitzer: Marvin, für sich und seine Freundin. Sprache der App und aller Antworten: Deutsch. Keine Emojis. Mobile-first PWA (iPhone, Home-Bildschirm). Marvin arbeitet nur am iPad: jeden Schritt, den er selbst machen muss, einzeln und einfach erklären. Konzept: Claude Doc "Health-App Konzept".
 
 ## Technik
-- `index.html` (HTML, CSS, Vanilla JS, kein Build), `manifest.json`, `sw.js` (bei jeder Veröffentlichung `VERSION` hochzählen, jetzt `lumi-v3`), `config.js` (`LUMI_CONFIG` = Supabase-URL und anon-Key; leer = nur lokal), `vendor/supabase.js` (supabase-js 2.120.0 UMD), `fonts/` (Fraunces 500/600, DM Sans 400/500/700, OFL), Icons per Playwright aus der Katze gerendert.
+- `index.html` (HTML, CSS, Vanilla JS, kein Build), `manifest.json`, `sw.js` (bei jeder Veröffentlichung `VERSION` hochzählen, jetzt `lumi-v4`), `config.js` (`LUMI_CONFIG` = Supabase-URL und anon-Key; leer = nur lokal), `vendor/supabase.js` (supabase-js 2.120.0 UMD), `fonts/` (Fraunces 500/600, DM Sans 400/500/700, OFL), Icons per Playwright aus der Katze gerendert.
 - Zustand `S` in IndexedDB (db "lumi", store "kv", key "state"), Sync-Meta `M` unter key "sync". `fixS()` ergänzt fehlende Felder. `render()` mit try/catch und Fehlerkarte.
 - UI: Event-Delegation `data-a`/`data-v`, Handler-Map `H`. Eingabefelder `data-f` schreiben bei `input` direkt in `S.prof` ohne Neuzeichnen. Tabs: start (Fitness), train, food, skin, set (Einstellungen über Zahnrad).
 - Cloud-Funktionen heißen `c…` (`cInit`/`cloudInit`, `cSync`, `cDirty`), nie zwei globale Funktionen gleichen Namens (Lehre aus armoire).
