@@ -210,6 +210,8 @@ html[data-look=data] .rise,html[data-look=data] .pop{animation:none}
 html[data-look=data] .hero{min-height:0}
 html[data-look=data] svg text{font-family:'DM Sans',system-ui,sans-serif!important}
 html[data-look=data] nav button.on{background:var(--sageL)}
+.wrl{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:12px;font-size:15px;line-height:1.4}.wrl li{padding-left:14px;border-left:3px solid var(--sageL)}.wrl li span{display:block;margin-top:3px;color:#5E6858}
+.wrb{box-shadow:inset 3px 0 0 var(--red)!important}.wrg{box-shadow:inset 3px 0 0 var(--sage)!important}
 .todo{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:8px;font-size:14px;line-height:1.4}.todo li{padding-left:2px}.todo li::marker{font-weight:700;color:var(--sageD)}
 .kz{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 12px;font-size:14px;margin:0}
 .kz dt{color:var(--mut)}.kz dd{margin:0;text-align:right;font-weight:700;white-space:nowrap}
@@ -383,6 +385,7 @@ const IC = {
   plus: '<path d="M12 5v14M5 12h14"/>',
   pill: '<path d="M10.5 20.5a5 5 0 0 1-7-7l7-7a5 5 0 0 1 7 7z"/><path d="M8.5 8.5l7 7"/>',
   cy: '<circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 1 0 16" fill="currentColor" stroke="none" opacity=".35"/><circle cx="12" cy="4" r="1.6" fill="currentColor"/>',
+  wk: '<rect x="4" y="5" width="16" height="15" rx="3"/><path d="M4 10h16M9 3v4M15 3v4"/>',
   moon: '<path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/>',
   run: '<circle cx="14" cy="4.5" r="2"/><path d="M7 21l3-6 3 2 2 4M10 15l1-6 4 2 3-1M11 9L7 10l-2 3"/>'
 };
@@ -408,6 +411,7 @@ function render() {
 function view() {
   if (U.tab === 'set') return setView();
   if (U.tab === 'legal') return legalView();
+  if (U.tab === 'wr') return wrView();
   if (U.tab === 'train') return trainView();
   if (U.tab === 'food') return foodView();
   if (U.tab === 'skin') return skinView();
@@ -454,6 +458,7 @@ function homeView() {
    <div class="col" style="gap:10px;flex:1">${mac('Eiweiß', tt.p, c.prot, '#E6ECE2', 'var(--sage)', 0)}${mac('Kohlenhydrate', tt.c, c.carb, '#F3EADB', 'var(--furD)', .15)}${mac('Fett', tt.f, c.fat, '#F6E3DC', 'var(--terra)', .3)}</div>
   </button>
   ${isData() ? todoCard() + dataCard() : ''}
+  ${wrLine()}
   <div class="grid2 rise" style="animation-delay:.1s">
    ${hkTile(d, dkey())}
    <div class="tile water"><p class="sm mut">Wasser</p><p class="big">${fmtMl(ml)}</p><p class="xs mut">${wleft ? `noch ${fmtMl(wleft)}` : 'Ziel erreicht'}</p>
@@ -568,6 +573,9 @@ function setView() {
 const H = {
   sec(v) { U.sec = U.sec === v ? '' : v; render(); const n = $('#sec-' + v); if (U.sec && n) n.scrollIntoView({ block: 'start' }); },
   setgo(v) { H.tab('set'); U.sec = v; render(); const n = $('#sec-' + v); if (n) n.scrollIntoView({ block: 'start' }); },
+  wr() { U.wro = 0; U.wrback = U.tab; U.tab = 'wr'; U.tv = ''; render(); scrollTo(0, 0); },
+  wrx() { U.tab = U.wrback && U.wrback !== 'wr' ? U.wrback : 'start'; render(); scrollTo(0, 0); },
+  wrnav(v) { U.wro = Math.max(0, (U.wro || 0) + +v); render(); scrollTo(0, 0); },
   legal() { U.lgback = U.tab; U.tab = 'legal'; render(); scrollTo(0, 0); },
   tab(v) { if (v === 'set' && U.tab !== 'set') U.sec = ''; U.tab = v; U.cheer = 0; U.tv = ''; U.fv = ''; U.sv = ''; U.fd = ''; U.msg = ''; U.err = ''; render(); scrollTo(0, 0); },
   pv(v) {
@@ -3250,6 +3258,130 @@ function dataCard() {
    ${r.sln ? row('Ø Schlaf', hkHM(r.sl), `${r.sln} Nächte`) : ''}
    ${r.w ? row('Gewicht', de(r.w, 1) + ' kg', r.wd != null ? `${r.wd > 0 ? '+' : r.wd < 0 ? '−' : '±'}${de(Math.abs(r.wd), 1)} kg in ${r.wn} Tagen` : '') : ''}
   </dl></div>`;
+}
+// ---------- Wochenrückblick (Sonntag) ----------
+// Woche Mo bis So. Sonntag: die laufende Woche, sonst die letzte volle Woche. U.wro blättert zurück.
+function wrMon(off = 0) {
+  const t = new Date(); t.setHours(12, 0, 0, 0);
+  const mon = shiftK(dkey(t), -wdi(t));
+  return shiftK(mon, (wdi(t) === 6 ? 0 : -7) - 7 * off);
+}
+function wrStats(mon) {
+  const c = calc(), ks = Array.from({ length: 7 }, (_, i) => shiftK(mon, i)).filter(k => k <= dkey()), g = S.prof.goal;
+  const r = { mon, ks, fd: 0, hit: 0, sp: 0, bal: 0, ses: 0, plan: 0, wd: 0, wg: 0, wl: 0, st: [], sl: [], kgs: [] };
+  let pw = [];
+  try { pw = week(new Date(mon + 'T12:00')); } catch (e) {}
+  ks.forEach((k, i) => {
+    const d = S.days[k] || {}, t = tot(d), gl = c.kcal + burnOf(d);
+    if (t.k) {
+      r.fd++; r.sp += t.p; r.bal += t.k - gl;
+      const df = t.k - gl;
+      if (g === 'lose' ? df <= 100 && df >= -700 : g === 'keep' ? Math.abs(df) <= 200 : df >= -150 && df <= 450) r.hit++;
+    }
+    const n = (d.tr || []).length + (d.cardio || []).length; r.ses += n;
+    const p = pw[i] || {}; if (p.t === 'kraft' || p.t === 'cardio') { r.plan++; if (n) r.pdone = (r.pdone || 0) + 1; }
+    if (d.ml) { r.wl++; if (d.ml >= c.water) r.wg++; }
+    const h = hkOf(k); if (h) { if (h.steps != null) r.st.push(h.steps); if (h.sleep != null) r.sl.push(h.sleep); if (h.kg) r.kgs.push(h.kg); }
+  });
+  const avg = a => a.length ? a.reduce((x, y) => x + y, 0) / a.length : null;
+  r.ap = r.fd ? r.sp / r.fd : null; r.per = r.fd ? r.bal / r.fd : null; r.ast = avg(r.st); r.asl = avg(r.sl);
+  r.dkg = r.kgs.length >= 2 ? r.kgs[r.kgs.length - 1] - r.kgs[0] : null; r.pdone = Math.min(r.ses, r.plan); r.n = ks.length; r.c = c;
+  return r;
+}
+// Jede Zeile: [gut?, Text hart, Text weich, Tipp hart, Tipp weich]. gut = 1, schlecht = -1, neutral = 0 (nicht gezeigt).
+function wrItems(r) {
+  const c = r.c, g = S.prof.goal, out = [], add = (v, ...t) => { if (v) out.push([v, ...t]); };
+  const N = r.n;
+  add(r.fd >= N - 1 ? 1 : r.fd <= N - 3 ? -1 : 0,
+    `Essen an ${r.fd} von ${N} Tagen erfasst.`,
+    r.fd >= N - 1 ? `Du hast an ${r.fd} von ${N} Tagen eingetragen. Richtig stark!` : `Eingetragen hast du an ${r.fd} von ${N} Tagen.`,
+    'Jeden Tag eintragen, auch an schlechten Tagen. Sonst sind alle Werte ungenau.',
+    'Vielleicht hilft es, abends kurz alles nachzutragen. Auch ein nicht perfekter Tag zählt.');
+  if (r.fd >= 2) {
+    const q = r.hit / r.fd, per = Math.round(r.per / 10) * 10;
+    const less = g === 'lose' ? per > -300 : g === 'keep' ? per > 0 : per > 200;
+    const fixH = less ? `Täglich ${de(Math.max(100, g === 'lose' ? per + 200 : per))} kcal weniger. Snacks und Getränke zuerst streichen.${g === 'muscle' || g === 'gain' ? ' Mehr Überschuss baut vor allem Fett auf.' : ''}` : `Täglich ${de(Math.max(150, -per))} kcal mehr. Eine Mahlzeit oder einen Shake ergänzen.`;
+    const fixS = less ? (g === 'lose' ? 'Wie wäre es mit einem großen Glas Wasser vor dem Essen und Gemüse zuerst? Das macht satt, ohne viele Kalorien.' : 'Ein kleiner Blick auf Snacks und Getränke reicht oft schon.') : 'Ein kleiner Snack zwischendurch, zum Beispiel Nüsse oder eine Banane, hilft dir, auf deine Kalorien zu kommen.';
+    add(q >= .7 ? 1 : q < .5 ? -1 : 0,
+      `Kalorienziel an ${r.hit} von ${r.fd} Tagen getroffen. Im Schnitt ${per > 0 ? '+' : per < 0 ? '−' : '±'}${de(Math.abs(per))} kcal pro Tag.`,
+      q >= .7 ? `An ${r.hit} von ${r.fd} Tagen warst du in deinem Kalorienbereich. Super gemacht!` : `An ${r.hit} von ${r.fd} Tagen warst du in deinem Kalorienbereich. Da geht noch ein bisschen was.`,
+      fixH, fixS);
+    const pq = r.ap / c.prot;
+    add(pq >= .9 ? 1 : pq < .75 ? -1 : 0,
+      `Eiweiß Ø ${de(Math.round(r.ap))} g von ${de(c.prot)} g (${Math.round(pq * 100)} %).`,
+      pq >= .9 ? `Du hast gut auf dein Eiweiß geachtet, im Schnitt ${de(Math.round(r.ap))} g.` : `Beim Eiweiß warst du im Schnitt bei ${de(Math.round(r.ap))} von ${de(c.prot)} g.`,
+      `Jede Mahlzeit mit einer Eiweißquelle. Täglich ${de(Math.round(c.prot - r.ap))} g mehr.`,
+      'Ein Joghurt, Quark oder ein Ei zum Frühstück könnte schon helfen.');
+  }
+  if (r.plan) add(r.pdone >= r.plan ? 1 : r.pdone <= r.plan - 2 || !r.pdone ? -1 : 0,
+    `Training: ${r.pdone} von ${r.plan} geplanten Einheiten.`,
+    r.pdone >= r.plan ? `Alle ${r.plan} Trainings geschafft. Wow!` : `Du hast ${r.pdone} von ${r.plan} Trainings gemacht.`,
+    `Nächste Woche alle ${r.plan} Einheiten. Termine jetzt in den Kalender eintragen.`,
+    'Auch 20 Minuten zählen. Mit „Kurz: 20 Minuten“ passt ein Training fast immer rein.');
+  if (r.wl >= 2) add(r.wg >= N - 2 ? 1 : r.wg <= 2 ? -1 : 0,
+    `Wasserziel an ${r.wg} von ${N} Tagen erreicht.`,
+    r.wg >= N - 2 ? `Du hast richtig gut getrunken, an ${r.wg} Tagen das Wasserziel.` : `Dein Wasserziel hast du an ${r.wg} Tagen erreicht.`,
+    `Täglich ${fmtMl(c.water)}. Morgens direkt 500 ml trinken.`,
+    'Eine Flasche in Sichtweite hilft, öfter mal einen Schluck zu nehmen.');
+  if (r.st.length >= 3) add(r.ast >= 8000 ? 1 : r.ast < 6000 ? -1 : 0,
+    `Schritte Ø ${de(Math.round(r.ast))}.`,
+    r.ast >= 8000 ? `Im Schnitt ${de(Math.round(r.ast))} Schritte am Tag. Toll!` : `Im Schnitt warst du bei ${de(Math.round(r.ast))} Schritten.`,
+    'Ziel 8.000: täglich 20 Minuten zusätzlich gehen.',
+    'Ein kleiner Spaziergang nach dem Essen tut gut und bringt Schritte.');
+  if (r.sl.length >= 3) add(r.asl >= 7 ? 1 : r.asl < 6.5 ? -1 : 0,
+    `Schlaf Ø ${hkHM(r.asl)}.`,
+    r.asl >= 7 ? `Du hast gut geschlafen, im Schnitt ${hkHM(r.asl)}.` : `Geschlafen hast du im Schnitt ${hkHM(r.asl)}.`,
+    'Mindestens 7 Std.: 30 Minuten früher ins Bett, Handy weg.',
+    'Vielleicht klappt es, eine halbe Stunde früher ins Bett zu gehen.');
+  if (r.dkg != null && Math.abs(r.dkg) >= .2 && g !== 'keep') {
+    const ok = g === 'lose' ? r.dkg < 0 : r.dkg > 0, s = `${r.dkg > 0 ? '+' : '−'}${de(Math.abs(r.dkg), 1)} kg`;
+    add(ok ? 1 : -1, `Gewicht ${s} diese Woche. Ziel: ${GOALS[g][0]}.`,
+      ok ? `Die Waage zeigt ${s}. Genau in die richtige Richtung!` : `Die Waage zeigt ${s}. Das schwankt oft durch Wasser, schau einfach nächste Woche wieder.`,
+      g === 'lose' ? 'Kalorien sauber erfassen und unter dem Ziel bleiben.' : 'Mehr essen: täglich 300 kcal extra.',
+      'Bleib einfach dran, eine Woche sagt noch nicht viel.');
+  }
+  return out;
+}
+function wrView() {
+  const off = U.wro || 0, mon = wrMon(off), r = wrStats(mon), L = wrItems(r), hard = isData();
+  let pv = wrStats(wrMon(off + 1)); if (!pv.fd && !pv.ses) pv = null;
+  const end = shiftK(mon, 6), fmt = k => new Date(k + 'T12:00').toLocaleDateString('de-DE', { day: 'numeric', month: 'numeric' });
+  const good = L.filter(x => x[0] > 0), bad = L.filter(x => x[0] < 0);
+  const li = (a, i) => a.map(x => `<li>${esc(x[i].replace(/\.\.$/, '.'))}</li>`).join('');
+  const nav = `<div class="row" style="gap:8px"><button class="btn3" data-a="wrnav" data-v="1">Woche davor</button>${off ? '<button class="btn3" data-a="wrnav" data-v="-1">Woche danach</button>' : ''}</div>`;
+  const head = `<div class="hd"><div class="row"><button class="ib" data-a="wrx" aria-label="Zurück">${ico('back', 20)}</button><div><h1 style="font-size:26px">Wochenrückblick</h1><p class="xs mut" style="margin:0">${fmt(mon)} bis ${fmt(end)}${r.n < 7 ? ' · bis heute' : ''}</p></div></div></div>`;
+  if (!r.fd && !r.ses) return `<div class="col">${head}<div class="card"><p class="sm" style="margin:0">${hard ? 'Keine Daten in dieser Woche.' : 'In dieser Woche hast du noch nichts eingetragen.'}</p></div>${nav}</div>`;
+  if (hard) {
+    const v = (a, b, f) => a == null ? '–' : f(a) + (b != null ? `<small>Vorwoche ${f(b)}</small>` : '');
+    const kz = `<dl class="kz">
+     <dt>Erfasste Tage</dt><dd>${v(r.fd, pv && pv.fd, x => x + ' / 7')}</dd>
+     <dt>Im Kalorienziel</dt><dd>${v(r.fd ? r.hit : null, pv && pv.fd ? pv.hit : null, x => x + (x === 1 ? ' Tag' : ' Tage'))}</dd>
+     <dt>Ø Abweichung</dt><dd>${v(r.per, pv && pv.per, x => (x > 0 ? '+' : x < 0 ? '−' : '±') + de(Math.abs(Math.round(x))) + ' kcal')}</dd>
+     <dt>Ø Eiweiß</dt><dd>${v(r.ap, pv && pv.ap, x => de(Math.round(x)) + ' g')}</dd>
+     <dt>Einheiten</dt><dd>${v(r.ses, pv && pv.ses, x => String(x))}</dd>
+     ${r.st.length ? `<dt>Ø Schritte</dt><dd>${v(r.ast, pv && pv.ast, x => de(Math.round(x)))}</dd>` : ''}
+     ${r.sl.length ? `<dt>Ø Schlaf</dt><dd>${v(r.asl, pv && pv.asl, hkHM)}</dd>` : ''}
+     ${r.dkg != null ? `<dt>Gewicht</dt><dd>${(r.dkg > 0 ? '+' : r.dkg < 0 ? '−' : '±') + de(Math.abs(r.dkg), 1)} kg</dd>` : ''}</dl>`;
+    return `<div class="col">${head}
+    ${bad.length ? `<div class="card col wrb" style="gap:8px"><h2 style="font-size:18px">Lief schlecht</h2><ul class="todo">${li(bad, 1)}</ul></div>` : ''}
+    ${bad.length ? `<div class="card col" style="gap:8px"><h2 style="font-size:18px">Das änderst du nächste Woche</h2><ol class="todo">${li(bad, 3)}</ol></div>` : ''}
+    ${good.length ? `<div class="card col wrg" style="gap:8px"><h2 style="font-size:18px">Lief gut</h2><ul class="todo">${li(good, 1)}</ul></div>` : ''}
+    ${!bad.length ? '<div class="card"><p class="sm" style="margin:0">Keine Schwachstelle. Genau so weitermachen.</p></div>' : ''}
+    <div class="card col" style="gap:10px"><h2 style="font-size:18px">Zahlen</h2>${kz}</div>${nav}</div>`;
+  }
+  const nm = S.prof.name ? ', ' + esc(S.prof.name) : '';
+  const top = good.length >= bad.length ? `Schöne Woche${nm}!` : `Deine Woche${nm}`;
+  return `<div class="col">${head}
+  <div class="hero rise">${cat('cheer', 90)}<div><p class="serif" style="font-size:20px;line-height:1.2">${top}</p><p class="sm" style="margin-top:5px;color:#3F5443">${good.length ? `${good.length} ${good.length === 1 ? 'Sache lief' : 'Sachen liefen'} richtig gut.` : 'Jede Woche ist ein neuer Anfang.'}</p></div></div>
+  ${good.length ? `<div class="card col" style="gap:8px"><h2 style="font-size:18px">Das lief super</h2><ul class="wrl">${li(good, 2)}</ul></div>` : ''}
+  ${bad.length ? `<div class="card col" style="gap:8px"><h2 style="font-size:18px">Da geht noch was</h2><ul class="wrl">${bad.map(x => `<li>${esc(x[2])}<span class="xs">${esc(x[4])}</span></li>`).join('')}</ul></div>` : ''}
+  ${nav}</div>`;
+}
+// Hinweis auf der Startseite: sonntags und montags
+function wrLine() {
+  const w = wdi(); if (w !== 6 && w !== 0) return '';
+  const r = wrStats(wrMon()); if (!r.fd && !r.ses) return '';
+  return `<button class="lnk rise" data-a="wr" style="animation-delay:.12s"><span class="ic">${ico('wk', 24, 'var(--sageD)')}</span><span style="flex:1"><span class="xs mut" style="display:block">${w === 6 ? 'Sonntag' : 'Letzte Woche'}</span><span class="serif" style="display:block;font-size:18px">Dein Wochenrückblick</span></span><span class="sm" style="font-weight:700;color:var(--sageD)">Ansehen</span></button>`;
 }
 // ---------- Austausch mit armoire (gleiches Konto) ----------
 // Lumi legt für armoire eine kleine Übersicht der nächsten 7 Tage ab: Training und Zyklus (nur, ob die Periode da oder nah ist).

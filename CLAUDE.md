@@ -105,3 +105,8 @@ Marvin hat ausgewählt: Mahlzeiten Frühstück/Mittag/Abend/Snacks, Barcode, Suc
 - Einstellungen sind eine kurze Liste zum Aufklappen (`setSecs()` → [key, Titel, Untertitel, Inhalt], `setView`, offen in `U.sec`, Handler `sec`). Bereiche: Deine Ziele (Ziel wählen inkl. Zunehmen, Zielgewicht), Profil, Training, Essen, Darstellung, Zyklus, Apple Health, Konto, Meine Daten. Zahnrad in Training/Essen springt direkt in den Bereich (`setgo`, setzt `U.sec` nach `H.tab`). Untertitel "Deine Ziele" wird beim Tippen live aktualisiert.
 - Datenschutz und Impressum: `legalView` (`U.tab='legal'`, Handler `legal`, zurück zu `U.lgback`), letzte Zeile der Einstellungen und in der Einführung beim Einwilligungsschritt. Impressum aus `config.js` → `legal` (wie armoire). Kein Rechtsrat.
 - Tests: `e2e/srv.js` setzt `window.__secAll=1` (alle Bereiche offen, für ältere Tests), außer mit `opts.secReal`. Test e2e/set.js.
+
+## Wochenrückblick (11.12.2026)
+- Sonntag (laufende Woche) und Montag (letzte Woche) erscheint auf der Startseite "Dein Wochenrückblick" (`wrLine`), Ansicht `U.tab='wr'` (`wrView`, Handler `wr`, `wrnav` blättert Wochen, `wrx` zurück). Woche Mo bis So über `wrMon(off)`, Werte `wrStats` (erfasste Tage, Tage im Kalorienbereich je Ziel, Ø Eiweiß, Training gegen Plan, Wasser, Schritte, Schlaf, Gewicht aus Health).
+- `wrItems` liefert je Punkt gut/schlecht/neutral und zwei Tonlagen: Darstellung "Daten" hart ("Lief schlecht", "Das änderst du nächste Woche", "Lief gut", Zahlen mit Vorwoche), "Weich" sanft mit Katze ("Das lief super", "Da geht noch was" mit sanftem Tipp). Neutrales wird nicht genannt.
+- Test e2e/wr.js (feste Uhrzeit per `ctx.clock.setFixedTime`).
