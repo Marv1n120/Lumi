@@ -157,6 +157,15 @@ ol.steps li{margin:4px 0}
 .lrow.dn b{text-decoration:line-through;color:var(--mut);font-weight:500}
 .lnk2{border:0;background:none;padding:0;color:var(--sageD);font:inherit;text-decoration:underline}
 .lrow .lb{border-top:0}
+.mics{display:flex;flex-direction:column;gap:7px}
+.mic{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) 44px;gap:8px;align-items:center;font-size:13px}
+.mic .bar{margin:0;background:#EEEAE0}
+.mic b{text-align:right;font-weight:500}
+.snk{background:var(--sageX)}
+.rate{font-size:12px;font-weight:700;padding:4px 10px;border-radius:99px;white-space:nowrap;flex:none}
+.rate.rg{background:var(--sageL);color:#2F4A36}
+.rate.ro{background:#F3EADB;color:#6B5228}
+.rate.rw{background:var(--blush);color:#6E3A2A}
 textarea.in{font:inherit}
 #upd{position:fixed;top:calc(env(safe-area-inset-top) + 8px);left:50%;transform:translateX(-50%);background:var(--nav);color:#fff;border:0;border-radius:999px;padding:10px 18px;font-weight:500;z-index:9;display:none}
 .rise{animation:rise .55s cubic-bezier(.2,.8,.2,1) both}
@@ -895,10 +904,48 @@ function ownView() {
   <label class="f">Video-Link (optional)<input class="in" data-of="link" inputmode="url" value="${esc(f.link)}" placeholder="TikTok, YouTube, Instagram …"></label>
   ${U.err ? `<div class="err">${esc(U.err)}</div>` : ''}<button class="btn" data-a="ownsave">Speichern und hinzufügen</button></div>`;
 }
+/* Lauf aus Strava, Garmin usw.: GPX- oder TCX-Datei lesen */
+function hav(a, b) { const r = Math.PI / 180, dl = (b[0] - a[0]) * r, dn = (b[1] - a[1]) * r, x = Math.sin(dl / 2) ** 2 + Math.cos(a[0] * r) * Math.cos(b[0] * r) * Math.sin(dn / 2) ** 2; return 12742 * Math.asin(Math.sqrt(x)); }
+function actType(t) { t = nrm(t || ''); return /run|lauf|jog/.test(t) ? 'laufen' : /ride|bik|cycl|rad/.test(t) ? 'rad' : /swim|schwimm/.test(t) ? 'schwimmen' : /walk|hik|geh|wander/.test(t) ? 'gehen' : /row|ruder/.test(t) ? 'rudern' : /elliptic|cross/.test(t) ? 'cross' : ''; }
+function parseAct(txt) {
+  const x = new DOMParser().parseFromString(txt, 'application/xml');
+  if (x.getElementsByTagName('parsererror').length) return null;
+  const tg = (el, n) => el.getElementsByTagName(n), tx = (el, n) => { const e = tg(el, n)[0]; return e ? e.textContent.trim() : ''; };
+  let sec = 0, km = 0, t0 = null, type = '', name = '';
+  const laps = tg(x, 'Lap');
+  if (laps.length) {
+    for (const l of laps) { sec += +tx(l, 'TotalTimeSeconds') || 0; km += (+tx(l, 'DistanceMeters') || 0) / 1000; }
+    const a = tg(x, 'Activity')[0]; type = a ? a.getAttribute('Sport') || '' : ''; t0 = laps[0].getAttribute('StartTime');
+    name = a ? tx(a, 'Notes') : '';
+  } else {
+    const pts = [...tg(x, 'trkpt')]; if (pts.length < 2) return null;
+    let prev = null;
+    for (const p of pts) { const c = [+p.getAttribute('lat'), +p.getAttribute('lon')]; if (prev && isFinite(c[0]) && isFinite(c[1])) km += hav(prev, c); prev = c; }
+    const ts = pts.map(p => tx(p, 'time')).filter(Boolean);
+    if (ts.length > 1) { t0 = ts[0]; sec = (Date.parse(ts[ts.length - 1]) - Date.parse(ts[0])) / 1000; }
+    const tr = tg(x, 'trk')[0]; type = tr ? tx(tr, 'type') : ''; name = tr ? tx(tr, 'name') : '';
+  }
+  if (!(sec > 0) && !(km > 0)) return null;
+  const d = t0 && !isNaN(Date.parse(t0)) ? new Date(t0) : null;
+  return { type: actType(type) || actType(name) || 'laufen', min: Math.round(sec / 60), km: Math.round(km * 100) / 100, date: d ? dkey(d) : '', name };
+}
+function actInt(type, min, km) {
+  if (!(min > 0 && km > 0)) return 1;
+  const pace = min / km, sp = km / (min / 60);
+  if (type === 'laufen') return pace < 5.5 ? 2 : pace < 7 ? 1 : 0;
+  if (type === 'rad') return sp > 25 ? 2 : sp > 17 ? 1 : 0;
+  if (type === 'gehen') return sp > 6 ? 2 : sp > 4.5 ? 1 : 0;
+  return 1;
+}
 function cardioView() {
   const f = U.cf || (U.cf = { type: 'gehen', min: '', km: '', int: T().low === dkey() ? 0 : 1 });
   const k = num(f.min) > 0 ? cKcal(f.type, num(f.min), f.int) : 0;
+  const dt = f.date && f.date !== dkey() ? new Date(f.date + 'T12:00').toLocaleDateString('de-DE', { weekday: 'long', day: 'numeric', month: 'long' }) : '';
   return `<div class="col"><div class="hd"><div class="row">${back()}<h1 style="font-size:26px">Cardio eintragen</h1></div></div>
+  <div class="card col" style="gap:8px"><p class="sm" style="margin:0;font-weight:700">Lauf aus Strava übernehmen</p><p class="xs mut" style="margin:0">Lade die Aktivität als GPX-Datei aus Strava herunter und wähle sie hier aus. Lumi trägt Art, Zeit, Strecke und Datum ein.</p>
+   <label class="btn2" style="text-align:center">GPX- oder TCX-Datei wählen<input type="file" id="gpxf" accept=".gpx,.tcx,application/gpx+xml,application/xml,text/xml" hidden></label>
+   ${U.cfmsg ? `<p class="xs" style="margin:0;color:#3F5443">${esc(U.cfmsg)}</p>` : ''}</div>
+  ${dt ? `<p class="sm" style="margin:0">Wird eingetragen für <b>${esc(dt)}</b>. <button class="lnk2" data-a="cfnow">Lieber heute</button></p>` : ''}
   <div class="chips">${CTYP.map(([id, l]) => `<button class="chip sm2 ${f.type === id ? 'on' : ''}" data-a="cft" data-v="${id}">${l}</button>`).join('')}</div>
   <div class="grid2"><label class="f">Minuten<input class="in" data-cf="min" inputmode="numeric" value="${esc(f.min)}" placeholder="z. B. 30"></label><label class="f">Kilometer (optional)<input class="in" data-cf="km" inputmode="decimal" value="${esc(f.km)}" placeholder="z. B. 5,2"></label></div>
   <p class="sm mut" style="margin:0">Wie anstrengend?</p><div class="chips">${INTN.map((l, i) => `<button class="chip ${f.int === i ? 'on' : ''}" data-a="cfi" data-v="${i}">${l[0].toUpperCase() + l.slice(1)}</button>`).join('')}</div>
@@ -1153,7 +1200,7 @@ Object.assign(H, {
 document.addEventListener('input', e => { if (e.target.dataset && e.target.dataset.imp && U.ip) { U.ip.txt = e.target.value; } });
 
 Object.assign(H, {
-  tv(v) { U.tv = v; U.err = ''; if (v === 'imp') U.ip = null; if (v === 'cardio') U.cf = null; if (v === 'own') U.of = null; if (v === 'run') U.rf = null; if (v === 'add') U.q = ''; render(); scrollTo(0, 0); },
+  tv(v) { U.tv = v; U.err = ''; if (v === 'imp') U.ip = null; if (v === 'cardio') { U.cf = null; U.cfmsg = ''; } if (v === 'own') U.of = null; if (v === 'run') U.rf = null; if (v === 'add') U.q = ''; render(); scrollTo(0, 0); },
   tgo(v) { if (T().cur) { U.tv = 'ses'; render(); return; } startSes(v, 0); },
   tshort(v) { if (T().cur) { U.tv = 'ses'; render(); return; } startSes(v, 1); },
   thome() { const t = dkey(); T().home = T().home === t ? '' : t; save(); render(); },
@@ -1228,12 +1275,13 @@ Object.assign(H, {
     T().plan.k = planKey(); save(); render();
   },
   cft(v) { U.cf.type = v; render(); },
+  cfnow() { U.cf.date = ''; render(); },
   cfi(v) { U.cf.int = +v; render(); },
   cfsave() {
     const f = U.cf, min = num(f.min), km = num(f.km);
     if (!(min > 0 && min <= 600)) { U.err = 'Bitte die Minuten eintragen.'; render(); return; }
-    const d = day(); d.cardio = (d.cardio || []).concat([{ type: f.type, min: Math.round(min), km: km > 0 ? km : 0, int: f.int, kcal: cKcal(f.type, min, f.int), t0: Date.now() }]);
-    U.err = ''; U.cf = null; U.tv = ''; save(); render(); scrollTo(0, 0);
+    const d = day(f.date || dkey()); d.cardio = (d.cardio || []).concat([{ type: f.type, min: Math.round(min), km: km > 0 ? km : 0, int: f.int, kcal: cKcal(f.type, min, f.int), t0: Date.now(), ...(f.src ? { src: f.src } : {}) }]);
+    U.err = ''; U.cf = null; U.cfmsg = ''; U.tv = ''; save(); render(); scrollTo(0, 0);
   },
   rkm(v) { U.rf.km = +v; U.rf.wk = Math.max(U.rf.wk, runMinWeeks(+v)); render(); },
   rwk(v) { U.rf.wk = Math.min(30, Math.max(2, U.rf.wk + +v)); render(); },
@@ -1293,16 +1341,16 @@ const ALGN = Object.fromEntries(ALG);
 // Werte sind Richtwerte aus üblichen Nährwerttabellen.
 const FDRAW = [
   ['apfel', 'Apfel', 'obst', 52, 0.3, 14, 0.2, '180 Stück', '', 2.5, 'aepfel'], ['banane', 'Banane', 'obst', 89, 1.1, 23, 0.3, '120 Stück', '', 1.7], ['birne', 'Birne', 'obst', 57, 0.4, 15, 0.1, '170 Stück', '', 2.8], ['orange', 'Orange', 'obst', 47, 0.9, 12, 0.1, '200 Stück', '', 2.2, 'apfelsine'], ['mandarine', 'Mandarine', 'obst', 53, 0.8, 13, 0.3, '70 Stück', '', 2.8, 'clementine'], ['erdbeeren', 'Erdbeeren', 'obst', 32, 0.7, 7.7, 0.3, '', '', 6], ['heidelbeeren', 'Heidelbeeren', 'obst', 57, 0.7, 14, 0.3, '', '', 12, 'blaubeeren'], ['himbeeren', 'Himbeeren', 'obst', 52, 1.2, 12, 0.7, '', '', 14], ['trauben', 'Weintrauben', 'obst', 69, 0.7, 18, 0.2, '', '', 4], ['kiwi', 'Kiwi', 'obst', 61, 1.1, 15, 0.5, '75 Stück', '', 4], ['mango', 'Mango', 'obst', 60, 0.8, 15, 0.4, '300 Stück', '', 4], ['ananas', 'Ananas', 'obst', 50, 0.5, 13, 0.1, '', '', 3], ['melone', 'Wassermelone', 'obst', 30, 0.6, 8, 0.2, '', '', 1.5], ['zitrone', 'Zitrone', 'obst', 29, 1.1, 9, 0.3, '80 Stück', '', 3, 'limette'], ['avocado', 'Avocado', 'obst', 160, 2, 9, 15, '150 Stück', '', 6], ['datteln', 'Datteln, getrocknet', 'obst', 282, 2.5, 75, 0.4, '8 Stück', '', 8], ['rosinen', 'Rosinen', 'obst', 299, 3, 79, 0.5, '', 'su', 6],
-  ['tomate', 'Tomate', 'gem', 18, 0.9, 3.9, 0.2, '100 Stück', '', 3, 'tomaten cherrytomaten'], ['gurke', 'Gurke', 'gem', 15, 0.7, 3.6, 0.1, '400 Stück', '', 2, 'salatgurke'], ['paprika', 'Paprika', 'gem', 31, 1, 6, 0.3, '160 Stück', '', 4], ['karotte', 'Karotte', 'gem', 41, 0.9, 10, 0.2, '80 Stück', '', 1.3, 'moehre moehren karotten'], ['brokkoli', 'Brokkoli', 'gem', 34, 2.8, 7, 0.4, '', '', 3, 'broccoli'], ['blumenkohl', 'Blumenkohl', 'gem', 25, 1.9, 5, 0.3, '', '', 2.5], ['zucchini', 'Zucchini', 'gem', 17, 1.2, 3.1, 0.3, '250 Stück', '', 2.5], ['aubergine', 'Aubergine', 'gem', 25, 1, 6, 0.2, '300 Stück', '', 3], ['spinat', 'Spinat, frisch', 'gem', 23, 2.9, 3.6, 0.4, '', '', 5, 'babyspinat'], ['salat', 'Blattsalat', 'gem', 14, 0.9, 2.9, 0.1, '', '', 3, 'kopfsalat eisberg eisbergsalat romana feldsalat'], ['rucola', 'Rucola', 'gem', 25, 2.6, 3.7, 0.7, '', '', 12, 'rauke'], ['zwiebel', 'Zwiebel', 'gem', 40, 1.1, 9, 0.1, '100 Stück', '', 1.5, 'zwiebeln'], ['knoblauch', 'Knoblauch', 'gem', 149, 6.4, 33, 0.5, '5 Zehe', '', 8], ['champignons', 'Champignons', 'gem', 22, 3.1, 3.3, 0.3, '', '', 5, 'pilze'], ['kartoffel_r', 'Kartoffeln (roh)', 'gem', 73, 2, 15, 0.1, '150 Stück', '', 1.2, 'kartoffel'], ['kartoffel_g', 'Kartoffeln (gekocht)', 'gem', 72, 2, 15, 0.1, '140 Stück', '', 1.2, 'kartoffel salzkartoffeln pellkartoffeln'], ['skartoffel', 'Süßkartoffel (roh)', 'gem', 86, 1.6, 20, 0.1, '250 Stück', '', 3, 'suesskartoffeln'], ['bohnen_gr', 'Grüne Bohnen', 'gem', 31, 1.8, 7, 0.2, '', '', 4], ['lauch', 'Lauch', 'gem', 31, 1.5, 6, 0.3, '', '', 2.5, 'porree'], ['fzwiebel', 'Frühlingszwiebel', 'gem', 32, 1.8, 7, 0.2, '15 Stück', '', 6], ['kuerbis', 'Kürbis (Hokkaido)', 'gem', 40, 1.7, 8, 0.6, '', '', 2.5], ['rotkohl', 'Rotkohl', 'gem', 29, 1.5, 6, 0.2, '', '', 1.5], ['sellerie', 'Staudensellerie', 'gem', 16, 0.7, 3, 0.2, '', 'se', 3], ['ingwer', 'Ingwer', 'gem', 80, 1.8, 18, 0.8, '', '', 8],
+  ['tomate', 'Tomate', 'gem', 18, 0.9, 3.9, 0.2, '100 Stück', '', 3, 'tomaten cherrytomaten'], ['gurke', 'Gurke', 'gem', 15, 0.7, 3.6, 0.1, '400 Stück', '', 2, 'salatgurke'], ['paprika', 'Paprika', 'gem', 31, 1, 6, 0.3, '160 Stück', '', 4], ['karotte', 'Karotte', 'gem', 41, 0.9, 10, 0.2, '80 Stück', '', 1.3, 'moehre moehren karotten'], ['brokkoli', 'Brokkoli', 'gem', 34, 2.8, 7, 0.4, '', '', 3, 'broccoli'], ['blumenkohl', 'Blumenkohl', 'gem', 25, 1.9, 5, 0.3, '', '', 2.5], ['zucchini', 'Zucchini', 'gem', 17, 1.2, 3.1, 0.3, '250 Stück', '', 2.5], ['aubergine', 'Aubergine', 'gem', 25, 1, 6, 0.2, '300 Stück', '', 3], ['spinat', 'Spinat, frisch', 'gem', 23, 2.9, 3.6, 0.4, '', '', 5, 'babyspinat'], ['salat', 'Blattsalat', 'gem', 14, 0.9, 2.9, 0.1, '', '', 3, 'kopfsalat eisberg eisbergsalat romana feldsalat'], ['rucola', 'Rucola', 'gem', 25, 2.6, 3.7, 0.7, '', '', 12, 'rauke'], ['zwiebel', 'Zwiebel', 'gem', 40, 1.1, 9, 0.1, '100 Stück', '', 1.5, 'zwiebeln'], ['knoblauch', 'Knoblauch', 'gem', 149, 6.4, 33, 0.5, '5 Zehe', '', 8], ['champignons', 'Champignons', 'gem', 22, 3.1, 3.3, 0.3, '', '', 5, 'pilze'], ['kartoffel_r', 'Kartoffeln (roh)', 'gem', 73, 2, 15, 0.1, '150 Stück', '', 1.2, 'kartoffel'], ['kartoffel_g', 'Kartoffeln (gekocht)', 'gem', 72, 2, 15, 0.1, '140 Stück', '', 1.2, 'kartoffel salzkartoffeln pellkartoffeln'], ['skartoffel', 'Süßkartoffel (roh)', 'gem', 86, 1.6, 20, 0.1, '250 Stück', '', 3, 'suesskartoffeln'], ['bohnen_gr', 'Grüne Bohnen', 'gem', 31, 1.8, 7, 0.2, '', '', 4], ['lauch', 'Lauch', 'gem', 31, 1.5, 6, 0.3, '', '', 2.5, 'porree'], ['fzwiebel', 'Frühlingszwiebel', 'gem', 32, 1.8, 7, 0.2, '15 Stück', '', 6], ['kuerbis', 'Kürbis (Hokkaido)', 'gem', 40, 1.7, 8, 0.6, '', '', 2.5], ['rotkohl', 'Rotkohl', 'gem', 29, 1.5, 6, 0.2, '', '', 1.5], ['sellerie', 'Staudensellerie', 'gem', 16, 0.7, 3, 0.2, '', 'se', 3], ['ingwer', 'Ingwer', 'gem', 80, 1.8, 18, 0.8, '', '', 8], ['gruenkohl', 'Grünkohl', 'gem', 49, 4.3, 9, 0.9, '', '', 4, 'kale'], ['rotebete', 'Rote Bete (gekocht)', 'gem', 44, 1.7, 10, 0.2, '', '', 3, 'rote beete'],
   ['milch35', 'Milch 3,5 %', 'kue', 64, 3.3, 4.8, 3.5, '200 Glas', 'mi', 1.1, 'vollmilch', 'ml t'], ['milch15', 'Milch 1,5 %', 'kue', 47, 3.4, 4.9, 1.5, '200 Glas', 'mi', 1.0, 'fettarme milch', 'ml t'], ['haferdrink', 'Haferdrink', 'kue', 45, 0.7, 6.5, 1.5, '200 Glas', 'gl', 1.8, 'hafermilch', 'ml'], ['sojadrink', 'Sojadrink', 'kue', 39, 3.3, 2, 1.8, '200 Glas', 'so', 1.8, 'sojamilch', 'ml'], ['mandeldrink', 'Mandeldrink', 'kue', 22, 0.5, 2.5, 1.1, '200 Glas', 'nu', 2.5, 'mandelmilch', 'ml'], ['joghurt35', 'Joghurt 3,5 %', 'kue', 66, 3.8, 4.5, 3.5, '150 Becher', 'mi', 2, 'naturjoghurt', 't'], ['joghurt15', 'Joghurt 1,5 %', 'kue', 47, 4, 5, 1.5, '150 Becher', 'mi', 1.8, 'naturjoghurt', 't'], ['griech', 'Griechischer Joghurt 10 %', 'kue', 122, 4, 4, 10, '', 'mi', 4, 'joghurt griechisch', 't'], ['skyr', 'Skyr', 'kue', 63, 11, 4, 0.2, '450 Becher', 'mi', 3.5, '', 't'], ['quark', 'Magerquark', 'kue', 67, 12, 4, 0.3, '250 Becher', 'mi', 3.2, 'quark', 't'], ['quark20', 'Speisequark 20 %', 'kue', 109, 12, 3.5, 5, '250 Becher', 'mi', 3.6, 'quark', 't'], ['huette', 'Hüttenkäse', 'kue', 98, 12, 3, 4.3, '200 Becher', 'mi', 5, 'koernigerfrischkaese cottage', 't'], ['frischk', 'Frischkäse', 'kue', 230, 5.5, 4, 21, '', 'mi', 8, '', 't'], ['frischk_l', 'Frischkäse light', 'kue', 140, 8, 4.5, 10, '', 'mi', 7, '', 't'], ['mozza', 'Mozzarella', 'kue', 254, 18, 1, 19.5, '125 Kugel', 'mi', 8, '', 't'], ['mozza_l', 'Mozzarella light', 'kue', 165, 19, 1, 9, '125 Kugel', 'mi', 9, '', 't'], ['gouda', 'Gouda', 'kue', 356, 25, 0, 28, '25 Scheibe', 'mi', 10, 'kaese', 't'], ['emmentaler', 'Emmentaler', 'kue', 380, 28, 0, 30, '25 Scheibe', 'mi', 12, 'kaese', 't'], ['feta', 'Feta', 'kue', 264, 14, 1, 22, '', 'mi', 10, 'schafskaese hirtenkaese', 't'], ['parmesan', 'Parmesan', 'kue', 392, 35, 0, 28, '', 'mi', 20, 'grana', 't'], ['halloumi', 'Halloumi', 'kue', 315, 22, 2, 24, '', 'mi', 16, 'grillkaese', 't'], ['butter', 'Butter', 'kue', 741, 0.7, 0.6, 83, '10 Portion', 'mi', 9, '', 't'], ['margarine', 'Margarine', 'kue', 720, 0.2, 0.5, 80, '10 Portion', '', 5], ['sahne', 'Sahne 30 %', 'kue', 292, 2.4, 3.2, 30, '', 'mi', 4, 'schlagsahne kochsahne', 'ml t'], ['schmand', 'Schmand', 'kue', 240, 2.8, 3.5, 24, '', 'mi', 4, 'saure sahne creme fraiche', 't'], ['ei', 'Ei', 'kue', 155, 13, 1.1, 11, '55 Stück', 'ei', 5.5, 'eier', 't'], ['tofu', 'Tofu natur', 'kue', 121, 13, 1.5, 7, '', 'so', 8], ['rtofu', 'Räuchertofu', 'kue', 160, 16, 2, 10, '', 'so', 10, 'tofu'], ['tempeh', 'Tempeh', 'kue', 192, 19, 9, 11, '', 'so', 14], ['hummus', 'Hummus', 'kue', 280, 7, 13, 22, '', 'sa', 9], ['pesto', 'Pesto Basilikum', 'kon', 450, 5, 6, 45, '', 'mi nu', 15, '', 't'], ['gnocchi', 'Gnocchi', 'kue', 150, 3.5, 32, 0.5, '', 'gl', 4], ['ppudding', 'Proteinpudding', 'kue', 80, 10, 7, 1.5, '200 Becher', 'mi', 7, 'pudding', 't'], ['whey', 'Eiweißpulver (Whey)', 'son', 380, 78, 6, 6, '30 Portion', 'mi', 25, 'protein proteinpulver shake', 't'],
   ['haehnchen_r', 'Hähnchenbrust (roh)', 'fle', 110, 23, 0, 1.5, '', '', 10, 'huhn huehnchen chicken haehnchen'], ['haehnchen_g', 'Hähnchenbrust (gebraten)', 'fle', 150, 31, 0, 2.5, '', '', 10, 'huhn huehnchen chicken haehnchen'], ['pute_r', 'Putenbrust (roh)', 'fle', 107, 24, 0, 1, '', '', 11, 'truthahn pute'], ['pute_g', 'Putenbrust (gebraten)', 'fle', 145, 32, 0, 1.5, '', '', 11, 'truthahn pute'], ['rhack', 'Rinderhackfleisch (roh)', 'fle', 215, 19, 0, 15, '', '', 10, 'hack hackfleisch'], ['ghack', 'Hackfleisch gemischt (roh)', 'fle', 260, 18, 0, 21, '', '', 8, 'hack hackfleisch'], ['steak', 'Rindersteak (roh)', 'fle', 125, 22, 0, 4, '', '', 25, 'rind hueftsteak'], ['sfilet', 'Schweinefilet (roh)', 'fle', 110, 21, 0, 2.5, '', '', 13, 'schwein'], ['schnitzel', 'Schweineschnitzel (roh)', 'fle', 106, 22, 0, 2, '', '', 10, 'schwein'], ['kschinken', 'Kochschinken', 'fle', 110, 19, 1, 3.5, '20 Scheibe', '', 14, 'schinken'], ['putenauf', 'Putenbrust-Aufschnitt', 'fle', 100, 20, 1, 1.5, '15 Scheibe', '', 15, 'aufschnitt'], ['salami', 'Salami', 'fle', 380, 22, 1, 32, '8 Scheibe', '', 18], ['bacon', 'Bacon', 'fle', 330, 15, 0, 30, '10 Scheibe', '', 14, 'speck fruehstuecksspeck'], ['wiener', 'Wiener Würstchen', 'fle', 270, 13, 1, 24, '50 Stück', '', 9, 'wuerstchen'],
-  ['lachs', 'Lachsfilet (roh)', 'fis', 200, 20, 0, 13, '125 Stück', 'fi', 25, 'lachs'], ['rlachs', 'Räucherlachs', 'fis', 180, 21, 0, 10, '', 'fi', 30, 'lachs'], ['thunfisch', 'Thunfisch (Dose, abgetropft)', 'kon', 110, 26, 0, 1, '', 'fi', 12, 'thunfisch'], ['seelachs', 'Seelachsfilet', 'tk', 80, 18, 0, 1, '', 'fi', 15, 'fisch alaska'], ['garnelen', 'Garnelen', 'tk', 70, 16, 0, 1, '', 'kr', 25, 'shrimps krabben'], ['fstaebchen', 'Fischstäbchen', 'tk', 200, 12, 19, 8, '30 Stück', 'fi gl', 8],
+  ['lachs', 'Lachsfilet (roh)', 'fis', 200, 20, 0, 13, '125 Stück', 'fi', 25, 'lachs'], ['rlachs', 'Räucherlachs', 'fis', 180, 21, 0, 10, '', 'fi', 30, 'lachs'], ['thunfisch', 'Thunfisch (Dose, abgetropft)', 'kon', 110, 26, 0, 1, '', 'fi', 12, 'thunfisch'], ['seelachs', 'Seelachsfilet', 'tk', 80, 18, 0, 1, '', 'fi', 15, 'fisch alaska'], ['garnelen', 'Garnelen', 'tk', 70, 16, 0, 1, '', 'kr', 25, 'shrimps krabben'], ['fstaebchen', 'Fischstäbchen', 'tk', 200, 12, 19, 8, '30 Stück', 'fi gl', 8], ['makrele', 'Makrele, geräuchert', 'fis', 220, 19, 0, 16, '', 'fi', 15, 'fisch'], ['hering', 'Hering (Matjes)', 'fis', 210, 16, 4, 15, '', 'fi', 14, 'fisch bismarckhering'], ['sardinen', 'Sardinen (Dose, abgetropft)', 'kon', 210, 25, 0, 11.5, '', 'fi', 15, 'fisch'],
   ['vkbrot', 'Vollkornbrot', 'bro', 220, 7, 40, 1.5, '50 Scheibe', 'gl', 3.5, 'brot'], ['mbrot', 'Mischbrot', 'bro', 230, 7.5, 45, 1.5, '45 Scheibe', 'gl', 3, 'brot'], ['toast', 'Toastbrot', 'bro', 260, 8, 48, 3.5, '25 Scheibe', 'gl', 2, 'toast'], ['vktoast', 'Vollkorntoast', 'bro', 250, 9, 42, 4, '25 Scheibe', 'gl', 2.4, 'toast'], ['broetchen', 'Brötchen', 'bro', 270, 9, 53, 1.5, '55 Stück', 'gl', 5, 'semmel'], ['vkbroetchen', 'Vollkornbrötchen', 'bro', 240, 9, 42, 3, '60 Stück', 'gl', 6, 'broetchen'], ['baguette', 'Baguette', 'bro', 260, 8, 52, 1.5, '', 'gl', 4], ['knaecke', 'Knäckebrot', 'bro', 340, 10, 63, 2, '10 Scheibe', 'gl', 6], ['wrap', 'Wrap / Tortilla', 'bro', 300, 8, 50, 7, '60 Stück', 'gl', 6, 'tortilla'], ['reiswaffel', 'Reiswaffel', 'bro', 385, 8, 80, 3, '8 Stück', '', 10], ['bagel', 'Bagel', 'bro', 260, 10, 50, 1.5, '85 Stück', 'gl', 6], ['croissant', 'Croissant', 'bro', 410, 8, 45, 21, '60 Stück', 'gl mi ei', 10, '', 't'],
-  ['hafer', 'Haferflocken', 'tro', 370, 13.5, 59, 7, '', 'gl', 1.5, 'oats porridge'], ['reis_r', 'Reis (roh)', 'tro', 350, 7, 78, 0.6, '', '', 2.5, 'basmati jasmin'], ['reis_g', 'Reis (gekocht)', 'tro', 130, 2.7, 28, 0.3, '', '', 2.5, 'basmati jasmin'], ['vkreis_r', 'Vollkornreis (roh)', 'tro', 350, 7.5, 74, 2.5, '', '', 3, 'naturreis reis'], ['vkreis_g', 'Vollkornreis (gekocht)', 'tro', 120, 2.6, 25, 1, '', '', 3, 'naturreis reis'], ['nudeln_r', 'Nudeln (roh)', 'tro', 355, 12.5, 71, 1.5, '', 'gl', 1.8, 'pasta spaghetti penne'], ['nudeln_g', 'Nudeln (gekocht)', 'tro', 150, 5, 30, 0.7, '', 'gl', 1.8, 'pasta spaghetti penne'], ['vknudeln_r', 'Vollkornnudeln (roh)', 'tro', 345, 14, 64, 2.5, '', 'gl', 2.5, 'pasta nudeln'], ['vknudeln_g', 'Vollkornnudeln (gekocht)', 'tro', 140, 5.5, 27, 1, '', 'gl', 2.5, 'pasta nudeln'], ['couscous_r', 'Couscous (roh)', 'tro', 360, 12, 72, 1.5, '', 'gl', 3, ''], ['couscous_g', 'Couscous (gekocht)', 'tro', 112, 3.8, 23, 0.2, '', 'gl', 3, ''], ['bulgur_r', 'Bulgur (roh)', 'tro', 340, 12, 69, 1.5, '', 'gl', 3, ''], ['bulgur_g', 'Bulgur (gekocht)', 'tro', 85, 3, 18, 0.2, '', 'gl', 3, ''], ['quinoa_r', 'Quinoa (roh)', 'tro', 368, 14, 64, 6, '', '', 7, ''], ['quinoa_g', 'Quinoa (gekocht)', 'tro', 120, 4.4, 21, 1.9, '', '', 7, ''], ['rlinsen_r', 'Rote Linsen (roh)', 'tro', 345, 24, 57, 1, '', '', 4, 'linsen'], ['rlinsen_g', 'Rote Linsen (gekocht)', 'tro', 115, 9, 17, 0.4, '', '', 4, 'linsen'], ['reisnudeln', 'Reisnudeln (roh)', 'tro', 360, 6, 80, 0.6, '', '', 5, 'glasnudeln'], ['mehl', 'Weizenmehl', 'tro', 340, 10, 72, 1, '', 'gl', 0.9, 'mehl'], ['zucker', 'Zucker', 'tro', 400, 0, 100, 0, '', '', 1.2], ['muesli', 'Müsli ohne Zucker', 'tro', 360, 10, 60, 7, '', 'gl nu', 6, 'muesli'], ['granola', 'Knuspermüsli', 'tro', 450, 9, 62, 17, '', 'gl nu', 7, 'granola muesli crunchy'], ['cornflakes', 'Cornflakes', 'tro', 370, 7, 84, 0.9, '', 'gl', 4],
+  ['hafer', 'Haferflocken', 'tro', 370, 13.5, 59, 7, '', 'gl', 1.5, 'oats porridge'], ['reis_r', 'Reis (roh)', 'tro', 350, 7, 78, 0.6, '', '', 2.5, 'basmati jasmin'], ['reis_g', 'Reis (gekocht)', 'tro', 130, 2.7, 28, 0.3, '', '', 2.5, 'basmati jasmin'], ['vkreis_r', 'Vollkornreis (roh)', 'tro', 350, 7.5, 74, 2.5, '', '', 3, 'naturreis reis'], ['vkreis_g', 'Vollkornreis (gekocht)', 'tro', 120, 2.6, 25, 1, '', '', 3, 'naturreis reis'], ['nudeln_r', 'Nudeln (roh)', 'tro', 355, 12.5, 71, 1.5, '', 'gl', 1.8, 'pasta spaghetti penne'], ['nudeln_g', 'Nudeln (gekocht)', 'tro', 150, 5, 30, 0.7, '', 'gl', 1.8, 'pasta spaghetti penne'], ['vknudeln_r', 'Vollkornnudeln (roh)', 'tro', 345, 14, 64, 2.5, '', 'gl', 2.5, 'pasta nudeln'], ['vknudeln_g', 'Vollkornnudeln (gekocht)', 'tro', 140, 5.5, 27, 1, '', 'gl', 2.5, 'pasta nudeln'], ['couscous_r', 'Couscous (roh)', 'tro', 360, 12, 72, 1.5, '', 'gl', 3, ''], ['couscous_g', 'Couscous (gekocht)', 'tro', 112, 3.8, 23, 0.2, '', 'gl', 3, ''], ['bulgur_r', 'Bulgur (roh)', 'tro', 340, 12, 69, 1.5, '', 'gl', 3, ''], ['bulgur_g', 'Bulgur (gekocht)', 'tro', 85, 3, 18, 0.2, '', 'gl', 3, ''], ['quinoa_r', 'Quinoa (roh)', 'tro', 368, 14, 64, 6, '', '', 7, ''], ['quinoa_g', 'Quinoa (gekocht)', 'tro', 120, 4.4, 21, 1.9, '', '', 7, ''], ['rlinsen_r', 'Rote Linsen (roh)', 'tro', 345, 24, 57, 1, '', '', 4, 'linsen'], ['rlinsen_g', 'Rote Linsen (gekocht)', 'tro', 115, 9, 17, 0.4, '', '', 4, 'linsen'], ['linsen_g', 'Braune Linsen (gekocht)', 'kon', 116, 9, 17, 0.4, '', '', 4, 'linsen tellerlinsen'], ['reisnudeln', 'Reisnudeln (roh)', 'tro', 360, 6, 80, 0.6, '', '', 5, 'glasnudeln'], ['mehl', 'Weizenmehl', 'tro', 340, 10, 72, 1, '', 'gl', 0.9, 'mehl'], ['zucker', 'Zucker', 'tro', 400, 0, 100, 0, '', '', 1.2], ['muesli', 'Müsli ohne Zucker', 'tro', 360, 10, 60, 7, '', 'gl nu', 6, 'muesli'], ['granola', 'Knuspermüsli', 'tro', 450, 9, 62, 17, '', 'gl nu', 7, 'granola muesli crunchy'], ['cornflakes', 'Cornflakes', 'tro', 370, 7, 84, 0.9, '', 'gl', 4],
   ['kichererbsen', 'Kichererbsen (Dose, abgetropft)', 'kon', 120, 7, 16, 2.5, '', '', 3], ['kidney', 'Kidneybohnen (Dose, abgetropft)', 'kon', 100, 7, 14, 0.5, '', '', 3, 'bohnen'], ['sbohnen', 'Schwarze Bohnen (Dose, abgetropft)', 'kon', 91, 6, 13, 0.4, '', '', 3.5, 'bohnen'], ['mais', 'Mais (Dose, abgetropft)', 'kon', 82, 2.7, 15, 1.2, '', '', 3], ['gtomaten', 'Gehackte Tomaten (Dose)', 'kon', 22, 1.2, 3.5, 0.2, '', '', 1.5, 'tomaten dose'], ['passata', 'Passierte Tomaten', 'kon', 30, 1.4, 5, 0.2, '', '', 1.5, 'tomatensosse'], ['tmark', 'Tomatenmark', 'kon', 80, 4.5, 13, 0.5, '', '', 5], ['kokosmilch', 'Kokosmilch', 'kon', 180, 1.8, 3, 18, '', '', 5, 'kokos', 'ml'],
-  ['tkgemuese', 'Gemüsemischung (TK)', 'tk', 50, 2.5, 8, 0.5, '', '', 3, 'gemuese pfannengemuese'], ['tkbrokkoli', 'Brokkoli (TK)', 'tk', 28, 3, 4, 0.3, '', '', 3, 'broccoli'], ['tkspinat', 'Spinat (TK)', 'tk', 20, 2.5, 1, 0.4, '', '', 3, 'blattspinat'], ['erbsen', 'Erbsen (TK)', 'tk', 81, 5.4, 14, 0.4, '', '', 3], ['tkbeeren', 'Beerenmischung (TK)', 'tk', 45, 1, 9, 0.4, '', '', 5, 'beeren'], ['pizza_tk', 'Tiefkühlpizza Margherita', 'tk', 240, 10, 30, 8, '350 Stück', 'gl mi', 6, 'pizza', 't'], ['pommes', 'Pommes (TK, gebacken)', 'tk', 250, 3, 32, 12, '', '', 3, 'fritten'], ['eis', 'Vanilleeis', 'tk', 200, 3.5, 24, 10, '', 'mi', 6, 'eiscreme', 't'],
-  ['olivenoel', 'Olivenöl', 'gew', 884, 0, 0, 100, '10 EL', '', 10, 'oel', 'ml'], ['rapsoel', 'Rapsöl', 'gew', 884, 0, 0, 100, '10 EL', '', 3, 'oel', 'ml'], ['ketchup', 'Ketchup', 'gew', 100, 1.2, 23, 0.1, '15 EL', '', 3], ['mayo', 'Mayonnaise', 'gew', 700, 1, 1.5, 76, '15 EL', 'ei sf', 5, 'mayo', 't'], ['senf', 'Senf', 'gew', 70, 4, 5, 4, '10 TL', 'sf', 4], ['sojasauce', 'Sojasoße', 'gew', 60, 8, 6, 0, '10 EL', 'so gl', 6, 'sojasosse sojasauce', 'ml'], ['balsamico', 'Balsamico', 'gew', 100, 0.5, 20, 0, '10 EL', 'su', 5, 'essig', 'ml'], ['bruehe', 'Gemüsebrühe (zubereitet)', 'gew', 5, 0.3, 0.5, 0.2, '', 'se', 1, 'bruehe', 'ml'], ['honig', 'Honig', 'gew', 304, 0.3, 82, 0, '10 TL', '', 9, '', 't'], ['marmelade', 'Marmelade', 'gew', 250, 0.4, 60, 0.1, '15 EL', '', 5, 'konfituere'], ['nougat', 'Nuss-Nougat-Creme', 'gew', 540, 6, 57, 31, '15 EL', 'nu mi so', 7, 'nutella', 't'], ['ahorn', 'Ahornsirup', 'gew', 260, 0, 67, 0, '10 EL', '', 15, 'sirup'],
-  ['enbutter', 'Erdnussbutter', 'nus', 600, 25, 13, 50, '15 EL', 'er', 8, 'erdnussmus peanutbutter'], ['mmus', 'Mandelmus', 'nus', 620, 21, 7, 54, '15 EL', 'nu', 20], ['mandeln', 'Mandeln', 'nus', 610, 24, 6, 53, '', 'nu', 15], ['walnuss', 'Walnüsse', 'nus', 690, 15, 7, 68, '', 'nu', 16], ['cashew', 'Cashewkerne', 'nus', 580, 18, 30, 44, '', 'nu', 15], ['erdnuss', 'Erdnüsse', 'nus', 600, 26, 10, 49, '', 'er', 6], ['nussmix', 'Nussmischung', 'nus', 620, 20, 12, 53, '', 'nu er', 14, 'studentenfutter nuesse'], ['chia', 'Chiasamen', 'nus', 486, 17, 8, 31, '', '', 12], ['leinsamen', 'Leinsamen', 'nus', 534, 18, 2, 42, '', '', 5], ['sesam', 'Sesam', 'nus', 573, 18, 12, 50, '', 'sa', 8],
+  ['tkgemuese', 'Gemüsemischung (TK)', 'tk', 50, 2.5, 8, 0.5, '', '', 3, 'gemuese pfannengemuese'], ['tkbrokkoli', 'Brokkoli (TK)', 'tk', 28, 3, 4, 0.3, '', '', 3, 'broccoli'], ['tkspinat', 'Spinat (TK)', 'tk', 20, 2.5, 1, 0.4, '', '', 3, 'blattspinat'], ['erbsen', 'Erbsen (TK)', 'tk', 81, 5.4, 14, 0.4, '', '', 3], ['edamame', 'Edamame (TK)', 'tk', 121, 12, 9, 5, '', 'so', 8, 'sojabohnen'], ['tkbeeren', 'Beerenmischung (TK)', 'tk', 45, 1, 9, 0.4, '', '', 5, 'beeren'], ['pizza_tk', 'Tiefkühlpizza Margherita', 'tk', 240, 10, 30, 8, '350 Stück', 'gl mi', 6, 'pizza', 't'], ['pommes', 'Pommes (TK, gebacken)', 'tk', 250, 3, 32, 12, '', '', 3, 'fritten'], ['eis', 'Vanilleeis', 'tk', 200, 3.5, 24, 10, '', 'mi', 6, 'eiscreme', 't'],
+  ['olivenoel', 'Olivenöl', 'gew', 884, 0, 0, 100, '10 EL', '', 10, 'oel', 'ml'], ['rapsoel', 'Rapsöl', 'gew', 884, 0, 0, 100, '10 EL', '', 3, 'oel', 'ml'], ['leinoel', 'Leinöl', 'gew', 884, 0, 0, 100, '10 EL', '', 15, 'oel', 'ml'], ['ketchup', 'Ketchup', 'gew', 100, 1.2, 23, 0.1, '15 EL', '', 3], ['mayo', 'Mayonnaise', 'gew', 700, 1, 1.5, 76, '15 EL', 'ei sf', 5, 'mayo', 't'], ['senf', 'Senf', 'gew', 70, 4, 5, 4, '10 TL', 'sf', 4], ['sojasauce', 'Sojasoße', 'gew', 60, 8, 6, 0, '10 EL', 'so gl', 6, 'sojasosse sojasauce', 'ml'], ['balsamico', 'Balsamico', 'gew', 100, 0.5, 20, 0, '10 EL', 'su', 5, 'essig', 'ml'], ['bruehe', 'Gemüsebrühe (zubereitet)', 'gew', 5, 0.3, 0.5, 0.2, '', 'se', 1, 'bruehe', 'ml'], ['honig', 'Honig', 'gew', 304, 0.3, 82, 0, '10 TL', '', 9, '', 't'], ['marmelade', 'Marmelade', 'gew', 250, 0.4, 60, 0.1, '15 EL', '', 5, 'konfituere'], ['nougat', 'Nuss-Nougat-Creme', 'gew', 540, 6, 57, 31, '15 EL', 'nu mi so', 7, 'nutella', 't'], ['ahorn', 'Ahornsirup', 'gew', 260, 0, 67, 0, '10 EL', '', 15, 'sirup'],
+  ['enbutter', 'Erdnussbutter', 'nus', 600, 25, 13, 50, '15 EL', 'er', 8, 'erdnussmus peanutbutter'], ['mmus', 'Mandelmus', 'nus', 620, 21, 7, 54, '15 EL', 'nu', 20], ['mandeln', 'Mandeln', 'nus', 610, 24, 6, 53, '', 'nu', 15], ['walnuss', 'Walnüsse', 'nus', 690, 15, 7, 68, '', 'nu', 16], ['cashew', 'Cashewkerne', 'nus', 580, 18, 30, 44, '', 'nu', 15], ['erdnuss', 'Erdnüsse', 'nus', 600, 26, 10, 49, '', 'er', 6], ['nussmix', 'Nussmischung', 'nus', 620, 20, 12, 53, '', 'nu er', 14, 'studentenfutter nuesse'], ['chia', 'Chiasamen', 'nus', 486, 17, 8, 31, '', '', 12], ['leinsamen', 'Leinsamen', 'nus', 534, 18, 2, 42, '', '', 5], ['sesam', 'Sesam', 'nus', 573, 18, 12, 50, '', 'sa', 8], ['kuerbiskerne', 'Kürbiskerne', 'nus', 560, 30, 11, 49, '', '', 18], ['sbkerne', 'Sonnenblumenkerne', 'nus', 584, 21, 20, 51, '', '', 6],
   ['zartbitter', 'Zartbitterschokolade 70 %', 'sna', 580, 8, 30, 43, '10 Stück', '', 12, 'schokolade'], ['vmschoko', 'Vollmilchschokolade', 'sna', 540, 7, 57, 31, '10 Stück', 'mi so', 9, 'schokolade', 't'], ['priegel', 'Proteinriegel', 'sna', 360, 30, 35, 12, '50 Stück', 'mi so', 25, 'riegel', 't'], ['mriegel', 'Müsliriegel', 'sna', 410, 6, 65, 14, '25 Stück', 'gl nu', 12, 'riegel'], ['chips', 'Chips', 'sna', 540, 6, 50, 34, '', '', 10], ['gummi', 'Fruchtgummi', 'sna', 340, 7, 77, 0.2, '', '', 7, 'gummibaerchen', 't'], ['kekse', 'Kekse', 'sna', 480, 6, 68, 20, '10 Stück', 'gl mi ei', 6, 'butterkekse', 't'],
   ['osaft', 'Orangensaft', 'get', 45, 0.7, 10, 0.2, '200 Glas', '', 1.8, 'saft', 'ml'], ['aschorle', 'Apfelschorle', 'get', 24, 0, 5.5, 0, '330 Glas', '', 1, 'schorle', 'ml'], ['cola', 'Cola', 'get', 42, 0, 10.6, 0, '330 Dose', '', 1.2, 'limo limonade', 'ml'], ['colazero', 'Cola Zero', 'get', 0.3, 0, 0, 0, '330 Dose', '', 1.2, 'light', 'ml'], ['kaffee', 'Kaffee schwarz', 'get', 2, 0.1, 0.3, 0, '200 Tasse', '', 0, 'espresso', 'ml'], ['cappu', 'Cappuccino mit Milch', 'get', 35, 2, 3, 1.7, '200 Tasse', 'mi', 0, 'latte kaffee milchkaffee', 'ml t'], ['tee', 'Tee ungesüßt', 'get', 1, 0, 0.2, 0, '250 Tasse', '', 0, '', 'ml'], ['bier', 'Bier', 'get', 43, 0.5, 3.6, 0, '500 Flasche', 'gl', 2, 'pils', 'ml'], ['wein', 'Wein', 'get', 85, 0.1, 2.6, 0, '200 Glas', 'su', 6, 'rotwein weisswein', 'ml'], ['smoothie', 'Smoothie', 'get', 55, 0.6, 12, 0.2, '250 Flasche', '', 5, '', 'ml'],
   ['doener', 'Döner', 'aus', 215, 12, 20, 10, '400 Stück', 'gl mi', 0, 'doener kebab', 't'], ['burger', 'Burger', 'aus', 250, 13, 24, 11, '250 Stück', 'gl mi ei sf sa', 0, 'hamburger cheeseburger', 't'], ['pizza_r', 'Pizza Margherita (Restaurant)', 'aus', 230, 10, 30, 8, '450 Stück', 'gl mi', 0, 'pizza', 't'], ['sushi', 'Sushi', 'aus', 150, 5, 28, 2, '30 Stück', 'fi so gl', 0, 'maki', 't'], ['currywurst', 'Currywurst mit Pommes', 'aus', 230, 7, 22, 13, '450 Portion', 'sf se', 0, 'pommes', 't'], ['falafel', 'Falafel', 'aus', 330, 13, 32, 18, '25 Stück', 'sa', 0]
@@ -1339,12 +1387,26 @@ const RCRAW = [
   ['putenpfanne', 'Putenpfanne mit Paprika und Couscous', 'ld', 25, 1, [['pute_r', 150], ['paprika', 150], ['zwiebel', 50], ['couscous_r', 70], ['olivenoel', 7], ['joghurt15', 50]], ['Couscous mit der doppelten Menge kochendem Wasser übergießen und 5 Minuten quellen lassen.', 'Pute in Streifen schneiden und braten, Paprika und Zwiebel dazu.', 'Würzen, mit Couscous und einem Klecks Joghurt servieren.']],
   ['ofenfeta', 'Ofengemüse mit Feta und Kichererbsen', 'ld', 35, 1, [['kartoffel_r', 200], ['zucchini', 150], ['paprika', 150], ['zwiebel', 50], ['feta', 60], ['olivenoel', 10], ['kichererbsen', 80]], ['Ofen auf 200 Grad vorheizen.', 'Gemüse und Kartoffeln schneiden, mit Kichererbsen, Öl, Salz und Kräutern mischen.', '30 Minuten backen, die letzten 10 Minuten den zerbröselten Feta darüber.']],
   ['quinoasalat', 'Quinoa-Salat mit Kichererbsen', 'ld', 20, 1, [['quinoa_r', 60], ['kichererbsen', 100], ['gurke', 100], ['tomate', 100], ['paprika', 60], ['olivenoel', 10], ['zitrone', 15]], ['Quinoa nach Packung kochen und abkühlen lassen.', 'Gemüse würfeln, mit Kichererbsen und Quinoa mischen.', 'Mit Öl, Zitrone, Salz und Pfeffer anmachen. Hält 3 Tage.']],
-  ['pellkartoffeln', 'Pellkartoffeln mit Kräuterquark', 'ld', 25, 0, [['kartoffel_r', 350], ['quark', 200], ['milch15', 30], ['gurke', 80], ['olivenoel', 5]], ['Kartoffeln mit Schale etwa 20 Minuten kochen.', 'Quark mit Milch, Öl, Salz, Pfeffer und Kräutern glatt rühren.', 'Mit Gurkenscheiben servieren.']],
+  ['pellkartoffeln', 'Pellkartoffeln mit Leinöl-Quark', 'ld', 25, 0, [['kartoffel_r', 350], ['quark', 200], ['milch15', 30], ['gurke', 80], ['leinoel', 10]], ['Kartoffeln mit Schale etwa 20 Minuten kochen.', 'Quark mit Milch, Leinöl, Salz, Pfeffer und Kräutern glatt rühren. Leinöl nicht erhitzen.', 'Mit Gurkenscheiben servieren.']],
   ['burgerbowl', 'Burger-Bowl', 'ld', 25, 0, [['rhack', 120], ['kartoffel_r', 200], ['salat', 50], ['tomate', 80], ['gurke', 50], ['gouda', 20], ['ketchup', 15]], ['Kartoffeln in Spalten schneiden und bei 200 Grad 25 Minuten backen.', 'Hack würzen und krümelig braten.', 'Salat, Gemüse, Hack, Käse und Kartoffeln in einer Schüssel anrichten, Ketchup darüber.']],
   ['gnocchi', 'Gnocchi-Pfanne mit Spinat', 'ld', 20, 0, [['gnocchi', 250], ['spinat', 100], ['tomate', 100], ['frischk_l', 40], ['parmesan', 10], ['olivenoel', 5]], ['Gnocchi im Öl goldbraun braten.', 'Tomaten und Spinat dazugeben, bis der Spinat zusammenfällt.', 'Frischkäse unterrühren, mit Parmesan servieren.']],
   ['skcurry', 'Süßkartoffel-Kichererbsen-Curry', 'ld', 30, 1, [['skartoffel', 200], ['kichererbsen', 100], ['kokosmilch', 60], ['spinat', 60], ['gtomaten', 100], ['zwiebel', 40], ['reis_r', 50]], ['Zwiebel anschwitzen, Süßkartoffel würfeln und mit Currypulver kurz mitbraten.', 'Tomaten, Kokosmilch, Kichererbsen und etwas Wasser dazu, 20 Minuten köcheln.', 'Spinat unterrühren, mit Reis servieren.']],
   ['garnelen', 'Knoblauch-Garnelen mit Nudeln', 'ld', 20, 0, [['nudeln_r', 100], ['garnelen', 150], ['knoblauch', 10], ['olivenoel', 10], ['tomate', 100], ['rucola', 20], ['zitrone', 10]], ['Nudeln nach Packung kochen.', 'Knoblauch im Öl anschwitzen, Garnelen 3 bis 4 Minuten braten.', 'Tomaten dazu, mit Nudeln, Zitrone und Rucola mischen.']],
   ['salathaehnchen', 'Großer Salat mit Hähnchen', 'ld', 15, 0, [['haehnchen_r', 130], ['salat', 100], ['gurke', 80], ['tomate', 100], ['paprika', 60], ['mais', 40], ['olivenoel', 10], ['balsamico', 10], ['vkbrot', 50]], ['Hähnchen würzen und braten, in Streifen schneiden.', 'Salat und Gemüse schneiden, mit Mais mischen.', 'Mit Öl und Balsamico anmachen, Hähnchen darauf. Brot dazu.']],
+  ['makrelenbrot', 'Vollkornbrot mit Makrele und Gurke', 'fl', 5, 0, [['vkbrot', 100], ['makrele', 60], ['frischk_l', 30], ['gurke', 80], ['zitrone', 5]], ['Brot mit Frischkäse bestreichen.', 'Makrele zerzupfen, darauf verteilen, mit Gurke, Zitrone und Pfeffer.']],
+  ['sardinenpasta', 'Pasta mit Sardinen und Tomaten', 'ld', 20, 0, [['vknudeln_r', 90], ['sardinen', 80], ['tomate', 150], ['knoblauch', 5], ['olivenoel', 5], ['rucola', 30], ['zitrone', 10]], ['Nudeln nach Packung kochen.', 'Knoblauch im Öl anschwitzen, Tomaten kurz mitbraten.', 'Sardinen grob zerteilen und unterheben, mit Nudeln, Rucola und Zitrone mischen.']],
+  ['lachsbowl', 'Lachs-Bowl mit Edamame', 'ld', 20, 1, [['lachs', 120], ['reis_r', 60], ['edamame', 80], ['karotte', 60], ['gurke', 60], ['sojasauce', 10], ['sesam', 5]], ['Reis kochen, Edamame 4 Minuten garen.', 'Lachs in der Pfanne von jeder Seite 3 bis 4 Minuten braten.', 'Mit Gemüse auf dem Reis anrichten, Sojasoße und Sesam darüber.']],
+  ['heringskart', 'Matjes mit Pellkartoffeln und Roter Bete', 'ld', 25, 0, [['hering', 100], ['kartoffel_r', 300], ['rotebete', 100], ['joghurt15', 80], ['zwiebel', 20]], ['Kartoffeln mit Schale etwa 20 Minuten kochen.', 'Joghurt mit fein gewürfelter Zwiebel, Salz und Pfeffer verrühren.', 'Mit Matjes und Roter Bete servieren.']],
+  ['buddhabowl', 'Buddha-Bowl mit Süßkartoffel und Kichererbsen', 'ld', 30, 1, [['quinoa_r', 50], ['skartoffel', 150], ['kichererbsen', 100], ['gruenkohl', 60], ['avocado', 50], ['hummus', 30], ['olivenoel', 5], ['kuerbiskerne', 10]], ['Süßkartoffel würfeln, mit Öl bei 200 Grad 25 Minuten backen, Kichererbsen die letzten 10 Minuten dazu.', 'Quinoa kochen, Grünkohl klein zupfen und mit etwas Salz kneten.', 'Alles anrichten, Hummus als Soße, Kürbiskerne darüber.']],
+  ['linsenbolo', 'Linsen-Bolognese mit Walnüssen', 'ld', 30, 1, [['vknudeln_r', 90], ['rlinsen_r', 50], ['passata', 200], ['karotte', 60], ['zwiebel', 40], ['walnuss', 15], ['olivenoel', 5]], ['Zwiebel und Karotte fein würfeln und im Öl anbraten.', 'Linsen, passierte Tomaten und 150 ml Wasser je Portion dazu, 15 Minuten köcheln, würzen.', 'Nudeln kochen, gehackte Walnüsse über die Soße geben.']],
+  ['porridge', 'Porridge mit Leinsamen, Beeren und Walnüssen', 'f', 10, 0, [['hafer', 50], ['sojadrink', 250], ['leinsamen', 10], ['tkbeeren', 100], ['walnuss', 15], ['banane', 60]], ['Haferflocken mit Sojadrink 5 Minuten unter Rühren köcheln.', 'Leinsamen einrühren, mit Beeren, Banane und Walnüssen servieren.']],
+  ['chiapudding', 'Chia-Pudding mit Mango', 'fs', 5, 1, [['chia', 25], ['sojadrink', 200], ['mango', 100], ['kuerbiskerne', 10]], ['Chiasamen mit Sojadrink verrühren, nach 10 Minuten noch einmal rühren.', 'Über Nacht kalt stellen. Mit Mango und Kürbiskernen servieren. Hält 3 Tage.']],
+  ['tempehbowl', 'Tempeh mit Brokkoli und Vollkornreis', 'ld', 25, 1, [['tempeh', 120], ['vkreis_r', 60], ['brokkoli', 200], ['sojasauce', 15], ['rapsoel', 8], ['ingwer', 5]], ['Reis kochen. Tempeh in Scheiben schneiden und im Öl knusprig braten.', 'Brokkoli und Ingwer dazu, mit Sojasoße und etwas Wasser 4 Minuten dünsten.']],
+  ['bohnenwrap', 'Wraps mit schwarzen Bohnen und Avocado', 'ld', 15, 0, [['wrap', 120], ['sbohnen', 120], ['mais', 50], ['paprika', 80], ['avocado', 60], ['salat', 30], ['zitrone', 5]], ['Bohnen mit Mais kurz erwärmen, würzen und leicht zerdrücken.', 'Avocado mit Zitrone und Salz zerdrücken.', 'Wraps mit allem füllen und einrollen.']],
+  ['shakshuka', 'Shakshuka', 'fld', 25, 0, [['ei', 110], ['gtomaten', 250], ['paprika', 100], ['zwiebel', 40], ['olivenoel', 5], ['feta', 30], ['vkbrot', 50]], ['Zwiebel und Paprika im Öl weich braten, Tomaten dazu, mit Paprika und Kreuzkümmel 10 Minuten köcheln.', 'Mulden machen, Eier hineinschlagen, mit Deckel 6 bis 8 Minuten stocken lassen.', 'Feta darüber bröseln, mit Brot servieren.']],
+  ['halloumisalat', 'Halloumi-Salat mit Linsen', 'ld', 20, 0, [['halloumi', 70], ['linsen_g', 120], ['rucola', 40], ['tomate', 120], ['gurke', 80], ['olivenoel', 8], ['zitrone', 10]], ['Halloumi in Scheiben von beiden Seiten goldbraun braten.', 'Linsen, Rucola, Tomaten und Gurke mit Öl und Zitrone anmachen.', 'Halloumi darauf legen.']],
+  ['edamamesnack', 'Edamame mit Meersalz', 's', 5, 0, [['edamame', 120]], ['Edamame 4 bis 5 Minuten in Salzwasser kochen, mit etwas Salz bestreuen.']],
+  ['nusssnack', 'Apfel mit Walnüssen', 's', 2, 0, [['apfel', 180], ['walnuss', 20]], ['Apfel in Spalten schneiden, mit Walnüssen essen.']],
   ['quarkbeeren', 'Quark mit Beeren', 's', 3, 0, [['quark', 200], ['tkbeeren', 100], ['honig', 5]], ['Quark glatt rühren, Beeren (aufgetaut oder frisch) und Honig darüber.']],
   ['apfelen', 'Apfel mit Erdnussbutter', 's', 2, 0, [['apfel', 180], ['enbutter', 20]], ['Apfel in Spalten schneiden und in die Erdnussbutter dippen.']],
   ['knaeckehuette', 'Knäckebrot mit Hüttenkäse', 's', 3, 0, [['knaecke', 30], ['huette', 100], ['gurke', 50]], ['Knäckebrot mit Hüttenkäse und Gurke belegen, pfeffern.']],
@@ -1393,7 +1455,7 @@ function amtTxt(e) {
   if (e.u === 'por') return `${fmtW(e.q)} Portion${e.q === 1 ? '' : 'en'}`;
   return `${de(e.q)} ${unit}`;
 }
-const refOnly = e => { const o = {}; for (const k of ['key', 'n', 'b', 'per', 'ml', 'pg', 'pl', 'srv', 'por', 'al', 't', 'mt', 'src']) if (e[k] !== undefined && e[k] !== '' && e[k] !== 0) o[k] = e[k]; return o; };
+const refOnly = e => { const o = {}; for (const k of ['key', 'n', 'b', 'per', 'ml', 'pg', 'pl', 'srv', 'por', 'al', 't', 'mt', 'rid', 'src']) if (e[k] !== undefined && e[k] !== '' && e[k] !== 0) o[k] = e[k]; return o; };
 function addRec(e) {
   const F = FDF(), r = Object.assign(refOnly(e), { q: e.q, u: e.u });
   F.rec = [r].concat(F.rec.filter(x => x.key !== r.key)).slice(0, 40);
@@ -1520,6 +1582,18 @@ async function onCode(code) {
   U.pfmsg = err ? 'Keine Verbindung zur Produktdatenbank. Tippe die Werte von der Packung ab, Lumi merkt sie sich.' : 'Dieses Produkt kennt die Datenbank noch nicht. Tippe die Werte von der Packung ab (je 100 g), Lumi merkt sie sich.';
   U.fv = 'prod'; render(); scrollTo(0, 0);
 }
+document.addEventListener('change', async e => {
+  if (e.target.id !== 'gpxf' || !U.cf) return;
+  const fl = e.target.files && e.target.files[0]; if (!fl) return;
+  let a = null; try { a = parseAct(await fl.text()); } catch (_) { a = null; }
+  if (!a) { U.cfmsg = ''; U.err = 'Diese Datei konnte Lumi nicht lesen. Bitte eine GPX- oder TCX-Datei wählen.'; }
+  else {
+    const fut = a.date && a.date > dkey();
+    Object.assign(U.cf, { type: a.type, min: a.min ? String(a.min) : '', km: a.km ? String(a.km).replace('.', ',') : '', int: actInt(a.type, a.min, a.km), date: fut ? '' : a.date, src: 'datei' });
+    U.err = ''; U.cfmsg = `Übernommen: ${(CTYP.find(x => x[0] === a.type) || [0, 'Cardio'])[1]}, ${a.min} Min.${a.km ? ', ' + fmtW(a.km) + ' km' : ''}. Prüfe kurz und tippe auf Speichern.`;
+  }
+  e.target.value = ''; setTimeout(render, 0);
+});
 document.addEventListener('change', e => { if (e.target.id === 'scf' && e.target.files[0]) scanFile(e.target.files[0]); });
 document.addEventListener('keydown', e => { const a = e.key === 'Enter' && e.target.dataset && e.target.dataset.enter; if (a && H[a]) { e.preventDefault(); H[a](); } });
 
@@ -1577,7 +1651,7 @@ function diaryView() {
      ${es.length > 1 ? `<button class="btn3 xs" data-a="fmealnew" data-v="${m}" style="text-align:left;padding:6px 0">Als eigene Mahlzeit speichern</button>` : ''}</div>`;
   }).join('');
   const copy = !food.length ? (() => { const ks = Object.keys(S.days).filter(x => x !== k && x <= dkey() && (S.days[x].food || []).length).sort().reverse().slice(0, 4); return ks.length ? `<div class="card col" style="gap:8px"><p class="sm" style="margin:0">Einen Tag übernehmen?</p><div class="chips">${ks.map(x => `<button class="chip sm2" data-a="fcopy" data-v="${x}">${dlabel(x)} · ${de(tot(S.days[x]).k)} kcal</button>`).join('')}</div></div>` : ''; })() : '';
-  return `${nav}${ringCard(t, goal, burn, c)}${fTip(t, goal, c, k)}${copy}${meals}${fWeekCard(k, c)}
+  return `${nav}${ringCard(t, goal, burn, c)}${fTip(t, goal, c, k)}${copy}${meals}${snackCard(k)}${microCard(k)}${fWeekCard(k, c)}
    <button class="btn3" data-a="fv" data-v="set" style="text-align:left">Allergien und Vorlieben</button>`;
 }
 function fWeekCard(k, c) {
@@ -1606,7 +1680,7 @@ function fAddList() {
     return h + `<button class="btn3" data-a="fprodnew" style="text-align:left">Neues Lebensmittel anlegen</button>`;
   }
   const k = fday(), m = U.m, sec = (t, items) => items ? `<div class="card col" style="gap:2px"><p class="xs mut" style="margin:0">${t}</p>${items}</div>` : '';
-  const prep = F.prep.filter(p => p.left > 0).map(p => { const r = RCI[p.rid], ref = { key: 'prep:' + p.id, n: p.n, per: p.per, por: 1, al: p.al || [], t: p.t, mt: p.mt, src: { t: 'prep', id: p.id } }; return refBtn(ref, 'fpick', R(ref), ` · noch ${p.left} Portion${p.left > 1 ? 'en' : ''}`); }).join('');
+  const prep = F.prep.filter(p => p.left > 0).map(p => { const r = RCI[p.rid], ref = { key: 'prep:' + p.id, n: p.n, per: p.per, por: 1, al: p.al || [], t: p.t, mt: p.mt, rid: p.rid, src: { t: 'prep', id: p.id } }; return refBtn(ref, 'fpick', R(ref), ` · noch ${p.left} Portion${p.left > 1 ? 'en' : ''}`); }).join('');
   const y = (S.days[shiftK(k, -1)] || {}).food || [], ym = y.filter(e => e.m === m);
   const yest = ym.length ? `<button class="lrow lb" data-a="fyest"><span style="flex:1;min-width:0"><b>${MEALN[m]} wie gestern</b><span class="xs mut">${esc(ym.map(e => e.n).join(', '))} · ${de(Math.round(ym.reduce((a, e) => a + eV(e).k, 0)))} kcal</span></span>${ico('plus', 18, 'var(--sageD)')}</button>` : '';
   const fav = F.fav.map(r => refBtn(r, 'fpick', R(r))).join('');
@@ -1696,7 +1770,7 @@ function rcScore(x) {
   return g === 'lose' ? d * 1000 - x.per.k * 0.3 : g === 'muscle' ? x.per.p * 2 + d * 200 : g === 'gain' ? x.per.k * 0.2 + x.per.p : d * 500;
 }
 function rcList() {
-  const F = FDF(), f = U.rf || '', o = U.ro || {};
+  const F = FDF(), f = U.rcf || '', o = U.ro || {};
   const all = RC.map(r => ({ r, x: rcPer(r), c: rcConf(r) }));
   const ok = all.filter(a => !a.c.length), hid = all.length - ok.length;
   let list = ok.filter(a => !f || a.r.m.includes(f) || (f === 'l' && a.r.m.includes('d')));
@@ -1704,13 +1778,16 @@ function rcList() {
   if (o.fast) list = list.filter(a => a.r.min <= 20);
   if (o.cheap) list = list.filter(a => a.x.eur < 2.5);
   if (o.fav) list = list.filter(a => F.rfav.includes(a.r.id));
-  list.sort((a, b) => rcScore(b.x) - rcScore(a.x));
+  if (o.gap) { const g = todayGap(); list.forEach(a => { a.sc = rcGapScore(a.r, g); }); }
+  else { const sc = list.map(a => rcScore(a.x)), lo = Math.min(...sc), hi = Math.max(...sc); list.forEach((a, i) => { a.sc = (hi > lo ? (sc[i] - lo) / (hi - lo) : 0) + 0.7 * rcMiScore(a.r); }); }
+  list.sort((a, b) => b.sc - a.sc);
   const preps = F.prep.filter(p => p.left > 0);
   return `${preps.length ? `<div class="card col" style="gap:2px"><h2 style="font-size:18px">Im Vorrat</h2>${preps.map(p => `<div class="lrow"><span style="flex:1;min-width:0"><b>${esc(p.n)}</b><span class="xs mut">noch ${p.left} Portion${p.left > 1 ? 'en' : ''} · gekocht ${dlabel(p.d)}${(Date.now() - Date.parse(p.d + 'T12:00')) / 864e5 >= 4 ? ' · bald aufessen' : ''}</span></span><button class="xb" data-a="prepdel" data-v="${p.id}" aria-label="Aus dem Vorrat entfernen">${ico('x', 16)}</button></div>`).join('')}</div>` : ''}
+  <div class="seg">${[['', 'Alles'], ['veg', 'Vegetarisch'], ['vegan', 'Vegan']].map(([k, l]) => `<button data-a="fdiet" data-v="${k}" class="${F.diet === k ? 'on' : ''}" aria-pressed="${F.diet === k}">${l}</button>`).join('')}</div>
   <div class="chips">${[['', 'Alle'], ['f', 'Frühstück'], ['l', 'Mittag und Abend'], ['s', 'Snacks']].map(([k, l]) => `<button class="chip sm2 ${f === k ? 'on' : ''}" data-a="rfil" data-v="${k}">${l}</button>`).join('')}</div>
-  <div class="chips">${[['prep', 'Meal Prep'], ['fast', 'Bis 20 Minuten'], ['cheap', 'Günstig'], ['fav', 'Gemerkt']].map(([k, l]) => `<button class="chip sm2 ${o[k] ? 'on' : ''}" data-a="ropt" data-v="${k}" aria-pressed="${!!o[k]}">${l}</button>`).join('')}</div>
-  ${list.map(({ r, x }) => `<button class="tile rc" data-a="ropen" data-v="${r.id}"><p class="serif" style="font-size:17px;line-height:1.25">${esc(r.n)}</p><p class="xs mut" style="margin-top:4px">${r.min} Min. · ${de(x.per.k)} kcal · ${de(Math.round(x.per.p))} g Eiweiß · ca. ${de(x.eur, 2)} € pro Portion</p><p class="tags">${rcTags(r, x).map(t => `<span>${t}</span>`).join('')}${F.rfav.includes(r.id) ? '<span class="on">gemerkt</span>' : ''}</p></button>`).join('') || '<p class="sm mut">Keine Rezepte mit diesen Filtern.</p>'}
-  <p class="xs mut" style="margin:0">Sortiert nach deinem Ziel (${esc((GOALS[S.prof.goal] || ['Halten'])[0])}). Preise sind grob geschätzt.${hid ? ` ${hid} Rezept${hid > 1 ? 'e passen' : ' passt'} nicht zu deinen Allergien oder Vorlieben und ${hid > 1 ? 'sind' : 'ist'} ausgeblendet.` : ''}</p>`;
+  <div class="chips">${[['gap', 'Passt zu heute'], ['prep', 'Meal Prep'], ['fast', 'Bis 20 Minuten'], ['cheap', 'Günstig'], ['fav', 'Gemerkt']].map(([k, l]) => `<button class="chip sm2 ${o[k] ? 'on' : ''}" data-a="ropt" data-v="${k}" aria-pressed="${!!o[k]}">${l}</button>`).join('')}</div>
+  ${list.map(({ r, x }) => `<button class="tile rc" data-a="ropen" data-v="${r.id}"><p class="serif" style="font-size:17px;line-height:1.25">${esc(r.n)}</p><p class="xs mut" style="margin-top:4px">${r.min} Min. · ${de(x.per.k)} kcal · ${de(Math.round(x.per.p))} g Eiweiß · ca. ${de(x.eur, 2)} € pro Portion</p><p class="tags">${rcTags(r, x).concat(rcMiTags(r)).map(t => `<span>${t}</span>`).join('')}${F.rfav.includes(r.id) ? '<span class="on">gemerkt</span>' : ''}</p></button>`).join('') || '<p class="sm mut">Keine Rezepte mit diesen Filtern.</p>'}
+  <p class="xs mut" style="margin:0">${o.gap ? 'Oben stehen Rezepte mit dem, was dir heute an Vitaminen und Mineralstoffen noch fehlt.' : `Sortiert nach deinem Ziel (${esc((GOALS[S.prof.goal] || ['Halten'])[0])}) und danach, wie viele Vitamine und Mineralstoffe drin sind.`} Preise sind grob geschätzt.${hid ? ` ${hid} Rezept${hid > 1 ? 'e passen' : ' passt'} nicht zu deinen Allergien oder Vorlieben und ${hid > 1 ? 'sind' : 'ist'} ausgeblendet.` : ''}</p>`;
 }
 function rcView() {
   const r = RCI[U.rid], x = rcPer(r), n = U.rp || 1, F = FDF();
@@ -1719,12 +1796,21 @@ function rcView() {
   <p class="sm mut" style="margin:-6px 0 0">${r.min} Minuten · ${rcTags(r, x).join(' · ')}</p>
   <div class="card col"><p class="xs mut" style="margin:0">Pro Portion</p><div class="sumg"><div><b>${de(x.per.k)}</b><span class="xs mut">kcal</span></div><div><b>${de(Math.round(x.per.p))} g</b><span class="xs mut">Eiweiß</span></div><div><b>${de(Math.round(x.per.c))} g</b><span class="xs mut">Kohlenhydrate</span></div><div><b>${de(Math.round(x.per.f))} g</b><span class="xs mut">Fett</span></div></div><p class="xs mut" style="margin:0">Etwa ${de(x.eur, 2)} € pro Portion, ${de(x.eur * n, 2)} € für ${n}.</p></div>
   <div class="card col" style="gap:4px"><div class="hd"><h2 style="font-size:18px">Zutaten</h2><div class="row" style="gap:6px"><button class="xb" data-a="rpor" data-v="-1" aria-label="Weniger Portionen" ${n <= 1 ? 'disabled' : ''}>−</button><span class="sm" style="min-width:76px;text-align:center">${n} Portion${n > 1 ? 'en' : ''}</span><button class="xb" data-a="rpor" data-v="1" aria-label="Mehr Portionen" ${n >= 8 ? 'disabled' : ''}>+</button></div></div>${ing}<p class="xs mut" style="margin:6px 0 0">Salz, Pfeffer und Gewürze nach Geschmack.</p></div>
+  ${rcMiBox(r)}
   <div class="card col" style="gap:6px"><h2 style="font-size:18px">So geht’s</h2><ol class="steps">${r.steps.map(s => `<li>${esc(s)}</li>`).join('')}</ol></div>
   ${U.msg ? `<div class="ok">${esc(U.msg)}</div>` : ''}
   <button class="btn" data-a="rshop">Zutaten auf die Einkaufsliste</button>
   ${n > 1 ? `<button class="btn2" data-a="rprep">${n} Portionen vorkochen (Meal Prep)</button>` : ''}
   <p class="sm mut" style="margin:4px 0 0">1 Portion heute eintragen</p><div class="chips">${MEALS.map(([m, l]) => `<button class="chip sm2" data-a="reat" data-v="${m}">${l}</button>`).join('')}</div>
   <button class="btn3" data-a="rfav">${F.rfav.includes(r.id) ? 'Nicht mehr merken' : 'Rezept merken'}</button></div>`;
+}
+function rcMiBox(r) {
+  const m = rcMi(r), G = micGoal(), p = micPct(m, G), top = MIC.filter(x => G[x[0]] && p[x[0]] >= 0.15).sort((a, b) => p[b[0]] - p[a[0]]);
+  const gap = {}; for (const k of MICK) gap[k] = Math.max(0, 0.33 - p[k]) * 3; gap.vd = 0; gap.jod = 0; gap.epa = 0;
+  const s = snackFor(gap)[0];
+  return `<div class="card col" style="gap:6px"><h2 style="font-size:18px">Vitamine und Mineralstoffe</h2><p class="xs mut" style="margin:0">Pro Portion, Anteil am Tagesbedarf</p>
+   ${top.length ? `<div class="tags">${top.map(x => `<span>${x[1]} ${Math.round(p[x[0]] * 100)} %</span>`).join('')}</div>` : '<p class="sm mut" style="margin:0">Wenig Vitamine und Mineralstoffe.</p>'}
+   ${s ? `<p class="sm" style="margin:2px 0 0">Dazu passt: ${esc(amtTxt(s.e))} ${esc(s.e.n)} als Nachtisch oder Snack, für mehr ${s.why.map(([x]) => micN(x)).join(' und ')}.</p>` : ''}</div>`;
 }
 /* ---------- Einkauf ---------- */
 const wkKey = (d = new Date()) => 'w' + isoW(d);
@@ -1828,7 +1914,7 @@ Object.assign(H, {
     fDay().food.push({ id: uid(), key: 'q', n: f.n.trim() || 'Schnell eingetragen', per: { k: Math.round(k), p: z(f.p), c: z(f.c), f: z(f.f) }, por: 1, q: 1, u: 'por', m: U.m, src: { t: 'q' } });
     U.qk = null; U.err = ''; U.fv = ''; save(); render(); scrollTo(0, 0);
   },
-  rfil(v) { U.rf = v; render(); },
+  rfil(v) { U.rcf = v; render(); },
   ropt(k) { U.ro = U.ro || {}; U.ro[k] = !U.ro[k]; render(); },
   ropen(id) { U.rid = id; U.rp = RCI[id].prep && S.prof.goal !== 'gain' ? 1 : 1; U.msg = ''; U.fv = 'r'; render(); scrollTo(0, 0); },
   rpor(v) { U.rp = Math.min(8, Math.max(1, (U.rp || 1) + +v)); U.msg = ''; render(); },
@@ -1847,7 +1933,9 @@ Object.assign(H, {
   fal(k) { const a = FDF().al, i = a.indexOf(k); i < 0 ? a.push(k) : a.splice(i, 1); save(); render(); },
   fno() { const el = $('#fnoin'), t = (el?.value || '').trim(); if (!t) return; for (const w of t.split(/[,;]/).map(s => s.trim()).filter(Boolean)) if (!FDF().no.includes(w)) FDF().no.push(w); save(); render(); setTimeout(() => $('#fnoin')?.focus(), 0); },
   fnox(i) { FDF().no.splice(+i, 1); save(); render(); },
-  ftip() { FDF().tips = FDF().tips ? 0 : 1; save(); render(); }
+  ftip() { FDF().tips = FDF().tips ? 0 : 1; save(); render(); },
+  miw(v) { U.miw = +v; render(); },
+  snkadd() { const e = U.snk; if (!e) return; const d = day(); d.food = d.food || []; const it = Object.assign(refOnly(e), { id: uid(), q: e.q, u: e.u, m: 's' }); d.food.push(it); addRec(it); save(); render(); }
 });
 document.addEventListener('input', e => {
   const el = e.target, ds = el.dataset || {};
@@ -1859,18 +1947,165 @@ document.addEventListener('input', e => {
   else if (ds.bud) { const v = num(el.value); FDF().budget = v > 0 ? v : 0; save(); }
 });
 
+/* ---------- Mikronährstoffe ---------- */
+// Richtwerte pro Tag für Erwachsene (DGE/ÖGE-Referenzwerte, Stand 2024/2025): [Schlüssel, Name, Einheit, Herren, Damen, gute Quellen]
+// Omega-3 (ALA) = 0,5 % der Energie, EPA/DHA = 250 mg (DGE-Stellungnahme), Ballaststoffe = Richtwert 30 g, Jod 150 µg (seit 2025), Eisen Damen 16 mg (mit Regelblutung), Zink bei mittlerer Phytatzufuhr.
+const MIC = [['vc', 'Vitamin C', 'mg', 110, 95, 'Paprika, Kiwi, Orangen, Brokkoli'], ['vd', 'Vitamin D', 'µg', 20, 20, 'Lachs, Hering, Eier, vor allem Sonne'], ['b12', 'Vitamin B12', 'µg', 4, 4, 'Fisch, Fleisch, Milchprodukte, Eier'], ['fol', 'Folat', 'µg', 300, 300, 'Spinat, Linsen, Kichererbsen, Rucola'], ['va', 'Vitamin A', 'µg', 850, 700, 'Karotten, Süßkartoffel, Spinat, Grünkohl'], ['ca', 'Calcium', 'mg', 1000, 1000, 'Käse, Milch, Joghurt, Tofu, Sesam'], ['mg', 'Magnesium', 'mg', 350, 300, 'Haferflocken, Nüsse, Kürbiskerne, Vollkorn'], ['k', 'Kalium', 'mg', 4000, 4000, 'Bananen, Kartoffeln, Linsen, Avocado'], ['fe', 'Eisen', 'mg', 11, 16, 'Linsen, Haferflocken, Fleisch, Kürbiskerne'], ['zn', 'Zink', 'mg', 14, 8, 'Fleisch, Käse, Haferflocken, Kürbiskerne'], ['jod', 'Jod', 'µg', 150, 150, 'Seefisch, Milchprodukte, Jodsalz'], ['ala', 'Omega-3 (pflanzlich)', 'g', 0, 0, 'Leinöl, Rapsöl, Walnüsse, Chia'], ['epa', 'Omega-3 (EPA und DHA)', 'mg', 250, 250, 'Lachs, Hering, Makrele, Sardinen'], ['bal', 'Ballaststoffe', 'g', 30, 30, 'Vollkorn, Hülsenfrüchte, Gemüse, Obst']];
+const MICK = MIC.map(m => m[0]);
+// je 100 g: Vitamin C mg, D µg, B12 µg, Folat µg, A µg, Calcium mg, Magnesium mg, Kalium mg, Eisen mg, Zink mg, Jod µg, ALA g, EPA+DHA mg, Ballaststoffe g (Richtwerte aus üblichen Nährwerttabellen)
+const MIRAW = {
+  apfel: [5, 0, 0, 3, 3, 6, 5, 107, .1, .04, 1, .01, 0, 2.4], banane: [9, 0, 0, 20, 3, 5, 27, 358, .3, .15, 2, .03, 0, 2.6], birne: [4, 0, 0, 7, 1, 9, 7, 116, .2, .1, 1, 0, 0, 3.1], orange: [53, 0, 0, 30, 11, 40, 10, 181, .1, .07, 1, .01, 0, 2.4], mandarine: [27, 0, 0, 16, 34, 37, 12, 166, .15, .07, 1, .01, 0, 1.8], erdbeeren: [59, 0, 0, 24, 1, 16, 13, 153, .4, .14, 1, .07, 0, 2], heidelbeeren: [10, 0, 0, 6, 3, 6, 6, 77, .3, .16, 1, .06, 0, 2.4], himbeeren: [26, 0, 0, 21, 2, 25, 22, 151, .7, .4, 1, .13, 0, 6.5], trauben: [3, 0, 0, 2, 3, 10, 7, 191, .4, .07, 1, .01, 0, .9], kiwi: [93, 0, 0, 25, 4, 34, 17, 312, .3, .14, 1, .04, 0, 3], mango: [36, 0, 0, 43, 54, 11, 10, 168, .2, .09, 1, .05, 0, 1.6], ananas: [48, 0, 0, 18, 3, 13, 12, 109, .3, .12, 1, .02, 0, 1.4], melone: [8, 0, 0, 3, 28, 7, 10, 112, .2, .1, 1, 0, 0, .4], zitrone: [53, 0, 0, 11, 1, 26, 8, 138, .6, .06, 1, .03, 0, 2.8], avocado: [10, 0, 0, 81, 7, 12, 29, 485, .6, .64, 1, .11, 0, 6.7], datteln: [0, 0, 0, 15, 1, 39, 43, 656, 1, .3, 1, 0, 0, 8], rosinen: [2, 0, 0, 5, 0, 50, 32, 749, 1.9, .2, 1, 0, 0, 3.7],
+  tomate: [14, 0, 0, 15, 42, 10, 11, 237, .3, .17, 1, 0, 0, 1.2], gurke: [3, 0, 0, 7, 5, 16, 13, 147, .3, .2, 1, .01, 0, .5], paprika: [120, 0, 0, 46, 80, 7, 12, 211, .4, .25, 1, .03, 0, 2], karotte: [6, 0, 0, 19, 835, 33, 12, 320, .3, .24, 2, 0, 0, 2.8], brokkoli: [89, 0, 0, 63, 31, 47, 21, 316, .7, .4, 1, .02, 0, 2.6], blumenkohl: [48, 0, 0, 57, 0, 22, 15, 299, .4, .27, 1, .04, 0, 2], zucchini: [18, 0, 0, 24, 10, 16, 18, 261, .4, .3, 1, .05, 0, 1], aubergine: [2, 0, 0, 22, 1, 9, 14, 229, .2, .16, 1, 0, 0, 3], spinat: [28, 0, 0, 194, 469, 99, 79, 558, 2.7, .5, 2, .14, 0, 2.2], salat: [9, 0, 0, 38, 166, 36, 13, 194, .9, .2, 1, .06, 0, 1.3], rucola: [15, 0, 0, 97, 119, 160, 47, 369, 1.5, .5, 1, .17, 0, 1.6], zwiebel: [7, 0, 0, 19, 0, 23, 10, 146, .2, .17, 1, 0, 0, 1.7], knoblauch: [31, 0, 0, 3, 0, 181, 25, 401, 1.7, 1.2, 1, .02, 0, 2.1], champignons: [2, .2, .04, 17, 0, 3, 9, 318, .5, .5, 3, 0, 0, 1], kartoffel_r: [17, 0, 0, 15, 0, 10, 22, 420, .6, .3, 3, .01, 0, 2], kartoffel_g: [12, 0, 0, 10, 0, 8, 20, 380, .4, .3, 3, .01, 0, 1.8], skartoffel: [2.4, 0, 0, 11, 709, 30, 25, 337, .6, .3, 1, 0, 0, 3], bohnen_gr: [12, 0, 0, 33, 35, 37, 25, 211, 1, .24, 1, .04, 0, 2.7], lauch: [12, 0, 0, 64, 83, 59, 28, 180, 2.1, .12, 1, .1, 0, 1.8], fzwiebel: [19, 0, 0, 64, 50, 72, 20, 276, 1.5, .4, 1, .01, 0, 2.6], kuerbis: [15, 0, 0, 30, 300, 20, 15, 340, .8, .3, 1, 0, 0, 2.5], rotkohl: [57, 0, 0, 18, 56, 45, 16, 243, .8, .22, 1, .05, 0, 2.1], sellerie: [3, 0, 0, 36, 22, 40, 11, 260, .2, .13, 1, 0, 0, 1.6], ingwer: [5, 0, 0, 11, 0, 16, 43, 415, .6, .34, 1, 0, 0, 2], gruenkohl: [120, 0, 0, 141, 500, 150, 47, 491, 1.5, .6, 1, .18, 0, 4], rotebete: [4, 0, 0, 80, 2, 16, 23, 305, .8, .35, 1, 0, 0, 2.8],
+  milch35: [1, .05, .4, 5, 30, 120, 12, 150, 0, .4, 12, .03, 0, 0], milch15: [1, .03, .4, 5, 15, 120, 12, 155, 0, .4, 12, .01, 0, 0], haferdrink: [0, .75, .3, 0, 0, 120, 5, 40, .1, .1, 0, .02, 0, .8], sojadrink: [0, .75, .38, 10, 0, 120, 15, 120, .4, .3, 0, .2, 0, .6], mandeldrink: [0, .75, .38, 0, 0, 120, 5, 60, .1, .1, 0, 0, 0, .3], joghurt35: [1, .05, .4, 8, 30, 120, 12, 155, 0, .5, 10, .03, 0, 0], joghurt15: [1, .03, .4, 8, 15, 125, 12, 160, 0, .5, 10, .01, 0, 0], griech: [0, .1, .3, 7, 90, 100, 11, 140, 0, .4, 10, .1, 0, 0], skyr: [0, 0, .6, 10, 0, 150, 11, 150, 0, .5, 12, 0, 0, 0], quark: [1, 0, .8, 20, 2, 90, 10, 130, .1, .5, 10, 0, 0, 0], quark20: [1, .05, .7, 18, 40, 85, 10, 120, .1, .5, 10, .03, 0, 0], huette: [0, 0, .4, 12, 40, 85, 8, 100, .1, .4, 8, .03, 0, 0], frischk: [0, .2, .3, 9, 300, 70, 8, 130, .1, .5, 6, .1, 0, 0], frischk_l: [0, .1, .3, 10, 120, 100, 9, 150, .1, .5, 6, .05, 0, 0], mozza: [0, .2, 1.7, 10, 180, 500, 20, 80, .2, 2.9, 10, .2, 0, 0], mozza_l: [0, .1, 1.8, 10, 90, 650, 22, 90, .2, 3, 10, .1, 0, 0], gouda: [0, .25, 1.5, 20, 260, 800, 30, 110, .2, 3.9, 20, .3, 0, 0], emmentaler: [0, .3, 1.7, 10, 270, 1030, 36, 95, .2, 4.4, 15, .3, 0, 0], feta: [0, .4, 1.7, 32, 125, 490, 19, 62, .6, 2.9, 10, .3, 0, 0], parmesan: [0, .5, 1.2, 7, 200, 1180, 44, 90, .8, 2.8, 20, .3, 0, 0], halloumi: [0, .2, 1, 10, 200, 700, 30, 80, .2, 3, 10, .2, 0, 0], butter: [0, 1.2, .2, 3, 680, 24, 2, 24, 0, .1, 5, .3, 0, 0], margarine: [0, 7.5, 0, 0, 800, 10, 1, 20, 0, 0, 0, 2, 0, 0], sahne: [1, .6, .4, 5, 350, 80, 8, 100, 0, .3, 8, .3, 0, 0], schmand: [1, .3, .4, 10, 200, 100, 10, 130, .1, .4, 8, .2, 0, 0], ei: [0, 2, 1.1, 47, 160, 56, 12, 138, 1.8, 1.3, 10, .04, 60, 0], tofu: [0, 0, 0, 15, 0, 350, 30, 120, 2.7, 1.6, 1, .4, 0, .3], rtofu: [0, 0, 0, 15, 0, 300, 40, 150, 3, 2, 1, .5, 0, .5], tempeh: [0, 0, .1, 24, 0, 111, 81, 412, 2.7, 1.1, 1, .2, 0, 5], hummus: [0, 0, 0, 59, 1, 38, 71, 228, 2.4, 1.8, 1, .1, 0, 6], pesto: [1, 0, .2, 10, 150, 300, 30, 150, 1, .8, 2, .3, 0, 1.5], gnocchi: [3, 0, 0, 8, 0, 10, 15, 200, .4, .3, 1, 0, 0, 1.5], ppudding: [0, 0, .4, 5, 10, 120, 12, 170, .1, .5, 10, 0, 0, .5], whey: [0, 0, 1.5, 30, 0, 500, 80, 500, 1, 3, 20, 0, 0, 0],
+  haehnchen_r: [0, .1, .3, 4, 6, 5, 28, 370, .4, .7, 1, .02, 20, 0], haehnchen_g: [0, .1, .4, 5, 8, 7, 35, 450, .6, 1, 1, .03, 25, 0], pute_r: [0, .2, .4, 7, 6, 10, 27, 330, .7, 1.2, 1, .02, 20, 0], pute_g: [0, .3, .5, 8, 8, 12, 33, 400, .9, 1.6, 1, .02, 25, 0], rhack: [0, .1, 2.2, 7, 5, 18, 18, 290, 2.3, 4.6, 1, .08, 20, 0], ghack: [0, .3, 1.5, 5, 5, 15, 18, 280, 1.6, 3.5, 1, .15, 15, 0], steak: [0, .1, 2, 8, 5, 6, 22, 330, 2.3, 4.5, 1, .03, 15, 0], sfilet: [0, .4, .5, 1, 2, 5, 25, 420, 1, 1.9, 1, .03, 10, 0], schnitzel: [0, .5, .6, 2, 3, 5, 25, 400, .8, 1.7, 1, .03, 10, 0], kschinken: [0, .5, .5, 2, 0, 8, 20, 300, 1, 1.8, 1, .05, 0, 0], putenauf: [0, .2, .4, 5, 0, 10, 25, 300, 1, 1.5, 1, .02, 0, 0], salami: [0, .5, 1.4, 2, 30, 10, 20, 350, 1.6, 3, 2, .3, 20, 0], bacon: [0, .5, .8, 1, 10, 8, 15, 300, .6, 2, 2, .2, 10, 0], wiener: [0, .3, 1, 3, 10, 10, 15, 200, 1.2, 2, 2, .2, 0, 0],
+  lachs: [0, 16, 3.2, 26, 15, 12, 29, 363, .3, .4, 30, .4, 2200, 0], rlachs: [0, 19, 3, 2, 26, 11, 18, 175, .9, .3, 30, .3, 1800, 0], thunfisch: [0, 1.7, 3, 4, 20, 11, 27, 240, 1.3, .7, 20, .01, 250, 0], seelachs: [0, 1, 3.5, 7, 10, 14, 40, 350, .3, .5, 200, .01, 500, 0], garnelen: [2, .2, 1.1, 19, 54, 64, 35, 113, .5, 1.3, 100, .01, 300, 0], fstaebchen: [0, 1, 1, 15, 10, 20, 20, 250, .6, .5, 80, .3, 300, 1], makrele: [0, 8, 10, 2, 40, 10, 30, 300, 1.2, .6, 40, .2, 2500, 0], hering: [0, 10, 8, 5, 30, 40, 30, 250, 1, .5, 40, .1, 2000, 0], sardinen: [0, 4.8, 8.9, 10, 32, 382, 39, 397, 2.9, 1.3, 30, .5, 1500, 0],
+  vkbrot: [0, 0, 0, 30, 0, 45, 60, 250, 2.2, 1.8, 2, .1, 0, 7], mbrot: [0, 0, 0, 20, 0, 25, 30, 180, 1.6, 1, 2, .05, 0, 4.5], toast: [0, 0, 0, 30, 0, 60, 20, 120, 1.5, .6, 2, .05, 0, 2.5], vktoast: [0, 0, 0, 35, 0, 60, 60, 230, 2.3, 1.6, 2, .1, 0, 6], broetchen: [0, 0, 0, 25, 0, 20, 25, 120, 1.3, .7, 2, .05, 0, 3], vkbroetchen: [0, 0, 0, 40, 0, 40, 60, 240, 2.3, 1.6, 2, .1, 0, 6], baguette: [0, 0, 0, 30, 0, 50, 25, 120, 1.6, .7, 2, .05, 0, 2.7], knaecke: [0, 0, 0, 40, 0, 30, 80, 320, 2.5, 2.4, 2, .1, 0, 14], wrap: [0, 0, 0, 60, 0, 120, 20, 120, 3, .6, 2, .05, 0, 3], reiswaffel: [0, 0, 0, 20, 0, 10, 130, 290, 1.5, 2.5, 1, .02, 0, 4], bagel: [0, 0, 0, 80, 0, 20, 25, 100, 3.6, .9, 2, .05, 0, 2.3], croissant: [0, .2, .2, 40, 200, 37, 16, 118, 2, .8, 3, .2, 0, 2.6],
+  hafer: [0, 0, 0, 32, 0, 54, 138, 362, 4.3, 3.6, 4, .1, 0, 10], reis_r: [0, 0, 0, 8, 0, 10, 25, 115, .8, 1.1, 2, .02, 0, 1.3], reis_g: [0, 0, 0, 3, 0, 3, 12, 35, .2, .5, 1, .01, 0, .4], vkreis_r: [0, 0, 0, 20, 0, 23, 143, 268, 1.5, 2, 2, .03, 0, 3.5], vkreis_g: [0, 0, 0, 9, 0, 10, 43, 86, .5, .7, 1, .01, 0, 1.6], nudeln_r: [0, 0, 0, 18, 0, 21, 53, 223, 1.3, 1.4, 2, .03, 0, 3], nudeln_g: [0, 0, 0, 7, 0, 7, 18, 44, .5, .5, 1, .01, 0, 1.8], vknudeln_r: [0, 0, 0, 40, 0, 40, 140, 250, 3.6, 3, 2, .05, 0, 8], vknudeln_g: [0, 0, 0, 5, 0, 15, 30, 44, 1.2, .8, 1, .02, 0, 3.9], couscous_r: [0, 0, 0, 20, 0, 24, 44, 166, 1.1, .8, 2, .02, 0, 5], couscous_g: [0, 0, 0, 15, 0, 8, 8, 58, .4, .3, 1, .01, 0, 1.4], bulgur_r: [0, 0, 0, 27, 0, 35, 164, 410, 2.5, 1.9, 2, .03, 0, 12], bulgur_g: [0, 0, 0, 18, 0, 10, 32, 68, 1, .6, 1, .01, 0, 4.5], quinoa_r: [0, 0, 0, 184, 1, 47, 197, 563, 4.6, 3.1, 2, .26, 0, 7], quinoa_g: [0, 0, 0, 42, 0, 17, 64, 172, 1.5, 1.1, 1, .09, 0, 2.8], rlinsen_r: [2, 0, 0, 204, 2, 48, 59, 578, 6.5, 3.6, 2, .1, 0, 11], rlinsen_g: [1, 0, 0, 58, 1, 19, 36, 369, 3.3, 1.3, 1, .04, 0, 8], linsen_g: [1, 0, 0, 181, 0, 19, 36, 369, 3.3, 1.3, 1, .04, 0, 8], reisnudeln: [0, 0, 0, 3, 0, 18, 12, 30, .7, .6, 1, .01, 0, 1.6], mehl: [0, 0, 0, 26, 0, 15, 22, 107, 1.2, .7, 2, .02, 0, 3.2], zucker: [0, 0, 0, 0, 0, 1, 0, 2, 0, 0, 0, 0, 0, 0], muesli: [1, 0, 0, 40, 0, 50, 100, 450, 3.5, 2.5, 3, .2, 0, 8], granola: [0, 0, 0, 30, 0, 60, 90, 350, 3, 2, 2, .3, 0, 6], cornflakes: [0, 0, 0, 100, 0, 5, 15, 110, 8, .3, 1, .02, 0, 3],
+  kichererbsen: [0, 0, 0, 58, 1, 43, 29, 110, 1.5, 1, 1, .04, 0, 5], kidney: [1, 0, 0, 50, 0, 35, 30, 280, 1.8, .8, 1, .1, 0, 6], sbohnen: [0, 0, 0, 90, 0, 30, 40, 300, 1.6, .8, 1, .1, 0, 7], mais: [6, 0, 0, 30, 9, 4, 25, 190, .4, .5, 1, .02, 0, 2.4], gtomaten: [9, 0, 0, 8, 25, 30, 12, 220, 1, .15, 1, 0, 0, 1], passata: [8, 0, 0, 10, 30, 15, 15, 280, 1, .2, 1, 0, 0, 1.5], tmark: [22, 0, 0, 12, 76, 36, 42, 1014, 3, .6, 1, .01, 0, 4], kokosmilch: [1, 0, 0, 10, 0, 15, 40, 200, 1.6, .6, 1, 0, 0, 0],
+  tkgemuese: [15, 0, 0, 40, 250, 30, 20, 200, .8, .4, 1, .05, 0, 3], tkbrokkoli: [40, 0, 0, 60, 30, 40, 15, 200, .6, .4, 1, .02, 0, 3], tkspinat: [10, 0, 0, 120, 500, 130, 70, 350, 2, .5, 2, .1, 0, 2.5], erbsen: [20, 0, 0, 60, 30, 25, 25, 150, 1.5, .8, 1, .02, 0, 5], tkbeeren: [25, 0, 0, 15, 3, 20, 15, 140, .6, .2, 1, .1, 0, 4], edamame: [6, 0, 0, 311, 9, 63, 64, 436, 2.3, 1.4, 1, .36, 0, 5], pizza_tk: [2, .2, .4, 30, 60, 150, 20, 180, 1.5, 1, 5, .1, 0, 2], pommes: [8, 0, 0, 15, 0, 12, 25, 450, .6, .4, 1, .6, 0, 3], eis: [.5, .2, .4, 5, 120, 130, 14, 200, .1, .7, 10, .1, 0, .7],
+  olivenoel: [0, 0, 0, 0, 0, 1, 0, 1, .6, 0, 0, .76, 0, 0], rapsoel: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 9.1, 0, 0], leinoel: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 53, 0, 0], ketchup: [4, 0, 0, 10, 30, 15, 13, 280, .4, .2, 1, 0, 0, .3], mayo: [0, .2, .1, 5, 20, 10, 1, 20, .2, .1, 2, 5, 0, 0], senf: [1, 0, 0, 10, 3, 60, 50, 150, 1.6, .6, 2, .4, 0, 4], sojasauce: [0, 0, 0, 15, 0, 30, 40, 200, 1.5, .4, 1, 0, 0, .8], balsamico: [0, 0, 0, 0, 0, 27, 12, 112, .7, .1, 0, 0, 0, 0], bruehe: [0, 0, 0, 0, 0, 2, 1, 30, 0, 0, 1, 0, 0, 0], honig: [.5, 0, 0, 2, 0, 6, 2, 52, .4, .2, 0, 0, 0, .2], marmelade: [5, 0, 0, 2, 1, 15, 5, 70, .3, .05, 0, 0, 0, 1], nougat: [0, 0, .1, 20, 5, 110, 60, 400, 2, 1, 2, .1, 0, 3.5], ahorn: [0, 0, 0, 0, 0, 102, 21, 212, .1, 1.5, 0, 0, 0, 0],
+  enbutter: [0, 0, 0, 90, 0, 45, 170, 560, 1.9, 2.9, 1, .08, 0, 6], mmus: [0, 0, 0, 50, 0, 270, 280, 750, 3.5, 3.3, 1, 0, 0, 10], mandeln: [0, 0, 0, 44, 0, 269, 270, 733, 3.7, 3.1, 1, 0, 0, 12.5], walnuss: [1, 0, 0, 98, 1, 98, 158, 441, 2.9, 3.1, 3, 9.1, 0, 6.7], cashew: [0, 0, 0, 25, 0, 37, 292, 660, 6.7, 5.8, 1, .06, 0, 3.3], erdnuss: [0, 0, 0, 240, 0, 92, 168, 705, 4.6, 3.3, 1, 0, 0, 8.5], nussmix: [0, 0, 0, 60, 0, 120, 200, 600, 3.5, 3, 1, 2, 0, 8], chia: [2, 0, 0, 49, 3, 631, 335, 407, 7.7, 4.6, 1, 17.8, 0, 34], leinsamen: [1, 0, 0, 87, 0, 255, 392, 813, 5.7, 4.3, 1, 22.8, 0, 27], sesam: [0, 0, 0, 97, 1, 975, 351, 468, 14.6, 7.8, 1, .4, 0, 12], kuerbiskerne: [2, 0, 0, 58, 1, 46, 550, 800, 8.8, 7.8, 1, .12, 0, 6], sbkerne: [1, 0, 0, 227, 3, 78, 325, 645, 5.3, 5, 1, .07, 0, 8.6],
+  zartbitter: [0, 0, .3, 12, 2, 73, 228, 715, 11.9, 3.3, 1, .03, 0, 11], vmschoko: [0, .2, .7, 11, 60, 190, 63, 372, 2.4, 2.3, 10, .05, 0, 3.4], priegel: [0, .5, .5, 20, 10, 200, 60, 250, 2, 2, 5, .1, 0, 5], mriegel: [0, 0, 0, 20, 0, 40, 60, 250, 1.8, 1.3, 1, .2, 0, 4], chips: [19, 0, 0, 45, 0, 20, 60, 1200, 1.5, 1, 2, .2, 0, 4], gummi: [0, 0, 0, 0, 0, 5, 2, 5, .1, 0, 0, 0, 0, 0], kekse: [0, 0, 0, 20, 50, 40, 20, 120, 1.5, .6, 2, .1, 0, 2],
+  osaft: [50, 0, 0, 30, 10, 11, 11, 200, .2, .05, 1, 0, 0, .2], aschorle: [1, 0, 0, 1, 1, 3, 2, 50, .1, 0, 0, 0, 0, 0], cola: [0, 0, 0, 0, 0, 2, 0, 2, 0, 0, 0, 0, 0, 0], colazero: [0, 0, 0, 0, 0, 2, 0, 2, 0, 0, 0, 0, 0, 0], kaffee: [0, 0, 0, 2, 0, 2, 3, 49, 0, 0, 0, 0, 0, 0], cappu: [.5, .03, .2, 3, 15, 60, 7, 90, 0, .2, 6, .01, 0, 0], tee: [0, 0, 0, 5, 0, 0, 1, 15, 0, 0, 0, 0, 0, 0], bier: [0, 0, .02, 6, 0, 4, 6, 27, 0, 0, 1, 0, 0, 0], wein: [0, 0, 0, 1, 0, 8, 12, 125, .4, .1, 1, 0, 0, 0], smoothie: [30, 0, 0, 15, 20, 10, 12, 180, .3, .1, 1, 0, 0, 1],
+  doener: [5, .1, 1, 20, 10, 60, 20, 250, 1.5, 2, 3, .1, 0, 1.5], burger: [1, .1, 1, 30, 20, 80, 20, 220, 2, 2.5, 3, .1, 0, 1.5], pizza_r: [2, .2, .4, 30, 60, 150, 20, 180, 1.5, 1, 5, .1, 0, 2], sushi: [1, 1, .6, 10, 20, 10, 15, 100, .4, .5, 50, .05, 150, .6], currywurst: [5, .2, .4, 10, 20, 15, 20, 350, 1, 1, 2, .3, 0, 2], falafel: [2, 0, 0, 90, 1, 55, 80, 580, 3.4, 1.5, 1, .3, 0, 5]
+};
+for (const [id, v] of Object.entries(MIRAW)) if (FD[id]) FD[id].mi = Object.fromEntries(MICK.map((k, i) => [k, v[i]]));
+function micGoal() {
+  const f = S.prof.sex === 'f', c = calc(), o = {};
+  for (const [k, , , m, w] of MIC) o[k] = f ? w : m;
+  o.ala = Math.round((c ? c.kcal : 2000) * 0.005 / 9 * 10) / 10;
+  return o;
+}
+// Mikronährstoffe eines Eintrags (nur Lebensmittel und Rezepte aus Lumi; gescannte Produkte haben selten Angaben)
+function eMi(e) {
+  const g = eG(e), src = e.src || {};
+  if (src.t === 'db' && FD[src.id] && FD[src.id].mi) { const m = FD[src.id].mi, o = {}; for (const k of MICK) o[k] = m[k] * g / 100; return o; }
+  const rid = src.t === 'r' ? src.id : src.t === 'prep' ? ((FDF().prep.find(p => p.id === src.id) || {}).rid || e.rid) : '';
+  if (rid && RCI[rid]) { const m = rcMi(RCI[rid]), o = {}; for (const k of MICK) o[k] = m[k] * e.q; return o; }
+  return null;
+}
+function rcMi(r) { const o = Object.fromEntries(MICK.map(k => [k, 0])); for (const [id, g] of r.ing) { const m = FD[id] && FD[id].mi; if (m) for (const k of MICK) o[k] += m[k] * g / 100; } return o; }
+function dayMi(d) {
+  const o = Object.fromEntries(MICK.map(k => [k, 0])); let known = 0, all = 0;
+  for (const e of (d && d.food) || []) { const v = eV(e).k, m = eMi(e); all += v; if (m) { known += v; for (const k of MICK) o[k] += m[k]; } }
+  return { o, cov: all ? known / all : 1, kcal: all };
+}
+// Anteil am Tagesbedarf, 0 bis 1 (über 100 % wird gekappt)
+function micPct(o, G = micGoal()) { const p = {}; for (const k of MICK) p[k] = G[k] ? Math.min(1, o[k] / G[k]) : 1; return p; }
+function weekMi(k) {
+  const ks = Array.from({ length: 7 }, (_, i) => shiftK(k, -i)).filter(x => (S.days[x] && S.days[x].food || []).length);
+  const o = Object.fromEntries(MICK.map(x => [x, 0]));
+  for (const x of ks) { const m = dayMi(S.days[x]).o; for (const n of MICK) o[n] += m[n] / ks.length; }
+  return { o, n: ks.length };
+}
+// Snack-Vorschläge, die Lücken füllen
+const SNK = [['kiwi', 1, 'stk'], ['orange', 1, 'stk'], ['banane', 1, 'stk'], ['apfel', 1, 'stk'], ['paprika', 1, 'stk'], ['karotte', 2, 'stk'], ['heidelbeeren', 125, 'g'], ['erdbeeren', 150, 'g'], ['mandeln', 25, 'g'], ['walnuss', 25, 'g'], ['kuerbiskerne', 25, 'g'], ['skyr', 150, 'g'], ['joghurt15', 150, 'g'], ['huette', 150, 'g'], ['edamame', 100, 'g'], ['datteln', 3, 'stk'], ['mandarine', 2, 'stk'], ['avocado', 0.5, 'stk'], ['gouda', 1, 'stk'], ['milch15', 1, 'stk']];
+function snackFor(gap, n = 1) {
+  const G = micGoal(), out = [];
+  for (const [id, q, u] of SNK) {
+    const r = fdRef(id); if (!r || conf(r).length) continue;
+    const e = Object.assign({}, r, { q, u }), m = eMi(e); if (!m) continue;
+    let sc = 0; const why = [];
+    for (const k of MICK) { if (!G[k] || !gap[k]) continue; const c = Math.min(gap[k], m[k] / G[k]); sc += c; if (m[k] / G[k] >= 0.12 && gap[k] > 0.1) why.push([k, m[k] / G[k]]); }
+    if (why.length) out.push({ e, sc: sc / Math.max(60, eV(e).k) * 100, why: why.sort((a, b) => b[1] - a[1]).slice(0, 2) });
+  }
+  return out.sort((a, b) => b.sc - a.sc).slice(0, n);
+}
+const micN = k => MIC.find(m => m[0] === k)[1];
+function microCard(k) {
+  const d = S.days[k] || {}, food = d.food || [];
+  if (!food.length) return '';
+  const wk = U.miw, G = micGoal(), w = wk ? weekMi(k) : null, dm = dayMi(d), o = wk ? w.o : dm.o, p = micPct(o, G);
+  const rows = MIC.filter(m => G[m[0]]).map(([key, n, u]) => { const v = p[key]; return `<div class="mic"><span>${n}</span><span class="bar"><i style="width:${Math.round(v * 100)}%;background:${v >= 0.9 ? 'var(--sage)' : v >= 0.5 ? 'var(--furD)' : 'var(--terra)'}"></i></span><b>${Math.round(v * 100)} %</b></div>`; }).join('');
+  const low = MIC.filter(m => G[m[0]] && p[m[0]] < 0.5 && m[0] !== 'vd' && m[0] !== 'jod').map(m => m[0]);
+  const notes = [];
+  if (low.length) notes.push(`Gute Quellen für ${micN(low[0])}: ${MIC.find(m => m[0] === low[0])[5]}.`);
+  if (p.epa < 0.5) notes.push('EPA und DHA kommen fast nur aus Fisch: die DGE rät zu ein bis zwei Fischmahlzeiten pro Woche, davon einmal fetter Seefisch.');
+  if (FDF().diet === 'vegan') notes.push('Bei veganer Ernährung empfiehlt die DGE, Vitamin B12 als Präparat zu ergänzen.');
+  notes.push('Vitamin D bildet die Haut vor allem mit Sonne, Jod kommt zum großen Teil über Jodsalz.');
+  if (dm.cov < 0.7 && !wk) notes.push('Gescannte Produkte und „Nur Kalorien“ zählen hier nicht mit.');
+  return `<div class="card col"><div class="hd"><h2 style="font-size:18px">Vitamine und Mineralstoffe</h2></div>
+   <div class="seg sm2">${[[0, 'Heute'], [1, 'Letzte 7 Tage']].map(([x, l]) => `<button data-a="miw" data-v="${x}" class="${+!!wk === x ? 'on' : ''}" aria-pressed="${+!!wk === x}">${l}</button>`).join('')}</div>
+   <div class="mics">${rows}</div>
+   ${notes.map(t => `<p class="xs mut" style="margin:0">${esc(t)}</p>`).join('')}
+   <p class="xs mut" style="margin:0">Anteil am Tagesbedarf nach DGE/ÖGE-Referenzwerten${wk ? `, Durchschnitt aus ${w.n} Tag${w.n > 1 ? 'en' : ''}` : ''}. Einzelne Tage dürfen schwanken, wichtig ist der Durchschnitt über die Woche.</p></div>`;
+}
+function snackCard(k) {
+  if (k !== dkey() || new Date().getHours() < 10) return '';
+  const d = S.days[k] || {}; if (!(d.food || []).length) return '';
+  const p = micPct(dayMi(d).o), gap = {}; for (const x of MICK) gap[x] = 1 - p[x];
+  gap.vd = 0; gap.jod = 0; gap.epa = 0;
+  const s = snackFor(gap)[0]; if (!s) return '';
+  U.snk = s.e;
+  return `<div class="card row snk"><span style="flex:1;min-width:0"><span class="xs mut" style="display:block">Snack-Idee für heute</span><b>${esc(amtTxt(s.e))} ${esc(s.e.n)}</b><span class="xs mut" style="display:block">bringt ${s.why.map(([x, v]) => `${Math.round(v * 100)} % ${micN(x)}`).join(' und ')} · ${de(Math.round(eV(s.e).k))} kcal</span></span><button class="addb" data-a="snkadd">${ico('plus', 18)}<span>Eintragen</span></button></div>`;
+}
+// Rezepte: Mikronährstoffe je Portion
+function rcMiTags(r) {
+  const m = rcMi(r), G = micGoal(), t = [];
+  if (m.epa >= 400) t.push('Omega-3 aus Fisch'); else if (m.ala >= 1.5) t.push('Omega-3');
+  for (const [k, l] of [['vc', 'viel Vitamin C'], ['fe', 'eisenreich'], ['ca', 'viel Calcium'], ['fol', 'viel Folat'], ['mg', 'viel Magnesium']]) if (m[k] / G[k] >= 0.35) t.push(l);
+  return t.slice(0, 3);
+}
+function rcMiScore(r) { const m = rcMi(r), G = micGoal(), ks = MICK.filter(k => G[k] && k !== 'vd' && k !== 'jod'); return ks.reduce((a, k) => a + Math.min(1, m[k] / G[k] / 0.33), 0) / ks.length; }
+function rcGapScore(r, gap) { const m = rcMi(r), G = micGoal(); return MICK.reduce((a, k) => a + (G[k] && gap[k] ? Math.min(gap[k], m[k] / G[k]) : 0), 0); }
+function todayGap() {
+  const k = dkey(), d = S.days[k] || {}, src = (d.food || []).length ? dayMi(d).o : weekMi(k).o, p = micPct(src), g = {};
+  for (const x of MICK) g[x] = 1 - p[x];
+  g.vd = 0; g.jod = 0; return g;
+}
+
 /* ========== Haut: Produkte, Routine, Einkaufsliste ========== */
 const SKF = () => S.sk;
 // [Art, Bezeichnung, Reihenfolge in der Routine, Standard morgens, Standard abends]
-const SKT = [['rein', 'Reinigung', 1, 1, 1], ['toner', 'Toner', 2, 1, 1], ['peel', 'Peeling', 3, 0, 1], ['serum', 'Serum', 4, 1, 1], ['spot', 'Pickel-Behandlung', 5, 0, 1], ['auge', 'Augencreme', 6, 1, 1], ['creme', 'Feuchtigkeitscreme', 7, 1, 1], ['oel', 'Gesichtsöl', 8, 0, 1], ['spf', 'Sonnenschutz', 9, 1, 0], ['maske', 'Maske', 10, 0, 1], ['lippe', 'Lippenpflege', 11, 1, 1], ['sonst', 'Sonstiges', 12, 1, 1]];
+const SKT = [['rein', 'Reinigung', 1, 1, 1], ['toner', 'Toner', 2, 1, 1], ['peel', 'Peeling', 3, 0, 1], ['serum', 'Serum', 4, 1, 1], ['spot', 'Pickel-Behandlung', 5, 0, 1], ['auge', 'Augencreme', 6, 1, 1], ['creme', 'Feuchtigkeitscreme', 7, 1, 1], ['oel', 'Gesichtsöl', 8, 0, 1], ['spf', 'Sonnenschutz', 9, 1, 0], ['maske', 'Maske', 10, 0, 1], ['lippe', 'Lippenpflege', 11, 1, 1], ['sonst', 'Sonstiges', 12, 1, 1], ['shampoo', 'Shampoo', 20, 0, 0], ['spuel', 'Spülung oder Haarkur', 21, 0, 0], ['dusch', 'Duschgel', 22, 0, 0], ['body', 'Bodylotion', 23, 0, 0], ['hand', 'Handcreme', 24, 0, 0], ['deo', 'Deo', 25, 0, 0]];
 const SKTN = Object.fromEntries(SKT.map(t => [t[0], t]));
 // Wirkstoffe in der Inhaltsstoffliste (INCI)
 const ACTV = [['ret', 'Retinol', /retin(ol|al|yl)|tretinoin|adapalen|bakuchiol/i], ['vitc', 'Vitamin C', /ascorbi|ascorbyl|vitamin c/i], ['aha', 'Fruchtsäure (AHA)', /glycolic|lactic acid|mandelic|citric acid.{0,20}glycolic/i], ['bha', 'Salicylsäure (BHA)', /salicylic|betaine salicylate/i], ['bpo', 'Benzoylperoxid', /benzoyl peroxide/i], ['nia', 'Niacinamid', /niacinamide/i], ['hya', 'Hyaluron', /hyaluron/i], ['cer', 'Ceramide', /ceramide/i], ['uv', 'UV-Filter', /octocrylene|titanium dioxide|zinc oxide|avobenzone|butyl methoxydibenzoylmethane|ethylhexyl (salicylate|triazone|methoxycinnamate)|bis-ethylhexyloxyphenol|diethylamino hydroxybenzoyl|methylene bis-benzotriazolyl|homosalate/i], ['par', 'Duftstoffe', /\bparfum\b|\bfragrance\b/i]];
 const ACTN = Object.fromEntries(ACTV.map(a => [a[0], a[1]]));
+/* Bewertung nach Inhaltsstoffen: bekannte Reizstoffe und Allergene, sanfte und pflegende Stoffe */
+const SKBODY = ['shampoo', 'spuel', 'dusch', 'body', 'deo', 'hand'];
+const SKRINSE = ['rein', 'shampoo', 'spuel', 'dusch', 'maske', 'peel'];
+const FRAL = ['limonene', 'linalool', 'citral', 'geraniol', 'eugenol', 'isoeugenol', 'coumarin', 'citronellol', 'hexyl cinnamal', 'cinnamal', 'cinnamyl alcohol', 'hydroxycitronellal', 'amyl cinnamal', 'farnesol', 'benzyl benzoate', 'benzyl salicylate', 'benzyl cinnamate', 'alpha-isomethyl ionone', 'evernia', 'anise alcohol', 'methyl 2-octynoate', 'butylphenyl methylpropional'];
+// [Muster, Gewicht bei Pflege, die drauf bleibt, Gewicht beim Abwaschen, Text]
+const SKBAD = [
+  [/methylchloroisothiazolinone|methylisothiazolinone/i, 3, 3, 'Methylisothiazolinon: starker Auslöser von Kontaktallergien'],
+  [/dmdm hydantoin|imidazolidinyl urea|diazolidinyl urea|quaternium-15|bronopol|2-bromo-2-nitropropane|sodium hydroxymethylglycinate/i, 2, 2, 'Konservierer, der Formaldehyd abgibt, kann reizen und Allergien auslösen'],
+  [/triclosan/i, 2, 2, 'Triclosan: antibakterieller Stoff, für die tägliche Pflege nicht nötig'],
+  [/sodium lauryl sulfate|ammonium lauryl sulfate/i, 2, 1, 'Sodium Lauryl Sulfate: kräftiges Tensid, kann die Haut austrocknen und reizen'],
+  [/\b(parfum|fragrance|aroma)\b/i, 1, 0.5, 'Duftstoffe: häufiger Grund für gereizte Haut'],
+  [/polyethylene\b|polypropylene\b|nylon-\d|acrylates copolymer|polymethyl methacrylate/i, 1, 1, 'Kunststoff (Mikroplastik), schlecht für die Umwelt'],
+  [/^(aqua|water)?[^,]*,?\s*(alcohol denat|alcohol)\b|^(alcohol denat|alcohol)\b/i, 1, 0, 'Viel Alkohol weit vorne: kann die Haut austrocknen']
+];
+const SKGOOD = [
+  [/glycerin/i, 'Glycerin spendet Feuchtigkeit'], [/panthenol/i, 'Panthenol beruhigt'], [/niacinamide/i, 'Niacinamid stärkt die Hautbarriere'], [/ceramide/i, 'Ceramide stärken die Hautbarriere'], [/\burea\b/i, 'Urea bindet Feuchtigkeit'], [/hyaluron/i, 'Hyaluron spendet Feuchtigkeit'], [/allantoin/i, 'Allantoin beruhigt'], [/squalane/i, 'Squalan pflegt'], [/aloe barbadensis/i, 'Aloe vera beruhigt'],
+  [/coco-glucoside|decyl glucoside|lauryl glucoside|sodium cocoyl isethionate|sodium lauroyl sarcosinate|disodium cocoyl glutamate|sodium cocoyl glutamate/i, 'milde Tenside']
+];
+function skRate(p) {
+  const t = (p.inci || '').trim(); if (t.length < 12) return null;
+  const rinse = SKRINSE.includes(p.type), bad = [], good = []; let sc = 0;
+  for (const [re, w1, w2, txt] of SKBAD) if (re.test(t)) { const w = rinse ? w2 : w1; if (w) { sc += w; bad.push(txt); } }
+  const low = t.toLowerCase(), al = FRAL.filter(a => low.includes(a));
+  if (al.length >= 2) { sc += rinse ? 0.5 : 1; bad.push('Duftstoff-Allergene: ' + al.slice(0, 4).join(', ')); }
+  for (const [re, txt] of SKGOOD) if (re.test(t)) good.push(txt);
+  if (/dimethicone|cyclopentasiloxane|amodimethicone|siloxane/i.test(t) && ['shampoo', 'spuel'].includes(p.type)) good.push('Silikone glätten das Haar, können sich bei feinem Haar aber ablagern');
+  const v = sc === 0 ? 'gut' : sc <= 1.5 ? 'okay' : 'weniger';
+  return { v, sc, bad, good: [...new Set(good)] };
+}
+const SKRV = { gut: ['Gut', 'rg'], okay: ['Okay', 'ro'], weniger: ['Eher nicht so gut', 'rw'] };
+function rateBox(p) {
+  const r = skRate(p);
+  if (!r) return `<div class="card col" style="gap:4px"><p class="sm" style="margin:0;font-weight:700">Bewertung</p><p class="xs mut" style="margin:0">Trag die Inhaltsstoffe ein (stehen auf der Packung unter „Ingredients“) oder scanne den Barcode, dann sagt Lumi, ob das Produkt gut ist.</p></div>`;
+  const [l, c] = SKRV[r.v];
+  return `<div class="card col" style="gap:6px"><div class="hd"><p class="sm" style="margin:0;font-weight:700">Bewertung</p><span class="rate ${c}">${l}</span></div>
+   ${r.bad.map(x => `<p class="xs" style="margin:0">− ${esc(x)}</p>`).join('')}${r.good.map(x => `<p class="xs" style="margin:0;color:#2F4A36">+ ${esc(x)}</p>`).join('')}
+   ${!r.bad.length && !r.good.length ? '<p class="xs mut" style="margin:0">Keine bekannten Reizstoffe gefunden.</p>' : ''}
+   <p class="xs mut" style="margin:0">Lumi prüft auf bekannte Reizstoffe, Allergene und Mikroplastik. Ob ein Produkt bei dir wirkt, sagt das nicht. Bei empfindlicher Haut oder Allergien zählen Duftstoffe stärker.</p></div>`;
+}
+
 const actsOf = p => ACTV.filter(([, , re]) => re.test(p.inci || '')).map(a => a[0]).concat(p.type === 'spf' ? ['uv'] : []).filter((v, i, a) => a.indexOf(v) === i);
 function skGuessType(n, cats) {
   const s = nrm((n || '') + ' ' + (cats || []).join(' '));
-  return /spf|sonnen|sun|lsf|uv/.test(s) ? 'spf' : /reinig|cleans|wasch|gel nettoyant|mizell|micellar|foam|schaum/.test(s) ? 'rein' : /toner|tonic|gesichtswasser|essence/.test(s) ? 'toner' : /serum|ampull|booster/.test(s) ? 'serum' : /auge|eye/.test(s) ? 'auge' : /peel|exfol|scrub/.test(s) ? 'peel' : /maske|mask/.test(s) ? 'maske' : /oel|oil/.test(s) ? 'oel' : /lip/.test(s) ? 'lippe' : /pickel|spot|blemish|unrein/.test(s) ? 'spot' : /creme|cream|lotion|fluid|moistur|gel/.test(s) ? 'creme' : 'sonst';
+  return /shampoo/.test(s) ? 'shampoo' : /spuelung|conditioner|haarkur|hair mask|haarmaske/.test(s) ? 'spuel' : /dusch|shower|body wash|bath/.test(s) ? 'dusch' : /body ?lotion|body ?milk|koerper|body butter/.test(s) ? 'body' : /hand ?cream|handcreme/.test(s) ? 'hand' : /deo|antitranspirant|antiperspirant/.test(s) ? 'deo' : /spf|sonnen|sun|lsf|uv/.test(s) ? 'spf' : /reinig|cleans|wasch|gel nettoyant|mizell|micellar|foam|schaum/.test(s) ? 'rein' : /toner|tonic|gesichtswasser|essence/.test(s) ? 'toner' : /serum|ampull|booster/.test(s) ? 'serum' : /auge|eye/.test(s) ? 'auge' : /peel|exfol|scrub/.test(s) ? 'peel' : /maske|mask/.test(s) ? 'maske' : /oel|oil/.test(s) ? 'oel' : /lip/.test(s) ? 'lippe' : /pickel|spot|blemish|unrein/.test(s) ? 'spot' : /creme|cream|lotion|fluid|moistur|gel/.test(s) ? 'creme' : 'sonst';
 }
 function skLeft(p) { // Haltbarkeit nach dem Öffnen
   if (!p.open || !p.pao) return null;
@@ -1899,7 +2134,8 @@ function skinView() {
 function skHome() {
   const F = SKF(), h = new Date().getHours(), t = U.st || (h < 14 ? 'am' : 'pm'), k = dkey(), d = S.days[k] || {}, done = (d.skin && d.skin[t]) || [];
   const R = skRoutine(t), n = R.filter(p => done.includes(p.id)).length, hints = skHints();
-  const shelf = F.prod.filter(skUsed), gone = F.prod.filter(p => p.gone);
+  const shelfAll = F.prod.filter(skUsed), shelf = shelfAll.filter(p => !SKBODY.includes(p.type)), body = shelfAll.filter(p => SKBODY.includes(p.type)), gone = F.prod.filter(p => p.gone);
+  const rp = p => { const r = skRate(p); return r ? `<span class="rate ${SKRV[r.v][1]}">${SKRV[r.v][0]}</span>` : ''; };
   const exp = p => { const l = skLeft(p); return l == null ? '' : l < 0 ? ' · abgelaufen' : l < 31 ? ` · noch ${l} Tage haltbar` : ''; };
   return `<div class="col"><div class="hd"><h1>Haut</h1><button class="ib" data-a="tab" data-v="set" aria-label="Einstellungen">${ico('gear', 22)}</button></div>
   <div class="hero rise">${cat('mask', 92)}<div><p class="serif" style="font-size:19px">${R.length ? (n === R.length ? 'Routine erledigt.' : `${t === 'am' ? 'Morgens' : 'Abends'}: ${n} von ${R.length}`) : 'Deine Pflege an einem Ort'}</p><p class="sm" style="margin-top:5px;color:#3F5443">${R.length ? 'Hake ab, was du heute benutzt hast.' : 'Scanne deine Produkte, dann baut Lumi daraus deine Routine für morgens und abends.'}</p></div></div>
@@ -1907,10 +2143,12 @@ function skHome() {
    ${R.map(p => `<div class="lrow"><span style="flex:1;min-width:0"><b>${esc(p.n)}</b><span class="xs mut">${esc((SKTN[p.type] || SKTN.sonst)[1])}${p.b ? ' · ' + esc(p.b) : ''}</span></span>${ck(done.includes(p.id), 'skck', t + '|' + p.id, 'Benutzt')}</div>`).join('') || `<p class="sm mut" style="margin:6px 0">Noch keine Produkte für ${t === 'am' ? 'morgens' : 'abends'}.</p>`}</div>
   ${hints.length ? `<div class="col" style="gap:6px">${hints.map(x => `<p class="info">${esc(x)}</p>`).join('')}</div>` : ''}
   <div class="card col" style="gap:4px"><div class="hd"><h2 style="font-size:18px">Meine Produkte</h2><button class="addb" data-a="sv" data-v="add">${ico('plus', 18)}<span>Hinzufügen</span></button></div>
-   ${shelf.map(p => `<button class="lrow lb" data-a="skedit" data-v="${p.id}"><span style="flex:1;min-width:0"><b>${esc(p.n)}</b><span class="xs mut">${esc((SKTN[p.type] || SKTN.sonst)[1])} · ${p.am && p.pm ? 'morgens und abends' : p.am ? 'morgens' : p.pm ? 'abends' : 'nicht in der Routine'}${exp(p)}</span>${actsOf(p).length ? `<span class="tags">${actsOf(p).map(a => `<span>${ACTN[a]}</span>`).join('')}</span>` : ''}</span></button>`).join('') || '<p class="sm mut" style="margin:0">Noch keine Produkte.</p>'}
+   ${shelf.length ? `<p class="xs mut" style="margin:4px 0 0">Gesicht</p>` : ''}${shelf.map(p => `<button class="lrow lb" data-a="skedit" data-v="${p.id}"><span style="flex:1;min-width:0"><b>${esc(p.n)}</b><span class="xs mut">${esc((SKTN[p.type] || SKTN.sonst)[1])} · ${p.am && p.pm ? 'morgens und abends' : p.am ? 'morgens' : p.pm ? 'abends' : 'nicht in der Routine'}${exp(p)}</span>${actsOf(p).length ? `<span class="tags">${actsOf(p).map(a => `<span>${ACTN[a]}</span>`).join('')}</span>` : ''}</span>${rp(p)}</button>`).join('')}
+   ${body.length ? `<p class="xs mut" style="margin:8px 0 0">Körper und Haare</p>` : ''}${body.map(p => `<button class="lrow lb" data-a="skedit" data-v="${p.id}"><span style="flex:1;min-width:0"><b>${esc(p.n)}</b><span class="xs mut">${esc(SKTN[p.type][1])}${p.b ? ' · ' + esc(p.b) : ''}${exp(p)}</span></span>${rp(p)}</button>`).join('')}
+   ${!shelfAll.length ? '<p class="sm mut" style="margin:0">Noch keine Produkte. Auch Shampoo, Duschgel und Bodylotion kannst du eintragen, Lumi sagt dir dann, ob sie gut sind.</p>' : ''}
    ${gone.length ? `<p class="xs mut" style="margin:8px 0 0">Aufgebraucht: ${gone.map(p => `<button class="lnk2" data-a="skedit" data-v="${p.id}">${esc(p.n)}</button>`).join(', ')}</p>` : ''}</div>
   <div class="card col" style="gap:6px"><div class="hd"><h2 style="font-size:18px">Einkaufsliste</h2>${F.list.some(x => x.done) ? '<button class="btn3 xs" data-a="sklclr" style="padding:6px 0">Erledigte entfernen</button>' : ''}</div>
-   <div class="row"><input class="in" id="skin" placeholder="zum Beispiel Sonnencreme LSF 50" autocomplete="off" data-enter="skladd"><button class="xb big2" data-a="skladd" aria-label="Hinzufügen" style="background:var(--sageX)">${ico('plus', 20)}</button></div>
+   <div class="row"><input class="in" id="skin" placeholder="zum Beispiel Shampoo" autocomplete="off" data-enter="skladd"><button class="xb big2" data-a="skladd" aria-label="Hinzufügen" style="background:var(--sageX)">${ico('plus', 20)}</button></div>
    ${F.list.map(it => `<div class="lrow ${it.done ? 'dn' : ''}">${ck(it.done, 'sklck', it.id, 'Abhaken')}<span style="flex:1;min-width:0"><b>${esc(it.n)}</b>${it.b ? `<span class="xs mut">${esc(it.b)}</span>` : ''}</span><button class="xb" data-a="skldel" data-v="${it.id}" aria-label="Entfernen">${ico('x', 16)}</button></div>`).join('')}</div>
   <div class="card col" style="gap:4px"><p class="sm" style="margin:0;font-weight:700">Hautanalyse</p><p class="xs mut" style="margin:0">Kommt in Schritt 7: Analyse mit Claude über dein eigenes Konto. Gesichtsfotos bleiben dann nur auf deinem Handy.</p></div></div>`;
 }
@@ -1929,12 +2167,14 @@ function skEditView() {
   return `<div class="col"><div class="hd"><div class="row"><button class="ib" data-a="sv" data-v="${isNew ? 'add' : ''}" aria-label="Zurück">${ico('back', 20)}</button><h1 style="font-size:26px">${isNew ? 'Neues Produkt' : 'Produkt'}</h1></div></div>
   ${U.skmsg ? `<div class="ok">${esc(U.skmsg)}</div>` : ''}
   ${fld('n', 'Name', 'zum Beispiel Feuchtigkeitscreme')}${fld('b', 'Marke (optional)', 'zum Beispiel CeraVe')}
-  <p class="sm mut" style="margin:0">Art</p><div class="chips">${SKT.map(([k, lab]) => `<button class="chip sm2 ${p.type === k ? 'on' : ''}" data-a="skty" data-v="${k}">${lab}</button>`).join('')}</div>
-  <p class="sm mut" style="margin:0">In der Routine</p><div class="chips"><button class="chip ${p.am ? 'on' : ''}" data-a="skwhen" data-v="am" aria-pressed="${!!p.am}">Morgens</button><button class="chip ${p.pm ? 'on' : ''}" data-a="skwhen" data-v="pm" aria-pressed="${!!p.pm}">Abends</button></div>
+  <p class="sm mut" style="margin:0">Gesicht</p><div class="chips">${SKT.filter(t => !SKBODY.includes(t[0])).map(([k, lab]) => `<button class="chip sm2 ${p.type === k ? 'on' : ''}" data-a="skty" data-v="${k}">${lab}</button>`).join('')}</div>
+  <p class="sm mut" style="margin:0">Körper und Haare</p><div class="chips">${SKT.filter(t => SKBODY.includes(t[0])).map(([k, lab]) => `<button class="chip sm2 ${p.type === k ? 'on' : ''}" data-a="skty" data-v="${k}">${lab}</button>`).join('')}</div>
+  ${SKBODY.includes(p.type) ? '' : `<p class="sm mut" style="margin:0">In der Routine</p><div class="chips"><button class="chip ${p.am ? 'on' : ''}" data-a="skwhen" data-v="am" aria-pressed="${!!p.am}">Morgens</button><button class="chip ${p.pm ? 'on' : ''}" data-a="skwhen" data-v="pm" aria-pressed="${!!p.pm}">Abends</button></div>`}
   <div class="grid2">${fld('open', 'Geöffnet am', '', 'date')}<label class="f">Haltbar nach Öffnen<select class="in" data-skp="pao"><option value="0">unbekannt</option>${[3, 6, 9, 12, 18, 24, 36].map(m => `<option value="${m}" ${+p.pao === m ? 'selected' : ''}>${m} Monate</option>`).join('')}</select></label></div>
   ${l != null ? `<p class="xs ${l < 0 ? '' : 'mut'}" style="margin:0;${l < 0 ? 'color:var(--terra)' : ''}">${l < 0 ? `Seit ${-l} Tagen abgelaufen.` : `Noch ${l} Tage haltbar.`}</p>` : '<p class="xs mut" style="margin:0">Das Döschen-Symbol auf der Packung (zum Beispiel „12M“) sagt, wie lange es nach dem Öffnen hält.</p>'}
   <label class="f">Inhaltsstoffe (optional)<textarea class="in ta" data-skp="inci" style="min-height:110px" placeholder="Steht auf der Packung unter „Ingredients“">${esc(p.inci)}</textarea></label>
   ${acts.length ? `<div class="tags">${acts.map(a => `<span>${ACTN[a]}</span>`).join('')}</div>` : ''}
+  <div id="skrate">${rateBox(p)}</div>
   ${fld('note', 'Notiz (optional)', 'zum Beispiel nur 2-mal pro Woche')}
   ${U.err ? `<div class="err">${esc(U.err)}</div>` : ''}<button class="btn" data-a="sksave">Speichern</button>
   ${isNew ? '' : `<button class="btn2" data-a="skgone">${p.gone ? 'Wieder in Benutzung' : 'Aufgebraucht, auf die Einkaufsliste'}</button><button class="btn3 danger" data-a="skdel">Produkt löschen</button>`}</div>`;
@@ -1986,7 +2226,7 @@ Object.assign(H, {
   skldel(id) { SKF().list = SKF().list.filter(i => i.id !== id); save(); render(); },
   sklclr() { SKF().list = SKF().list.filter(i => !i.done); save(); render(); }
 });
-document.addEventListener('input', e => { const ds = e.target.dataset || {}; if (ds.skp && U.sp) U.sp[ds.skp] = e.target.value; });
+document.addEventListener('input', e => { const ds = e.target.dataset || {}; if (ds.skp && U.sp) { U.sp[ds.skp] = e.target.value; if (ds.skp === 'inci') { const n = $('#skrate'); if (n) n.innerHTML = rateBox(U.sp); } } });
 let chgT;
 document.addEventListener('change', e => { const ds = e.target.dataset || {}; if ((ds.skp === 'open' || ds.skp === 'pao') && U.sp) U.sp[ds.skp] = e.target.value; if (ds.skp === 'open' || ds.skp === 'pao' || ds.bud) { clearTimeout(chgT); chgT = setTimeout(render, 0); } });
 
