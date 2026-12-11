@@ -15,6 +15,8 @@ async function serve(ctx, opts = {}) {
     if (!b.uid) return j({ data: null, error: { message: 'JWT' } });
     if (DB.fail) return j({ data: null, error: { message: 'permission denied' } });
     if (p === 'select') { const rs = DB.rows.filter(x => x.user_id === b.uid && (!b.gt || x.updated_at > b.gt)).sort((a, c) => a.updated_at < c.updated_at ? -1 : 1).slice(b.a, b.b + 1); return j({ data: rs.map(({ user_id, ...x }) => x), error: null }); }
+    if (p === 'rpc' && b.name === 'health_token_new') { const t = 'tok' + Math.random().toString(36).slice(2); DB.tokens = DB.tokens || {}; for (const k in DB.tokens) if (DB.tokens[k] === b.uid) delete DB.tokens[k]; DB.tokens[t] = b.uid; return j({ data: t, error: null }); }
+    if (p === 'rpc') return j({ data: null, error: { message: 'Could not find the function in the schema cache' } });
     if (p === 'upsert') { const out = []; for (const row of b.rows) { let x = DB.rows.find(y => y.user_id === b.uid && y.k === row.k); if (!x) DB.rows.push(x = { user_id: b.uid, k: row.k }); Object.assign(x, row, { updated_at: tick() }); out.push({ k: x.k, updated_at: x.updated_at }); } return j({ data: out, error: null }); }
     j({});
   });
@@ -27,4 +29,6 @@ async function serve(ctx, opts = {}) {
     r.fulfill({ status: 200, body: fs.readFileSync(f), contentType: TYPES[p.split('.').pop()] || 'application/octet-stream' });
   });
 }
-module.exports = { serve, DB, URL: 'http://lumi.test/' };
+// wie die Server-Funktion health_push: schreibt einen Tag als Text-Werte
+function healthPush(tok, d, vals) { const uid = DB.tokens && DB.tokens[tok]; if (!uid) return false; let x = DB.rows.find(y => y.user_id === uid && y.k === 'h/' + d); if (!x) DB.rows.push(x = { user_id: uid, k: 'h/' + d, data: {} }); x.data = Object.assign({}, x.deleted ? {} : x.data, vals, { t: Date.now(), src: 'auto' }); x.deleted = false; x.updated_at = tick(); return true; }
+module.exports = { serve, healthPush, DB, URL: 'http://lumi.test/' };

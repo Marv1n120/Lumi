@@ -45,3 +45,10 @@ Lumi bekommt ein eigenes Supabase-Projekt, getrennt von armoire.
 4. Bestätigungs-Mail öffnen, Link antippen, zurück in Lumi und **Anmelden**.
 
 Deine Freundin macht Teil D genauso auf ihrem iPhone, mit ihrer eigenen E-Mail.
+
+## Teil E: Apple Health
+
+Die genaue Anleitung für den Kurzbefehl steht in Lumi selbst: Startseite, Kachel **Schritte**, **Verbinden** (oder Einstellungen > Apple Health).
+
+- Ohne Konto: Der Kurzbefehl kopiert die Werte, in Lumi tippst du auf **Einsetzen**.
+- Mit Konto geht es ganz automatisch. Wenn du **setup.sql** schon vor dem 11.12.2026 ausgeführt hast, führe es einmal neu aus (wie Teil B, Schritt 3 bis 5). Erst dann klappt „Schlüssel erstellen“.

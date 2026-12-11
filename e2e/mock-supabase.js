@@ -24,6 +24,7 @@
         upsert(rows) { return { select() { return { then(res, rej) { return call('upsert', { uid: q.uid(), rows }).then(res, rej); } }; } }; }
       };
     }
-    return { auth, from };
+    const rpc = (name, args) => call('rpc', { uid: sess && sess.user.id, name, args });
+    return { auth, from, rpc };
   } };
 })();

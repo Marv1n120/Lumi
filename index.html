@@ -43,7 +43,10 @@ h1,h2,h3,.serif{font-family:Fraunces,Georgia,serif;font-weight:600;margin:0}
 .water{background:var(--blush)}
 .water .mut{color:#6E3A2A}
 .wb{display:flex;gap:8px;margin-top:10px}
-.plus{flex:1;height:40px;border-radius:14px;background:#fff;border:0;display:flex;align-items:center;justify-content:center;color:var(--terra);font-size:15px;font-weight:700;white-space:nowrap;line-height:1}
+.stp{background:var(--sageL)}
+.stp .mut{color:#2F4A36}
+.stp .plus{color:var(--sageD)}
+.plus{flex:1;height:44px;border-radius:14px;background:#fff;border:0;display:flex;align-items:center;justify-content:center;color:var(--terra);font-size:15px;font-weight:700;white-space:nowrap;line-height:1}
 .minus{width:48px;height:40px;border-radius:14px;background:rgba(255,255,255,.55);border:0;color:#6E3A2A;font-size:22px;line-height:1}
 .bar{height:8px;border-radius:99px;margin-top:4px;overflow:hidden}
 .bar i{display:block;height:100%;border-radius:99px;transform-origin:left;animation:grow 1.4s cubic-bezier(.2,.8,.2,1) both}
@@ -165,6 +168,7 @@ ol.steps li{margin:4px 0}
 .mrow{display:grid;grid-template-columns:minmax(0,1fr) 96px 26px;gap:8px;align-items:center;font-size:14px}
 .mrow .in{padding:8px 10px;min-height:44px;text-align:right}
 .mrow small{color:var(--mut);font-size:12px}
+.cd{display:block;font-family:ui-monospace,Menlo,monospace;font-size:12px;background:var(--bg);border-radius:10px;padding:8px 10px;margin-top:4px;overflow-wrap:anywhere;user-select:all;-webkit-user-select:all}
 .rate{font-size:12px;font-weight:700;padding:4px 10px;border-radius:99px;white-space:nowrap;flex:none}
 .rate.rg{background:var(--sageL);color:#2F4A36}
 .rate.ro{background:#F3EADB;color:#6B5228}
@@ -210,6 +214,7 @@ const DEF = {
   v: 1, onb: 0,
   prof: { name: '', sex: '', age: '', h: '', w: '', gw: '', act: 1, goal: '', lvl: '', place: '', days: 3, consent: 0 },
   set: { cat: 1 },
+  hk: {},
   tr: { opt: { warm: 1, stretch: 1, rest: 1, cardio: 1, wake: 0 }, wd: null, dur: 45, equip: [], inj: [], ban: [], pref: {}, own: [], links: {}, plan: null, cur: null, home: '', low: '', run: null, base: {} },
   fd: { diet: '', al: [], no: [], tips: 1, budget: 0, fav: [], rec: [], meals: [], prod: {}, list: [], spent: {}, prep: [], rfav: [], sup: [] },
   sk: { prod: [], list: [] },
@@ -251,6 +256,7 @@ function fixS() {
   S.tr = Object.assign(clone(DEF.tr), S.tr || {});
   S.tr.opt = Object.assign(clone(DEF.tr.opt), S.tr.opt || {});
   S.fd = Object.assign(clone(DEF.fd), S.fd || {});
+  if (!S.hk || typeof S.hk !== 'object') S.hk = {};
   S.sk = Object.assign(clone(DEF.sk), S.sk || {});
   S.days = S.days || {};
   // alt: Gläser zu 250 ml
@@ -349,6 +355,7 @@ function view() {
   if (U.tab === 'train') return trainView();
   if (U.tab === 'food') return foodView();
   if (U.tab === 'skin') return skinView();
+  if (U.tab === 'hk') return hkView();
   return homeView();
 }
 
@@ -390,7 +397,7 @@ function homeView() {
    <div class="col" style="gap:10px;flex:1">${mac('Eiweiß', tt.p, c.prot, '#E6ECE2', 'var(--sage)', 0)}${mac('Kohlenhydrate', tt.c, c.carb, '#F3EADB', 'var(--furD)', .15)}${mac('Fett', tt.f, c.fat, '#F6E3DC', 'var(--terra)', .3)}</div>
   </button>
   <div class="grid2 rise" style="animation-delay:.1s">
-   <div class="tile"><p class="sm mut">Schritte</p><p class="big">${d.steps != null ? de(d.steps) : '–'}</p><p class="xs mut">${d.steps != null ? 'Ziel 10.000' : 'Apple Health folgt'}</p></div>
+   ${hkTile(d, dkey())}
    <div class="tile water"><p class="sm mut">Wasser</p><p class="big">${fmtMl(ml)}</p><p class="xs mut">${wleft ? `noch ${fmtMl(wleft)}` : 'Ziel erreicht'}</p>
     <div class="wb">${ml ? '<button class="minus" data-a="water" data-v="-100" aria-label="100 ml weniger">−</button>' : ''}<button class="plus" data-a="water" data-v="100" aria-label="100 ml Wasser eintragen">+ 100 ml</button></div></div>
   </div>
@@ -455,13 +462,14 @@ function setView() {
   <div class="card"><h2 style="font-size:20px;margin-bottom:6px">Anzeige</h2>
    <div class="set"><span>Katze<br><span class="xs mut">Kleine Animationen in der App</span></span><button class="sw ${S.set.cat ? 'on' : ''}" data-a="catt" role="switch" aria-checked="${!!S.set.cat}" aria-label="Katze an oder aus"><i></i></button></div>
   </div>
+  <div class="card col"><h2 style="font-size:20px">Apple Health</h2><p class="sm mut" style="margin:0">Schritte, aktive Kalorien, Strecke und Gewicht über einen Kurzbefehl übernehmen.</p><button class="btn2" data-a="hkgo">${hkOn() ? 'Anleitung und Einstellungen' : 'Verbinden'}</button></div>
   ${acctCard()}
   <div class="card col"><h2 style="font-size:20px">Daten</h2>
    <button class="btn2" data-a="dexp">Meine Daten herunterladen</button>
    <button class="btn3 danger" data-a="dwipe">Alle Daten auf diesem Gerät löschen</button>
    <p class="xs mut" style="margin:0">Lumi speichert alles auf diesem Gerät. Mit Konto wird zusätzlich in deinen eigenen Speicher bei Supabase (Frankfurt) abgeglichen, nur du kannst ihn lesen. Es gibt keine Werbung und kein Tracking. Beim Barcode-Scannen und bei der Online-Suche schickt Lumi nur die Nummer oder das Suchwort an die freien Datenbanken Open Food Facts und Open Beauty Facts.</p>
   </div>
-  <p class="xs mut" style="text-align:center">Lumi · Schritt 4</p>
+  <p class="xs mut" style="text-align:center">Lumi · Schritt 4 und Apple Health</p>
  </div>`;
 }
 
@@ -2364,6 +2372,125 @@ document.addEventListener('input', e => { const ds = e.target.dataset || {}; if 
 let chgT;
 document.addEventListener('change', e => { const ds = e.target.dataset || {}; if ((ds.skp === 'open' || ds.skp === 'pao') && U.sp) U.sp[ds.skp] = e.target.value; if (ds.skp === 'open' || ds.skp === 'pao' || ds.bud) { clearTimeout(chgT); chgT = setTimeout(render, 0); } });
 
+/* ---------- Apple Health über einen Kurzbefehl ---------- */
+// Format vom Kurzbefehl: "lumi;d=2026-12-11;steps=8123;kcal=432,5;km=5,2;kg=80,4" (Komma oder Punkt, Einheiten egal)
+function hkNum(v, int, big) {
+  if (v == null || v === '') return null; if (typeof v === 'number') return isFinite(v) ? v : null;
+  let s = String(v).replace(/[^\d.,]/g, ''); if (!s) return null;
+  if (int) s = s.replace(/[.,]/g, '');
+  else if (s.includes('.') && s.includes(',')) s = s.lastIndexOf(',') > s.lastIndexOf('.') ? s.replace(/\./g, '').replace(',', '.') : s.replace(/,/g, '');
+  else if (big && /^\d{1,3}(\.\d{3})+$/.test(s)) s = s.replace(/\./g, '');
+  else s = s.replace(',', '.');
+  const n = parseFloat(s); return isFinite(n) ? n : null;
+}
+const HKF = [['steps', 1, 0, 200000, 1], ['kcal', 0, 0, 10000, 1], ['km', 0, 0, 300, 0], ['kg', 0, 25, 400, 0]];
+function hkParse(t) {
+  t = String(t || ''); if (!/lumi\s*;/i.test(t) && !/steps\s*=/.test(t)) return null;
+  const dm = t.match(/d\s*=\s*(\d{4}-\d{2}-\d{2})/), o = { d: dm ? dm[1] : dkey() };
+  let any = 0;
+  for (const [k, int, lo, hi, big] of HKF) { const m = t.match(new RegExp(k + '\\s*=\\s*([^;\\n]+)')); const n = m ? hkNum(m[1].trim(), int, big) : null; if (n != null && n >= lo && n <= hi) { o[k] = int ? Math.round(n) : Math.round(n * 100) / 100; any = 1; } }
+  return any ? o : null;
+}
+// Werte eines Tages, egal ob vom Einsetzen (Zahlen) oder vom Server (Text)
+function hkOf(k) {
+  const r = S.hk && S.hk[k]; if (!r) return null; const o = { t: r.t || 0 };
+  for (const [f, int, lo, hi, big] of HKF) { const n = hkNum(r[f], int, big); if (n != null && n >= lo && n <= hi) o[f] = int ? Math.round(n) : Math.round(n * 100) / 100; }
+  return o;
+}
+// Gewicht aus Health ins Profil übernehmen, wenn es neuer ist
+function hkApply() {
+  const ks = Object.keys(S.hk || {}).filter(k => hkOf(k) && hkOf(k).kg).sort(); if (!ks.length) return false;
+  const k = ks[ks.length - 1], kgv = hkOf(k).kg;
+  if ((S.prof.wAt || '') > k || Math.abs((num(S.prof.w) || 0) - kgv) < 0.05) return false;
+  S.prof.w = String(kgv).replace('.', ','); S.prof.wAt = k; return true;
+}
+function hkTake(o, src) {
+  if (!o) return false; S.hk = S.hk || {};
+  if (o.d > dkey() || o.d < shiftK(dkey(), -30)) return false;
+  S.hk[o.d] = Object.assign({}, S.hk[o.d] || {}, o, { t: Date.now(), src }); delete S.hk[o.d].d;
+  S.set.hk = 1; hkApply(); save(); return true;
+}
+const hkOn = () => !!(S.set.hk || Object.keys(S.hk || {}).length);
+const hkTime = t => t ? new Date(t).toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' }) : '';
+function hkTile(d, k) {
+  const h = hkOf(k), steps = h && h.steps != null ? h.steps : d.steps;
+  const sub = h ? [h.kcal ? `${de(Math.round(h.kcal))} kcal aktiv` : '', h.km ? `${fmtW(Math.round(h.km * 10) / 10)} km` : ''].filter(Boolean).join(' · ') || `Health · ${hkTime(h.t)}` : steps != null ? 'Ziel 10.000' : hkOn() ? 'Noch nichts von heute' : 'Mit Apple Health verbinden';
+  const btn = hkOn() ? `<button class="plus" data-a="hkpaste" aria-label="Werte aus Apple Health einsetzen">Einsetzen</button>` : `<button class="plus" data-a="hkgo" aria-label="Apple Health verbinden">Verbinden</button>`;
+  return `<div class="tile stp"><p class="sm mut">Schritte</p><p class="big">${steps != null ? de(steps) : '–'}</p><p class="xs mut">${esc(sub)}</p><div class="wb">${btn}</div></div>`;
+}
+const HKCODE = 'lumi;d=[Datum];steps=[schritte];kcal=[energie];km=[distanz];kg=[gewicht]';
+function hkView() {
+  const last = Object.keys(S.hk || {}).sort().pop(), lh = last ? hkOf(last) : null, on = CL.st === 'in';
+  const pre = s => `<code class="cd">${esc(s)}</code>`;
+  const st = (n, t) => `<li><b>${n}</b> ${t}</li>`;
+  return `<div class="col"><div class="hd"><div class="row"><button class="ib" data-a="tab" data-v="${U.hkback || 'set'}" aria-label="Zurück">${ico('back', 20)}</button><h1 style="font-size:26px">Apple Health</h1></div></div>
+  ${U.msg ? `<div class="ok">${esc(U.msg)}</div>` : ''}${U.err ? `<div class="err">${esc(U.err)}</div>` : ''}
+  <div class="card col" style="gap:6px"><p class="sm" style="margin:0">Web-Apps dürfen Health nicht direkt lesen. Darum holt ein <b>Kurzbefehl</b> deine Schritte, aktiven Kalorien, Strecke und dein Gewicht aus Health und gibt sie an Lumi weiter. Du baust ihn einmal, das dauert etwa 10 Minuten.</p>
+   ${lh ? `<p class="xs" style="margin:0;color:#3F5443">Zuletzt übernommen: ${dlabel(last)}, ${hkTime(lh.t)}${lh.steps != null ? ` · ${de(lh.steps)} Schritte` : ''}${lh.kg ? ` · ${fmtW(lh.kg)} kg` : ''}</p>` : ''}
+   <button class="btn" data-a="hkpaste">Werte einsetzen</button></div>
+  <div class="card col" style="gap:8px"><h2 style="font-size:18px">Kurzbefehl bauen</h2>
+   <p class="xs mut" style="margin:0">Am iPhone, weil dort deine Health-Daten sind. Die Namen der Aktionen findest du über das Suchfeld unten.</p>
+   <ol class="steps sm">
+    ${st('App öffnen:', 'Öffne die App „Kurzbefehle“ und tippe oben rechts auf <b>+</b>. Tippe oben auf den Namen und nenne ihn <b>Lumi Health</b>.')}
+    ${st('Schritte:', 'Suche die Aktion <b>„Health-Stichproben suchen“</b>. Tippe auf den blauen Typ und wähle <b>Schritte</b>. Tippe auf „Filter hinzufügen“ und stelle ein: <b>Startdatum · ist heute</b>.')}
+    ${st('Summe:', 'Füge <b>„Statistik berechnen“</b> hinzu und wähle <b>Summe</b>.')}
+    ${st('Merken:', 'Füge <b>„Variable festlegen“</b> hinzu und nenne sie <b>schritte</b>.')}
+    ${st('Kalorien:', 'Wiederhole Schritt 2 bis 4 mit Typ <b>Aktive Energie</b> und der Variable <b>energie</b>.')}
+    ${st('Strecke:', 'Wiederhole Schritt 2 bis 4 mit Typ <b>Gehen- und Laufdistanz</b> und der Variable <b>distanz</b>.')}
+    ${st('Gewicht:', '<b>„Health-Stichproben suchen“</b> mit Typ <b>Gewicht</b>, ohne Filter, Sortieren nach <b>Startdatum</b>, Reihenfolge <b>Neueste zuerst</b>, Limit an und <b>1</b>. Dann <b>„Variable festlegen“</b> mit dem Namen <b>gewicht</b>. Wiegst du dich nicht, lass diesen Schritt weg.')}
+    ${st('Datum:', 'Füge <b>„Datum formatieren“</b> hinzu. Tippe auf „Datum“ und wähle <b>Aktuelles Datum</b>. Bei Format <b>Eigene</b> wählen und eintragen: ' + pre('yyyy-MM-dd'))}
+    ${st('Text:', 'Füge die Aktion <b>„Text“</b> hinzu und schreibe genau diese Zeile. Wo eckige Klammern stehen, tippst du nichts, sondern wählst oben über der Tastatur die passende Variable (bei [Datum] „Formatiertes Datum“): ' + pre(HKCODE))}
+    ${st('Weitergeben:', on ? 'Für den automatischen Weg siehe unten. Ohne Automatik: Füge <b>„In Zwischenablage kopieren“</b> hinzu.' : 'Füge <b>„In Zwischenablage kopieren“</b> hinzu. Fertig, tippe auf „Fertig“.')}
+   </ol>
+   <p class="xs mut" style="margin:0">Beim ersten Start fragt das iPhone, ob der Kurzbefehl Health lesen darf. Tippe auf „Alle aktivieren“ und „Erlauben“.</p></div>
+  <div class="card col" style="gap:8px"><h2 style="font-size:18px">So benutzt du ihn</h2>
+   <ol class="steps sm"><li>Starte <b>Lumi Health</b>, zum Beispiel über ein Widget auf dem Home-Bildschirm oder mit „Hey Siri, Lumi Health“.</li><li>Öffne Lumi und tippe bei Schritte auf <b>Einsetzen</b> (oder oben auf „Werte einsetzen“), dann auf <b>Einsetzen</b> in der kleinen Blase.</li></ol>
+   <p class="xs mut" style="margin:0">Du kannst das so oft machen, wie du willst. Lumi nimmt immer den neuesten Stand des Tages.</p>
+   <label class="f">Klappt das Einsetzen nicht? Text hier hineinlegen:<textarea class="in ta" id="hkt" style="min-height:70px" placeholder="lumi;d=…"></textarea></label><button class="btn2" data-a="hkman">Übernehmen</button></div>
+  ${hkAutoCard()}
+  <div class="card col" style="gap:6px"><h2 style="font-size:18px">Was Lumi damit macht</h2>
+   <p class="sm" style="margin:0">Schritte, aktive Kalorien und Strecke stehen auf der Startseite. Ein neueres Gewicht aus Health übernimmt Lumi ins Profil, dann passt sich dein Kalorienziel an.</p>
+   <p class="xs mut" style="margin:0">Die aktiven Kalorien aus Health kommen nicht zusätzlich zum Tagesziel, weil dein Training und Cardio in Lumi schon zählen. Sonst würde es doppelt gerechnet. Läufe aus Strava trägst du als Einzel-Eintrag weiter per GPX-Datei ein, in Health zählen sie automatisch zu Kalorien und Strecke.</p></div>
+ </div>`;
+}
+function hkAutoCard() {
+  if (CL.st !== 'in') return `<div class="card col" style="gap:6px"><h2 style="font-size:18px">Ganz automatisch</h2><p class="sm mut" style="margin:0">Mit einem Lumi-Konto schickt der Kurzbefehl die Werte selbst, mehrmals am Tag und ohne Tippen. Dafür müssen zuerst die Konten eingerichtet sein (Anleitung SETUP.md).</p></div>`;
+  const url = (CFG.supabaseUrl || '').replace(/\/$/, '') + '/rest/v1/rpc/health_push', key = CFG.supabaseKey || '';
+  const row = (l, v, id) => `<div class="col" style="gap:4px"><span class="xs mut">${l}</span><div class="row"><code class="cd" id="${id}" style="flex:1;min-width:0;overflow-wrap:anywhere">${esc(v)}</code><button class="btn2" data-a="hkcp" data-v="${id}" style="flex:none">Kopieren</button></div></div>`;
+  return `<div class="card col" style="gap:8px"><h2 style="font-size:18px">Ganz automatisch</h2>
+   <p class="sm" style="margin:0">Statt „In Zwischenablage kopieren“ schickt der Kurzbefehl die Werte direkt an dein Konto. Dafür brauchst du einen persönlichen Schlüssel.</p>
+   ${U.hktok ? `${row('Adresse (URL)', url, 'hk1')}${row('apikey', key, 'hk2')}${row('Dein Schlüssel (p_token)', U.hktok, 'hk3')}
+   <ol class="steps sm">
+    <li>Ersetze im Kurzbefehl die letzte Aktion durch <b>„Inhalte von URL abrufen“</b> und setze die Adresse oben ein.</li>
+    <li>Tippe auf den Pfeil der Aktion. Methode: <b>POST</b>. Bei Header zweimal „Neuer Header“: <b>apikey</b> mit dem Wert oben, und <b>Content-Type</b> mit <b>application/json</b>.</li>
+    <li>Hauptteil der Anfrage: <b>JSON</b>. Zwei Felder vom Typ Text: <b>p_token</b> mit deinem Schlüssel und <b>p_text</b> mit der Variable <b>Text</b>.</li>
+    <li>Automatik: In Kurzbefehle unten auf <b>Automation</b>, dann <b>+</b>, <b>Tageszeit</b>, zum Beispiel 22:00, täglich, <b>Sofort ausführen</b>, Weiter, „Lumi Health“ wählen. Lege gern noch eine für 13:00 an.</li>
+   </ol>
+   <p class="xs mut" style="margin:0">Den Schlüssel siehst du nur jetzt. Ein neuer Schlüssel macht den alten ungültig. Er erlaubt nur, Health-Werte in dein Konto zu schreiben, nicht zu lesen.</p>` : ''}
+   <button class="btn2" data-a="hktok" ${U.hkbusy ? 'disabled' : ''}>${U.hktok ? 'Neuen Schlüssel erstellen' : 'Schlüssel erstellen'}</button></div>`;
+}
+Object.assign(H, {
+  async hkpaste() {
+    let t = '';
+    try { t = await navigator.clipboard.readText(); } catch (e) { t = ''; }
+    const o = hkParse(t);
+    if (o && hkTake(o, 'kb')) { U.msg = ''; U.err = ''; U.hkok = 1; if (U.tab === 'hk') U.msg = `Übernommen: ${o.steps != null ? de(o.steps) + ' Schritte' : 'Werte'} vom ${dlabel(o.d)}.`; render(); return; }
+    U.hkback = U.tab === 'hk' ? U.hkback : U.tab; U.tab = 'hk'; U.msg = '';
+    U.err = t ? 'In der Zwischenablage sind keine Werte vom Kurzbefehl. Starte zuerst „Lumi Health“.' : 'Lumi konnte die Zwischenablage nicht lesen. Starte zuerst „Lumi Health“ und tippe dann auf „Einsetzen“ in der kleinen Blase. Oder leg den Text unten hinein.';
+    render(); scrollTo(0, 0);
+  },
+  hkman() { const o = hkParse($('#hkt')?.value); if (o && hkTake(o, 'kb')) { U.err = ''; U.msg = `Übernommen: ${o.steps != null ? de(o.steps) + ' Schritte' : 'Werte'} vom ${dlabel(o.d)}.`; } else { U.msg = ''; U.err = 'Das sieht nicht nach dem Text vom Kurzbefehl aus. Er beginnt mit „lumi;“.'; } render(); scrollTo(0, 0); },
+  async hktok() {
+    if (U.hktok && !confirm('Neuen Schlüssel erstellen? Der alte funktioniert dann nicht mehr, du musst ihn im Kurzbefehl ersetzen.')) return;
+    U.hkbusy = 1; U.err = ''; render();
+    try { const { data, error } = await sb.rpc('health_token_new'); if (error) throw error; U.hktok = data; U.msg = 'Schlüssel erstellt. Trag ihn jetzt im Kurzbefehl ein.'; }
+    catch (e) { U.err = /function|schema cache|404/i.test(String(e.message || e.code || e)) ? 'Auf dem Server fehlt noch ein Teil: Bitte setup.sql im Supabase SQL Editor noch einmal ausführen.' : 'Das hat nicht geklappt. Bist du online?'; }
+    U.hkbusy = 0; render();
+  },
+  hkgo() { U.hkback = U.tab; U.tab = 'hk'; U.msg = ''; U.err = ''; render(); scrollTo(0, 0); },
+  async hkcp(id) { const t = $('#' + id)?.textContent || ''; try { await navigator.clipboard.writeText(t); U.msg = 'Kopiert.'; } catch (e) { U.msg = 'Bitte von Hand markieren und kopieren.'; } render(); }
+});
+
 /* ========== Konto und Abgleich (Supabase) ========== */
 const CFG = window.LUMI_CONFIG || {};
 const MDEF = { uid: '', cur: '', h: {}, mt: {} };
@@ -2380,6 +2507,7 @@ function hsh(v) { const s = stab(v); let h = 5381; for (let i = 0; i < s.length;
 function keysOf() {
   const o = { prof: S.prof, set: S.set, onb: S.onb, tr: S.tr, fd: S.fd, sk: S.sk };
   for (const [d, v] of Object.entries(S.days)) o['d/' + d] = v;
+  for (const [d, v] of Object.entries(S.hk || {})) o['h/' + d] = v;
   return o;
 }
 function setK(k, v) {
@@ -2389,6 +2517,7 @@ function setK(k, v) {
   else if (k === 'fd') S.fd = Object.assign(clone(DEF.fd), v || {});
   else if (k === 'sk') S.sk = Object.assign(clone(DEF.sk), v || {});
   else if (k === 'onb') S.onb = v ? 1 : 0;
+  else if (k.startsWith('h/')) { S.hk = S.hk || {}; if (v) S.hk[k.slice(2)] = v; else delete S.hk[k.slice(2)]; }
   else if (k.startsWith('d/')) { if (v) S.days[k.slice(2)] = v; else delete S.days[k.slice(2)]; }
 }
 const saveM = () => kvSet('sync', M).catch(() => {});
@@ -2445,7 +2574,7 @@ async function cSync() {
     CL.err = 'Abgleich fehlgeschlagen. Deine Daten bleiben auf dem Gerät und werden später abgeglichen.';
   }
   CL.busy = 0;
-  if (changed) { if (S.onb) U.login = 0; save(true); render(); } else if (U.login && !S.onb) render(); else acctR();
+  if (changed) { hkApply(); if (S.onb) U.login = 0; save(true); render(); } else if (U.login && !S.onb) render(); else acctR();
   if (CL.again) { CL.again = 0; setTimeout(cSync, 400); }
 }
 function acctR() { const n = $('#acct'); if (n) n.outerHTML = acctCard(); }
