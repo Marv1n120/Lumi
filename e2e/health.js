@@ -41,7 +41,7 @@ const clip = (pg, t) => pg.evaluate(t => navigator.clipboard.writeText(t), t);
     ok(t.includes('Mit Apple Health verbinden') && t.includes('Verbinden'), `${w}: Startseite bietet Verbinden`);
     await pg.click('[data-a=hkgo]');
     t = await pg.textContent('#app');
-    ok(t.includes('Kurzbefehl bauen') && t.includes('Health-Stichproben suchen') && t.includes('lumi;d=[Datum]') && t.includes('Ganz automatisch') && t.includes('SETUP.md'), `${w}: Anleitung vollständig, ohne Konto Hinweis auf Konten`);
+    ok(t.includes('Kurzbefehl bauen') && t.includes('Health-Stichproben suchen') && t.includes('lumi;steps=') && t.includes('Mehr Werte') && t.includes('Konto › Anmelden') && !(await pg.locator('[data-a=hktok]').count()), `${w}: Anleitung vollständig, ohne Konto Hinweis auf Konten`);
     ok(!(await pg.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1)), `${w}: Anleitung ohne Überlauf`);
     await pg.screenshot({ path: SHOT + `h_guide${w}.png`, fullPage: true });
     // Zugriff verweigert

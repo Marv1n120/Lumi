@@ -72,7 +72,7 @@ Cardio 20 min Laufband`;
   ok(f(0, 1).id === 'incl_kh' && f(0, 1).w === 24, 'Schrägbank KH 24 kg');
   ok(f(0, 2).id === 'sp_ma' && f(0, 2).w === 40 && f(0, 2).lo === 12, 'Schulterdrücken Maschine 3x12 40 (Zahl ohne kg)');
   ok(f(0, 3).id === 'lat_kh' && f(0, 4).id === 'pushdown' && f(0, 4).w === 25, 'Seitheben, Trizeps Seil');
-  ok(f(0, 5).id === 'dips_bank' && f(0, 5).s === 3, 'Dips 3x max');
+  ok(f(0, 5).id === 'dips_bar' && f(0, 5).s === 3, 'Dips 3x max (Studio: Barren)');
   ok(f(1, 0).id === 'lat' && f(1, 0).w === 60 && f(1, 1).id === 'row_ka' && f(1, 2).id === 'facepull' && f(1, 2).w === 20, 'Pull-Tag');
   ok(f(1, 3).id === 'curl_sz' && f(1, 4).id === 'hammer', 'Curls SZ und Hammer');
   ok(f(2, 0).id === 'sq_lh' && f(2, 0).s === 3 && f(2, 0).w === 80 && f(2, 0).base.map(x => x.r).join() === '8,8,6', 'Kniebeugen: 80kg 8/8/6');

@@ -157,6 +157,7 @@ ul.soon li{margin:4px 0}
 .tags span.on{background:var(--blush);color:#6E3A2A}
 ol.steps{margin:0;padding-left:20px}
 ol.steps li{margin:4px 0}
+.hkx{border-top:1px solid var(--line);padding-top:8px}.hkx summary{font-weight:700;font-size:14px;cursor:pointer;min-height:44px;display:flex;align-items:center;list-style:none}.hkx summary::-webkit-details-marker{display:none}.hkx summary::after{content:'+';margin-left:auto;font-size:20px;color:var(--sageD)}.hkx[open] summary::after{content:'–'}.hkx ol{margin-top:4px}
 .lrow.dn b{text-decoration:line-through;color:var(--mut);font-weight:500}
 .lnk2{border:0;background:none;padding:0;color:var(--sageD);font:inherit;text-decoration:underline}
 .lrow .lb{border-top:0}
@@ -623,7 +624,7 @@ const EXRAW = [
   ['lat_kh', 'Seitheben mit Kurzhanteln', 'seite', 'kh', 0, 'schulter', 12, 15], ['lat_ka', 'Seitheben am Kabel', 'seite', 'ka', 0, 'schulter', 12, 15], ['lat_ma', 'Seitheben an der Maschine', 'seite', 'ma', 0, 'schulter', 12, 15], ['lat_bnd', 'Seitheben mit Band', 'seite', 'band', 0, 'schulter', 12, 15],
   ['facepull', 'Face Pulls', 'hint', 'ka', 0, '', 12, 15], ['revfly', 'Reverse Butterfly', 'hint', 'ma', 0, '', 12, 15], ['revfly_kh', 'Vorgebeugtes Seitheben mit Kurzhanteln', 'hint', 'kh', 0, '', 12, 15], ['pullapart', 'Band auseinanderziehen', 'hint', 'band', 0, '', 15, 20], ['ytw', 'Y-T-W-Heben in Bauchlage', 'hint', 'k', 0, '', 8, 10],
   ['curl_kh', 'Bizepscurls mit Kurzhanteln', 'bizeps', 'kh', 0, 'ellenbogen', 10, 12], ['hammer', 'Hammercurls', 'bizeps', 'kh', 0, 'ellenbogen', 10, 12], ['curl_sz', 'Bizepscurls mit SZ-Stange', 'bizeps', 'lh', 0, 'ellenbogen,handgelenk', 8, 12], ['curl_ka', 'Bizepscurls am Kabel', 'bizeps', 'ka', 0, 'ellenbogen', 12, 15], ['curl_ma', 'Bizepsmaschine', 'bizeps', 'ma', 0, 'ellenbogen', 12, 15], ['curl_kb', 'Bizepscurls mit Kettlebell', 'bizeps', 'kb', 0, 'ellenbogen', 10, 12], ['curl_bnd', 'Bizepscurls mit Band', 'bizeps', 'band', 0, 'ellenbogen', 12, 15],
-  ['pushdown', 'Trizepsdrücken am Kabel', 'trizeps', 'ka', 0, 'ellenbogen', 10, 15], ['ext_kh', 'Trizepsstrecken über Kopf mit Kurzhantel', 'trizeps', 'kh', 0, 'ellenbogen,schulter', 10, 12], ['dips_ma', 'Dips mit Unterstützung (Maschine)', 'trizeps', 'ma', 0, 'schulter,ellenbogen', 8, 12, 'n'], ['kick_kh', 'Trizeps-Kickbacks mit Kurzhantel', 'trizeps', 'kh', 0, 'ellenbogen', 12, 15], ['ext_band', 'Trizepsdrücken mit Band', 'trizeps', 'band', 0, 'ellenbogen', 12, 15], ['dips_bank', 'Dips an Bank oder Stuhl', 'trizeps', 'k', 0, 'schulter,handgelenk,ellenbogen', 8, 15], ['push_close', 'Enge Liegestütze', 'trizeps', 'k', 1, 'handgelenk,ellenbogen', 8, 12],
+  ['pushdown', 'Trizepsdrücken am Kabel', 'trizeps', 'ka', 0, 'ellenbogen', 10, 15], ['ext_kh', 'Trizepsstrecken über Kopf mit Kurzhantel', 'trizeps', 'kh', 0, 'ellenbogen,schulter', 10, 12], ['dips_ma', 'Dips mit Unterstützung (Maschine)', 'trizeps', 'ma', 0, 'schulter,ellenbogen', 8, 12, 'n'], ['dips_bar', 'Dips am Barren', 'trizeps', 'ma', 2, 'schulter,ellenbogen', 6, 12, 'n'], ['kick_kh', 'Trizeps-Kickbacks mit Kurzhantel', 'trizeps', 'kh', 0, 'ellenbogen', 12, 15], ['ext_band', 'Trizepsdrücken mit Band', 'trizeps', 'band', 0, 'ellenbogen', 12, 15], ['dips_bank', 'Dips an Bank oder Stuhl', 'trizeps', 'k', 0, 'schulter,handgelenk,ellenbogen', 8, 15], ['push_close', 'Enge Liegestütze', 'trizeps', 'k', 1, 'handgelenk,ellenbogen', 8, 12],
   ['plank', 'Unterarmstütz', 'bauch', 'k', 0, 'schulter', 30, 60, 't'], ['deadbug', 'Dead Bug', 'bauch', 'k', 0, '', 8, 12], ['birddog', 'Bird Dog (Vierfüßlerstand diagonal)', 'bauch', 'k', 0, 'handgelenk', 8, 12], ['crunch', 'Crunches', 'bauch', 'k', 0, 'nacken', 12, 20], ['sideplank', 'Seitstütz', 'bauch', 'k', 0, 'schulter', 20, 40, 't'], ['pallof', 'Pallof Press', 'bauch', 'ka', 0, '', 10, 12], ['cablecrunch', 'Kabel-Crunch', 'bauch', 'ka', 1, '', 12, 15], ['legraise', 'Beinheben liegend', 'bauch', 'k', 1, 'ruecken', 10, 15], ['russian', 'Russian Twists', 'bauch', 'k', 1, 'ruecken', 12, 20], ['hangraise', 'Beinheben hängend', 'bauch', 'stange', 2, 'schulter', 8, 12]
 ];
 const EX = {};
@@ -1095,7 +1096,7 @@ function matchEx(name) {
   if (has('bodendrueck', 'floor press')) return 'floor';
   if (has('pike')) return 'pike';
   if (has('liegestuetz', 'push up', 'pushup', 'push-up')) return has('knie', 'knee') ? 'push_knee' : has(' eng', 'close', 'diamond') ? 'push_close' : has('erhoeht', 'incline') ? 'push_incl' : 'push';
-  if (has('dips')) return MA || has('assist', 'unterstuetz') ? 'dips_ma' : 'dips_bank';
+  if (has('dips')) return MA || has('assist', 'unterstuetz') ? 'dips_ma' : has('bank', 'stuhl', 'bench', 'zuhause') || S.prof.place === 'home' ? 'dips_bank' : 'dips_bar';
   if (has('face pull', 'facepull')) return 'facepull';
   if (has('seitheben', 'lateral', 'side raise', 'seitliches heben')) return KA ? 'lat_ka' : MA ? 'lat_ma' : has('band') ? 'lat_bnd' : 'lat_kh';
   if (has('schulterdrueck', 'shoulder press', 'military', 'overhead press', ' ohp', 'schulterpresse')) return MA || has('schulterpresse') ? 'sp_ma' : LH || has('military', ' ohp') ? 'ohp' : KB ? 'sp_kb' : has('band') ? 'sp_band' : 'sp_kh';
@@ -1130,7 +1131,7 @@ function findWd(s) {
 const DAYWORD = /\b(tag|day|push|pull|legs?|beine|oberkoerper|unterkoerper|ganzkoerper|upper|lower|full ?body|brust|ruecken|schultern?|arme|training|einheit|workout|plan [a-z]|[abc])\b/;
 const SKIP = /^(pause|rest|aufwaermen|warm ?up|cardio|laufband|crosstrainer|dehnen|stretch|notiz|hinweis|ziel)\b/;
 function parseLine(raw) {
-  let s = raw.replace(/\t/g, ' ').trim().replace(/^[-–•*·▪>◦]+\s*/, '').replace(/^\d{1,2}[.)]\s+(?=\D)/, '');
+  let s = raw.replace(/\t/g, ' ').trim().replace(/^[–—•*·▪>◦-]+\s*/, '').replace(/^\d{1,2}[.)]\s+(?=\D)/, '').replace(/[–—]/g, '-').replace(/\((?:alternativ|oder|alt\.)[^)]*\)/gi, ' ');
   const r = { raw: raw.trim(), sets: 0, lo: 0, hi: 0, ws: [], reps: [], t: 0 };
   let rest = ' ' + s + ' ';
   const cut = m => { rest = rest.replace(m, ' '); };
@@ -1143,8 +1144,10 @@ function parseLine(raw) {
   if ((m = rest.match(/@\s*(\d+(?:[.,]\d+)?)/))) { r.ws.push(fl(m[1])); cut(m[0]); }
   // Sekunden
   if ((m = rest.match(/(\d+)\s*(?:sekunden|sek|seconds|secs|sec|s)(?![a-zäöüß])/i))) { r.t = +m[1]; cut(m[0]); }
+  // Satz-Spanne "2-3 x 8-12": die höhere Satzzahl
+  if ((m = rest.match(/(\d)\s*-\s*(\d)\s*[x×*]\s*(\d+)(?:\s*-\s*(\d+))?/i))) { r.sets = Math.max(+m[1], +m[2]); r.lo = +m[3]; r.hi = +(m[4] || m[3]); cut(m[0]); }
   // Sätze x Wiederholungen: "3x10", "3 x 8-12", "4×12"; bei großer erster Zahl "60 x 10" = Gewicht x Wdh
-  if ((m = rest.match(/(\d+(?:[.,]\d+)?)\s*[x×*]\s*(\d+)(?:\s*-\s*(\d+))?/i))) {
+  else if ((m = rest.match(/(\d+(?:[.,]\d+)?)\s*[x×*]\s*(\d+)(?:\s*-\s*(\d+))?/i))) {
     const a = fl(m[1]);
     if (a > 12 || String(m[1]).match(/[.,]/)) { r.ws.push(a); r.reps.push(+m[2]); }
     else { r.sets = a; r.lo = +m[2]; r.hi = +(m[3] || m[2]); }
@@ -1164,12 +1167,39 @@ function parseLine(raw) {
   r.num = !!(r.sets || r.lo || r.ws.length || r.reps.length || r.t);
   return r;
 }
+// Ergebniszeile in Marvins Notizen-Format: "1. 3x40. 2x12mal 1x9mal" = Übung 1: 3 Sätze mit 40 kg, Wiederholungen 12, 12, 9.
+// "AxB" mit mal/reps/raps/wdh = A Sätze mit B Wiederholungen, sonst A Sätze mit B kg; "12x" oder "12 reps" allein = Wiederholungen für alle Sätze.
+function resLine(line) {
+  const m = line.match(/^(\d{1,2})[.)]\s*(.*)$/); if (!m) return null;
+  const t = nrm(m[2]).replace(/[–—]/g, '-').replace(/,/g, '.');
+  if (!/\d/.test(t) || /[a-z]/.test(t.replace(/wiederholungen|saetze|satz|kilo|reps?|raps?|wdh|mal|wh|kg|je|x/g, ' '))) return null;
+  const W = [], R = [], P = []; let all = 0, kg = false, rest = ' ' + t + ' ';
+  rest = rest.replace(/(\d+)\s*[x×*]\s*(\d+(?:\.\d+)?)\s*(kg|kilo)?\s*(mal|reps?|raps?|wdh\.?|wiederholungen|wh)?(?![\d.]*\d)/g, (_, a, b, k, r) => { a = Math.min(10, +a); if (r) R.push(...Array(a).fill(Math.round(+b))); else { if (k) kg = true; P.push([a, +b, !!k]); } return ' '; });
+  const ra = rest.match(/(\d+)\s*(?:[x×*](?!\s*\d)|mal|reps?|raps?|wdh\.?|wiederholungen|wh)/); if (ra) all = +ra[1];
+  return { i: +m[1], P, R, all, kg };
+}
+function resApply(x, rl) {
+  const bw = x.id && EX[x.id] && EX[x.id].bw;
+  let W = [], R = rl.R.slice();
+  // Ohne "kg": bei Körpergewicht-Übungen Wiederholungen; stehen woanders schon kg-Angaben, sind Paare ohne kg ebenfalls Wiederholungen ("3x70kg 2x12 1x8")
+  const asR = k => !k && !R.length && (rl.kg || (bw && !rl.all));
+  const RR = [];
+  for (const [a, b, k] of rl.P) { if (asR(k)) RR.push(...Array(a).fill(Math.round(b))); else W.push(...Array(a).fill(b)); }
+  if (RR.length) R = RR;
+  const n = Math.max(W.length, R.length); if (!n) return;
+  x.rows = Array.from({ length: n }, (_, i) => ({ w: W.length ? W[Math.min(i, W.length - 1)] : 0, r: R.length ? R[Math.min(i, R.length - 1)] : rl.all || 0 }));
+  if (!x.sets) x.sets = n;
+}
+const DAYAUTO = d => { const c = {}; for (const x of d.ex) { const g = COARSE[x.id ? EX[x.id].m : x.slot] || ''; c[g] = (c[g] || 0) + 1; } const push = (c.Brust || 0) + (c.Schultern || 0), pull = c['Rücken'] || 0, leg = (c.Beine || 0) + (c.Waden || 0) + (c.Po || 0), arm = c.Arme || 0;
+  return leg >= Math.max(push, pull) && leg ? 'Beine' : push >= pull && push ? (arm ? 'Push' : 'Brust und Schultern') : pull ? (arm ? 'Pull' : 'Rücken') : null; };
 function parsePlan(text) {
   const days = [];
-  let cur = null, last = null, skipped = 0;
+  let cur = null, last = null, skipped = 0, blk = [], inRes = false, auto = new Set();
   const lines = String(text || '').split(/\r?\n/).map(l => l.trim()).filter(Boolean);
-  const newDay = (name, wd) => { cur = { name, wd, ex: [] }; days.push(cur); last = null; };
+  const newDay = (name, wd) => { cur = { name, wd, ex: [] }; days.push(cur); last = null; blk = []; inRes = false; };
   for (const line of lines) {
+    const rl = blk.length ? resLine(line) : null;
+    if (rl) { const x = blk[rl.i - 1]; if (x) { if (!x.id) x.id = matchEx(x.src) || null; resApply(x, rl); inRes = true; last = null; } continue; }
     const p = parseLine(line), n = nrm(p.name);
     if (!p.name && p.num && last) { // Satz-Zeile unter einer Übung
       last.rows.push({ w: p.ws[0] || 0, r: p.reps[0] || p.lo || 0 }); continue;
@@ -1181,17 +1211,17 @@ function parsePlan(text) {
     if (head) {
       let nm = p.name.replace(/:$/, '');
       for (const ws of WDW) for (const w of ws) nm = nm.replace(new RegExp('(^|[^a-zäöüß])' + w + '\\.?(?=$|[^a-zäöüß])', 'gi'), '$1');
-      const nm0 = nm.replace(/^(tag|day|einheit|workout|training|woche)\s*\d+\s*[:.\-–]?\s*/i, '');
+      const nm0 = nm.replace(/^(tag|day|einheit|workout|training|woche)\s*\d*\s*[:.\-–]?\s*(?=\S)/i, '');
       if (nm0.trim()) nm = nm0;
       nm = nm.replace(/[()\[\]]/g, ' ').replace(/\b(und|&|\+)\b/gi, ' ').replace(/\s+/g, ' ').replace(/^[\s:|;,.\-–+&]+|[\s:|;,.\-–+&]+$/g, '').trim();
       if (/^(ruhetag|rest|pause|frei|off)$/i.test(nrm(nm))) { cur = null; last = null; continue; }
       newDay(nm || (wd.length ? WDFULL[wd[0]] : `Tag ${days.length + 1}`), wd);
       continue;
     }
-    if (!cur) newDay(days.length ? `Tag ${days.length + 1}` : 'Mein Training', []);
+    if (!cur || inRes) { newDay(`Tag ${days.length + 1}`, []); auto.add(cur); }
     const WVAR = { bulg_bw: 'bulg', lunge_bw: 'lunge_kh', lunge_rev: 'lunge_kh', bridge: 'bridge_kh', sq_bw: 'goblet', calf: 'calf_kh', curl_band: 'curl_lie', row_prone: 'row_kh' };
     last = { src: p.name, id: id && p.ws.length && p.ws[0] > 0 && WVAR[id] ? WVAR[id] : id, sets: p.sets, lo: p.lo, hi: p.hi, t: p.t, ws: p.ws, reps: p.reps, rows: [] };
-    cur.ex.push(last);
+    cur.ex.push(last); blk.push(last);
   }
   // Werte vervollständigen
   for (const d of days) for (const x of d.ex) {
@@ -1208,6 +1238,9 @@ function parsePlan(text) {
     x.base = (w || rr.length) ? (rows.length ? rows.map(r => ({ w: r.w || w, r: r.r || x.lo })) : Array.from({ length: x.s }, () => ({ w, r: x.reps[0] || x.lo }))) : null;
     x.slot = e ? e.m : guessSlot(x.src);
   }
+  // Tage ohne Überschrift nach Inhalt benennen (Push, Pull, Beine)
+  if (days.filter(d => d.ex.length).length === 1 && auto.has(days[0])) days[0].name = 'Mein Training';
+  else for (const d of days) if (auto.has(d)) { const a = DAYAUTO(d); if (a) d.name = a; }
   return { days: days.filter(d => d.ex.length), skipped };
 }
 function impApply(res) {
@@ -3325,7 +3358,6 @@ function hkTile(d, k) {
   const btn = hkOn() ? `<button class="plus" data-a="hkpaste" aria-label="Werte aus Apple Health einsetzen">Einsetzen</button>` : `<button class="plus" data-a="hkgo" aria-label="Apple Health verbinden">Verbinden</button>`;
   return `<div class="tile stp"><p class="sm mut">Schritte</p><p class="big">${steps != null ? de(steps) : '–'}</p><p class="xs mut">${esc(sub)}</p><div class="wb">${btn}</div></div>`;
 }
-const HKCODE = 'lumi;d=[Datum];steps=[schritte];kcal=[energie];km=[distanz];kg=[gewicht];sleep=[schlaf]';
 const hkHM = h => { const m = Math.round(h * 60); return `${Math.floor(m / 60)} Std.${m % 60 ? ' ' + (m % 60) + ' Min.' : ''}`; };
 function hkSleepLine(k) {
   const h = hkOf(k); if (!h || !h.sleep) return '';
@@ -3333,53 +3365,65 @@ function hkSleepLine(k) {
 }
 function hkView() {
   const last = Object.keys(S.hk || {}).sort().pop(), lh = last ? hkOf(last) : null, on = CL.st === 'in';
-  const pre = s => `<code class="cd">${esc(s)}</code>`;
-  const st = (n, t) => `<li><b>${n}</b> ${t}</li>`;
+  const pre = s => `<code class="cd">${esc(s)}</code>`, li = t => `<li>${t}</li>`;
+  const extra = (title, type, key, more = '') => `<details class="hkx"><summary>${title}</summary><ol class="steps sm">
+    ${li(`Füge vor der Aktion „Text“ noch einmal <b>„Health-Stichproben suchen“</b> ein und wähle <b>${type}</b>${more ? '' : ', Filter <b>Startdatum · ist heute</b>'}.`)}
+    ${more || li('Dann <b>„Statistik berechnen“</b> mit <b>Summe</b>.')}
+    ${li(`Im Text hinten anhängen: ${pre(';' + key + '=')} und direkt dahinter das Ergebnis dieser Statistik antippen.`)}</ol></details>`;
   return `<div class="col"><div class="hd"><div class="row"><button class="ib" data-a="tab" data-v="${U.hkback || 'set'}" aria-label="Zurück">${ico('back', 20)}</button><h1 style="font-size:26px">Apple Health</h1></div></div>
   ${U.msg ? `<div class="ok">${esc(U.msg)}</div>` : ''}${U.err ? `<div class="err">${esc(U.err)}</div>` : ''}
-  <div class="card col" style="gap:6px"><p class="sm" style="margin:0">Web-Apps dürfen Health nicht direkt lesen. Darum holt ein <b>Kurzbefehl</b> deine Schritte, aktiven Kalorien, Strecke, dein Gewicht und deinen Schlaf aus Health und gibt sie an Lumi weiter. Du baust ihn einmal, das dauert etwa 10 Minuten.</p>
+  <div class="card col" style="gap:6px"><p class="sm" style="margin:0">Lumi darf Health nicht selbst lesen, das erlaubt Apple nur echten App-Store-Apps. Darum baust du <b>einmal</b> einen Kurzbefehl. Der liest deine Schritte aus Health und gibt sie an Lumi weiter. Dauert etwa 5 Minuten.</p>
    ${lh ? `<p class="xs" style="margin:0;color:#3F5443">Zuletzt übernommen: ${dlabel(last)}, ${hkTime(lh.t)}${lh.steps != null ? ` · ${de(lh.steps)} Schritte` : ''}${lh.kg ? ` · ${fmtW(lh.kg)} kg` : ''}</p>` : ''}
    <button class="btn" data-a="hkpaste">Werte einsetzen</button></div>
   <div class="card col" style="gap:8px"><h2 style="font-size:18px">Kurzbefehl bauen</h2>
-   <p class="xs mut" style="margin:0">Am iPhone, weil dort deine Health-Daten sind. Die Namen der Aktionen findest du über das Suchfeld unten.</p>
+   <p class="xs mut" style="margin:0">Am iPhone. Aktionen findest du immer über das Suchfeld ganz unten („Aktion suchen“).</p>
    <ol class="steps sm">
-    ${st('App öffnen:', 'Öffne die App „Kurzbefehle“ und tippe oben rechts auf <b>+</b>. Tippe oben auf den Namen und nenne ihn <b>Lumi Health</b>.')}
-    ${st('Schritte:', 'Suche die Aktion <b>„Health-Stichproben suchen“</b>. Tippe auf den blauen Typ und wähle <b>Schritte</b>. Tippe auf „Filter hinzufügen“ und stelle ein: <b>Startdatum · ist heute</b>.')}
-    ${st('Summe:', 'Füge <b>„Statistik berechnen“</b> hinzu und wähle <b>Summe</b>.')}
-    ${st('Merken:', 'Füge <b>„Variable festlegen“</b> hinzu und nenne sie <b>schritte</b>.')}
-    ${st('Kalorien:', 'Wiederhole Schritt 2 bis 4 mit Typ <b>Aktive Energie</b> und der Variable <b>energie</b>.')}
-    ${st('Strecke:', 'Wiederhole Schritt 2 bis 4 mit Typ <b>Gehen- und Laufdistanz</b> und der Variable <b>distanz</b>.')}
-    ${st('Gewicht:', '<b>„Health-Stichproben suchen“</b> mit Typ <b>Gewicht</b>, ohne Filter, Sortieren nach <b>Startdatum</b>, Reihenfolge <b>Neueste zuerst</b>, Limit an und <b>1</b>. Dann <b>„Variable festlegen“</b> mit dem Namen <b>gewicht</b>. Wiegst du dich nicht, lass diesen Schritt weg.')}
-    ${st('Schlaf:', '<b>„Health-Stichproben suchen“</b> mit Typ <b>Schlafanalyse</b>. Filter: <b>Startdatum · ist in den letzten · 1 Tagen</b>, dazu <b>Wert · ist nicht · Im Bett</b> und <b>Wert · ist nicht · Wach</b>. Dann <b>„Details von Health-Stichproben abrufen“</b> mit <b>Dauer</b>, dann <b>„Statistik berechnen“</b> mit <b>Summe</b>, dann <b>„Variable festlegen“</b> mit dem Namen <b>schlaf</b>. Braucht eine Apple Watch oder eine Schlaf-App. Sonst diesen Schritt und unten „;sleep=[schlaf]“ weglassen.')}
-    ${st('Datum:', 'Füge <b>„Datum formatieren“</b> hinzu. Tippe auf „Datum“ und wähle <b>Aktuelles Datum</b>. Bei Format <b>Eigene</b> wählen und eintragen: ' + pre('yyyy-MM-dd'))}
-    ${st('Text:', 'Füge die Aktion <b>„Text“</b> hinzu und schreibe genau diese Zeile. Wo eckige Klammern stehen, tippst du nichts, sondern wählst oben über der Tastatur die passende Variable (bei [Datum] „Formatiertes Datum“): ' + pre(HKCODE))}
-    ${st('Weitergeben:', on ? 'Für den automatischen Weg siehe unten. Ohne Automatik: Füge <b>„In Zwischenablage kopieren“</b> hinzu.' : 'Füge <b>„In Zwischenablage kopieren“</b> hinzu. Fertig, tippe auf „Fertig“.')}
+    ${li('Öffne die App <b>Kurzbefehle</b>. Tippe oben rechts auf <b>+</b>.')}
+    ${li('Tippe oben auf den Namen, dann <b>Umbenennen</b>, und schreib <b>Lumi Health</b>.')}
+    ${li('Suche <b>Health-Stichproben suchen</b> und tippe es an.')}
+    ${li('In der Aktion steht ein blaues Wort. Tippe darauf und wähle <b>Schritte</b>.')}
+    ${li('Tippe auf <b>Filter hinzufügen</b>. Stelle ein: <b>Startdatum · ist heute</b>.')}
+    ${li('Suche <b>Statistik berechnen</b> und tippe es an. Tippe auf das blaue Wort und wähle <b>Summe</b>.')}
+    ${li('Suche <b>Text</b> und tippe es an. Schreib in das Feld ' + pre('lumi;steps=') + ' und tippe dann in der Leiste über der Tastatur auf <b>Statistiken</b> (das Ergebnis von Schritt 6).')}
+    ${on ? li('Weitergeben an dein Konto: siehe den nächsten Kasten „Automatisch senden“.') : li('Suche <b>In Zwischenablage kopieren</b> und tippe es an. Oben rechts auf <b>Fertig</b>.')}
    </ol>
-   <p class="xs mut" style="margin:0">Beim ersten Start fragt das iPhone, ob der Kurzbefehl Health lesen darf. Tippe auf „Alle aktivieren“ und „Erlauben“.</p></div>
-  <div class="card col" style="gap:8px"><h2 style="font-size:18px">So benutzt du ihn</h2>
-   <ol class="steps sm"><li>Starte <b>Lumi Health</b>, zum Beispiel über ein Widget auf dem Home-Bildschirm oder mit „Hey Siri, Lumi Health“.</li><li>Öffne Lumi und tippe bei Schritte auf <b>Einsetzen</b> (oder oben auf „Werte einsetzen“), dann auf <b>Einsetzen</b> in der kleinen Blase.</li></ol>
-   <p class="xs mut" style="margin:0">Du kannst das so oft machen, wie du willst. Lumi nimmt immer den neuesten Stand des Tages.</p>
-   <label class="f">Klappt das Einsetzen nicht? Text hier hineinlegen:<textarea class="in ta" id="hkt" style="min-height:70px" placeholder="lumi;d=…"></textarea></label><button class="btn2" data-a="hkman">Übernehmen</button></div>
-  ${hkAutoCard()}
+   <p class="xs mut" style="margin:0">Beim ersten Start fragt das iPhone, ob der Kurzbefehl Health lesen darf: <b>Alle aktivieren</b>, dann <b>Erlauben</b>.</p>
+   <p class="xs mut" style="margin:0">Der fertige Text sieht so aus: ${pre('lumi;steps=8123')}</p></div>
+  ${on ? hkAutoCard() : `<div class="card col" style="gap:8px"><h2 style="font-size:18px">Jeden Tag benutzen</h2>
+   <ol class="steps sm">${li('Starte <b>Lumi Health</b> (Widget auf dem Home-Bildschirm oder „Hey Siri, Lumi Health“).')}${li('Öffne Lumi und tippe bei Schritte auf <b>Einsetzen</b>, dann in der kleinen Blase auf <b>Einsetzen</b>.')}</ol>
+   <p class="xs mut" style="margin:0">Mit Konto geht das ganz ohne Tippen: Einstellungen › Konto › Anmelden, dann erscheint hier „Automatisch senden“.</p>
+   <label class="f">Klappt das Einsetzen nicht? Text hier hineinlegen:<textarea class="in ta" id="hkt" style="min-height:70px" placeholder="lumi;steps=…"></textarea></label><button class="btn2" data-a="hkman">Übernehmen</button></div>`}
+  <div class="card col" style="gap:8px"><h2 style="font-size:18px">Mehr Werte (freiwillig)</h2>
+   <p class="xs mut" style="margin:0">Erst wenn Schritte klappen. Jeder Wert ist ein kleiner Zusatz im selben Kurzbefehl.</p>
+   ${extra('Aktive Kalorien', 'Aktive Energie', 'kcal')}
+   ${extra('Strecke', 'Gehen- und Laufdistanz', 'km')}
+   ${extra('Gewicht', 'Gewicht', 'kg', li('Kein Filter. <b>Sortieren nach</b> Startdatum, <b>Neueste zuerst</b>, <b>Limit</b> an, <b>1</b>. Keine Statistik nötig, im Text das Ergebnis der Suche antippen.'))}
+   ${extra('Schlaf (Apple Watch oder Schlaf-App)', 'Schlafanalyse', 'sleep', li('Filter: <b>Startdatum · ist in den letzten · 1 Tagen</b>, dazu <b>Wert · ist nicht · Im Bett</b> und <b>Wert · ist nicht · Wach</b>. Dann <b>„Details von Health-Stichproben abrufen“</b> mit <b>Dauer</b>, dann <b>„Statistik berechnen“</b> mit <b>Summe</b>.'))}
+   <p class="xs mut" style="margin:0">Beispiel mit allem: ${pre('lumi;steps=8123;kcal=520;km=6,1;kg=80,4;sleep=7:30')}</p></div>
   <div class="card col" style="gap:6px"><h2 style="font-size:18px">Was Lumi damit macht</h2>
    <p class="sm" style="margin:0">Schritte, aktive Kalorien, Strecke und Schlaf stehen auf der Startseite. Ein neueres Gewicht aus Health übernimmt Lumi ins Profil, dann passt sich dein Kalorienziel an.</p>
-   <p class="xs mut" style="margin:0">Die aktiven Kalorien aus Health kommen nicht zusätzlich zum Tagesziel, weil dein Training und Cardio in Lumi schon zählen. Sonst würde es doppelt gerechnet. Läufe aus Strava trägst du als Einzel-Eintrag weiter per GPX-Datei ein, in Health zählen sie automatisch zu Kalorien und Strecke.</p></div>
+   <p class="xs mut" style="margin:0">Die aktiven Kalorien kommen nicht zusätzlich zum Tagesziel, weil dein Training in Lumi schon zählt. Sonst würde es doppelt gerechnet.</p></div>
  </div>`;
 }
 function hkAutoCard() {
-  if (CL.st !== 'in') return `<div class="card col" style="gap:6px"><h2 style="font-size:18px">Ganz automatisch</h2><p class="sm mut" style="margin:0">Mit einem Lumi-Konto schickt der Kurzbefehl die Werte selbst, mehrmals am Tag und ohne Tippen. Dafür müssen zuerst die Konten eingerichtet sein (Anleitung SETUP.md).</p></div>`;
+  if (CL.st !== 'in') return '';
   const url = (CFG.supabaseUrl || '').replace(/\/$/, '') + '/rest/v1/rpc/health_push', key = CFG.supabaseKey || '';
   const row = (l, v, id) => `<div class="col" style="gap:4px"><span class="xs mut">${l}</span><div class="row"><code class="cd" id="${id}" style="flex:1;min-width:0;overflow-wrap:anywhere">${esc(v)}</code><button class="btn2" data-a="hkcp" data-v="${id}" style="flex:none">Kopieren</button></div></div>`;
-  return `<div class="card col" style="gap:8px"><h2 style="font-size:18px">Ganz automatisch</h2>
-   <p class="sm" style="margin:0">Statt „In Zwischenablage kopieren“ schickt der Kurzbefehl die Werte direkt an dein Konto. Dafür brauchst du einen persönlichen Schlüssel.</p>
-   ${U.hktok ? `${row('Adresse (URL)', url, 'hk1')}${row('apikey', key, 'hk2')}${row('Dein Schlüssel (p_token)', U.hktok, 'hk3')}
-   <ol class="steps sm">
-    <li>Ersetze im Kurzbefehl die letzte Aktion durch <b>„Inhalte von URL abrufen“</b> und setze die Adresse oben ein.</li>
-    <li>Tippe auf den Pfeil der Aktion. Methode: <b>POST</b>. Bei Header zweimal „Neuer Header“: <b>apikey</b> mit dem Wert oben, und <b>Content-Type</b> mit <b>application/json</b>.</li>
-    <li>Hauptteil der Anfrage: <b>JSON</b>. Zwei Felder vom Typ Text: <b>p_token</b> mit deinem Schlüssel und <b>p_text</b> mit der Variable <b>Text</b>.</li>
-    <li>Automatik: In Kurzbefehle unten auf <b>Automation</b>, dann <b>+</b>, <b>Tageszeit</b>, zum Beispiel 22:00, täglich, <b>Sofort ausführen</b>, Weiter, „Lumi Health“ wählen. Lege gern noch eine für 13:00 an.</li>
-   </ol>
-   <p class="xs mut" style="margin:0">Den Schlüssel siehst du nur jetzt. Ein neuer Schlüssel macht den alten ungültig. Er erlaubt nur, Health-Werte in dein Konto zu schreiben, nicht zu lesen.</p>` : ''}
+  return `<div class="card col" style="gap:8px"><h2 style="font-size:18px">Automatisch senden</h2>
+   <p class="sm" style="margin:0">Der Kurzbefehl schickt die Werte selbst an dein Konto, ohne dass du Lumi öffnest. Tippe zuerst auf <b>Schlüssel erstellen</b>.</p>
+   ${U.hktok ? `<ol class="steps sm">
+    <li>Im Kurzbefehl unter „Text“: Suche <b>Inhalte von URL abrufen</b> und tippe es an. Tippe auf <b>URL</b> und füge die Adresse ein:</li></ol>
+    ${row('Adresse', url, 'hk1')}
+    <ol class="steps sm" start="2"><li>Tippe auf den kleinen Pfeil in der Aktion. <b>Methode</b>: POST.</li>
+    <li><b>Header</b>: „Neues Feld hinzufügen“, Schlüssel <b>apikey</b>, Wert:</li></ol>
+    ${row('apikey', key, 'hk2')}
+    <ol class="steps sm" start="4"><li>Noch ein Header: Schlüssel <b>Content-Type</b>, Wert <b>application/json</b>.</li>
+    <li><b>Hauptteil der Anfrage</b>: JSON. „Neues Feld hinzufügen“ › Text: Schlüssel <b>p_token</b>, Wert:</li></ol>
+    ${row('Dein Schlüssel', U.hktok, 'hk3')}
+    <ol class="steps sm" start="6"><li>Noch ein Feld › Text: Schlüssel <b>p_text</b>, Wert: in der Leiste über der Tastatur <b>Text</b> antippen. Oben rechts <b>Fertig</b>.</li>
+    <li>Einmal unten auf ▶ tippen. In Lumi stehen dann deine Schritte auf der Startseite.</li>
+    <li>Jeden Tag von allein: In Kurzbefehle unten <b>Automation</b> › <b>+</b> › <b>Tageszeit</b>, 22:00, Täglich, <b>Sofort ausführen</b> › Weiter › <b>Lumi Health</b>. Gern noch eine für 13:00.</li></ol>
+   <p class="xs mut" style="margin:0">Den Schlüssel siehst du nur jetzt. Ein neuer macht den alten ungültig. Er kann nur Health-Werte in dein Konto schreiben, nichts lesen.</p>` : ''}
    <button class="btn2" data-a="hktok" ${U.hkbusy ? 'disabled' : ''}>${U.hktok ? 'Neuen Schlüssel erstellen' : 'Schlüssel erstellen'}</button></div>`;
 }
 Object.assign(H, {
