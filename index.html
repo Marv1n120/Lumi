@@ -187,6 +187,32 @@ ol.steps li{margin:4px 0}
 .rate.rw{background:var(--blush);color:#6E3A2A}
 textarea.in{font:inherit}
 #upd{position:fixed;top:calc(env(safe-area-inset-top) + 8px);left:50%;transform:translateX(-50%);background:var(--nav);color:#fff;border:0;border-radius:999px;padding:10px 18px;font-weight:500;z-index:9;display:none}
+/* Darstellung "Daten": sachlich, Zahlen im Vordergrund */
+html[data-look=data]{--bg:#F2F3F5;--card:#FFFFFF;--ink:#0C0E12;--mut:#575E69;--sage:#2F6FEB;--sageD:#1A4FC2;--sageL:#E2E9FB;--sageX:#ECEFF4;--fur:#F1E3C9;--furD:#BF8226;--pink:#F0B4A6;--terra:#CC4E2C;--blush:#F7E4DE;--line:#E2E5EA;--nav:#0C0E12}
+html[data-look=data] body{font-feature-settings:'tnum' 1}
+html[data-look=data] h1,html[data-look=data] h2,html[data-look=data] h3,html[data-look=data] .serif,html[data-look=data] .big{font-family:'DM Sans',system-ui,sans-serif;font-weight:700;letter-spacing:-.02em}
+html[data-look=data] .card,html[data-look=data] .tile,html[data-look=data] .lnk,html[data-look=data] .hero{border-radius:12px}
+html[data-look=data] .card,html[data-look=data] .tile,html[data-look=data] .lnk{box-shadow:0 0 0 1px var(--line)}
+html[data-look=data] .ic{border-radius:10px}
+html[data-look=data] .btn,html[data-look=data] .btn2,html[data-look=data] .opt,html[data-look=data] input.in,html[data-look=data] select.in,html[data-look=data] .plus{border-radius:10px}
+html[data-look=data] .chip{border-radius:8px}
+html[data-look=data] nav{border-radius:16px}
+html[data-look=data] .bar,html[data-look=data] .bar i{border-radius:2px}
+html[data-look=data] .rise,html[data-look=data] .pop{animation:none}
+html[data-look=data] .hero{min-height:0}
+html[data-look=data] svg text{font-family:'DM Sans',system-ui,sans-serif!important}
+html[data-look=data] nav button.on{background:var(--sageL)}
+.todo{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:8px;font-size:14px;line-height:1.4}.todo li{padding-left:2px}.todo li::marker{font-weight:700;color:var(--sageD)}
+.kz{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 12px;font-size:14px;margin:0}
+.kz dt{color:var(--mut)}.kz dd{margin:0;text-align:right;font-weight:700;white-space:nowrap}
+.kz dd small{font-weight:400;color:var(--mut);margin-left:4px}
+.kzh{grid-column:1/-1;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--mut);font-weight:700;margin-top:8px;padding-top:8px;border-top:1px solid var(--line)}
+.kzh:first-child{margin-top:0;padding-top:0;border-top:0}
+.spk{display:flex;align-items:flex-end;gap:4px;height:64px;margin-top:4px;position:relative}
+.spk i{flex:1;background:var(--sage);border-radius:2px;min-height:2px}
+.spk i.o{background:var(--terra)}.spk i.n{background:var(--line)}
+.spk b{position:absolute;left:0;right:0;border-top:1px dashed var(--ink);opacity:.4}
+.spl{display:flex;gap:4px;font-size:10px;color:var(--mut)}.spl span{flex:1;text-align:center}
 .rise{animation:rise .55s cubic-bezier(.2,.8,.2,1) both}
 .pop{animation:pop .6s both}
 .blink{transform-box:fill-box;transform-origin:center;animation:blink 4s infinite}
@@ -331,7 +357,8 @@ function catSVG(pose, size = 100) {
   const vb = pose === 'lift' ? '0 -18 120 140' : '0 0 120 120';
   return `<svg class="pop" viewBox="${vb}" width="${size}" height="${size}" aria-hidden="true" style="flex:none;overflow:visible">${inner}</svg>`;
 }
-const cat = (pose, size) => S.set.cat ? catSVG(pose, size) : '';
+const isData = () => S.set.look === 'data';
+const cat = (pose, size) => S.set.cat && !isData() ? catSVG(pose, size) : '';
 
 /* ========== Symbole ========== */
 const IC = {
@@ -362,8 +389,12 @@ function navR() {
   n.innerHTML = TABS.map(([k, l, i]) => `<button data-a="tab" data-v="${k}" class="${U.tab === k ? 'on' : ''}" aria-current="${U.tab === k ? 'page' : 'false'}">${ico(i)}${l}</button>`).join('');
 }
 
+function lookApply() {
+  const l = isData() ? 'data' : 'soft', h = document.documentElement;
+  if (h.dataset.look !== l) { h.dataset.look = l; const m = document.querySelector('meta[name=theme-color]'); if (m) m.content = l === 'data' ? '#F2F3F5' : '#F4F1EA'; }
+}
 function render() {
-  try { fixS(); $('#app').innerHTML = S.onb ? view() : onbView(); navR(); scanSync(); }
+  try { fixS(); lookApply(); $('#app').innerHTML = S.onb ? view() : onbView(); navR(); scanSync(); }
   catch (e) { console.error(e); $('#app').innerHTML = `<div class="card col"><h2>Da ist etwas schiefgelaufen</h2><p class="mut sm">${esc(e && e.message)}</p><button class="btn2" data-a="tab" data-v="start">Zur Startseite</button></div>`; }
 }
 function view() {
@@ -403,7 +434,7 @@ function homeView() {
   return `<div class="col">
   <div class="hd"><div><p class="sm mut" style="margin:0">${esc(date)}</p><h1>${hello}${S.prof.name ? ' ' + esc(S.prof.name) : ''}</h1></div>
   <button class="ib" data-a="tab" data-v="set" aria-label="Einstellungen">${ico('gear', 22)}</button></div>
-  <div class="hero rise">${cat('sit', 100)}<div><p class="serif" style="font-size:19px;line-height:1.2">${eaten ? `Noch ${de(rest)} kcal heute.` : `Dein Ziel heute: ${de(goal)} kcal.`}</p>${burn ? `<p class="xs" style="margin:3px 0 0;color:#3F5443">inklusive etwa ${de(burn)} kcal Training</p>` : ''}<p class="sm" style="margin-top:5px;color:#3F5443">${esc(tip())}</p></div></div>
+  <div class="hero rise">${cat('sit', 100)}<div><p class="serif" style="font-size:19px;line-height:1.2">${eaten ? `Noch ${de(rest)} kcal heute.` : `Dein Ziel heute: ${de(goal)} kcal.`}</p>${burn ? `<p class="xs" style="margin:3px 0 0;color:#3F5443">inklusive etwa ${de(burn)} kcal Training</p>` : ''}${isData() ? '' : `<p class="sm" style="margin-top:5px;color:#3F5443">${esc(tip())}</p>`}</div></div>
   <button class="card row rise tapc" data-a="tab" data-v="food" aria-label="Essen öffnen" style="gap:14px;animation-delay:.05s">
    <svg class="rsvg" viewBox="0 0 120 120" role="img" aria-label="${eaten} von ${goal} kcal" style="flex:none">
     <circle cx="60" cy="60" r="48" fill="none" stroke="#E6ECE2" stroke-width="12"/>
@@ -413,6 +444,7 @@ function homeView() {
    </svg>
    <div class="col" style="gap:10px;flex:1">${mac('Eiweiß', tt.p, c.prot, '#E6ECE2', 'var(--sage)', 0)}${mac('Kohlenhydrate', tt.c, c.carb, '#F3EADB', 'var(--furD)', .15)}${mac('Fett', tt.f, c.fat, '#F6E3DC', 'var(--terra)', .3)}</div>
   </button>
+  ${isData() ? todoCard() + dataCard() : ''}
   <div class="grid2 rise" style="animation-delay:.1s">
    ${hkTile(d, dkey())}
    <div class="tile water"><p class="sm mut">Wasser</p><p class="big">${fmtMl(ml)}</p><p class="xs mut">${wleft ? `noch ${fmtMl(wleft)}` : 'Ziel erreicht'}</p>
@@ -477,9 +509,13 @@ function setView() {
   </div>
   ${trainSetCard()}
   ${foodSetCard()}
-  <div class="card"><h2 style="font-size:20px;margin-bottom:6px">Anzeige</h2>
-   <div class="set"><span>Katze<br><span class="xs mut">Kleine Animationen in der App</span></span><button class="sw ${S.set.cat ? 'on' : ''}" data-a="catt" role="switch" aria-checked="${!!S.set.cat}" aria-label="Katze an oder aus"><i></i></button></div>
+  <div class="card col"><h2 style="font-size:20px">Darstellung</h2>
+   <button class="opt ${isData() ? '' : 'on'}" data-a="look" data-v="soft" aria-pressed="${!isData()}"><b>Weich</b><span>Freundlich, runde Formen, mit Katze</span></button>
+   <button class="opt ${isData() ? 'on' : ''}" data-a="look" data-v="data" aria-pressed="${isData()}"><b>Daten</b><span>Sachlich, mit Kennzahlen: Durchschnitte, Bilanz, Trainingsvolumen, Trends</span></button>
   </div>
+  ${isData() ? '' : `  <div class="card"><h2 style="font-size:20px;margin-bottom:6px">Anzeige</h2>
+   <div class="set"><span>Katze<br><span class="xs mut">Kleine Animationen in der App</span></span><button class="sw ${S.set.cat ? 'on' : ''}" data-a="catt" role="switch" aria-checked="${!!S.set.cat}" aria-label="Katze an oder aus"><i></i></button></div>
+  </div>`}
   <div class="card"><h2 style="font-size:20px;margin-bottom:6px">Zyklus</h2>
    <div class="set"><span>Zyklus anzeigen<br><span class="xs mut">Periode selbst eintragen, Vorhersage und Hinweise für Training und Essen</span></span><button class="sw ${cyOn() ? 'on' : ''}" data-a="cyon" role="switch" aria-checked="${cyOn()}" aria-label="Zyklus an oder aus"><i></i></button></div>
    ${cyOn() ? '<button class="btn2" data-a="cygo" style="width:100%;margin-top:8px">Zum Kalender</button>' : ''}</div>
@@ -522,6 +558,7 @@ const H = {
     save(); render();
   },
   catt() { S.set.cat = S.set.cat ? 0 : 1; save(); render(); },
+  look(v) { S.set.look = v === 'data' ? 'data' : 'soft'; save(); render(); },
   async dexp() {
     const name = 'lumi-meine-daten-' + dkey() + '.json';
     const txt = JSON.stringify({ app: 'Lumi', exportiert: new Date().toISOString(), konto: CL.email || null, daten: S }, null, 2);
@@ -533,7 +570,7 @@ const H = {
   async dwipe() {
     if (!confirm('Alle Lumi-Daten auf diesem Gerät löschen? ' + (CL.uid ? 'Deine Daten im Konto bleiben erhalten.' : 'Das lässt sich nicht rückgängig machen.'))) return;
     if (CL.uid && sb) await sb.auth.signOut().catch(() => {});
-    S = clone(DEF); M = clone(MDEF); U.ob = 0; U.tab = 'start';
+    S = clone(DEF); M = clone(MDEF); ARM = {}; localStorage.removeItem('lumi-arm'); U.ob = 0; U.tab = 'start';
     await kvSet('state', S); await kvDel('sync'); render();
   },
   upd() { location.reload(); }
@@ -858,7 +895,7 @@ function trainHome() {
   const runC = R ? `<button class="lnk" data-a="tv" data-v="run"><span class="ic" style="background:var(--blush)">${ico('run', 24, 'var(--terra)')}</span><span style="flex:1"><span class="xs mut" style="display:block">Laufplan · ${de(R.km, R.km % 1 ? 1 : 0)} km in ${R.wk} Wochen</span><span class="serif" style="display:block;font-weight:500;font-size:16px">${R.done >= R.wk * 3 ? 'Geschafft' : `Lauf ${R.done + 1} von ${R.wk * 3}`}</span></span></button>` : `<button class="lnk" data-a="tv" data-v="run"><span class="ic" style="background:var(--blush)">${ico('run', 24, 'var(--terra)')}</span><span style="flex:1"><span class="serif" style="display:block;font-weight:500;font-size:16px">Laufplan erstellen</span><span class="xs mut">zum Beispiel 5 km in 8 Wochen</span></span></button>`;
   return `<div class="col"><div class="hd"><h1>Training</h1><button class="ib" data-a="tab" data-v="set" aria-label="Einstellungen">${ico('gear', 22)}</button></div>
   ${banner ? `<div class="ok col" style="gap:8px"><span>Deine Einstellungen haben sich geändert. Soll Lumi den Plan neu erstellen? Deine eigenen Änderungen gehen dabei verloren.</span><div class="row"><button class="btn2" data-a="preset">Neu erstellen</button><button class="btn3" data-a="pkeep">Behalten</button></div></div>` : ''}
-  ${todayCard()}${cyTrainHint()}${weekCard()}
+  ${todayCard()}${cyTrainHint()}${tripHint()}${weekCard()}
   <div class="grid2 rise" style="animation-delay:.1s"><button class="tile" data-a="tv" data-v="plan"><p class="sm mut">Mein Plan</p><p class="serif" style="font-size:17px;margin-top:2px">${esc(planDays().map(dayName).join(', '))}</p></button><button class="tile" data-a="tv" data-v="cardio"><p class="sm mut">Cardio-Tagebuch</p><p class="serif" style="font-size:17px;margin-top:2px">Eintragen</p></button></div>
   ${runC}${recentCard()}</div>`;
 }
@@ -3062,6 +3099,114 @@ const CYTIP = {
   ovu: 'Rund um den Eisprung: Energie ist meist hoch. Beim Aufwärmen gründlich sein, die Bänder sind etwas lockerer.',
   lut: 'Lutealphase: Die Energie kann sinken und der Hunger steigen. Normal weitertrainieren, an müden Tagen ruhig „Heute wenig Energie“ wählen.'
 };
+// ---------- Darstellung "Daten": Kennzahlen der letzten 7 Tage ----------
+function kzData() {
+  const c = calc(), ks = Array.from({ length: 7 }, (_, i) => shiftK(dkey(), i - 6)), r = { ks, c, bars: [] };
+  let fd = 0, sk = 0, sg = 0, sp = 0, bal = 0, wd = 0, wm = 0, ses = 0, sets = 0, vol = 0, cmin = 0, ckm = 0, st = [], sl = [], ak = [];
+  for (const k of ks) {
+    const d = S.days[k] || {}, t = tot(d), g = c.kcal + burnOf(d);
+    r.bars.push({ k, v: t.k, g });
+    if (t.k) { fd++; sk += t.k; sg += g; sp += t.p; bal += t.k - g; }
+    if (d.ml) { wd++; wm += d.ml; }
+    for (const x of d.tr || []) { ses++; for (const e of x.ex || []) for (const z of e.sets || []) { const rp = num(z.r), w = num(z.w); if (rp > 0) { sets++; vol += (w || 0) * rp; } } }
+    for (const x of d.cardio || []) { ses++; cmin += +x.min || 0; ckm += +x.km || 0; }
+    const h = hkOf(k); if (h) { if (h.steps != null) st.push(h.steps); if (h.sleep != null) sl.push(h.sleep); if (h.kcal != null) ak.push(h.kcal); }
+  }
+  const avg = a => a.length ? a.reduce((x, y) => x + y, 0) / a.length : null;
+  Object.assign(r, { fd, ak: fd ? sk / fd : null, ag: fd ? sg / fd : null, ap: fd ? sp / fd : null, bal: fd ? bal : null, wa: wd ? wm / wd : null, ses, sets, vol, cmin, ckm, st: avg(st), sl: avg(sl), act: avg(ak), stn: st.length, sln: sl.length });
+  // Gewicht: neuester Wert und Veränderung zu etwa 30 Tagen vorher (aus Apple Health)
+  const W = Object.keys(S.hk || {}).sort().map(k => [k, (hkOf(k) || {}).kg]).filter(x => x[1]);
+  if (W.length) { const [lk, lv] = W[W.length - 1], old = W.filter(x => x[0] <= shiftK(lk, -28)).pop() || W[0]; r.w = lv; r.wk = lk; if (old[0] < lk) { r.wd = lv - old[1]; r.wn = dDiff(old[0], lk); } }
+  return r;
+}
+// Klare Anweisungen für die Darstellung "Daten" (keine Floskeln): heute und für die Woche
+function kzTodo(r = kzData()) {
+  const c = r.c, d = day(), t = tot(d), h = new Date().getHours(), goal = c.kcal + burnOf(d), out = [], g = S.prof.goal;
+  const vg = S.fd.diet === 'vegan', al = S.fd.al || [];
+  // Eiweiß heute
+  const pr = c.prot - t.p;
+  if (pr >= 15) {
+    const src = vg || al.includes('mi') ? (al.includes('so') ? null : ['Tofu', 13]) : ['Magerquark', 12];
+    { const gq = src ? Math.ceil(pr / src[1] * 100 / 50) * 50 : 0; out.push(`Iss heute noch ${de(pr)} g Eiweiß.${src ? gq <= 500 ? ` Zum Beispiel ${de(gq)} g ${src[0]}.` : ` Zum Beispiel 500 g ${src[0]} und eine Portion ${vg ? 'Linsen oder Tempeh' : 'Hähnchen, Fisch oder Eier'}.` : ''}`); }
+  }
+  // Kalorien heute
+  if (t.k > goal + 100) out.push(`Kalorienziel um ${de(t.k - goal)} kcal überschritten. Heute nur noch Gemüse und mageres Eiweiß.`);
+  else if (h >= 17 && goal - t.k > 600 && g !== 'lose') out.push(`Noch ${de(goal - t.k)} kcal offen. Iss heute noch eine volle Mahlzeit.`);
+  // Wasser nach Uhrzeit (Ziel bis 21 Uhr)
+  const due = Math.round(c.water * Math.min(1, Math.max(0, (h - 7) / 14)) / 100) * 100, ml = d.ml || 0;
+  if (due - ml >= 400) out.push(`Trink jetzt ${fmtMl(due - ml)} Wasser. Stand ${fmtMl(ml)} von ${fmtMl(c.water)}.`);
+  // Training heute
+  try { const p = todayPlan(), done = (d.tr || []).length || (d.cardio || []).length; if (!done && !S.tr.cur && h >= 8 && (p.t === 'kraft' || p.t === 'cardio')) out.push(`Heute ${p.t === 'kraft' ? dayName(p.d) : S.tr.run ? 'Laufen' : 'Cardio'} trainieren.`); } catch (e) {}
+  // Woche
+  const tg = g === 'muscle' || g === 'gain' ? 1.6 : 1.2, pk = r.ap != null ? r.ap / kg() : null;
+  if (r.fd >= 3 && pk != null && pk < tg) out.push(`Eiweiß Ø ${de(pk, 1)} g/kg, Ziel mindestens ${de(tg, 1)} g/kg. Jede Mahlzeit mit einer Eiweißquelle.`);
+  if (r.fd >= 4 && r.bal != null) {
+    const per = Math.round(r.bal / r.fd / 10) * 10;
+    if (g === 'lose' && per > 0) out.push(`Du isst im Schnitt ${de(per)} kcal über Ziel. So nimmst du nicht ab: täglich ${de(per + 300)} kcal weniger.`);
+    if ((g === 'muscle' || g === 'gain') && per < -200) out.push(`Du isst im Schnitt ${de(-per)} kcal unter Ziel. Für Muskelaufbau täglich ${de(-per)} kcal mehr essen.`);
+  }
+  if (r.stn >= 3 && r.st < 7000) out.push(`Schritte Ø ${de(Math.round(r.st))}. Ziel 8.000: täglich 20 Minuten zusätzlich gehen.`);
+  if (r.sln >= 3 && r.sl < 7) out.push(`Schlaf Ø ${hkHM(r.sl)}. Mindestens 7 Std.: 30 Minuten früher ins Bett.`);
+  if (r.fd < 5) out.push(`Nur ${r.fd} von 7 Tagen erfasst. Jeden Tag eintragen, sonst sind die Zahlen ungenau.`);
+  return out;
+}
+function todoCard(r) {
+  const L = kzTodo(r); if (!L.length) return `<div class="card"><h2 style="font-size:18px">Zu tun</h2><p class="sm mut" style="margin:6px 0 0">Alles im Ziel. Weiter so wie bisher.</p></div>`;
+  return `<div class="card col" style="gap:8px"><h2 style="font-size:18px">Zu tun</h2><ol class="todo">${L.map(x => `<li>${esc(x)}</li>`).join('')}</ol></div>`;
+}
+function dataCard() {
+  const r = kzData(), c = r.c, today = tot(day()), tk = today.p * 4 + today.c * 4 + today.f * 9;
+  const pc = v => tk ? Math.round(v / tk * 100) + ' %' : '–', sg = v => (v > 0 ? '+' : v < 0 ? '−' : '') + de(Math.abs(Math.round(v)));
+  const mx = Math.max(c.kcal * 1.3, ...r.bars.map(b => b.v)) || 1;
+  const bars = `<div class="spk" aria-hidden="true"><b style="bottom:${(c.kcal / mx * 100).toFixed(1)}%"></b>${r.bars.map(b => `<i class="${!b.v ? 'n' : b.v > b.g ? 'o' : ''}" style="height:${b.v ? Math.max(4, b.v / mx * 100).toFixed(1) : 4}%"></i>`).join('')}</div><div class="spl">${r.bars.map(b => `<span>${['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So'][wdi(new Date(b.k + 'T12:00'))]}</span>`).join('')}</div>`;
+  const row = (l, v, sm) => `<dt>${l}</dt><dd>${v}${sm ? `<small>${sm}</small>` : ''}</dd>`;
+  const pk = r.ap != null ? r.ap / kg() : null;
+  return `<div class="card col" style="gap:10px"><div class="hd"><h2 style="font-size:18px">Kennzahlen</h2><span class="xs mut">letzte 7 Tage</span></div>
+  <div><p class="xs mut" style="margin:0">Kalorien pro Tag, Linie = Grundziel ${de(c.kcal)} kcal</p>${bars}</div>
+  <dl class="kz">
+   <dt class="kzh">Energie</dt>
+   ${r.fd ? row('Ø gegessen', de(Math.round(r.ak)) + ' kcal', `Ziel Ø ${de(Math.round(r.ag))}`) + row('Bilanz', sg(r.bal) + ' kcal', `≈ ${r.bal > 0 ? '+' : r.bal < 0 ? '−' : ''}${de(Math.abs(r.bal / 7700), 2)} kg`) + row('Erfasste Tage', r.fd + ' von 7') : row('Ø gegessen', '–', 'noch nichts eingetragen')}
+   <dt class="kzh">Makros</dt>
+   ${row('Ø Eiweiß', r.ap != null ? de(Math.round(r.ap)) + ' g' : '–', pk != null ? de(pk, 1) + ' g/kg' : '')}
+   ${row('Heute Eiweiß · KH · Fett', `${pc(today.p * 4)} · ${pc(today.c * 4)} · ${pc(today.f * 9)}`)}
+   ${row('Heute Eiweiß', `${de(today.p)} / ${de(c.prot)} g`)}
+   ${r.wa != null ? row('Ø Wasser', fmtMl(Math.round(r.wa))) : ''}
+   <dt class="kzh">Training</dt>
+   ${row('Einheiten', String(r.ses))}
+   ${row('Sätze', String(r.sets), r.vol ? `Volumen ${de(Math.round(r.vol))} kg` : '')}
+   ${r.cmin ? row('Cardio', de(r.cmin) + ' Min.', r.ckm ? de(r.ckm, 1) + ' km' : '') : ''}
+   ${r.stn || r.sln || r.w ? '<dt class="kzh">Körper</dt>' : ''}
+   ${r.stn ? row('Ø Schritte', de(Math.round(r.st)), `${r.stn} Tage`) : ''}
+   ${r.act != null ? row('Ø aktive kcal', de(Math.round(r.act))) : ''}
+   ${r.sln ? row('Ø Schlaf', hkHM(r.sl), `${r.sln} Nächte`) : ''}
+   ${r.w ? row('Gewicht', de(r.w, 1) + ' kg', r.wd != null ? `${r.wd > 0 ? '+' : r.wd < 0 ? '−' : '±'}${de(Math.abs(r.wd), 1)} kg in ${r.wn} Tagen` : '') : ''}
+  </dl></div>`;
+}
+// ---------- Austausch mit armoire (gleiches Konto) ----------
+// Lumi legt für armoire eine kleine Übersicht der nächsten 7 Tage ab: Training und Zyklus (nur, ob die Periode da oder nah ist).
+function lumiShare() {
+  if (!S.onb) return null;
+  const out = {};
+  try {
+    ensurePlan();
+    for (let i = 0; i < 7; i++) {
+      const dt = new Date(); dt.setHours(12, 0, 0, 0); dt.setDate(dt.getDate() + i);
+      const k = dkey(dt), p = week(dt)[wdi(dt)] || {}, o = {};
+      if (p.t === 'kraft') { o.t = 'kraft'; o.n = dayName(p.d); }
+      else if (p.t === 'cardio') { o.t = 'cardio'; o.n = S.tr.run ? 'Laufen' : 'Cardio'; }
+      const d = S.days[k]; if (d && ((d.tr || []).length || (d.cardio || []).length)) o.done = 1;
+      if (cyOn()) { const c = cyAt(k); if (c) { const cy = c.ph === 'mens' ? 'm' : c.late >= 0 && c.late < c.st.plen ? 'pm' : c.late >= -3 ? 'pre' : ''; if (cy) o.cy = cy; } }
+      if (Object.keys(o).length) out[k] = o;
+    }
+  } catch (e) { return null; }
+  return { v: 1, days: out };
+}
+// armoire-Reise (Packliste): nur Ziel und Datum, gerätelokal zwischengespeichert
+let ARM = (() => { try { return JSON.parse(localStorage.getItem('lumi-arm') || 'null') || {}; } catch (e) { return {}; } })();
+function tripHint() {
+  const t = ARM.trip, k = dkey(); if (!t || !t.from || !t.to || k < t.from || k > t.to) return '';
+  return `<div class="info rise">Laut armoire bist du ${t.dest ? 'in ' + esc(t.dest) : 'unterwegs'} bis ${esc(cyFmt(t.to))}. Kein Studio in der Nähe? „Kurz: 20 Minuten“ oder ein Lauf gehen überall.</div>`;
+}
 function cyTrainHint() {
   if (!cyOn()) return ''; const c = cyAt(); if (!c) return '';
   const pms = c.ph === 'lut' && c.late >= -5;
@@ -3273,7 +3418,7 @@ function stab(v) {
 }
 function hsh(v) { const s = stab(v); let h = 5381; for (let i = 0; i < s.length; i++) h = (h * 33 ^ s.charCodeAt(i)) >>> 0; return h.toString(36) + '.' + s.length; }
 function keysOf() {
-  const o = { prof: S.prof, set: S.set, onb: S.onb, tr: S.tr, fd: S.fd, sk: S.sk, cy: S.cy };
+  const o = { prof: S.prof, set: S.set, onb: S.onb, tr: S.tr, fd: S.fd, sk: S.sk, cy: S.cy, share: lumiShare() };
   for (const [d, v] of Object.entries(S.days)) o['d/' + d] = v;
   for (const [d, v] of Object.entries(S.hk || {})) o['h/' + d] = v;
   return o;
@@ -3286,6 +3431,7 @@ function setK(k, v) {
   else if (k === 'sk') S.sk = Object.assign(clone(DEF.sk), v || {});
   else if (k === 'cy') { S.cy = Object.assign(clone(DEF.cy), v || {}); if (!S.cy.days) S.cy.days = {}; }
   else if (k === 'onb') S.onb = v ? 1 : 0;
+  else if (k === 'share') return; // wird aus Training und Zyklus berechnet
   else if (k.startsWith('h/')) { S.hk = S.hk || {}; if (v) S.hk[k.slice(2)] = v; else delete S.hk[k.slice(2)]; }
   else if (k.startsWith('d/')) { if (v) S.days[k.slice(2)] = v; else delete S.days[k.slice(2)]; }
 }
@@ -3298,6 +3444,18 @@ function cDirty() {
   saveM();
   clearTimeout(dirtyT); dirtyT = setTimeout(cSync, 1500);
 }
+// Reise aus armoire holen (höchstens alle 10 Minuten). Fehlt armoire im Projekt, passiert nichts.
+async function armPull() {
+  if (Date.now() - (ARM.at || 0) < 600000) return;
+  try {
+    const { data, error } = await sb.from('records').select('data').eq('kind', 'k').eq('id', 'trip').limit(1);
+    if (error) return;
+    const t = data && data[0] && data[0].data, prev = JSON.stringify(ARM.trip || null);
+    ARM = { at: Date.now(), trip: t && t.from && t.to ? { dest: String(t.dest || '').slice(0, 60), from: t.from, to: t.to } : null };
+    localStorage.setItem('lumi-arm', JSON.stringify(ARM));
+    if (JSON.stringify(ARM.trip) !== prev) render();
+  } catch (e) {}
+}
 async function cSync() {
   if (!sb || !CL.uid) return;
   if (CL.busy) { CL.again = 1; return; }
@@ -3309,7 +3467,7 @@ async function cSync() {
     const from = M.cur ? new Date(Date.parse(M.cur) - 60000).toISOString() : '1970-01-01T00:00:00Z';
     let maxT = M.cur || '';
     for (let page = 0; ; page++) {
-      const { data, error } = await sb.from('records').select('k,data,deleted,updated_at').gt('updated_at', from).order('updated_at').range(page * 500, page * 500 + 499);
+      const { data, error } = await sb.from('lumi_records').select('k,data,deleted,updated_at').gt('updated_at', from).order('updated_at').range(page * 500, page * 500 + 499);
       if (error) throw error;
       const loc = keysOf();
       for (const r of data) {
@@ -3327,7 +3485,7 @@ async function cSync() {
     for (const k of Object.keys(M.h)) if (!(k in all) && M.h[k] !== hsh(null)) rows.push({ k, data: null, deleted: true });
     for (let i = 0; i < rows.length; i += 200) {
       const part = rows.slice(i, i + 200);
-      const { data, error } = await sb.from('records').upsert(part, { onConflict: 'user_id,k' }).select('k,updated_at');
+      const { data, error } = await sb.from('lumi_records').upsert(part, { onConflict: 'user_id,k' }).select('k,updated_at');
       if (error) throw error;
       for (const r of data) {
         const row = part.find(x => x.k === r.k);
@@ -3337,6 +3495,7 @@ async function cSync() {
     }
     M.cur = maxT || new Date().toISOString(); M.uid = CL.uid;
     await saveM();
+    armPull();
     CL.msg = 'Abgeglichen um ' + new Date().toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' });
   } catch (e) {
     console.warn(e);
@@ -3390,7 +3549,7 @@ Object.assign(H, {
     if (error) { CL.err = AUTHERR(error.message); CL.msg = ''; } else { CL.step = 'login'; CL.err = ''; CL.msg = 'Passwort geändert.'; }
     render();
   },
-  async logout() { await sb.auth.signOut(); CL.msg = 'Abgemeldet. Deine Daten bleiben auf diesem Gerät.'; acctR(); },
+  async logout() { await sb.auth.signOut(); ARM = {}; localStorage.removeItem('lumi-arm'); CL.msg = 'Abgemeldet. Deine Daten bleiben auf diesem Gerät.'; acctR(); },
   syncnow() { cSync(); }
 });
 async function onSession(sess) {
@@ -3400,7 +3559,7 @@ async function onSession(sess) {
   if (CL.uid === uid) { acctR(); return; }
   if (M.uid && M.uid !== uid) {
     if (!confirm('Auf diesem Gerät sind Daten eines anderen Kontos. Sollen sie durch die Daten dieses Kontos ersetzt werden?')) { await sb.auth.signOut(); return; }
-    S = clone(DEF); M = clone(MDEF); U.ob = 0; U.tab = 'start'; await kvSet('state', S); await saveM(); render();
+    S = clone(DEF); M = clone(MDEF); ARM = {}; localStorage.removeItem('lumi-arm'); U.ob = 0; U.tab = 'start'; await kvSet('state', S); await saveM(); render();
   }
   CL.uid = uid;
   if (U.tab === 'set') acctR();

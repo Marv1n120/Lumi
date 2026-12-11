@@ -14,6 +14,7 @@ async function serve(ctx, opts = {}) {
     if (p === 'pw') { const u = Object.values(DB.users).find(x => x.id === b.uid); if (!u) return j({ error: { message: 'no' } }); u.pw = b.pw; return j({ error: null }); }
     if (!b.uid) return j({ data: null, error: { message: 'JWT' } });
     if (DB.fail) return j({ data: null, error: { message: 'permission denied' } });
+    if (p === 'select' && b.t === 'records') { if (DB.noArm) return j({ data: null, error: { message: 'relation "public.records" does not exist' } }); const rs = (DB.arm || []).filter(x => x.user_id === b.uid && Object.entries(b.eq || {}).every(([c, v]) => x[c] === v)).slice(0, b.b + 1); return j({ data: rs.map(({ user_id, ...x }) => x), error: null }); }
     if (p === 'select') { const rs = DB.rows.filter(x => x.user_id === b.uid && (!b.gt || x.updated_at > b.gt)).sort((a, c) => a.updated_at < c.updated_at ? -1 : 1).slice(b.a, b.b + 1); return j({ data: rs.map(({ user_id, ...x }) => x), error: null }); }
     if (p === 'rpc' && b.name === 'health_token_new') { const t = 'tok' + Math.random().toString(36).slice(2); DB.tokens = DB.tokens || {}; for (const k in DB.tokens) if (DB.tokens[k] === b.uid) delete DB.tokens[k]; DB.tokens[t] = b.uid; return j({ data: t, error: null }); }
     if (p === 'rpc') return j({ data: null, error: { message: 'Could not find the function in the schema cache' } });

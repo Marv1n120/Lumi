@@ -18,8 +18,9 @@
     function from(t) {
       const q = { uid: () => sess && sess.user.id };
       return {
-        select(cols) { const st = { gt: null, a: 0, b: 999 }; const o = {
+        select(cols) { const st = { t, gt: null, a: 0, b: 999, eq: {} }; const o = {
           gt(c, v) { st.gt = v; return o; }, order() { return o; }, range(a, b) { st.a = a; st.b = b; return o; },
+          eq(c, v) { st.eq[c] = v; return o; }, limit(n) { st.b = n - 1; return o; },
           then(res, rej) { return call('select', { uid: q.uid(), ...st }).then(res, rej); } }; return o; },
         upsert(rows) { return { select() { return { then(res, rej) { return call('upsert', { uid: q.uid(), rows }).then(res, rej); } }; } }; }
       };
