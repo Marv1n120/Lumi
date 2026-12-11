@@ -85,3 +85,8 @@ Marvin hat ausgewählt: Mahlzeiten Frühstück/Mittag/Abend/Snacks, Barcode, Suc
 - Wirkung: Startseite `cyHomeLine`, Training `cyTrainHint` unter der Heute-Karte (PMS-Tage: Verweis auf „Heute wenig Energie“), Essen `cyFoodTip` in `fTip`, `todayGap` gewichtet Eisen in der Periode höher. Einstellungen: Schalter `cyon`.
 - Schlaf: Kurzbefehl-Schritt Schlafanalyse (ohne Im Bett/Wach, Dauer, Summe), Feld `sleep` in `HKCODE`, `hkSleep` versteht Stunden, h:mm, „7 Std. 30 Min.“, Minuten, Sekunden (0,5 bis 16 Std.). Startseite `hkSleepLine` (unter 6 Std. Hinweis). Server `health_push` nimmt Werte jetzt als Text bis 30 Zeichen inkl. Einheit.
 - Tests e2e/cy.js, e2e/health.js.
+
+## Mehr Lebensmittel (11.12.2026)
+- Marvin fand "Weizenbrot" nicht. 301 weitere Alltags-Lebensmittel aus Deutschland in `FDMORE` (gleiches Format wie `FDRAW`, Schleife `FDRAW.concat(FDMORE)`), Mikronährstoffe in `MIMORE` (Werte oder Verweis auf ähnliches Lebensmittel, nach `MIRAW` angewendet). Zusammen 502. Kühlregal mit Flag t ohne Allergene bekommt automatisch Milch.
+- `fSearch`: bei weniger als 3 Treffern Rückfall für zusammengesetzte Wörter ("Weizenbrot" → Brote, deren Namenswort ein Wortende ist, mind. 4 Buchstaben).
+- Test e2e/fdb.js (alle Einträge vollständig, 20 Alltagssuchen). Service Worker lumi-v12.
