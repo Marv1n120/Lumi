@@ -169,6 +169,18 @@ ol.steps li{margin:4px 0}
 .mrow .in{padding:8px 10px;min-height:44px;text-align:right}
 .mrow small{color:var(--mut);font-size:12px}
 .cd{display:block;font-family:ui-monospace,Menlo,monospace;font-size:12px;background:var(--bg);border-radius:10px;padding:8px 10px;margin-top:4px;overflow-wrap:anywhere;user-select:all;-webkit-user-select:all}
+.cyg{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;text-align:center}
+.cyc{aspect-ratio:1;min-height:40px;border:0;border-radius:50%;background:transparent;font:inherit;font-size:14px;color:var(--ink);position:relative}
+.cyc:disabled{color:#C3C8BE}
+.cyc.p{background:var(--terra);color:#fff;font-weight:700}
+.cyc.pr{box-shadow:inset 0 0 0 2px var(--terra);color:var(--terra)}
+.cyc.ov{background:var(--sageL)}
+.cyc.t{font-weight:800;text-decoration:underline;text-underline-offset:3px}
+.cyc.sel{outline:2px solid var(--sageD);outline-offset:1px}
+.cyc.sy::after{content:'';position:absolute;bottom:4px;left:50%;width:4px;height:4px;margin-left:-2px;border-radius:50%;background:currentColor;opacity:.7}
+.cyl{display:flex;flex-wrap:wrap;gap:12px}
+.cyl i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px;vertical-align:-1px}
+.cyl i.p{background:var(--terra)}.cyl i.pr{box-shadow:inset 0 0 0 2px var(--terra)}.cyl i.ov{background:var(--sageL);box-shadow:inset 0 0 0 1px var(--sage)}
 .rate{font-size:12px;font-weight:700;padding:4px 10px;border-radius:99px;white-space:nowrap;flex:none}
 .rate.rg{background:var(--sageL);color:#2F4A36}
 .rate.ro{background:#F3EADB;color:#6B5228}
@@ -215,6 +227,7 @@ const DEF = {
   prof: { name: '', sex: '', age: '', h: '', w: '', gw: '', act: 1, goal: '', lvl: '', place: '', days: 3, consent: 0 },
   set: { cat: 1 },
   hk: {},
+  cy: { on: null, days: {}, len: null },
   tr: { opt: { warm: 1, stretch: 1, rest: 1, cardio: 1, wake: 0 }, wd: null, dur: 45, equip: [], inj: [], ban: [], pref: {}, own: [], links: {}, plan: null, cur: null, home: '', low: '', run: null, base: {} },
   fd: { diet: '', al: [], no: [], tips: 1, budget: 0, fav: [], rec: [], meals: [], prod: {}, list: [], spent: {}, prep: [], rfav: [], sup: [] },
   sk: { prod: [], list: [] },
@@ -257,6 +270,7 @@ function fixS() {
   S.tr.opt = Object.assign(clone(DEF.tr.opt), S.tr.opt || {});
   S.fd = Object.assign(clone(DEF.fd), S.fd || {});
   if (!S.hk || typeof S.hk !== 'object') S.hk = {};
+  S.cy = Object.assign(clone(DEF.cy), S.cy || {}); if (!S.cy.days || typeof S.cy.days !== 'object') S.cy.days = {};
   S.sk = Object.assign(clone(DEF.sk), S.sk || {});
   S.days = S.days || {};
   // alt: Gläser zu 250 ml
@@ -333,6 +347,8 @@ const IC = {
   up: '<path d="M12 19V5M5 12l7-7 7 7"/>',
   plus: '<path d="M12 5v14M5 12h14"/>',
   pill: '<path d="M10.5 20.5a5 5 0 0 1-7-7l7-7a5 5 0 0 1 7 7z"/><path d="M8.5 8.5l7 7"/>',
+  cy: '<circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 1 0 16" fill="currentColor" stroke="none" opacity=".35"/><circle cx="12" cy="4" r="1.6" fill="currentColor"/>',
+  moon: '<path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/>',
   run: '<circle cx="14" cy="4.5" r="2"/><path d="M7 21l3-6 3 2 2 4M10 15l1-6 4 2 3-1M11 9L7 10l-2 3"/>'
 };
 const ico = (n, s = 22, c = 'currentColor') => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[n]}</svg>`;
@@ -356,6 +372,7 @@ function view() {
   if (U.tab === 'food') return foodView();
   if (U.tab === 'skin') return skinView();
   if (U.tab === 'hk') return hkView();
+  if (U.tab === 'cy') return cyView();
   return homeView();
 }
 
@@ -402,6 +419,7 @@ function homeView() {
     <div class="wb">${ml ? '<button class="minus" data-a="water" data-v="-100" aria-label="100 ml weniger">−</button>' : ''}<button class="plus" data-a="water" data-v="100" aria-label="100 ml Wasser eintragen">+ 100 ml</button></div></div>
   </div>
   <button class="lnk rise" data-a="tab" data-v="train" style="animation-delay:.15s"><span class="ic">${ico('train', 26, 'var(--sageD)')}</span><span style="flex:1"><span class="xs mut" style="display:block">${esc(tSub)}</span><span class="serif" style="display:block;font-weight:500;font-size:17px">${esc(tTitle)}</span></span><span class="sm" style="font-weight:700;color:var(--sageD)">${S.tr.cur ? 'Weiter' : tp.t === 'kraft' && !tdone ? 'Starten' : 'Ansehen'}</span></button>
+  ${hkSleepLine(dkey())}${cyHomeLine()}
   ${(() => { const a = supAct(); if (!a.length) return ''; const n = a.filter(s => supTk(d, s.id)).length; return `<button class="lnk rise" data-a="hsup" style="animation-delay:.2s"><span class="ic">${ico('pill', 24, 'var(--sageD)')}</span><span style="flex:1"><span class="xs mut" style="display:block">Nahrungsergänzung</span><span class="serif" style="display:block;font-size:18px">${n === a.length ? 'Alles genommen' : `${n} von ${a.length} genommen`}</span></span></button>`; })()}
   ${U.cheer && ml >= c.water ? `<div class="ok row">${cat('cheer', 56)}<span>Wasserziel geschafft.</span></div>` : ''}
  </div>`;
@@ -462,7 +480,10 @@ function setView() {
   <div class="card"><h2 style="font-size:20px;margin-bottom:6px">Anzeige</h2>
    <div class="set"><span>Katze<br><span class="xs mut">Kleine Animationen in der App</span></span><button class="sw ${S.set.cat ? 'on' : ''}" data-a="catt" role="switch" aria-checked="${!!S.set.cat}" aria-label="Katze an oder aus"><i></i></button></div>
   </div>
-  <div class="card col"><h2 style="font-size:20px">Apple Health</h2><p class="sm mut" style="margin:0">Schritte, aktive Kalorien, Strecke und Gewicht über einen Kurzbefehl übernehmen.</p><button class="btn2" data-a="hkgo">${hkOn() ? 'Anleitung und Einstellungen' : 'Verbinden'}</button></div>
+  <div class="card"><h2 style="font-size:20px;margin-bottom:6px">Zyklus</h2>
+   <div class="set"><span>Zyklus anzeigen<br><span class="xs mut">Periode selbst eintragen, Vorhersage und Hinweise für Training und Essen</span></span><button class="sw ${cyOn() ? 'on' : ''}" data-a="cyon" role="switch" aria-checked="${cyOn()}" aria-label="Zyklus an oder aus"><i></i></button></div>
+   ${cyOn() ? '<button class="btn2" data-a="cygo" style="width:100%;margin-top:8px">Zum Kalender</button>' : ''}</div>
+  <div class="card col"><h2 style="font-size:20px">Apple Health</h2><p class="sm mut" style="margin:0">Schritte, aktive Kalorien, Strecke, Gewicht und Schlaf über einen Kurzbefehl übernehmen.</p><button class="btn2" data-a="hkgo">${hkOn() ? 'Anleitung und Einstellungen' : 'Verbinden'}</button></div>
   ${acctCard()}
   <div class="card col"><h2 style="font-size:20px">Daten</h2>
    <button class="btn2" data-a="dexp">Meine Daten herunterladen</button>
@@ -837,7 +858,7 @@ function trainHome() {
   const runC = R ? `<button class="lnk" data-a="tv" data-v="run"><span class="ic" style="background:var(--blush)">${ico('run', 24, 'var(--terra)')}</span><span style="flex:1"><span class="xs mut" style="display:block">Laufplan · ${de(R.km, R.km % 1 ? 1 : 0)} km in ${R.wk} Wochen</span><span class="serif" style="display:block;font-weight:500;font-size:16px">${R.done >= R.wk * 3 ? 'Geschafft' : `Lauf ${R.done + 1} von ${R.wk * 3}`}</span></span></button>` : `<button class="lnk" data-a="tv" data-v="run"><span class="ic" style="background:var(--blush)">${ico('run', 24, 'var(--terra)')}</span><span style="flex:1"><span class="serif" style="display:block;font-weight:500;font-size:16px">Laufplan erstellen</span><span class="xs mut">zum Beispiel 5 km in 8 Wochen</span></span></button>`;
   return `<div class="col"><div class="hd"><h1>Training</h1><button class="ib" data-a="tab" data-v="set" aria-label="Einstellungen">${ico('gear', 22)}</button></div>
   ${banner ? `<div class="ok col" style="gap:8px"><span>Deine Einstellungen haben sich geändert. Soll Lumi den Plan neu erstellen? Deine eigenen Änderungen gehen dabei verloren.</span><div class="row"><button class="btn2" data-a="preset">Neu erstellen</button><button class="btn3" data-a="pkeep">Behalten</button></div></div>` : ''}
-  ${todayCard()}${weekCard()}
+  ${todayCard()}${cyTrainHint()}${weekCard()}
   <div class="grid2 rise" style="animation-delay:.1s"><button class="tile" data-a="tv" data-v="plan"><p class="sm mut">Mein Plan</p><p class="serif" style="font-size:17px;margin-top:2px">${esc(planDays().map(dayName).join(', '))}</p></button><button class="tile" data-a="tv" data-v="cardio"><p class="sm mut">Cardio-Tagebuch</p><p class="serif" style="font-size:17px;margin-top:2px">Eintragen</p></button></div>
   ${runC}${recentCard()}</div>`;
 }
@@ -1647,7 +1668,8 @@ function ringCard(t, goal, burn, c) {
 function fTip(t, goal, c, k) {
   if (!FDF().tips || k !== dkey()) return '';
   const h = new Date().getHours();
-  let s;
+  let s = cyFoodTip();
+  if (s) {} else
   if (t.k > goal + 150) s = 'Heute etwas über dem Ziel. Kein Problem, morgen geht es ganz normal weiter.';
   else if (h >= 15 && t.k && t.p < c.prot * 0.6) s = `Noch ${de(c.prot - t.p)} g Eiweiß offen, zum Beispiel Skyr, Quark oder Hähnchen.`;
   else if (!t.k) s = 'Mit dem Barcode geht das Eintragen am schnellsten.';
@@ -2072,6 +2094,7 @@ function todayGap() {
   for (const x of MICK) src[x] += pl[x];
   const p = micPct(src), g = {};
   for (const x of MICK) g[x] = 1 - p[x];
+  if (cyOn() && (cyAt() || {}).ph === 'mens') g.fe = Math.min(1, g.fe + 0.3);
   g.vd = 0; g.jod = 0; return g;
 }
 /* ---------- Nahrungsergänzung ---------- */
@@ -2372,6 +2395,114 @@ document.addEventListener('input', e => { const ds = e.target.dataset || {}; if 
 let chgT;
 document.addEventListener('change', e => { const ds = e.target.dataset || {}; if ((ds.skp === 'open' || ds.skp === 'pao') && U.sp) U.sp[ds.skp] = e.target.value; if (ds.skp === 'open' || ds.skp === 'pao' || ds.bud) { clearTimeout(chgT); chgT = setTimeout(render, 0); } });
 
+/* ---------- Zyklus ---------- */
+// S.cy.days['yyyy-mm-dd'] = { p: 0 bis 3 (keine, leicht, mittel, stark), s: [Beschwerden] }; nur selbst eingetragen, nichts ploppt auf
+const CYS = [['kr', 'Krämpfe'], ['kopf', 'Kopfweh'], ['mued', 'Müde'], ['hunger', 'Heißhunger'], ['stim', 'Stimmungstief'], ['haut', 'Unreine Haut'], ['bauch', 'Blähbauch'], ['brust', 'Spannende Brust']];
+const CYP = ['', 'Leicht', 'Mittel', 'Stark'];
+const CYPH = { mens: 'Periode', foll: 'Follikelphase', ovu: 'Eisprung-Phase', lut: 'Lutealphase' };
+const CYF = () => S.cy || (S.cy = clone(DEF.cy));
+const cyOn = () => CYF().on == null ? S.prof.sex === 'f' : !!CYF().on;
+const dDiff = (a, b) => Math.round((Date.parse(b + 'T12:00') - Date.parse(a + 'T12:00')) / 864e5);
+// Perioden aus den eingetragenen Tagen (Lücke bis 2 Tage gehört noch dazu)
+function cyPeriods() {
+  const ks = Object.keys(CYF().days).filter(k => CYF().days[k].p > 0).sort(), out = [];
+  for (const k of ks) { const l = out[out.length - 1]; if (l && dDiff(l.e, k) <= 3) l.e = k; else out.push({ s: k, e: k }); }
+  return out;
+}
+function cyStats() {
+  const P = cyPeriods(), lens = [];
+  for (let i = 1; i < P.length; i++) { const L = dDiff(P[i - 1].s, P[i].s); if (L >= 18 && L <= 50) lens.push(L); }
+  const last = lens.slice(-6), plens = P.slice(-6).map(p => dDiff(p.s, p.e) + 1).filter(x => x <= 10);
+  const avg = last.length ? Math.round(last.reduce((a, x) => a + x, 0) / last.length) : 0;
+  const len = +CYF().len || avg || 28, plen = plens.length ? Math.round(plens.reduce((a, x) => a + x, 0) / plens.length) : 5;
+  const spread = last.length >= 3 ? Math.max(...last) - Math.min(...last) : null;
+  return { P, lens, avg, len, plen, spread, own: !!(+CYF().len || avg) };
+}
+// Stand an einem Tag: Zyklustag, Phase, nächste Periode, geschätzter Eisprung
+function cyAt(k = dkey()) {
+  const st = cyStats(), P = st.P.filter(p => p.s <= k); if (!P.length) return null;
+  const last = P[P.length - 1], day = dDiff(last.s, k) + 1, L = st.len, ov = Math.max(10, L - 14);
+  let next = shiftK(last.s, L); const late = dDiff(next, k);
+  const inP = k <= last.e || (day <= st.plen && dDiff(last.e, k) <= 1);
+  const ph = inP ? 'mens' : day < ov - 1 ? 'foll' : day <= ov + 1 ? 'ovu' : 'lut';
+  return { st, last, day, L, ov, next, late, ph, ovDate: shiftK(last.s, ov - 1) };
+}
+const cyFmt = k => new Date(k + 'T12:00').toLocaleDateString('de-DE', { day: 'numeric', month: 'long' });
+function cyHomeLine() {
+  if (!cyOn()) return '';
+  const c = cyAt(); let a, b;
+  if (!c) { a = 'Zyklus'; b = 'Periode eintragen'; }
+  else if (c.ph === 'mens') { a = `Zyklus · Tag ${c.day}`; b = 'Periode'; }
+  else if (c.late > 0) { a = `Zyklus · Tag ${c.day}`; b = `Periode wäre seit ${c.late} Tag${c.late > 1 ? 'en' : ''} dran`; }
+  else { const n = -c.late; a = `Zyklus · Tag ${c.day} · ${CYPH[c.ph]}`; b = n === 0 ? 'Periode etwa heute' : n === 1 ? 'Periode etwa morgen' : `Periode in etwa ${n} Tagen`; }
+  return `<button class="lnk rise" data-a="cygo" style="animation-delay:.18s"><span class="ic" style="background:var(--blush)">${ico('cy', 24, 'var(--terra)')}</span><span style="flex:1"><span class="xs mut" style="display:block">${esc(a)}</span><span class="serif" style="display:block;font-size:18px">${esc(b)}</span></span></button>`;
+}
+// Hinweise für Training und Essen nach Phase (klein, keine Pflicht)
+const CYTIP = {
+  mens: 'Periode: Hör auf deinen Körper. Leichtere Gewichte, Mobility oder ein Spaziergang sind völlig in Ordnung. Bewegung hilft vielen gegen Krämpfe.',
+  foll: 'Follikelphase: Viele fühlen sich jetzt kräftig. Gute Tage für schwere Sätze und neue Bestleistungen.',
+  ovu: 'Rund um den Eisprung: Energie ist meist hoch. Beim Aufwärmen gründlich sein, die Bänder sind etwas lockerer.',
+  lut: 'Lutealphase: Die Energie kann sinken und der Hunger steigen. Normal weitertrainieren, an müden Tagen ruhig „Heute wenig Energie“ wählen.'
+};
+function cyTrainHint() {
+  if (!cyOn()) return ''; const c = cyAt(); if (!c) return '';
+  const pms = c.ph === 'lut' && c.late >= -5;
+  return `<div class="info rise">${esc(pms ? 'Die Tage vor der Periode: Wenn du dich schlapp fühlst, nimm „Heute wenig Energie“. Lumi plant dann leichter.' : CYTIP[c.ph])}</div>`;
+}
+function cyFoodTip() {
+  if (!cyOn()) return ''; const c = cyAt(); if (!c) return '';
+  if (c.ph === 'mens') return 'Während der Periode verlierst du Eisen. Eisenreiche Rezepte zeigt dir „Passt zu heute“, dazu etwas mit Vitamin C, das hilft bei der Aufnahme.';
+  if (c.ph === 'lut' && c.late >= -5) return 'Vor der Periode ist mehr Hunger normal, der Körper braucht etwas mehr Energie. Nüsse, Haferflocken oder Bananen sättigen gut.';
+  return '';
+}
+function cyView() {
+  const F = CYF(), c = cyAt(), st = cyStats(), t = dkey();
+  const mk = U.cym || t.slice(0, 7), [yy, mm] = mk.split('-').map(Number), first = new Date(yy, mm - 1, 1), nd = new Date(yy, mm, 0).getDate();
+  const pred = new Set(); if (c) for (let i = 0; i < 3; i++) { const s = shiftK(c.last.s, c.L * (i + 1)); if (s > t) for (let j = 0; j < st.plen; j++) pred.add(shiftK(s, j)); }
+  const ovs = new Set(); if (c) for (let i = 0; i < 3; i++) { const o = shiftK(c.last.s, c.L * i + c.ov - 1); if (o > c.last.e) ovs.add(o); }
+  const cells = [];
+  for (let i = 0; i < wdi(first); i++) cells.push('<span></span>');
+  for (let d = 1; d <= nd; d++) {
+    const k = `${yy}-${pad(mm)}-${pad(d)}`, e = F.days[k] || {}, fut = k > t;
+    const cls = [e.p > 0 ? 'p' : pred.has(k) ? 'pr' : '', ovs.has(k) && !(e.p > 0) ? 'ov' : '', k === t ? 't' : '', U.cyd === k ? 'sel' : '', (e.s || []).length ? 'sy' : ''].join(' ');
+    cells.push(`<button class="cyc ${cls}" data-a="cyday" data-v="${k}" ${fut ? 'disabled' : ''} aria-label="${cyFmt(k)}${e.p > 0 ? ', Periode' : pred.has(k) ? ', Periode erwartet' : ''}">${d}</button>`);
+  }
+  const sel = U.cyd && F.days[U.cyd] ? F.days[U.cyd] : { p: 0, s: [] };
+  const ed = U.cyd ? `<div class="card col" style="gap:8px"><div class="hd"><h2 style="font-size:18px">${esc(dlabel(U.cyd))}</h2><button class="xb" data-a="cyday" data-v="" aria-label="Schließen">${ico('x', 16)}</button></div>
+   <p class="sm mut" style="margin:0">Periode</p><div class="chips">${CYP.map((l, i) => `<button class="chip sm2 ${(sel.p || 0) === i ? 'on' : ''}" data-a="cyp" data-v="${i}" aria-pressed="${(sel.p || 0) === i}">${i ? l : 'Keine'}</button>`).join('')}</div>
+   <p class="sm mut" style="margin:0">Beschwerden (optional)</p><div class="chips">${CYS.map(([k, l]) => `<button class="chip sm2 ${(sel.s || []).includes(k) ? 'on' : ''}" data-a="cys" data-v="${k}" aria-pressed="${(sel.s || []).includes(k)}">${l}</button>`).join('')}</div></div>` : '';
+  let head;
+  if (!c) head = `<p class="serif" style="font-size:20px;margin:0">Noch keine Periode eingetragen</p><p class="sm" style="margin:0;color:#3F5443">Tippe im Kalender auf den ersten Tag deiner letzten Periode. Je mehr Zyklen eingetragen sind, desto genauer wird die Vorhersage.</p>`;
+  else if (c.ph === 'mens') head = `<p class="xs" style="margin:0;color:#3F5443">Zyklustag ${c.day}</p><p class="serif" style="font-size:20px;margin:0">Periode</p><p class="sm" style="margin:0;color:#3F5443">Nächste Periode etwa am ${cyFmt(c.next)}.</p>`;
+  else head = `<p class="xs" style="margin:0;color:#3F5443">Zyklustag ${c.day} · ${CYPH[c.ph]}</p><p class="serif" style="font-size:20px;margin:0">${c.late > 0 ? `Periode wäre seit ${c.late} Tag${c.late > 1 ? 'en' : ''} dran` : c.late === 0 ? 'Periode etwa heute' : `Periode in etwa ${-c.late} Tag${c.late === -1 ? '' : 'en'}`}</p><p class="sm" style="margin:0;color:#3F5443">${c.late > 0 ? 'Zyklen schwanken, ein paar Tage später ist häufig. Trag den ersten Tag ein, wenn sie kommt.' : `Etwa am ${cyFmt(c.next)}.`}</p>`;
+  const todayP = (F.days[t] || {}).p > 0;
+  return `<div class="col"><div class="hd"><div class="row"><button class="ib" data-a="tab" data-v="${U.cyback || 'start'}" aria-label="Zurück">${ico('back', 20)}</button><h1 style="font-size:26px">Zyklus</h1></div></div>
+  <div class="hero rise" style="background:var(--blush)"><div class="col" style="gap:6px;flex:1">${head}<button class="btn" data-a="cytoday">${todayP ? 'Heute keine Periode' : 'Periode heute eintragen'}</button></div></div>
+  <div class="card col" style="gap:8px"><div class="hd"><button class="xb" data-a="cymon" data-v="-1" aria-label="Monat zurück">${ico('back', 18)}</button><b>${first.toLocaleDateString('de-DE', { month: 'long', year: 'numeric' })}</b><button class="xb" data-a="cymon" data-v="1" aria-label="Monat vor" ${mk >= t.slice(0, 7) ? 'disabled' : ''}><span style="display:flex;transform:scaleX(-1)">${ico('back', 18)}</span></button></div>
+   <div class="cyg">${WDN.map(w => `<span class="xs mut">${w}</span>`).join('')}${cells.join('')}</div>
+   <div class="cyl xs mut"><span><i class="p"></i>Periode</span><span><i class="pr"></i>erwartet</span><span><i class="ov"></i>Eisprung (geschätzt)</span></div>
+   <p class="xs mut" style="margin:0">Tippe auf einen Tag, um die Periode oder Beschwerden einzutragen.</p></div>
+  ${ed}
+  ${c ? `<div class="info">${esc(CYTIP[c.ph])}</div>` : ''}
+  <div class="card col" style="gap:6px"><h2 style="font-size:18px">Dein Zyklus</h2>
+   <div class="sumg"><div><b>${st.avg ? st.avg + ' Tage' : '–'}</b><span class="xs mut">Zykluslänge</span></div><div><b>${st.P.length ? st.plen + ' Tage' : '–'}</b><span class="xs mut">Periode</span></div></div>
+   ${st.lens.length ? `<p class="xs mut" style="margin:0">Durchschnitt aus ${st.lens.length} ${st.lens.length > 1 ? 'Zyklen' : 'Zyklus'}. Letzte: ${st.lens.slice(-6).join(', ')} Tage${st.spread != null && st.spread > 9 ? '. Deine Zyklen schwanken stärker, die Vorhersage ist darum ungenauer.' : ''}</p>` : `<p class="xs mut" style="margin:0">Bis zwei Perioden eingetragen sind, rechnet Lumi mit ${CYF().len ? CYF().len : 28} Tagen.</p>`}
+   <label class="f">Eigene Zykluslänge (optional)<input class="in" data-cylen inputmode="numeric" value="${esc(CYF().len || '')}" placeholder="automatisch"></label></div>
+  <p class="xs mut" style="margin:0">Die Vorhersage und der Eisprung sind Schätzungen aus deinen Einträgen. Sie sind nicht zur Verhütung geeignet. Bei starken Beschwerden oder sehr unregelmäßigen Zyklen lohnt sich ein Besuch bei der Frauenärztin oder dem Frauenarzt. Deine Zyklusdaten bleiben auf deinem Handy und in deinem eigenen Konto.</p></div>`;
+}
+const cyDay = k => CYF().days[k] || (CYF().days[k] = { p: 0, s: [] });
+const cyClean = k => { const e = CYF().days[k]; if (e && !(e.p > 0) && !(e.s || []).length) delete CYF().days[k]; };
+Object.assign(H, {
+  cygo() { U.cyback = U.tab; U.tab = 'cy'; U.cyd = ''; U.cym = ''; render(); scrollTo(0, 0); },
+  cyday(k) { U.cyd = U.cyd === k ? '' : k; render(); },
+  cymon(v) { const t = dkey().slice(0, 7), [y, m] = (U.cym || t).split('-').map(Number), d = new Date(y, m - 1 + +v, 1), k = `${d.getFullYear()}-${pad(d.getMonth() + 1)}`; U.cym = k > t ? t : k; U.cyd = ''; render(); },
+  cyp(v) { const k = U.cyd; if (!k || k > dkey()) return; cyDay(k).p = +v; cyClean(k); save(); render(); },
+  cys(v) { const k = U.cyd; if (!k || k > dkey()) return; const e = cyDay(k), i = e.s.indexOf(v); i < 0 ? e.s.push(v) : e.s.splice(i, 1); cyClean(k); save(); render(); },
+  cytoday() { const k = dkey(), e = cyDay(k); e.p = e.p > 0 ? 0 : 2; cyClean(k); U.cyd = k; U.cym = ''; save(); render(); },
+  cyon() { CYF().on = cyOn() ? 0 : 1; save(); render(); }
+});
+document.addEventListener('input', e => { if (e.target.dataset && 'cylen' in e.target.dataset) { const n = parseInt(e.target.value, 10); CYF().len = n >= 20 && n <= 45 ? n : null; save(); } });
+
 /* ---------- Apple Health über einen Kurzbefehl ---------- */
 // Format vom Kurzbefehl: "lumi;d=2026-12-11;steps=8123;kcal=432,5;km=5,2;kg=80,4" (Komma oder Punkt, Einheiten egal)
 function hkNum(v, int, big) {
@@ -2383,18 +2514,31 @@ function hkNum(v, int, big) {
   else s = s.replace(',', '.');
   const n = parseFloat(s); return isFinite(n) ? n : null;
 }
-const HKF = [['steps', 1, 0, 200000, 1], ['kcal', 0, 0, 10000, 1], ['km', 0, 0, 300, 0], ['kg', 0, 25, 400, 0]];
+const HKF = [['steps', 1, 0, 200000, 1], ['kcal', 0, 0, 10000, 1], ['km', 0, 0, 300, 0], ['kg', 0, 25, 400, 0], ['sleep', 0, 0.5, 16, 1]];
+// Schlafdauer in Stunden: "7,5", "7:30", "7 Std. 30 Min.", "450 min", "27000 s" oder ohne Einheit (groß = Sekunden bzw. Minuten)
+function hkSleep(v) {
+  if (v == null || v === '') return null; if (typeof v === 'number') return v;
+  const s = String(v).toLowerCase(); let m;
+  if ((m = s.match(/(\d+)\s*(?:std|h|stunde)[^\d]*(\d+)\s*min/))) return +m[1] + +m[2] / 60;
+  if ((m = s.match(/^\s*(\d{1,2}):(\d{2})(?::\d{2})?\s*$/))) return +m[1] + +m[2] / 60;
+  const n = hkNum(s, 0, 1); if (n == null) return null;
+  if (/min/.test(s)) return n / 60;
+  if (/sek|sec|\bs\b/.test(s)) return n / 3600;
+  if (/std|stunde|\bh\b|hr/.test(s)) return n;
+  return n > 1440 ? n / 3600 : n > 24 ? n / 60 : n;
+}
+const hkVal = (f, raw, int, big) => f === 'sleep' ? hkSleep(raw) : hkNum(raw, int, big);
 function hkParse(t) {
   t = String(t || ''); if (!/lumi\s*;/i.test(t) && !/steps\s*=/.test(t)) return null;
   const dm = t.match(/d\s*=\s*(\d{4}-\d{2}-\d{2})/), o = { d: dm ? dm[1] : dkey() };
   let any = 0;
-  for (const [k, int, lo, hi, big] of HKF) { const m = t.match(new RegExp(k + '\\s*=\\s*([^;\\n]+)')); const n = m ? hkNum(m[1].trim(), int, big) : null; if (n != null && n >= lo && n <= hi) { o[k] = int ? Math.round(n) : Math.round(n * 100) / 100; any = 1; } }
+  for (const [k, int, lo, hi, big] of HKF) { const m = t.match(new RegExp(k + '\\s*=\\s*([^;\\n]+)')); const n = m ? hkVal(k, m[1].trim(), int, big) : null; if (n != null && n >= lo && n <= hi) { o[k] = int ? Math.round(n) : Math.round(n * 100) / 100; any = 1; } }
   return any ? o : null;
 }
 // Werte eines Tages, egal ob vom Einsetzen (Zahlen) oder vom Server (Text)
 function hkOf(k) {
   const r = S.hk && S.hk[k]; if (!r) return null; const o = { t: r.t || 0 };
-  for (const [f, int, lo, hi, big] of HKF) { const n = hkNum(r[f], int, big); if (n != null && n >= lo && n <= hi) o[f] = int ? Math.round(n) : Math.round(n * 100) / 100; }
+  for (const [f, int, lo, hi, big] of HKF) { const n = hkVal(f, r[f], int, big); if (n != null && n >= lo && n <= hi) o[f] = int ? Math.round(n) : Math.round(n * 100) / 100; }
   return o;
 }
 // Gewicht aus Health ins Profil übernehmen, wenn es neuer ist
@@ -2418,14 +2562,19 @@ function hkTile(d, k) {
   const btn = hkOn() ? `<button class="plus" data-a="hkpaste" aria-label="Werte aus Apple Health einsetzen">Einsetzen</button>` : `<button class="plus" data-a="hkgo" aria-label="Apple Health verbinden">Verbinden</button>`;
   return `<div class="tile stp"><p class="sm mut">Schritte</p><p class="big">${steps != null ? de(steps) : '–'}</p><p class="xs mut">${esc(sub)}</p><div class="wb">${btn}</div></div>`;
 }
-const HKCODE = 'lumi;d=[Datum];steps=[schritte];kcal=[energie];km=[distanz];kg=[gewicht]';
+const HKCODE = 'lumi;d=[Datum];steps=[schritte];kcal=[energie];km=[distanz];kg=[gewicht];sleep=[schlaf]';
+const hkHM = h => { const m = Math.round(h * 60); return `${Math.floor(m / 60)} Std.${m % 60 ? ' ' + (m % 60) + ' Min.' : ''}`; };
+function hkSleepLine(k) {
+  const h = hkOf(k); if (!h || !h.sleep) return '';
+  return `<div class="lnk rise" style="animation-delay:.16s"><span class="ic">${ico('moon', 24, 'var(--sageD)')}</span><span style="flex:1"><span class="xs mut" style="display:block">Schlaf letzte Nacht</span><span class="serif" style="display:block;font-size:18px">${hkHM(h.sleep)}</span>${h.sleep < 6 ? '<span class="xs" style="display:block;color:#3F5443">Wenig Schlaf: Heute ruhig leichter trainieren und früher ins Bett.</span>' : ''}</span></div>`;
+}
 function hkView() {
   const last = Object.keys(S.hk || {}).sort().pop(), lh = last ? hkOf(last) : null, on = CL.st === 'in';
   const pre = s => `<code class="cd">${esc(s)}</code>`;
   const st = (n, t) => `<li><b>${n}</b> ${t}</li>`;
   return `<div class="col"><div class="hd"><div class="row"><button class="ib" data-a="tab" data-v="${U.hkback || 'set'}" aria-label="Zurück">${ico('back', 20)}</button><h1 style="font-size:26px">Apple Health</h1></div></div>
   ${U.msg ? `<div class="ok">${esc(U.msg)}</div>` : ''}${U.err ? `<div class="err">${esc(U.err)}</div>` : ''}
-  <div class="card col" style="gap:6px"><p class="sm" style="margin:0">Web-Apps dürfen Health nicht direkt lesen. Darum holt ein <b>Kurzbefehl</b> deine Schritte, aktiven Kalorien, Strecke und dein Gewicht aus Health und gibt sie an Lumi weiter. Du baust ihn einmal, das dauert etwa 10 Minuten.</p>
+  <div class="card col" style="gap:6px"><p class="sm" style="margin:0">Web-Apps dürfen Health nicht direkt lesen. Darum holt ein <b>Kurzbefehl</b> deine Schritte, aktiven Kalorien, Strecke, dein Gewicht und deinen Schlaf aus Health und gibt sie an Lumi weiter. Du baust ihn einmal, das dauert etwa 10 Minuten.</p>
    ${lh ? `<p class="xs" style="margin:0;color:#3F5443">Zuletzt übernommen: ${dlabel(last)}, ${hkTime(lh.t)}${lh.steps != null ? ` · ${de(lh.steps)} Schritte` : ''}${lh.kg ? ` · ${fmtW(lh.kg)} kg` : ''}</p>` : ''}
    <button class="btn" data-a="hkpaste">Werte einsetzen</button></div>
   <div class="card col" style="gap:8px"><h2 style="font-size:18px">Kurzbefehl bauen</h2>
@@ -2438,6 +2587,7 @@ function hkView() {
     ${st('Kalorien:', 'Wiederhole Schritt 2 bis 4 mit Typ <b>Aktive Energie</b> und der Variable <b>energie</b>.')}
     ${st('Strecke:', 'Wiederhole Schritt 2 bis 4 mit Typ <b>Gehen- und Laufdistanz</b> und der Variable <b>distanz</b>.')}
     ${st('Gewicht:', '<b>„Health-Stichproben suchen“</b> mit Typ <b>Gewicht</b>, ohne Filter, Sortieren nach <b>Startdatum</b>, Reihenfolge <b>Neueste zuerst</b>, Limit an und <b>1</b>. Dann <b>„Variable festlegen“</b> mit dem Namen <b>gewicht</b>. Wiegst du dich nicht, lass diesen Schritt weg.')}
+    ${st('Schlaf:', '<b>„Health-Stichproben suchen“</b> mit Typ <b>Schlafanalyse</b>. Filter: <b>Startdatum · ist in den letzten · 1 Tagen</b>, dazu <b>Wert · ist nicht · Im Bett</b> und <b>Wert · ist nicht · Wach</b>. Dann <b>„Details von Health-Stichproben abrufen“</b> mit <b>Dauer</b>, dann <b>„Statistik berechnen“</b> mit <b>Summe</b>, dann <b>„Variable festlegen“</b> mit dem Namen <b>schlaf</b>. Braucht eine Apple Watch oder eine Schlaf-App. Sonst diesen Schritt und unten „;sleep=[schlaf]“ weglassen.')}
     ${st('Datum:', 'Füge <b>„Datum formatieren“</b> hinzu. Tippe auf „Datum“ und wähle <b>Aktuelles Datum</b>. Bei Format <b>Eigene</b> wählen und eintragen: ' + pre('yyyy-MM-dd'))}
     ${st('Text:', 'Füge die Aktion <b>„Text“</b> hinzu und schreibe genau diese Zeile. Wo eckige Klammern stehen, tippst du nichts, sondern wählst oben über der Tastatur die passende Variable (bei [Datum] „Formatiertes Datum“): ' + pre(HKCODE))}
     ${st('Weitergeben:', on ? 'Für den automatischen Weg siehe unten. Ohne Automatik: Füge <b>„In Zwischenablage kopieren“</b> hinzu.' : 'Füge <b>„In Zwischenablage kopieren“</b> hinzu. Fertig, tippe auf „Fertig“.')}
@@ -2449,7 +2599,7 @@ function hkView() {
    <label class="f">Klappt das Einsetzen nicht? Text hier hineinlegen:<textarea class="in ta" id="hkt" style="min-height:70px" placeholder="lumi;d=…"></textarea></label><button class="btn2" data-a="hkman">Übernehmen</button></div>
   ${hkAutoCard()}
   <div class="card col" style="gap:6px"><h2 style="font-size:18px">Was Lumi damit macht</h2>
-   <p class="sm" style="margin:0">Schritte, aktive Kalorien und Strecke stehen auf der Startseite. Ein neueres Gewicht aus Health übernimmt Lumi ins Profil, dann passt sich dein Kalorienziel an.</p>
+   <p class="sm" style="margin:0">Schritte, aktive Kalorien, Strecke und Schlaf stehen auf der Startseite. Ein neueres Gewicht aus Health übernimmt Lumi ins Profil, dann passt sich dein Kalorienziel an.</p>
    <p class="xs mut" style="margin:0">Die aktiven Kalorien aus Health kommen nicht zusätzlich zum Tagesziel, weil dein Training und Cardio in Lumi schon zählen. Sonst würde es doppelt gerechnet. Läufe aus Strava trägst du als Einzel-Eintrag weiter per GPX-Datei ein, in Health zählen sie automatisch zu Kalorien und Strecke.</p></div>
  </div>`;
 }
@@ -2505,7 +2655,7 @@ function stab(v) {
 }
 function hsh(v) { const s = stab(v); let h = 5381; for (let i = 0; i < s.length; i++) h = (h * 33 ^ s.charCodeAt(i)) >>> 0; return h.toString(36) + '.' + s.length; }
 function keysOf() {
-  const o = { prof: S.prof, set: S.set, onb: S.onb, tr: S.tr, fd: S.fd, sk: S.sk };
+  const o = { prof: S.prof, set: S.set, onb: S.onb, tr: S.tr, fd: S.fd, sk: S.sk, cy: S.cy };
   for (const [d, v] of Object.entries(S.days)) o['d/' + d] = v;
   for (const [d, v] of Object.entries(S.hk || {})) o['h/' + d] = v;
   return o;
@@ -2516,6 +2666,7 @@ function setK(k, v) {
   else if (k === 'tr') { S.tr = Object.assign(clone(DEF.tr), v || {}); S.tr.opt = Object.assign(clone(DEF.tr.opt), S.tr.opt || {}); }
   else if (k === 'fd') S.fd = Object.assign(clone(DEF.fd), v || {});
   else if (k === 'sk') S.sk = Object.assign(clone(DEF.sk), v || {});
+  else if (k === 'cy') { S.cy = Object.assign(clone(DEF.cy), v || {}); if (!S.cy.days) S.cy.days = {}; }
   else if (k === 'onb') S.onb = v ? 1 : 0;
   else if (k.startsWith('h/')) { S.hk = S.hk || {}; if (v) S.hk[k.slice(2)] = v; else delete S.hk[k.slice(2)]; }
   else if (k.startsWith('d/')) { if (v) S.days[k.slice(2)] = v; else delete S.days[k.slice(2)]; }

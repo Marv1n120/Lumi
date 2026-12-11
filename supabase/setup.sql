@@ -80,8 +80,8 @@ begin
   m := regexp_match(p_text, 'd\s*=\s*(\d{4}-\d{2}-\d{2})');
   d := coalesce(m[1]::date, today);
   if d > today + 1 or d < today - 30 then raise exception 'Datum passt nicht' using errcode = '22023'; end if;
-  foreach f in array array['steps', 'kcal', 'km', 'kg'] loop
-    m := regexp_match(p_text, f || '\s*=\s*([0-9][0-9.,]{0,15})');
+  foreach f in array array['steps', 'kcal', 'km', 'kg', 'sleep'] loop
+    m := regexp_match(p_text, f || '\s*=\s*([0-9][^;]{0,29})');
     if m is not null then v := v || jsonb_build_object(f, m[1]); end if;
   end loop;
   if v = '{}'::jsonb then raise exception 'Keine Werte gefunden' using errcode = '22023'; end if;
