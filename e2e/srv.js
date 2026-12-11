@@ -1,7 +1,7 @@
 // Liefert Lumi-Dateien per Playwright-route (kein echter Server). opts.mock: Supabase-Attrappe statt echter Bibliothek.
 const fs = require('fs'), path = require('path');
 const ROOT = path.join(__dirname, '..');
-const TYPES = { html: 'text/html', js: 'text/javascript', json: 'application/json', png: 'image/png', woff2: 'font/woff2' };
+const TYPES = { html: 'text/html', js: 'text/javascript', json: 'application/json', png: 'image/png', wasm: 'application/wasm', woff2: 'font/woff2' };
 const DB = { users: {}, rows: [], t: 0, fail: 0, offline: 0 };
 function tick() { DB.t = Math.max(DB.t + 1, Date.now()); return new Date(DB.t).toISOString(); }
 async function serve(ctx, opts = {}) {
