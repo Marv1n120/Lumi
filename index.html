@@ -123,6 +123,7 @@ ul.soon{margin:0;padding-left:18px;color:var(--mut)}
 .ck.on{background:var(--sageD);color:#fff}
 .feel{display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding-top:4px;border-top:1px solid var(--line)}
 .feel .xs{margin-right:4px}
+textarea.in.ta{height:auto;min-height:220px;padding:12px 14px;line-height:1.45;resize:vertical;font-size:15px}
 ul.soon li{margin:4px 0}
 #upd{position:fixed;top:calc(env(safe-area-inset-top) + 8px);left:50%;transform:translateX(-50%);background:var(--nav);color:#fff;border:0;border-radius:999px;padding:10px 18px;font-weight:500;z-index:9;display:none}
 .rise{animation:rise .55s cubic-bezier(.2,.8,.2,1) both}
@@ -164,7 +165,7 @@ const DEF = {
   v: 1, onb: 0,
   prof: { name: '', sex: '', age: '', h: '', w: '', gw: '', act: 1, goal: '', lvl: '', place: '', days: 3, consent: 0 },
   set: { cat: 1 },
-  tr: { opt: { warm: 1, stretch: 1, rest: 1, cardio: 1, wake: 0 }, wd: null, dur: 45, equip: [], inj: [], ban: [], pref: {}, own: [], links: {}, plan: null, cur: null, home: '', low: '', run: null },
+  tr: { opt: { warm: 1, stretch: 1, rest: 1, cardio: 1, wake: 0 }, wd: null, dur: 45, equip: [], inj: [], ban: [], pref: {}, own: [], links: {}, plan: null, cur: null, home: '', low: '', run: null, base: {} },
   days: {}
 };
 const clone = o => JSON.parse(JSON.stringify(o));
@@ -323,8 +324,8 @@ function homeView() {
   const mac = (l, v, g, bg, col, dl) => `<div class="mac"><div class="hd sm"><span>${l}</span><b>${v} / ${g} g</b></div><div class="bar" style="background:${bg}"><i style="width:${g ? Math.min(100, v / g * 100) : 0}%;background:${col};animation-delay:${dl}s"></i></div></div>`;
   ensurePlan();
   const tp = todayPlan(), tdone = (d.tr || []).length || (d.cardio || []).length;
-  const tTitle = S.tr.cur ? S.tr.cur.n + ' läuft' : tp.t === 'kraft' ? DAYN[tp.d] : tp.t === 'cardio' ? (S.tr.run ? 'Laufplan' : 'Cardio') : tp.t === 'frei' ? 'Heute frei' : tp.t === 'erh' ? 'Erholungstag' : 'Ruhetag';
-  const tSub = S.tr.cur ? 'Weiter trainieren' : tdone ? 'Heute erledigt' : tp.t === 'kraft' ? `Heute · ${(S.tr.plan.days[tp.d] || []).length} Übungen · ca. ${S.tr.dur} Min.` : tp.t === 'cardio' ? 'Heute · locker bewegen' : 'Heute';
+  const tTitle = S.tr.cur ? S.tr.cur.n + ' läuft' : tp.t === 'kraft' ? dayName(tp.d) : tp.t === 'cardio' ? (S.tr.run ? 'Laufplan' : 'Cardio') : tp.t === 'frei' ? 'Heute frei' : tp.t === 'erh' ? 'Erholungstag' : 'Ruhetag';
+  const tSub = S.tr.cur ? 'Weiter trainieren' : tdone ? 'Heute erledigt' : tp.t === 'kraft' ? `Heute · ${(S.tr.plan.days[tp.d] || []).length} Übungen${isCu() ? '' : ` · ca. ${S.tr.dur} Min.`}` : tp.t === 'cardio' ? 'Heute · locker bewegen' : 'Heute';
   return `<div class="col">
   <div class="hd"><div><p class="sm mut" style="margin:0">${esc(date)}</p><h1>${hello}${S.prof.name ? ' ' + esc(S.prof.name) : ''}</h1></div>
   <button class="ib" data-a="tab" data-v="set" aria-label="Einstellungen">${ico('gear', 22)}</button></div>
@@ -490,7 +491,7 @@ function updSummary() {
 }
 
 /* ========== Training ========== */
-const SLOTN = { quad: 'Beine vorne', unil: 'Beine einzeln', hinge: 'Po und Beinrückseite', po: 'Po', beinb: 'Beinbeuger', waden: 'Waden', brust: 'Brust', rueH: 'Rücken (Rudern)', rueV: 'Rücken (Ziehen)', schulter: 'Schultern', seite: 'Seitliche Schulter', hint: 'Hintere Schulter', bizeps: 'Bizeps', trizeps: 'Trizeps', bauch: 'Bauch und Rumpf' };
+const SLOTN = { quad: 'Beine vorne', unil: 'Beine einzeln', hinge: 'Po und Beinrückseite', po: 'Po', beinb: 'Beinbeuger', waden: 'Waden', brust: 'Brust', rueH: 'Rücken (Rudern)', rueV: 'Rücken (Ziehen)', schulter: 'Schultern', seite: 'Seitliche Schulter', hint: 'Hintere Schulter', bizeps: 'Bizeps', trizeps: 'Trizeps', bauch: 'Bauch und Rumpf', other: 'Sonstiges' };
 const HOMEEQ = [['kh', 'Kurzhanteln'], ['kb', 'Kettlebell'], ['band', 'Widerstandsband'], ['stange', 'Klimmzugstange'], ['bank', 'Hantelbank']];
 const INJ = [['knie', 'Knie'], ['schulter', 'Schulter'], ['ruecken', 'Unterer Rücken'], ['handgelenk', 'Handgelenk'], ['ellenbogen', 'Ellenbogen'], ['nacken', 'Nacken']];
 const INC = { lh: 2.5, ma: 2.5, ka: 2.5, kh: 2, kb: 4, own: 2.5 };
@@ -589,17 +590,31 @@ function genDay(k, home) {
   }
   return out;
 }
+const isCu = () => !!(T().plan && T().plan.cu);
+function planDays() { return isCu() ? T().plan.order : split(); }
+function dayName(k) { const P = T().plan; return (P && P.names && P.names[k]) || DAYN[k] || 'Training'; }
+const COARSE = { brust: 'Brust', rueH: 'Rücken', rueV: 'Rücken', schulter: 'Schultern', seite: 'Schultern', hint: 'Schultern', bizeps: 'Arme', trizeps: 'Arme', quad: 'Beine', unil: 'Beine', hinge: 'Beine', beinb: 'Beine', waden: 'Waden', po: 'Po', bauch: 'Bauch', other: 'Sonstiges' };
+function dayDesc(k) { if (!isCu() && DAYS2[k]) return DAYS2[k]; const m = [...new Set((T().plan.days[k] || []).map(x => COARSE[exOf(x.id).m]))].filter(Boolean); return m.slice(0, 4).join(', ') || 'eigener Tag'; }
+function dayType(k) { if (STRD[k]) return k; const ms = (T().plan.days[k] || []).map(x => exOf(x.id).m), lo = ms.filter(m => ['quad', 'unil', 'hinge', 'beinb', 'waden', 'po'].includes(m)).length; return lo > ms.length * 0.6 ? 'L' : lo < ms.length * 0.25 ? 'O' : 'A'; }
+const rngOf = (x, e) => [x.lo || e.lo, x.hi || e.hi];
 function planKey() { return hsh({ l: S.prof.lvl, p: S.prof.place, d: T().dur, x: S.prof.sex, e: T().equip, i: T().inj, s: split().join(''), b: T().ban, o: T().own.map(o => o.id + o.m) }); }
 function newPlan() { const home = S.prof.place === 'home'; T().plan = { k: planKey(), ed: 0, days: Object.fromEntries(split().map(d => [d, genDay(d, home)])) }; }
 function ensurePlan() {
   const P = T().plan, k = planKey();
+  if (P && P.cu) return false;
   if (!P || (P.k !== k && !P.ed)) { newPlan(); return true; }
   let ch = false;
   for (const d of split()) if (!P.days[d]) { P.days[d] = genDay(d, S.prof.place === 'home'); ch = true; }
   return ch;
 }
 function week(date = new Date()) {
-  const wd = wdOf(), n = wd.length, s = sCount(), types = split(s), o = T().opt;
+  const wd = wdOf(), n = wd.length, o = T().opt, P = T().plan, cu = P && P.cu;
+  if (cu && P.map && Object.keys(P.map).length) { // übernommener Plan mit festen Wochentagen
+    const res = Array.from({ length: 7 }, () => ({ t: o.rest ? 'ruhe' : 'frei' }));
+    wd.forEach(d => { res[d] = P.map[d] && P.days[P.map[d]] ? { t: 'kraft', d: P.map[d] } : { t: o.cardio ? 'cardio' : 'erh' }; });
+    return res;
+  }
+  const s = cu ? Math.min(n, P.order.length) : sCount(), types = cu ? P.order : split(s);
   // Krafttage möglichst gleichmäßig verteilen (größter Abstand zwischen zwei Krafttagen)
   let best = null, bs = -1;
   for (let m = 0; m < 1 << n; m++) {
@@ -609,7 +624,7 @@ function week(date = new Date()) {
     const sc = Math.min(...gaps) * 100 - Math.max(...gaps) * (s > 1 ? 1 : 0) - pick[0] * .1;
     if (sc > bs) { bs = sc; best = pick; }
   }
-  const after = o.cardio && S.prof.goal === 'lose' && n === s;
+  const after = !cu && o.cardio && S.prof.goal === 'lose' && n === s;
   const res = Array.from({ length: 7 }, () => ({ t: o.rest ? 'ruhe' : 'frei' }));
   wd.forEach(d => { res[d] = { t: o.cardio ? 'cardio' : 'erh' }; });
   const wk = isoW(date);
@@ -625,17 +640,20 @@ function sessions(skip) { // neueste zuerst
 function histOf(id) {
   const out = [];
   for (const s of sessions()) { const x = (s.ex || []).find(e => e.id === id); if (x && x.sets.length) out.push({ date: s.date, low: s.low, sets: x.sets, feel: x.feel }); if (out.length >= 3) break; }
+  const b = T().base && T().base[id];
+  if (!out.length && b) out.push({ date: b.date, sets: b.sets, feel: '', base: 1 });
   return out;
 }
-function sugg(id, low) {
-  const e = exOf(id), h = histOf(id).filter(x => !x.low), inc = INC[e.eq] || 2.5;
+function sugg(id, low, lo, hi) {
+  const e0 = exOf(id), e = { ...e0, lo: lo || e0.lo, hi: hi || e0.hi }, h = histOf(id).filter(x => !x.low), inc = INC[e.eq] || 2.5;
   if (!h.length) return { w: '', note: e.bw ? '' : 'Erstes Mal: ein Gewicht wählen, mit dem die Wiederholungen sauber gehen.' };
   const L = h[0], allLo = L.sets.every(s => s.r >= e.lo), allHi = L.sets.every(s => s.r >= e.hi), f = L.feel || 'm';
   if (e.bw) return { w: '', note: allHi ? (e.t ? 'Nächstes Mal etwas länger halten.' : 'Nächstes Mal ein, zwei Wiederholungen mehr.') : '' };
   const lw = Math.max(...L.sets.map(s => s.w || 0));
   let w = lw, note;
   if (f === 's' && h[1] && (h[1].feel || 'm') === 's') { w = Math.max(inc, rnd(lw * 0.9, inc)); note = 'Zweimal schwer: etwas weniger Gewicht.'; }
-  else if ((f === 'l' && allLo) || (f !== 's' && allHi)) { w = lw + inc; note = `${fmtW(inc)} kg mehr als letztes Mal.`; }
+  else if (!L.base && ((f === 'l' && allLo) || (f !== 's' && allHi))) { w = lw + inc; note = `${fmtW(inc)} kg mehr als letztes Mal.`; }
+  else if (L.base) note = 'Ausgangswert aus deinen Notizen.';
   else note = f === 's' || !allLo ? 'Gleiches Gewicht wie letztes Mal.' : 'Gleiches Gewicht, bis die obere Wiederholungszahl klappt.';
   if (low && w) { w = Math.max(inc, rnd(w * 0.85, inc)); note = 'Wenig Energie: etwa 15 Prozent leichter.'; }
   return { w, note };
@@ -646,20 +664,20 @@ function wuSets(w, e, short) {
   if (!short && w >= 40) a.push({ w: rnd(w * 0.7, inc), r: 5, ok: 0 });
   return a.filter(x => x.w > 0);
 }
-function mkEx(id, n, o) {
-  const e = exOf(id), g = sugg(id, o.low);
-  return { id, sets: Array.from({ length: n }, () => ({ w: '', r: '', ok: 0 })), wu: T().opt.warm && !e.bw && !e.t && WUSLOT.includes(e.m) ? wuSets(g.w, e, o.short) : [], feel: '', sg: g.w, note: g.note };
+function mkEx(id, n, o, lo, hi) {
+  const e = exOf(id), g = sugg(id, o.low, lo, hi);
+  return { id, lo: lo || 0, hi: hi || 0, sets: Array.from({ length: n }, () => ({ w: '', r: '', ok: 0 })), wu: T().opt.warm && !e.bw && !e.t && WUSLOT.includes(e.m) ? wuSets(g.w, e, o.short) : [], feel: '', sg: g.w, note: g.note };
 }
 function startSes(dk, short) {
   const t = dkey(), home = S.prof.place === 'home' || T().home === t, low = T().low === t;
   let ex = (T().plan.days[dk] || []).map(x => ({ ...x }));
   if (home && S.prof.place !== 'home') {
     const used = new Set();
-    ex = ex.map(x => { const e = exOf(x.id); if (atHome(e)) { used.add(x.id); return x; } const a = cands(e.m, true).find(c => !used.has(c.id) && !ex.some(y => y.id === c.id)); if (!a) return null; used.add(a.id); return { ...x, id: a.id }; }).filter(Boolean);
+    ex = ex.map(x => { const e = exOf(x.id); if (atHome(e)) { used.add(x.id); return x; } const a = cands(e.m, true).find(c => !used.has(c.id) && !ex.some(y => y.id === c.id)); if (!a) return null; used.add(a.id); return { ...x, id: a.id, lo: 0, hi: 0 }; }).filter(Boolean);
   }
   if (short) ex = ex.slice(0, 3).map(x => ({ ...x, s: 2 }));
   if (low) ex = ex.map(x => ({ ...x, s: Math.max(2, x.s - 1) }));
-  T().cur = { d: dk, n: DAYN[dk] || 'Training', date: t, t0: Date.now(), home, low, short, warm: [], ex: ex.map(x => mkEx(x.id, x.s, { low, short })) };
+  T().cur = { d: dk, n: dayName(dk), date: t, t0: Date.now(), home, low, short, warm: [], ex: ex.map(x => mkEx(x.id, x.s, { low, short }, x.lo, x.hi)) };
   U.tv = 'ses'; save(); wake(true); render(); scrollTo(0, 0);
 }
 function burnOf(d) { return (d.tr || []).reduce((a, x) => a + (x.kcal || 0), 0) + (d.cardio || []).reduce((a, x) => a + (x.kcal || 0), 0); }
@@ -707,6 +725,7 @@ function trainView() {
   if (v === 'cardio') return cardioView();
   if (v === 'run') return runView();
   if (v === 'pick') return pickView();
+  if (v === 'imp') return impView();
   return trainHome();
 }
 function todayCard() {
@@ -719,7 +738,7 @@ function todayCard() {
   if (p.t === 'kraft') {
     const ex = T().plan.days[p.d] || [], min = T().dur;
     return `<div class="hero rise" style="align-items:flex-start">${cat(done ? 'cheer' : 'lift', 84)}<div class="col" style="gap:10px;flex:1;min-width:0">
-     <div><p class="xs" style="margin:0;color:#3F5443">Heute${done ? ' · erledigt' : ''}</p><p class="serif" style="font-size:20px;line-height:1.2">${DAYN[p.d]}</p><p class="xs" style="margin:2px 0 0;color:#3F5443">${DAYS2[p.d]} · ${ex.length} Übungen · ca. ${low ? Math.round(min * 0.75) : min} Min.${home ? ' · zu Hause' : ''}</p>${p.after ? '<p class="xs" style="margin:2px 0 0;color:#3F5443">Danach 10 bis 15 Min. lockeres Cardio</p>' : ''}</div>
+     <div><p class="xs" style="margin:0;color:#3F5443">Heute${done ? ' · erledigt' : ''}</p><p class="serif" style="font-size:20px;line-height:1.2">${esc(dayName(p.d))}</p><p class="xs" style="margin:2px 0 0;color:#3F5443">${esc(dayDesc(p.d))} · ${ex.length} Übungen${isCu() ? '' : ` · ca. ${low ? Math.round(min * 0.75) : min} Min.`}${home ? ' · zu Hause' : ''}</p>${p.after ? '<p class="xs" style="margin:2px 0 0;color:#3F5443">Danach 10 bis 15 Min. lockeres Cardio</p>' : ''}</div>
      ${toggles}${eqNote}<button class="btn" data-a="tgo" data-v="${p.d}">${done ? 'Nochmal trainieren' : 'Training starten'}</button><button class="btn2" data-a="tshort" data-v="${p.d}">Heute nur 20 Minuten</button></div></div>`;
   }
   if (p.t === 'cardio') {
@@ -739,11 +758,11 @@ function weekCard() {
   const cells = w.map((p, i) => {
     const d = new Date(mon.getFullYear(), mon.getMonth(), mon.getDate() + i), k = dkey(d), x = S.days[k] || {};
     const did = (x.tr || []).length || (x.cardio || []).length;
-    const lab = p.t === 'kraft' ? (p.d.length === 1 && 'AB'.includes(p.d) ? 'Kraft ' + p.d : DAYN[p.d]) : p.t === 'cardio' ? 'Cardio' : p.t === 'erh' ? 'Locker' : p.t === 'ruhe' ? 'Ruhe' : '';
+    const lab = p.t === 'kraft' ? (!isCu() && 'AB'.includes(p.d) ? 'Kraft ' + p.d : esc(dayName(p.d))) : p.t === 'cardio' ? 'Cardio' : p.t === 'erh' ? 'Locker' : p.t === 'ruhe' ? 'Ruhe' : '';
     return `<div class="${p.t === 'kraft' ? 'k' : p.t === 'cardio' ? 'c' : ''} ${i === today ? 't' : ''}"><b>${WDN[i]}</b><span>${lab}</span>${did ? `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--sageD)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-label="erledigt">${tick}</svg>` : ''}</div>`;
   }).join('');
-  const s = sCount(), n = wdOf().length, cap = { beg: 3, adv: 4, pro: 6 }[S.prof.lvl] || 3;
-  const why = s < n ? (T().opt.cardio ? `${s} Krafttage und ${n - s} Cardio-Tag${n - s > 1 ? 'e' : ''}: so nimmt das Cardio dem Krafttraining keine Energie.` : `Für dein Level reichen ${cap} Krafttage, die übrigen Tage sind locker.`) : '';
+  const s = w.filter(x => x.t === 'kraft').length, n = wdOf().length, cap = { beg: 3, adv: 4, pro: 6 }[S.prof.lvl] || 3;
+  const why = isCu() ? (s < n && T().opt.cardio ? `An den übrigen ${n - s} Trainingstagen schlägt Lumi Cardio vor.` : '') : s < n ? (T().opt.cardio ? `${s} Krafttage und ${n - s} Cardio-Tag${n - s > 1 ? 'e' : ''}: so nimmt das Cardio dem Krafttraining keine Energie.` : `Für dein Level reichen ${cap} Krafttage, die übrigen Tage sind locker.`) : '';
   return `<div class="card col rise" style="animation-delay:.05s"><div class="hd"><h2 style="font-size:18px">Diese Woche</h2><button class="btn3" data-a="tab" data-v="set" style="padding:0 4px;min-height:40px">Tage ändern</button></div><div class="wk">${cells}</div>${why ? `<p class="xs mut" style="margin:0">${why}</p>` : ''}</div>`;
 }
 function recentCard() {
@@ -759,33 +778,33 @@ function recentCard() {
   return `<div class="card col rise" style="animation-delay:.15s"><h2 style="font-size:18px">Zuletzt</h2>${items.slice(0, 6).map(x => `<div class="lrow"><div style="flex:1;min-width:0"><b>${esc(x.txt)}</b><span class="xs mut">${dd(x.k)} · ${esc(x.sub)}</span></div><button class="xb" data-a="tdel" data-v="${x.k}|${x.kind}|${x.i}" aria-label="Eintrag löschen">${ico('x', 16)}</button></div>`).join('')}</div>`;
 }
 function trainHome() {
-  const P = T().plan, R = T().run, banner = P.ed && P.k !== planKey();
+  const P = T().plan, R = T().run, banner = !P.cu && P.ed && P.k !== planKey();
   const runC = R ? `<button class="lnk" data-a="tv" data-v="run"><span class="ic" style="background:var(--blush)">${ico('run', 24, 'var(--terra)')}</span><span style="flex:1"><span class="xs mut" style="display:block">Laufplan · ${de(R.km, R.km % 1 ? 1 : 0)} km in ${R.wk} Wochen</span><span class="serif" style="display:block;font-weight:500;font-size:16px">${R.done >= R.wk * 3 ? 'Geschafft' : `Lauf ${R.done + 1} von ${R.wk * 3}`}</span></span></button>` : `<button class="lnk" data-a="tv" data-v="run"><span class="ic" style="background:var(--blush)">${ico('run', 24, 'var(--terra)')}</span><span style="flex:1"><span class="serif" style="display:block;font-weight:500;font-size:16px">Laufplan erstellen</span><span class="xs mut">zum Beispiel 5 km in 8 Wochen</span></span></button>`;
   return `<div class="col"><div class="hd"><h1>Training</h1><button class="ib" data-a="tab" data-v="set" aria-label="Einstellungen">${ico('gear', 22)}</button></div>
   ${banner ? `<div class="ok col" style="gap:8px"><span>Deine Einstellungen haben sich geändert. Soll Lumi den Plan neu erstellen? Deine eigenen Änderungen gehen dabei verloren.</span><div class="row"><button class="btn2" data-a="preset">Neu erstellen</button><button class="btn3" data-a="pkeep">Behalten</button></div></div>` : ''}
   ${todayCard()}${weekCard()}
-  <div class="grid2 rise" style="animation-delay:.1s"><button class="tile" data-a="tv" data-v="plan"><p class="sm mut">Mein Plan</p><p class="serif" style="font-size:17px;margin-top:2px">${split().map(d => DAYN[d]).join(', ')}</p></button><button class="tile" data-a="tv" data-v="cardio"><p class="sm mut">Cardio-Tagebuch</p><p class="serif" style="font-size:17px;margin-top:2px">Eintragen</p></button></div>
+  <div class="grid2 rise" style="animation-delay:.1s"><button class="tile" data-a="tv" data-v="plan"><p class="sm mut">Mein Plan</p><p class="serif" style="font-size:17px;margin-top:2px">${esc(planDays().map(dayName).join(', '))}</p></button><button class="tile" data-a="tv" data-v="cardio"><p class="sm mut">Cardio-Tagebuch</p><p class="serif" style="font-size:17px;margin-top:2px">Eintragen</p></button></div>
   ${runC}${recentCard()}</div>`;
 }
 function pickView() {
-  return `<div class="col"><div class="hd"><div class="row">${back()}<h1>Training wählen</h1></div></div>${split().map(d => `<button class="opt" data-a="tgo" data-v="${d}"><b>${DAYN[d]}</b><span>${DAYS2[d]} · ${(T().plan.days[d] || []).length} Übungen</span></button>`).join('')}<button class="opt" data-a="tshort" data-v="${split()[0]}"><b>Kurz: 20 Minuten</b><span>3 Übungen aus ${DAYN[split()[0]]}</span></button></div>`;
+  return `<div class="col"><div class="hd"><div class="row">${back()}<h1>Training wählen</h1></div></div>${planDays().map(d => `<button class="opt" data-a="tgo" data-v="${d}"><b>${esc(dayName(d))}</b><span>${esc(dayDesc(d))} · ${(T().plan.days[d] || []).length} Übungen</span></button>`).join('')}<button class="opt" data-a="tshort" data-v="${planDays()[0]}"><b>Kurz: 20 Minuten</b><span>3 Übungen aus ${esc(dayName(planDays()[0]))}</span></button></div>`;
 }
 function lastTxt(id) {
   const h = histOf(id)[0]; if (!h) return '';
   const e = exOf(id), d = new Date(h.date + 'T12:00').toLocaleDateString('de-DE', { day: 'numeric', month: 'numeric' });
   const sets = e.bw ? h.sets.map(s => s.r).join(', ') + (e.t ? ' Sek.' : ' Wdh.') : (() => { const ws = [...new Set(h.sets.map(s => s.w))]; return ws.length === 1 ? `${fmtW(ws[0])} kg × ${h.sets.map(s => s.r).join(', ')}` : h.sets.map(s => `${fmtW(s.w)} × ${s.r}`).join(', '); })();
-  return `Letztes Mal (${d}): ${sets}${h.feel ? ' · ' + { l: 'leicht', m: 'mittel', s: 'schwer' }[h.feel] : ''}${h.low ? ' · wenig Energie' : ''}`;
+  return `${h.base ? 'Aus deinen Notizen' : `Letztes Mal (${d})`}: ${sets}${h.feel ? ' · ' + { l: 'leicht', m: 'mittel', s: 'schwer' }[h.feel] : ''}${h.low ? ' · wenig Energie' : ''}`;
 }
 function sesView() {
   const c = T().cur, o = T().opt, min = Math.max(0, Math.round((Date.now() - c.t0) / 60000));
   const warm = o.warm && !c.short ? `<div class="card col"><div class="hd"><h2 style="font-size:18px">Aufwärmen</h2><span class="xs mut">ca. 5 Min.</span></div>${WARM[c.home ? 'home' : 'gym'].map((t, i) => `<div class="lrow"><span style="flex:1">${t}</span>${ck(c.warm.includes(i), 'twarm', i, 'Erledigt')}</div>`).join('')}</div>` : '';
-  const str = o.stretch && !c.short ? `<div class="card col"><div class="hd"><h2 style="font-size:18px">Dehnen</h2><span class="xs mut">je 30 Sek.</span></div>${(STRD[c.d] || STRD.A).map(k => `<p class="sm" style="margin:0">${STR[k]}</p>`).join('')}</div>` : '';
+  const str = o.stretch && !c.short ? `<div class="card col"><div class="hd"><h2 style="font-size:18px">Dehnen</h2><span class="xs mut">je 30 Sek.</span></div>${(STRD[dayType(c.d)] || STRD.A).map(k => `<p class="sm" style="margin:0">${STR[k]}</p>`).join('')}</div>` : '';
   const exs = c.ex.map((x, i) => {
-    const e = exOf(x.id), link = T().links[x.id] || (e.own && (T().own.find(q => q.id === x.id) || {}).link);
+    const e = exOf(x.id), link = T().links[x.id] || (e.own && (T().own.find(q => q.id === x.id) || {}).link), [lo, hi] = rngOf(x, e);
     const unit = e.t ? 'Sek.' : 'Wdh.';
     const wu = x.wu.map((s, j) => `<div class="srow wu"><span class="sl">Aufwärmsatz</span><span class="sv">${s.w ? fmtW(s.w) + ' kg' : 'leichtes Gewicht'} × ${s.r}</span>${ck(s.ok, 'wuck', i + '.' + j, 'Aufwärmsatz erledigt')}</div>`).join('');
-    const sets = x.sets.map((s, j) => `<div class="srow ${e.bw ? 'bw' : ''}"><span class="sl">Satz ${j + 1}</span>${e.bw ? '' : `<input class="si" data-sx="${i}.${j}.w" inputmode="decimal" placeholder="${x.sg ? fmtW(x.sg) : 'kg'}" value="${esc(s.w)}" aria-label="Gewicht Satz ${j + 1}"><span class="xs mut">${e.eq === 'kh' ? 'kg je Hand' : 'kg'}</span>`}<input class="si" data-sx="${i}.${j}.r" inputmode="numeric" placeholder="${e.lo}–${e.hi}" value="${esc(s.r)}" aria-label="${unit} Satz ${j + 1}"><span class="xs mut">${unit}</span>${ck(s.ok, 'sck', i + '.' + j, 'Satz erledigt')}</div>`).join('');
-    return `<div class="card col" style="gap:10px"><div class="hd" style="align-items:flex-start"><div style="min-width:0"><b style="font-size:16px">${esc(e.n)}</b><p class="xs mut" style="margin:2px 0 0">${SLOTN[e.m] || ''} · ${e.lo}–${e.hi} ${unit}</p></div><div class="row" style="gap:6px">${link ? `<a class="ib sm3" href="${esc(link)}" target="_blank" rel="noopener" aria-label="Video öffnen">${ico('link', 18)}</a>` : ''}<button class="ib sm3" data-a="swp" data-v="ses.${i}" aria-label="Übung tauschen">${ico('swap', 18)}</button></div></div>
+    const sets = x.sets.map((s, j) => `<div class="srow ${e.bw ? 'bw' : ''}"><span class="sl">Satz ${j + 1}</span>${e.bw ? '' : `<input class="si" data-sx="${i}.${j}.w" inputmode="decimal" placeholder="${x.sg ? fmtW(x.sg) : 'kg'}" value="${esc(s.w)}" aria-label="Gewicht Satz ${j + 1}"><span class="xs mut">${e.eq === 'kh' ? 'kg je Hand' : 'kg'}</span>`}<input class="si" data-sx="${i}.${j}.r" inputmode="numeric" placeholder="${lo === hi ? lo : lo + '–' + hi}" value="${esc(s.r)}" aria-label="${unit} Satz ${j + 1}"><span class="xs mut">${unit}</span>${ck(s.ok, 'sck', i + '.' + j, 'Satz erledigt')}</div>`).join('');
+    return `<div class="card col" style="gap:10px"><div class="hd" style="align-items:flex-start"><div style="min-width:0"><b style="font-size:16px">${esc(e.n)}</b><p class="xs mut" style="margin:2px 0 0">${SLOTN[e.m] || ''} · ${lo === hi ? lo : lo + '–' + hi} ${unit}</p></div><div class="row" style="gap:6px">${link ? `<a class="ib sm3" href="${esc(link)}" target="_blank" rel="noopener" aria-label="Video öffnen">${ico('link', 18)}</a>` : ''}<button class="ib sm3" data-a="swp" data-v="ses.${i}" aria-label="Übung tauschen">${ico('swap', 18)}</button></div></div>
      ${lastTxt(x.id) ? `<p class="xs" style="margin:0;color:#3F5443">${esc(lastTxt(x.id))}</p>` : ''}${x.note ? `<p class="xs mut" style="margin:0">${esc(x.note)}</p>` : ''}
      ${wu}${sets}<button class="btn3 sm" data-a="sadd" data-v="${i}" style="align-self:flex-start;padding:0 4px;min-height:40px">+ Satz</button>
      <div class="feel"><span class="xs mut">Wie war es?</span>${['l', 'm', 's'].map(f => `<button class="chip sm2 ${x.feel === f ? 'on' : ''}" data-a="feel" data-v="${i}.${f}" aria-pressed="${x.feel === f}">${{ l: 'Leicht', m: 'Mittel', s: 'Schwer' }[f]}</button>`).join('')}</div></div>`;
@@ -816,18 +835,19 @@ function swapView() {
 function planView() {
   const P = T().plan;
   return `<div class="col"><div class="hd"><div class="row">${back()}<h1>Mein Plan</h1></div></div>
-  <p class="sm mut" style="margin:0">${T().dur} Minuten pro Training${P.ed ? ' · von dir angepasst' : ''}. Sätze, Übungen und Reihenfolge kannst du hier ändern.</p>
-  ${split().map(d => `<div class="card col" style="gap:8px"><div><h2 style="font-size:19px">${DAYN[d]}</h2><p class="xs mut" style="margin:0">${DAYS2[d]}</p></div>
-   ${(P.days[d] || []).map((x, i) => { const e = exOf(x.id); return `<div class="prow"><div style="flex:1;min-width:0"><b class="sm">${esc(e.n)}</b><span class="xs mut">${x.s} Sätze · ${e.lo}–${e.hi} ${e.t ? 'Sek.' : 'Wdh.'}</span></div>
+  <p class="sm mut" style="margin:0">${P.cu ? 'Aus deinen Notizen übernommen' : T().dur + ' Minuten pro Training' + (P.ed ? ' · von dir angepasst' : '')}. Sätze, Übungen und Reihenfolge kannst du hier ändern.</p>
+  <button class="btn2" data-a="tv" data-v="imp">Plan aus Notizen übernehmen</button>
+  ${planDays().map(d => `<div class="card col" style="gap:8px"><div><h2 style="font-size:19px">${esc(dayName(d))}</h2><p class="xs mut" style="margin:0">${esc(dayDesc(d))}${isCu() ? Object.entries(T().plan.map || {}).filter(([, v]) => v === d).map(([w]) => ' · ' + WDFULL[w]).join('') : ''}</p></div>
+   ${(P.days[d] || []).map((x, i) => { const e = exOf(x.id); return `<div class="prow"><div style="flex:1;min-width:0"><b class="sm">${esc(e.n)}</b><span class="xs mut">${x.s} Sätze · ${(([a, b]) => a === b ? a : a + '–' + b)(rngOf(x, e))} ${e.t ? 'Sek.' : 'Wdh.'}${T().base[x.id] && !histOf(x.id).some(h => !h.base) ? ' · ' + fmtW(Math.max(...T().base[x.id].sets.map(q => q.w || 0))) + ' kg' : ''}</span></div>
      <div class="row" style="gap:4px"><button class="xb" data-a="pset" data-v="${d}.${i}.-1" aria-label="Ein Satz weniger">−</button><button class="xb" data-a="pset" data-v="${d}.${i}.1" aria-label="Ein Satz mehr">+</button><button class="xb" data-a="pmv" data-v="${d}.${i}" aria-label="Nach oben" ${i ? '' : 'disabled'}>${ico('up', 16)}</button><button class="xb" data-a="swp" data-v="plan.${d}.${i}" aria-label="Tauschen">${ico('swap', 16)}</button><button class="xb" data-a="pdel" data-v="${d}.${i}" aria-label="Entfernen">${ico('x', 16)}</button></div></div>`; }).join('')}
    <button class="btn2" data-a="padd" data-v="${d}">Übung hinzufügen</button></div>`).join('')}
-  <button class="btn3" data-a="preset">Plan neu erstellen</button></div>`;
+  <button class="btn3" data-a="preset">${P.cu ? 'Zurück zum Plan von Lumi' : 'Plan neu erstellen'}</button></div>`;
 }
 function addView() {
   const q = (U.q || '').toLowerCase(), home = S.prof.place === 'home', d = U.addD;
   const list = Object.values(EX).concat(T().own.map(o => exOf(o.id))).filter(e => avail(e, home) && (!q || e.n.toLowerCase().includes(q) || (SLOTN[e.m] || '').toLowerCase().includes(q)));
   const groups = Object.keys(SLOTN).map(m => [m, list.filter(e => e.m === m)]).filter(g => g[1].length);
-  return `<div class="col"><div class="hd"><div class="row">${back('plan')}<h1 style="font-size:26px">Zu ${DAYN[d]}</h1></div></div>
+  return `<div class="col"><div class="hd"><div class="row">${back('plan')}<h1 style="font-size:26px">Zu ${esc(dayName(d))}</h1></div></div>
   <input class="in" data-q="1" placeholder="Suchen, zum Beispiel Brust" value="${esc(U.q || '')}" autocomplete="off">
   <button class="btn2" data-a="tv" data-v="own">Eigene Übung anlegen</button>
   <div id="addlist" class="col">${groups.map(([m, es]) => `<div class="card col" style="gap:6px"><p class="xs mut" style="margin:0">${SLOTN[m]}</p>${es.map(e => `<button class="lrow lb" data-a="addex" data-v="${e.id}"><span style="flex:1">${esc(e.n)}${e.own ? ' <span class="xs mut">(eigene)</span>' : ''}</span>${ico('plus', 18, 'var(--sageD)')}</button>`).join('')}</div>`).join('') || '<p class="mut">Nichts gefunden.</p>'}</div></div>`;
@@ -887,8 +907,220 @@ function trainSetCard() {
   </div>`;
 }
 
+/* ---------- Plan aus Notizen übernehmen ---------- */
+const nrm = s => String(s).toLowerCase().replace(/ä/g, 'ae').replace(/ö/g, 'oe').replace(/ü/g, 'ue').replace(/ß/g, 'ss').replace(/[–—]/g, '-');
+// Übungsname aus Notizen → Übung in Lumi (null = unbekannt, wird eigene Übung)
+function matchEx(name) {
+  const n = ' ' + nrm(name).replace(/[^a-z0-9 -]/g, ' ').replace(/\s+/g, ' ') + ' ';
+  const has = (...w) => w.some(x => n.includes(x));
+  const KH = has('kurzhantel', ' kh ', 'dumbbell', ' db '), LH = has('langhantel', ' lh ', 'barbell', ' sz'), MA = has('maschine', 'machine', 'geraet', 'multipresse', 'smith'), KA = has('kabel', 'cable', 'seil', ' rope'), KB = has('kettlebell', ' kb ');
+  if (has('hip thrust', 'hipthrust')) return MA ? 'hipthrust_ma' : 'hipthrust';
+  if (has('glute bridge', 'beckenheben', 'bridge')) return KH ? 'bridge_kh' : 'bridge';
+  if (has('abduktor', 'abductor', 'abduktion')) return 'abd';
+  if (has('kickback')) return has('trizeps', 'tricep') ? 'kick_kh' : KA ? 'kick_ka' : 'donkey';
+  if (has('bulgar')) return KH ? 'bulg' : 'bulg_bw';
+  if (has('ausfallschritt', 'lunge')) return KH ? 'lunge_kh' : KB ? 'lunge_kb' : has('rueckwaert', 'reverse') ? 'lunge_rev' : 'lunge_bw';
+  if (has('step up', 'step-up', 'stepup')) return 'stepup';
+  if (has('beinstreck', 'leg extension', 'leg ext')) return 'legext';
+  if (has('beinbeuger', 'leg curl', 'hamstring curl')) return has('sitz', 'seated') ? 'curl_sit' : has('band') ? 'curl_band' : 'curl_lie';
+  if (has('wade', 'calf', 'calves')) return has('sitz', 'seated') ? 'calf_sit' : KH ? 'calf_kh' : MA ? 'calf_ma' : 'calf';
+  if (has('beinpresse', 'leg press', 'legpress')) return 'legpress';
+  if (has('hackenschmidt', 'hack')) return 'hack';
+  if (has('goblet')) return KB ? 'goblet_kb' : 'goblet';
+  if (has('front squat', 'frontkniebeuge')) return 'front';
+  if (has('kniebeuge', 'squat')) return MA ? 'sq_smith' : has('band') ? 'sq_band' : has('ohne gewicht', 'bodyweight', 'air squat') ? 'sq_bw' : KH ? 'goblet' : 'sq_lh';
+  if (has('wandsitz', 'wall sit')) return 'wallsit';
+  if (has('rumaen', 'romanian', ' rdl', 'gestreckt', 'stiff')) return KH ? 'rdl_kh' : KB ? 'rdl_kb' : 'rdl';
+  if (has('kreuzheben', 'deadlift')) return has('einbein', 'single') ? 'sl_rdl' : KH ? 'rdl_kh' : 'dl';
+  if (has('hyperextension', 'rueckenstreck', 'back extension')) return 'hyper';
+  if (has('swing')) return 'swing';
+  if (has('good morning')) return 'gm_band';
+  if (has('reverse fly', 'reverse butterfly', 'revers', 'hintere schulter', 'rear delt')) return KH ? 'revfly_kh' : 'revfly';
+  if (has('schraeg', 'incline') && !has('liegestuetz', 'push')) return 'incl_kh';
+  if (has('bankdrueck', 'bench')) return KH ? 'bench_kh' : 'bench';
+  if (has('brustpresse', 'chest press')) return 'chestpress';
+  if (has('crossover', 'cable fly', 'kabelzug fly')) return 'cross';
+  if (has('butterfly', 'pec deck', ' fly', 'flys', 'flies')) return KA ? 'cross' : 'fly_ma';
+  if (has('bodendrueck', 'floor press')) return 'floor';
+  if (has('pike')) return 'pike';
+  if (has('liegestuetz', 'push up', 'pushup', 'push-up')) return has('knie', 'knee') ? 'push_knee' : has(' eng', 'close', 'diamond') ? 'push_close' : has('erhoeht', 'incline') ? 'push_incl' : 'push';
+  if (has('dips')) return MA || has('assist', 'unterstuetz') ? 'dips_ma' : 'dips_bank';
+  if (has('face pull', 'facepull')) return 'facepull';
+  if (has('seitheben', 'lateral', 'side raise', 'seitliches heben')) return KA ? 'lat_ka' : MA ? 'lat_ma' : has('band') ? 'lat_bnd' : 'lat_kh';
+  if (has('schulterdrueck', 'shoulder press', 'military', 'overhead press', ' ohp', 'schulterpresse')) return MA || has('schulterpresse') ? 'sp_ma' : LH || has('military', ' ohp') ? 'ohp' : KB ? 'sp_kb' : has('band') ? 'sp_band' : 'sp_kh';
+  if (has('klimmzug', 'klimmzuege', 'pull up', 'pullup', 'pull-up', 'chin up', 'chinup')) return MA || has('assist', 'unterstuetz') ? 'pull_ass' : has('negativ') ? 'pull_neg' : 'pull';
+  if (has('latzug', 'lat pull', 'latziehen', 'pulldown', ' lat ')) return has('band') ? 'lat_band' : 'lat';
+  if (has('ueberzug', 'pullover')) return 'pullover';
+  if (has('rudern', ' row')) return KA ? 'row_ka' : LH || has('t-bar', 'tbar', 'vorgebeugt') ? 'row_lh' : KH || has('einarm', 'one arm') ? 'row_kh' : KB ? 'row_kb' : has('band') ? 'row_band' : MA ? 'row_ma' : 'row_ka';
+  if (has('hammer')) return 'hammer';
+  if (has('trizeps', 'triceps', 'tricep', 'pushdown', 'french press', 'skull')) return has('ueber kopf', 'ueberkopf', 'overhead') || KH ? 'ext_kh' : has('band') ? 'ext_band' : 'pushdown';
+  if (has('bizeps', 'biceps', 'bicep', 'curl')) return KA ? 'curl_ka' : LH ? 'curl_sz' : MA ? 'curl_ma' : KB ? 'curl_kb' : has('band') ? 'curl_bnd' : 'curl_kh';
+  if (has('seitstuetz', 'side plank')) return 'sideplank';
+  if (has('plank', 'unterarmstuetz')) return 'plank';
+  if (has('dead bug', 'deadbug')) return 'deadbug';
+  if (has('bird dog', 'birddog')) return 'birddog';
+  if (has('beinheben', 'leg raise', 'knee raise', 'knieheben')) return has('haeng', 'hanging') ? 'hangraise' : 'legraise';
+  if (has('russian twist')) return 'russian';
+  if (has('pallof')) return 'pallof';
+  if (has('crunch', 'sit up', 'situp', 'sit-up')) return KA ? 'cablecrunch' : 'crunch';
+  return null;
+}
+function guessSlot(name) {
+  const n = nrm(name), has = (...w) => w.some(x => n.includes(x));
+  return has('brust', 'chest') ? 'brust' : has('ruecken', 'back', ' lat') ? 'rueV' : has('schulter', 'shoulder', 'delt') ? 'schulter' : has('bizeps', 'bicep') ? 'bizeps' : has('trizeps', 'tricep') ? 'trizeps' : has('wade', 'calf') ? 'waden' : has('po ', 'glute', 'gesaess') ? 'po' : has('bein', 'leg', 'quad', 'oberschenkel') ? 'quad' : has('bauch', 'abs', 'core', 'rumpf') ? 'bauch' : 'other';
+}
+const WDW = [['montag', 'mo', 'mon', 'monday'], ['dienstag', 'di', 'tue', 'tues', 'tuesday'], ['mittwoch', 'mi', 'wed', 'wednesday'], ['donnerstag', 'do', 'thu', 'thur', 'thursday'], ['freitag', 'fr', 'fri', 'friday'], ['samstag', 'sa', 'sat', 'saturday'], ['sonntag', 'so', 'sun', 'sunday']];
+const WDFULL = ['Montag', 'Dienstag', 'Mittwoch', 'Donnerstag', 'Freitag', 'Samstag', 'Sonntag'];
+function findWd(s) {
+  const words = nrm(s).split(/[^a-z]+/).filter(Boolean), out = [];
+  WDW.forEach((ws, i) => { if (words.some(w => ws.includes(w))) out.push(i); });
+  return out;
+}
+const DAYWORD = /\b(tag|day|push|pull|legs?|beine|oberkoerper|unterkoerper|ganzkoerper|upper|lower|full ?body|brust|ruecken|schultern?|arme|training|einheit|workout|plan [a-z]|[abc])\b/;
+const SKIP = /^(pause|rest|aufwaermen|warm ?up|cardio|laufband|crosstrainer|dehnen|stretch|notiz|hinweis|ziel)\b/;
+function parseLine(raw) {
+  let s = raw.replace(/\t/g, ' ').trim().replace(/^[-–•*·▪>◦]+\s*/, '').replace(/^\d{1,2}[.)]\s+(?=\D)/, '');
+  const r = { raw: raw.trim(), sets: 0, lo: 0, hi: 0, ws: [], reps: [], t: 0 };
+  let rest = ' ' + s + ' ';
+  const cut = m => { rest = rest.replace(m, ' '); };
+  const fl = x => parseFloat(String(x).replace(',', '.'));
+  let m;
+  // Gewicht: "60kg", "60 kg", "62,5 kg", "60/60/55 kg", "@60"
+  const kgRx = /(\d+(?:[.,]\d+)?(?:\s*\/\s*\d+(?:[.,]\d+)?)*)\s*(?:kg|kilo(?:gramm)?)\b/gi;
+  while ((m = kgRx.exec(rest))) r.ws.push(...m[1].split('/').map(fl));
+  rest = rest.replace(kgRx, ' ');
+  if ((m = rest.match(/@\s*(\d+(?:[.,]\d+)?)/))) { r.ws.push(fl(m[1])); cut(m[0]); }
+  // Sekunden
+  if ((m = rest.match(/(\d+)\s*(?:sekunden|sek|seconds|secs|sec|s)(?![a-zäöüß])/i))) { r.t = +m[1]; cut(m[0]); }
+  // Sätze x Wiederholungen: "3x10", "3 x 8-12", "4×12"; bei großer erster Zahl "60 x 10" = Gewicht x Wdh
+  if ((m = rest.match(/(\d+(?:[.,]\d+)?)\s*[x×*]\s*(\d+)(?:\s*-\s*(\d+))?/i))) {
+    const a = fl(m[1]);
+    if (a > 12 || String(m[1]).match(/[.,]/)) { r.ws.push(a); r.reps.push(+m[2]); }
+    else { r.sets = a; r.lo = +m[2]; r.hi = +(m[3] || m[2]); }
+    cut(m[0]);
+  } else if ((m = rest.match(/(\d+)\s*[x×*]\s*(max|maximal|so viele)/i))) { r.sets = +m[1]; cut(m[0]); }
+  if (r.t && r.sets && r.lo && !r.hi) r.hi = r.lo;
+  if ((m = rest.match(/(\d+)\s*(?:saetze|sätze|satz|sets?|serien|runden)(?![a-zäöüß])/i))) { r.sets = +m[1]; cut(m[0]); }
+  if ((m = rest.match(/(?:à|a|je|of|mit)?\s*(\d+)(?:\s*-\s*(\d+))?\s*(?:wdh\.?|wiederholungen|wh|reps?|mal)(?![a-zäöüß])/i))) { r.lo = +m[1]; r.hi = +(m[2] || m[1]); cut(m[0]); }
+  else if ((m = rest.match(/(?:à|je|of|zu)\s+(\d+)(?:\s*-\s*(\d+))?(?!\s*(?:kg|kilo))/i))) { r.lo = +m[1]; r.hi = +(m[2] || m[1]); cut(m[0]); }
+  if ((m = rest.match(/[x×*]\s*(\d+)(?:\s*[\/,]\s*(\d+))*/))) { r.reps.push(...m[0].replace(/[x×*]/, '').split(/[\/,]/).map(x => +x.trim()).filter(Boolean)); cut(m[0]); }
+  // Wiederholungsliste "10/10/8" oder "10, 10, 8"
+  if ((m = rest.match(/(\d+)(?:\s*[\/,]\s*\d+){1,9}/))) { r.reps.push(...m[0].split(/[\/,]/).map(x => +x.trim())); cut(m[0]); }
+  // übrig gebliebene Zahl = Gewicht ("Schulterdrücken 3x12 40")
+  if (!r.ws.length && (m = rest.match(/(?:^|\s)(\d+(?:[.,]\d+)?)(?=\s|$)/)) && (r.sets || r.lo || r.reps.length)) { r.ws.push(fl(m[1])); cut(m[0]); }
+  if ((m = rest.match(/^\s*(?:satz|set)\s*\d+\s*[:.-]?/i))) { r.setLine = 1; cut(m[0]); }
+  r.name = rest.replace(/(^|\s)(je|pro) (bein|seite|arm|hand)(?![a-zäöüß])/gi, ' ').replace(/(^|\s)(saetze|sätze|wdh|reps|kg|je|à|of|jeweils|max)(?![a-zäöüß])/gi, ' ').replace(/[()\[\]]/g, ' ').replace(/(^|\s)\d+(?=\s|$)/g, ' ').replace(/\s+/g, ' ').replace(/^[\s:|;,.\-–@]+|[\s:|;,.\-–@]+$/g, '').trim();
+  r.num = !!(r.sets || r.lo || r.ws.length || r.reps.length || r.t);
+  return r;
+}
+function parsePlan(text) {
+  const days = [];
+  let cur = null, last = null, skipped = 0;
+  const lines = String(text || '').split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+  const newDay = (name, wd) => { cur = { name, wd, ex: [] }; days.push(cur); last = null; };
+  for (const line of lines) {
+    const p = parseLine(line), n = nrm(p.name);
+    if (!p.name && p.num && last) { // Satz-Zeile unter einer Übung
+      last.rows.push({ w: p.ws[0] || 0, r: p.reps[0] || p.lo || 0 }); continue;
+    }
+    if (!p.name) continue;
+    if (SKIP.test(n) && !findWd(p.name).length) { skipped++; continue; }
+    const wd = p.num ? [] : findWd(p.name), id = matchEx(p.name);
+    const head = !p.num && (wd.length || /:$/.test(line) || (!id && (DAYWORD.test(n) || p.name.split(' ').length <= 4)));
+    if (head) {
+      let nm = p.name.replace(/:$/, '');
+      for (const ws of WDW) for (const w of ws) nm = nm.replace(new RegExp('(^|[^a-zäöüß])' + w + '\\.?(?=$|[^a-zäöüß])', 'gi'), '$1');
+      const nm0 = nm.replace(/^(tag|day|einheit|workout|training|woche)\s*\d+\s*[:.\-–]?\s*/i, '');
+      if (nm0.trim()) nm = nm0;
+      nm = nm.replace(/[()\[\]]/g, ' ').replace(/\b(und|&|\+)\b/gi, ' ').replace(/\s+/g, ' ').replace(/^[\s:|;,.\-–+&]+|[\s:|;,.\-–+&]+$/g, '').trim();
+      if (/^(ruhetag|rest|pause|frei|off)$/i.test(nrm(nm))) { cur = null; last = null; continue; }
+      newDay(nm || (wd.length ? WDFULL[wd[0]] : `Tag ${days.length + 1}`), wd);
+      continue;
+    }
+    if (!cur) newDay(days.length ? `Tag ${days.length + 1}` : 'Mein Training', []);
+    const WVAR = { bulg_bw: 'bulg', lunge_bw: 'lunge_kh', lunge_rev: 'lunge_kh', bridge: 'bridge_kh', sq_bw: 'goblet', calf: 'calf_kh', curl_band: 'curl_lie', row_prone: 'row_kh' };
+    last = { src: p.name, id: id && p.ws.length && p.ws[0] > 0 && WVAR[id] ? WVAR[id] : id, sets: p.sets, lo: p.lo, hi: p.hi, t: p.t, ws: p.ws, reps: p.reps, rows: [] };
+    cur.ex.push(last);
+  }
+  // Werte vervollständigen
+  for (const d of days) for (const x of d.ex) {
+    const e = x.id ? EX[x.id] : null;
+    let rows = x.rows.slice();
+    if (!rows.length && (x.reps.length > 1 || x.ws.length > 1)) { const k = Math.max(x.reps.length, x.ws.length); rows = Array.from({ length: k }, (_, i) => ({ w: x.ws[Math.min(i, x.ws.length - 1)] || 0, r: x.reps[Math.min(i, x.reps.length - 1)] || x.lo || 0 })); }
+    x.s = Math.min(8, x.sets || rows.length || 3);
+    const rr = rows.map(r => r.r).filter(Boolean).concat(x.reps.length === 1 ? x.reps : []);
+    x.lo = x.t || x.lo || (rr.length ? Math.min(...rr) : e ? e.lo : 8);
+    x.hi = x.t || x.hi || (rr.length ? Math.max(...rr, x.lo) : e ? e.hi : 12);
+    if (x.hi < x.lo) x.hi = x.lo;
+    const w = rows.length ? Math.max(...rows.map(r => r.w || 0)) : x.ws.length ? Math.max(...x.ws) : 0;
+    x.w = w;
+    x.base = (w || rr.length) ? (rows.length ? rows.map(r => ({ w: r.w || w, r: r.r || x.lo })) : Array.from({ length: x.s }, () => ({ w, r: x.reps[0] || x.lo }))) : null;
+    x.slot = e ? e.m : guessSlot(x.src);
+  }
+  return { days: days.filter(d => d.ex.length), skipped };
+}
+function impApply(res) {
+  const P = { k: planKey(), ed: 1, cu: 1, days: {}, names: {}, order: [], map: {} }, ownBy = {};
+  const today = dkey(), wds = new Set();
+  res.days.forEach((d, i) => {
+    const key = 'c' + (i + 1);
+    P.order.push(key); P.names[key] = d.name.slice(0, 40);
+    P.days[key] = d.ex.map(x => {
+      let id = x.id;
+      if (!id) {
+        const nk = nrm(x.src);
+        id = ownBy[nk] || (T().own.find(o => nrm(o.n) === nk) || {}).id;
+        if (!id) { id = 'own_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5); T().own.push({ id, n: x.src.slice(0, 80), m: x.slot, kg: x.t ? 0 : 1, lo: x.lo, hi: x.hi, link: '' }); }
+        ownBy[nk] = id;
+      }
+      if (x.base && exOf(id).bw) x.base = x.base.map(b => ({ w: 0, r: b.r }));
+      if (x.base) T().base[id] = { date: today, sets: x.base };
+      return { id, s: x.s, lo: x.lo, hi: x.hi };
+    });
+    for (const w of d.wd) { P.map[w] = key; wds.add(w); }
+  });
+  T().plan = P; T().pref = {};
+  if (wds.size) { T().wd = [...wds].sort((a, b) => a - b); S.prof.days = T().wd.length; }
+}
+function impView() {
+  const f = U.ip || (U.ip = { txt: '', res: null });
+  const r = f.res, nEx = r ? r.days.reduce((a, d) => a + d.ex.length, 0) : 0, nOwn = r ? r.days.reduce((a, d) => a + d.ex.filter(x => !x.id).length, 0) : 0;
+  const wds = r ? [...new Set(r.days.flatMap(d => d.wd))].sort() : [];
+  const fmtX = x => `${x.s} × ${x.lo === x.hi ? x.lo : x.lo + '–' + x.hi}${x.t ? ' Sek.' : ''}${x.w ? ' · ' + fmtW(x.w) + ' kg' : ''}`;
+  return `<div class="col"><div class="hd"><div class="row">${back('plan')}<h1 style="font-size:26px">Plan aus Notizen</h1></div></div>
+  <p class="sm mut" style="margin:0">Kopiere deinen bisherigen Plan aus den Notizen und füge ihn hier ein. Lumi erkennt Tage, Übungen, Sätze, Wiederholungen und Gewichte.</p>
+  <textarea class="in ta" data-imp="1" placeholder="Zum Beispiel:&#10;Montag Push&#10;Bankdrücken 4x8 70kg&#10;Seitheben 3x15 10kg&#10;&#10;Donnerstag Beine&#10;Kniebeugen 80kg 8/8/6" aria-label="Plan aus Notizen">${esc(f.txt)}</textarea>
+  ${navigator.clipboard && navigator.clipboard.readText ? '<button class="btn2" data-a="imppaste">Aus der Zwischenablage einfügen</button>' : ''}
+  <button class="btn" data-a="impgo">Erkennen</button>
+  ${U.err ? `<div class="err">${esc(U.err)}</div>` : ''}
+  ${r ? `<div class="ok">${r.days.length} ${r.days.length === 1 ? 'Tag' : 'Tage'} und ${nEx} Übungen erkannt${nOwn ? `, davon ${nOwn} als eigene Übung` : ''}.${wds.length ? ` Trainingstage: ${wds.map(i => WDN[i]).join(', ')}.` : ''} Bitte kurz prüfen.</div>
+   ${r.days.map((d, di) => `<div class="card col" style="gap:4px"><div><h2 style="font-size:19px">${esc(d.name)}</h2>${d.wd.length ? `<p class="xs mut" style="margin:0">${d.wd.map(i => WDFULL[i]).join(', ')}</p>` : ''}</div>
+     ${d.ex.map((x, i) => `<div class="prow"><div style="min-width:0"><b class="sm">${esc(x.id ? EX[x.id].n : x.src)}</b><span class="xs mut">${esc(fmtX(x))}${x.id ? (nrm(EX[x.id].n) !== nrm(x.src) ? ' · aus „' + esc(x.src) + '“' : '') : ' · eigene Übung'}</span></div><div class="row"><button class="xb" data-a="impx" data-v="${di}.${i}" aria-label="Entfernen">${ico('x', 16)}</button></div></div>`).join('')}</div>`).join('')}
+   <button class="btn" data-a="impok">Als Trainingsplan übernehmen</button>
+   <p class="xs mut" style="margin:0">Deine Gewichte stehen danach beim Training als Ausgangswert da. Übungen kannst du später im Plan tauschen.</p>` : ''}</div>`;
+}
 Object.assign(H, {
-  tv(v) { U.tv = v; U.err = ''; if (v === 'cardio') U.cf = null; if (v === 'own') U.of = null; if (v === 'run') U.rf = null; if (v === 'add') U.q = ''; render(); scrollTo(0, 0); },
+  async imppaste() {
+    try { const t = await navigator.clipboard.readText(); if (t) { U.ip.txt = t; U.ip.res = null; U.err = ''; render(); } }
+    catch (e) { U.err = 'Einfügen ging nicht. Tippe lange in das Feld und wähle „Einsetzen“.'; render(); }
+  },
+  impgo() {
+    const el = $('[data-imp]'); if (el) U.ip.txt = el.value;
+    const r = parsePlan(U.ip.txt);
+    if (!r.days.length) { U.ip.res = null; U.err = 'Ich habe keine Übungen erkannt. Schreib je Übung eine Zeile, zum Beispiel „Bankdrücken 3x10 60kg“.'; render(); return; }
+    U.err = ''; U.ip.res = r; render();
+  },
+  impx(v) { const [d, i] = v.split('.').map(Number), r = U.ip.res; r.days[d].ex.splice(i, 1); r.days = r.days.filter(x => x.ex.length); render(); },
+  impok() {
+    if (!U.ip.res) return;
+    if (!confirm('Diesen Plan übernehmen? Dein bisheriger Plan in Lumi wird ersetzt.')) return;
+    impApply(U.ip.res); U.ip = null; U.tv = 'plan'; save(); render(); scrollTo(0, 0);
+  }
+});
+document.addEventListener('input', e => { if (e.target.dataset && e.target.dataset.imp && U.ip) { U.ip.txt = e.target.value; } });
+
+Object.assign(H, {
+  tv(v) { U.tv = v; U.err = ''; if (v === 'imp') U.ip = null; if (v === 'cardio') U.cf = null; if (v === 'own') U.of = null; if (v === 'run') U.rf = null; if (v === 'add') U.q = ''; render(); scrollTo(0, 0); },
   tgo(v) { if (T().cur) { U.tv = 'ses'; render(); return; } startSes(v, 0); },
   tshort(v) { if (T().cur) { U.tv = 'ses'; render(); return; } startSes(v, 1); },
   thome() { const t = dkey(); T().home = T().home === t ? '' : t; save(); render(); },
@@ -896,7 +1128,7 @@ Object.assign(H, {
   twarm(v) { const w = T().cur.warm, i = +v, k = w.indexOf(i); k < 0 ? w.push(i) : w.splice(k, 1); save(); render(); },
   sck(v) {
     const [i, j] = v.split('.').map(Number), x = T().cur.ex[i], s = x.sets[j], e = exOf(x.id);
-    if (!s.ok) { if (!e.bw && String(s.w).trim() === '' && x.sg) s.w = fmtW(x.sg); if (String(s.r).trim() === '') s.r = String(e.lo); if (!e.bw && String(s.w).trim() !== '') { for (const n of x.sets.slice(j + 1)) if (!n.ok && String(n.w).trim() === '') n.w = s.w; } }
+    if (!s.ok) { if (!e.bw && String(s.w).trim() === '' && x.sg) s.w = fmtW(x.sg); if (String(s.r).trim() === '') s.r = String(x.lo || e.lo); if (!e.bw && String(s.w).trim() !== '') { for (const n of x.sets.slice(j + 1)) if (!n.ok && String(n.w).trim() === '') n.w = s.w; } }
     s.ok = s.ok ? 0 : 1; save(); render();
   },
   wuck(v) { const [i, j] = v.split('.').map(Number), s = T().cur.ex[i].wu[j]; s.ok = s.ok ? 0 : 1; save(); render(); },
@@ -942,7 +1174,7 @@ Object.assign(H, {
   pdel(v) { const [d, i] = v.split('.'); T().plan.days[d].splice(+i, 1); T().plan.ed = 1; save(); render(); },
   padd(d) { U.addD = d; U.q = ''; U.tv = 'add'; render(); scrollTo(0, 0); },
   addex(id) { const a = T().plan.days[U.addD]; a.push({ id, s: nSets(a.length) }); T().plan.ed = 1; U.tv = 'plan'; save(); render(); },
-  preset() { if (T().plan.ed && !confirm('Plan neu erstellen? Deine eigenen Änderungen am Plan gehen verloren.')) return; T().pref = {}; newPlan(); save(); render(); },
+  preset() { if (T().plan.ed && !confirm(T().plan.cu ? 'Zurück zum Plan von Lumi? Dein übernommener Plan geht verloren.' : 'Plan neu erstellen? Deine eigenen Änderungen am Plan gehen verloren.')) return; T().pref = {}; newPlan(); save(); render(); },
   pkeep() { T().plan.k = planKey(); save(); render(); },
   ofm(v) { U.of.m = v; render(); },
   ofkg(v) { U.of.kg = +v; render(); },
@@ -1002,9 +1234,10 @@ function swapTo(id, banned) {
   if (from === 'ses') {
     const c = T().cur, x = c.ex[i];
     c.ex[i] = mkEx(id, x.sets.length, { low: c.low, short: c.short });
+    if (!c.home || S.prof.place === 'home') for (const pd of Object.values(T().plan.days)) for (const y of pd) if (y.id === x.id) { delete y.lo; delete y.hi; }
     if (!c.home || S.prof.place === 'home') { for (const pd of Object.values(T().plan.days)) for (const y of pd) if (y.id === x.id) y.id = id; T().pref[e.m] = id; }
   } else {
-    const a = T().plan.days[d]; a[i] = { ...a[i], id }; T().pref[e.m] = id;
+    const a = T().plan.days[d]; a[i] = { id, s: a[i].s }; T().pref[e.m] = id;
   }
   T().plan.k = planKey();
   U.tv = from === 'ses' ? 'ses' : 'plan'; save(); render(); scrollTo(0, 0);

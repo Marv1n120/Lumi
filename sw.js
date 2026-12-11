@@ -1,5 +1,5 @@
 /* Lumi Service Worker: App offline nutzbar. Bei jeder Veröffentlichung VERSION hochzählen. */
-const VERSION = 'lumi-v5';
+const VERSION = 'lumi-v6';
 const FILES = ['./', 'index.html', 'config.js', 'manifest.json', 'vendor/supabase.js', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png',
   'fonts/fraunces-latin-500-normal.woff2', 'fonts/fraunces-latin-600-normal.woff2',
   'fonts/dm-sans-latin-400-normal.woff2', 'fonts/dm-sans-latin-500-normal.woff2', 'fonts/dm-sans-latin-700-normal.woff2'];
