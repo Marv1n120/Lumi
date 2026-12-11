@@ -3609,7 +3609,6 @@ const GCH = [
   ['o10', '10 verschiedene Obst- und Gemüsesorten essen', 10, 70, ks => { const s = new Set(); for (const k of ks) for (const e of (S.days[k] || {}).food || []) { const f = e.src && e.src.t === 'db' && FD[e.src.id]; if (f && (f.c === 'obst' || f.c === 'gem')) s.add(e.src.id); } return s.size; }],
   ['m3', 'An 3 Tagen trainieren oder spazieren', 3, 80, (ks, x) => ks.filter(k => x(k).move).length],
   ['s3', 'An 3 Tagen über 8.000 Schritte', 3, 70, ks => ks.filter(k => { const h = hkOf(k); return h && h.steps >= 8000; }).length, () => hkOn()],
-  ['h5', 'An 5 Tagen die Hautpflege abhaken', 5, 60, ks => ks.filter(k => { const s = (S.days[k] || {}).skin; return s && ((s.am || []).length || (s.pm || []).length); }).length, () => (S.sk.prod || []).length > 0],
 ];
 const GBONUS = 80;
 function gChal(wk) {
@@ -3635,7 +3634,10 @@ const GBD = [
   ['box1', 'Erste Box', 'Eine Box geöffnet', 'box', '#BFE3E0', '#2F7A72'],
   ['mode', 'Modebewusst', '10 Sachen gesammelt', 'schleife', '#F9D0DC', '#B03A6A'],
   ['leg', 'Legendär', 'Etwas Legendäres gezogen', 'krone', '#FFE38A', '#A57A12'],
-  ...Object.entries(GWORLD).map(([w, n]) => ['w_' + w, n, 'Die ganze Welt gesammelt', 'welt', '#DCE6D8', '#4E7356']),
+  ['w_wuerfel', 'Würfelwelt', 'Die ganze Welt gesammelt', 'wuerfel', '#C6E8B0', '#3E7A2E'],
+  ['w_weltall', 'Weltall', 'Die ganze Welt gesammelt', 'planet', '#C9D2F2', '#2E3570'],
+  ['w_westen', 'Wilder Westen', 'Die ganze Welt gesammelt', 'hufeisen', '#F3D2B0', '#8A4E22'],
+  ['w_hof', 'Pixel-Hof', 'Die ganze Welt gesammelt', 'scheune', '#F6D6D6', '#9A2E3A'],
 ];
 const GSYM = {
   herz: c => `<path d="M50 72 C30 58 26 42 38 36 C46 32 50 40 50 42 C50 40 54 32 62 36 C74 42 70 58 50 72 Z" fill="${c}"/>`,
@@ -3649,9 +3651,14 @@ const GSYM = {
   box: c => `<rect x="30" y="44" width="40" height="28" rx="4" fill="${c}"/><rect x="27" y="36" width="46" height="10" rx="3" fill="${c}"/><path d="M50 36 C42 26 36 30 42 36 M50 36 C58 26 64 30 58 36" stroke="${c}" stroke-width="4" fill="none"/>`,
   schleife: c => `<path d="M50 50 L28 38 L28 62 Z M50 50 L72 38 L72 62 Z" fill="${c}"/><circle cx="50" cy="50" r="6" fill="${c}"/>`,
   krone: c => `<path d="M28 66 L30 36 L42 50 L50 30 L58 50 L70 36 L72 66 Z" fill="${c}"/>`,
+  wuerfel: c => `<path d="M50 26 L72 38 L72 62 L50 74 L28 62 L28 38 Z" fill="${c}" opacity=".35"/><path d="M50 26 L72 38 L50 50 L28 38 Z" fill="${c}"/><path d="M50 50 L72 38 L72 62 L50 74 Z" fill="${c}" opacity=".7"/>`,
+  planet: c => `<circle cx="50" cy="50" r="15" fill="${c}"/><ellipse cx="50" cy="50" rx="27" ry="8" fill="none" stroke="${c}" stroke-width="4" transform="rotate(-20 50 50)"/>`,
+  hufeisen: c => `<path d="M34 30 V52 A16 16 0 0 0 66 52 V30" fill="none" stroke="${c}" stroke-width="10" stroke-linecap="round"/><circle cx="34" cy="40" r="2" fill="#fff"/><circle cx="66" cy="40" r="2" fill="#fff"/><circle cx="38" cy="58" r="2" fill="#fff"/><circle cx="62" cy="58" r="2" fill="#fff"/>`,
+  scheune: c => `<path d="M28 46 L50 28 L72 46 V72 H28 Z" fill="${c}"/><rect x="43" y="54" width="14" height="18" fill="#fff" opacity=".85"/><path d="M43 54 L57 72 M57 54 L43 72" stroke="${c}" stroke-width="2"/>`,
   welt: c => `<circle cx="50" cy="50" r="22" fill="none" stroke="${c}" stroke-width="5"/><path d="M28 50 H72 M50 28 C40 40 40 60 50 72 C60 60 60 40 50 28" stroke="${c}" stroke-width="4" fill="none"/>`,
 };
-const gStick = (b, has, i, sz = 72) => `<svg viewBox="0 0 100 100" width="${sz}" height="${sz}" style="transform:rotate(${[-6, 4, -3, 5, -4, 3][i % 6]}deg);filter:drop-shadow(0 3px 4px rgba(38,48,42,.18))"><rect x="8" y="8" width="84" height="84" rx="30" fill="#fff"/><rect x="15" y="15" width="70" height="70" rx="24" fill="${has ? b[4] : '#ECEDEA'}"/>${GSYM[b[3]](has ? b[5] : '#B9BDB5')}</svg>`;
+// Abzeichen als Aufnäher: Sechseck mit gestrichelter Naht
+const gStick = (b, has, i, sz = 72) => `<svg viewBox="0 0 100 100" width="${sz}" height="${sz}" aria-hidden="true" style="filter:drop-shadow(0 2px 3px rgba(38,48,42,.15))"><path d="M50 4 L90 27 L90 73 L50 96 L10 73 L10 27 Z" fill="${has ? b[4] : '#ECEDEA'}" stroke="${has ? b[5] : '#C9CCC5'}" stroke-width="5" stroke-linejoin="round"/><path d="M50 11 L84 31 L84 69 L50 89 L16 69 L16 31 Z" fill="none" stroke="${has ? '#fff' : '#D9DBD5'}" stroke-width="2" stroke-dasharray="4 3" stroke-linejoin="round"/>${GSYM[b[3]](has ? b[5] : '#B9BDB5')}</svg>`;
 function gBadgeCheck() {
   const G = S.g, ks = Object.keys(S.days).filter(k => k <= dkey()), x = {};
   const D = k => x[k] || (x[k] = gDay(k));
