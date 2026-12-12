@@ -4434,7 +4434,7 @@ function hkView() {
   const extra = (title, type, key, more = '') => `<details class="hkx"><summary>${title}</summary><ol class="steps sm">
     ${li(`Füge vor der Aktion „Text“ noch einmal die <b>Health-Suche</b> ein (<b>„Health-Messungen suchen“</b>, wie in Schritt 3) und stelle den Filter auf <b>Typ · ist · ${type}</b>${more ? '' : ', dazu <b>Startdatum · ist heute</b>'}.`)}
     ${more || li('Dann <b>„Statistik berechnen“</b> mit <b>Summe</b>.')}
-    ${li(`Im Text hinten anhängen: ${pre(';' + key + '=')} und direkt dahinter das Ergebnis dieser Statistik antippen.`)}</ol></details>`;
+    ${li(`Im Text hinten anhängen: ${pre(';' + key + '=')}, dann <b>Variable auswählen</b> und auf diese neue Aktion tippen.`)}</ol></details>`;
   return `<div class="col"><div class="hd"><div class="row"><button class="ib" data-a="tab" data-v="${U.hkback || 'set'}" aria-label="Zurück">${ico('back', 20)}</button><h1 style="font-size:26px">Apple Health</h1></div></div>
   ${U.msg ? `<div class="ok">${esc(U.msg)}</div>` : ''}${U.err ? `<div class="err">${esc(U.err)}</div>` : ''}
   <div class="card col" style="gap:6px"><p class="sm" style="margin:0">Lumi darf Health nicht selbst lesen, das erlaubt Apple nur echten App-Store-Apps. Darum baust du <b>einmal</b> einen Kurzbefehl. Der liest deine Schritte aus Health und gibt sie an Lumi weiter. Dauert etwa 5 Minuten.</p>
@@ -4449,7 +4449,7 @@ function hkView() {
     ${li('In der Aktion: Tippe auf <b>Filter hinzufügen</b>. Es erscheint eine Zeile wie „Typ ist …“. Tippe auf das blaue Wort hinter <b>ist</b> und wähle <b>Schritte</b>. (Steht schon ein blaues Wort wie „Schritte“ in der Aktion, dort Schritte wählen.)')}
     ${li('Tippe auf das <b>+</b> neben dem Filter, um einen zweiten hinzuzufügen. Tippe auf das erste blaue Wort und wähle <b>Startdatum</b>, dann <b>ist heute</b>.')}
     ${li('Suche <b>Statistik berechnen</b> und tippe es an. Tippe auf das blaue Wort und wähle <b>Summe</b>.')}
-    ${li('Suche <b>Text</b> und tippe es an. Schreib in das Feld ' + pre('lumi;steps=') + ' und tippe dann in der Leiste über der Tastatur auf <b>Statistiken</b> (das Ergebnis von Schritt 6).')}
+    ${li('Suche <b>Text</b> und tippe es an. Schreib in das Feld ' + pre('lumi;steps=') + ' (nur einmal). Direkt dahinter in der Leiste über der Tastatur auf <b>Variable auswählen</b> tippen und dann oben auf die Aktion <b>„Statistik berechnen“</b>. Im Feld steht danach ' + pre('lumi;steps=') + ' mit einem blauen Feld <b>Summe</b> dahinter, sonst nichts.')}
     ${on ? li('Weitergeben an dein Konto: siehe den nächsten Kasten „Automatisch senden“.') : li('Suche <b>In Zwischenablage kopieren</b> und tippe es an. Oben rechts auf <b>Fertig</b>.')}
    </ol>
    <details class="hkx"><summary>Health-Aktion nicht gefunden?</summary><ol class="steps sm">
