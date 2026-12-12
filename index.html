@@ -4432,7 +4432,7 @@ function hkView() {
   const last = Object.keys(S.hk || {}).sort().pop(), lh = last ? hkOf(last) : null, on = CL.st === 'in';
   const pre = s => `<code class="cd">${esc(s)}</code>`, li = t => `<li>${t}</li>`;
   const extra = (title, type, key, more = '') => `<details class="hkx"><summary>${title}</summary><ol class="steps sm">
-    ${li(`Füge vor der Aktion „Text“ noch einmal <b>„Health-Stichproben suchen“</b> ein und wähle <b>${type}</b>${more ? '' : ', Filter <b>Startdatum · ist heute</b>'}.`)}
+    ${li(`Füge vor der Aktion „Text“ noch einmal die <b>Health-Suche</b> ein (die gleiche Aktion wie in Schritt 3) und wähle <b>${type}</b>${more ? '' : ', Filter <b>Startdatum · ist heute</b>'}.`)}
     ${more || li('Dann <b>„Statistik berechnen“</b> mit <b>Summe</b>.')}
     ${li(`Im Text hinten anhängen: ${pre(';' + key + '=')} und direkt dahinter das Ergebnis dieser Statistik antippen.`)}</ol></details>`;
   return `<div class="col"><div class="hd"><div class="row"><button class="ib" data-a="tab" data-v="${U.hkback || 'set'}" aria-label="Zurück">${ico('back', 20)}</button><h1 style="font-size:26px">Apple Health</h1></div></div>
@@ -4445,13 +4445,19 @@ function hkView() {
    <ol class="steps sm">
     ${li('Öffne die App <b>Kurzbefehle</b>. Tippe oben rechts auf <b>+</b>.')}
     ${li('Tippe oben auf den Namen, dann <b>Umbenennen</b>, und schreib <b>Lumi Health</b>.')}
-    ${li('Suche <b>Health-Stichproben suchen</b> und tippe es an.')}
-    ${li('In der Aktion steht ein blaues Wort. Tippe darauf und wähle <b>Schritte</b>.')}
+    ${li('Tippe ins Suchfeld und schreib nur <b>Health</b>. Tippe die Aktion an, die Health-Daten <b>sucht</b> oder <b>findet</b>. Sie heißt je nach iOS-Version zum Beispiel <b>„Health-Stichproben suchen“</b>, <b>„Health-Beispiele suchen“</b> oder <b>„Health-Messungen suchen“</b>. Nicht die Aktion mit „protokollieren“, die schreibt in Health hinein.')}
+    ${li('In der Aktion steht ein blaues Wort (zum Beispiel „Typ“ oder „Stichproben“). Tippe darauf und wähle <b>Schritte</b>.')}
     ${li('Tippe auf <b>Filter hinzufügen</b>. Stelle ein: <b>Startdatum · ist heute</b>.')}
     ${li('Suche <b>Statistik berechnen</b> und tippe es an. Tippe auf das blaue Wort und wähle <b>Summe</b>.')}
     ${li('Suche <b>Text</b> und tippe es an. Schreib in das Feld ' + pre('lumi;steps=') + ' und tippe dann in der Leiste über der Tastatur auf <b>Statistiken</b> (das Ergebnis von Schritt 6).')}
     ${on ? li('Weitergeben an dein Konto: siehe den nächsten Kasten „Automatisch senden“.') : li('Suche <b>In Zwischenablage kopieren</b> und tippe es an. Oben rechts auf <b>Fertig</b>.')}
    </ol>
+   <details class="hkx"><summary>Health-Aktion nicht gefunden?</summary><ol class="steps sm">
+    ${li('Nur <b>Health</b> ins Suchfeld schreiben, ohne weitere Wörter. Die Suche findet nur Wortanfänge.')}
+    ${li('Oder ohne Suchen: Suchfeld leeren, in der Liste nach unten zu <b>Apps</b> und dort <b>Health</b> antippen. Dann siehst du alle Health-Aktionen.')}
+    ${li('Erscheint Health gar nicht: Das geht nur auf dem iPhone, nicht auf dem iPad (dort gibt es keine Health-App). Öffne außerdem einmal die App <b>Health</b>, falls du sie noch nie geöffnet hast.')}
+    ${li('Zugriff prüfen: <b>Einstellungen › Apps › Health › Datenzugriff und Geräte › Kurzbefehle</b>, dort <b>Alle aktivieren</b>. Bei älterem iOS: Einstellungen › Health › Datenzugriff und Geräte.')}
+   </ol></details>
    <p class="xs mut" style="margin:0">Beim ersten Start fragt das iPhone, ob der Kurzbefehl Health lesen darf: <b>Alle aktivieren</b>, dann <b>Erlauben</b>.</p>
    <p class="xs mut" style="margin:0">Der fertige Text sieht so aus: ${pre('lumi;steps=8123')}</p></div>
   ${on ? hkAutoCard() : `<div class="card col" style="gap:8px"><h2 style="font-size:18px">Jeden Tag benutzen</h2>
@@ -4463,7 +4469,7 @@ function hkView() {
    ${extra('Aktive Kalorien', 'Aktive Energie', 'kcal')}
    ${extra('Strecke', 'Gehen- und Laufdistanz', 'km')}
    ${extra('Gewicht', 'Gewicht', 'kg', li('Kein Filter. <b>Sortieren nach</b> Startdatum, <b>Neueste zuerst</b>, <b>Limit</b> an, <b>1</b>. Keine Statistik nötig, im Text das Ergebnis der Suche antippen.'))}
-   ${extra('Schlaf (Apple Watch oder Schlaf-App)', 'Schlafanalyse', 'sleep', li('Filter: <b>Startdatum · ist in den letzten · 1 Tagen</b>, dazu <b>Wert · ist nicht · Im Bett</b> und <b>Wert · ist nicht · Wach</b>. Dann <b>„Details von Health-Stichproben abrufen“</b> mit <b>Dauer</b>, dann <b>„Statistik berechnen“</b> mit <b>Summe</b>.'))}
+   ${extra('Schlaf (Apple Watch oder Schlaf-App)', 'Schlafanalyse', 'sleep', li('Filter: <b>Startdatum · ist in den letzten · 1 Tagen</b>, dazu <b>Wert · ist nicht · Im Bett</b> und <b>Wert · ist nicht · Wach</b>. Dann die Aktion <b>Details … abrufen</b> aus Health (heißt wie die Health-Suche, nur mit „Details“ vorn) mit <b>Dauer</b>, dann <b>„Statistik berechnen“</b> mit <b>Summe</b>.'))}
    <p class="xs mut" style="margin:0">Beispiel mit allem: ${pre('lumi;steps=8123;kcal=520;km=6,1;kg=80,4;sleep=7:30')}</p></div>
   <div class="card col" style="gap:6px"><h2 style="font-size:18px">Was Lumi damit macht</h2>
    <p class="sm" style="margin:0">Schritte, aktive Kalorien, Strecke und Schlaf stehen auf der Startseite. Ein neueres Gewicht aus Health übernimmt Lumi ins Profil, dann passt sich dein Kalorienziel an.</p>
