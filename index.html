@@ -108,6 +108,7 @@ ul.soon{margin:0;padding-left:18px;color:var(--mut)}
 .lrow:first-of-type{border-top:0}
 .lrow b{display:block}
 .lrow .xs{display:block}
+.skphs{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}.skph{display:flex;flex-direction:column;gap:4px;min-width:0}.skph img{width:100%;border-radius:14px;display:block}
 .fsg{font-size:10px;font-weight:700;letter-spacing:.03em;text-transform:uppercase;background:var(--fur);color:var(--ink);border-radius:6px;padding:1px 5px;margin-left:4px;vertical-align:1px}
 .sksc{display:grid;grid-template-columns:repeat(11,1fr);gap:3px}.sksc button{min-height:34px;padding:0;border-radius:9px;border:0;background:var(--sageX);font:inherit;font-size:13px;color:var(--ink)}.sksc button.on{background:var(--sageD);color:#fff;font-weight:600}
 .skbar{position:relative;height:8px;border-radius:99px;background:linear-gradient(90deg,var(--sageX),var(--blush));margin-top:2px}
@@ -732,7 +733,7 @@ function legalView() {
   <div class="card col legal" style="gap:8px">
    ${h('Kurz gesagt')}${P('Lumi speichert deine Daten zuerst auf deinem Gerät. Mit Konto werden sie in deinen eigenen, geschützten Speicher in Frankfurt abgeglichen, damit sie auf deinen Geräten gleich sind. Keine Werbung, kein Tracking, kein Verkauf von Daten.')}
    ${h('1. Verantwortlich')}${P(who)}
-   ${h('2. Gesundheitsdaten und Einwilligung')}${P('Gewicht, Größe, Essen, Training, Schlaf, Schritte, Zyklus und deine Antworten in der Hautanalyse sind Gesundheitsdaten. Die Hautanalyse rechnet nur auf deinem Gerät. Ein Foto vom Gesicht ist freiwillig: Es wird mit einem Gesichtsmodell (Google MediaPipe, läuft auf dem Gerät) ausgewertet, nicht hochgeladen und nicht gespeichert. Gespeichert werden nur die Messwerte (zum Beispiel Anzahl roter Stellen).')}${P('Gewicht, Größe, Essen, Training, Schlaf, Schritte und Zyklus sind Gesundheitsdaten. Lumi speichert sie nur mit deiner Einwilligung (Art. 9 Abs. 2 lit. a und Art. 6 Abs. 1 lit. a DSGVO), die du beim Einrichten gibst. Du kannst sie jederzeit widerrufen, indem du deine Daten löschst.')}
+   ${h('2. Gesundheitsdaten und Einwilligung')}${P('Gewicht, Größe, Essen, Training, Schlaf, Schritte, Zyklus und deine Antworten in der Hautanalyse sind Gesundheitsdaten. Die Hautanalyse rechnet nur auf deinem Gerät. Fotos vom Gesicht sind freiwillig: Sie werden mit einem Gesichtsmodell (Google MediaPipe, läuft auf dem Gerät) ausgewertet, nicht hochgeladen und nicht gespeichert. Gespeichert werden nur die Messwerte (zum Beispiel Anzahl roter Stellen).')}${P('Gewicht, Größe, Essen, Training, Schlaf, Schritte und Zyklus sind Gesundheitsdaten. Lumi speichert sie nur mit deiner Einwilligung (Art. 9 Abs. 2 lit. a und Art. 6 Abs. 1 lit. a DSGVO), die du beim Einrichten gibst. Du kannst sie jederzeit widerrufen, indem du deine Daten löschst.')}
    ${h('3. Speicherung auf deinem Gerät')}${P('Alles liegt im Speicher des Browsers auf deinem Gerät (IndexedDB). Fotos vom Barcode werden nur auf dem Gerät ausgewertet und nicht gespeichert.')}
    ${h('4. Aufruf der App')}${P('Lumi wird über GitHub Pages (GitHub Inc., USA) ausgeliefert. Beim Aufruf verarbeitet GitHub technisch nötige Daten wie deine IP-Adresse, um die Seite auszuliefern und vor Missbrauch zu schützen (Art. 6 Abs. 1 lit. f DSGVO).')}
    ${h('5. Konto und Abgleich')}${P('Mit Konto nutzt Lumi Supabase (Supabase Inc., USA) mit Servern in Frankfurt am Main. Gespeichert werden deine E-Mail-Adresse, dein Passwort (nur als verschlüsselter Hash) und deine Lumi-Daten. Nur du kannst sie lesen. Mit Supabase besteht ein Vertrag zur Auftragsverarbeitung, für mögliche Zugriffe aus den USA gelten Standardvertragsklauseln. Die Daten bleiben, bis du dein Konto löschst.')}
@@ -3463,116 +3464,147 @@ function skLab(r, g, b) {
   return [116 * fy - 16, 500 * (fx - fy), 200 * (fy - fz)];
 }
 const skMed = a => { if (!a.length) return 0; const s = Float32Array.from(a).sort(); return s[s.length >> 1]; };
-// Bereiche im Gesicht als Ellipsen um Landmarken (Stirn, Nasenrücken, Wangen, Kinn), Augen, Brauen und Mund bleiben draußen
-const SKZ = [['stirn', 0], ['nase', 1], ['wangeR', 2], ['wangeL', 2], ['kinn', 3]];
-function skZones(P, d) {
-  const m = (a, b, t = 0.5) => ({ x: P[a].x + (P[b].x - P[a].x) * t, y: P[a].y + (P[b].y - P[a].y) * t }), D = (a, b) => Math.hypot(P[a].x - P[b].x, P[a].y - P[b].y);
-  return {
-    stirn: { ...m(10, 168, 0.48), rx: 0.4 * d, ry: Math.max(0.1 * d, 0.17 * D(10, 168)) },
-    nase: { ...m(6, 4, 0.55), rx: 0.07 * d, ry: 0.32 * D(6, 4) },
-    wangeR: { ...m(50, 205, 0.5), rx: 0.17 * d, ry: 0.15 * d },
-    wangeL: { ...m(280, 425, 0.5), rx: 0.17 * d, ry: 0.15 * d },
-    kinn: { ...m(17, 152, 0.55), rx: 0.2 * d, ry: 0.32 * D(17, 152) }
-  };
+// Gesichtshaut aus den Landmarken: Gesichtsumriss ohne Augen, Brauen, Lippen und Nasenlöcher. Bereiche nach Lage (Stirn, Nase, Wangen, Kinn und Kiefer).
+const SKOVAL = [10, 338, 297, 332, 284, 251, 389, 356, 454, 323, 361, 288, 397, 365, 379, 378, 400, 377, 152, 148, 176, 149, 150, 136, 172, 58, 132, 93, 234, 127, 162, 21, 54, 103, 67, 109];
+const SKHOLE = [[[33, 7, 163, 144, 145, 153, 154, 155, 133, 173, 157, 158, 159, 160, 161, 246], 1.6], [[263, 249, 390, 373, 374, 380, 381, 382, 362, 398, 384, 385, 386, 387, 388, 466], 1.6],
+  [[70, 63, 105, 66, 107, 55, 65, 52, 53, 46], 1.35], [[300, 293, 334, 296, 336, 285, 295, 282, 283, 276], 1.35],
+  [[61, 146, 91, 181, 84, 17, 314, 405, 321, 375, 291, 409, 270, 269, 267, 0, 37, 39, 40, 185], 1.2]];
+const SKNOSE = [168, 193, 417, 122, 351, 129, 358, 98, 327, 2, 4, 1, 6];
+const SKZ = [['stirn', 0, 'Stirn'], ['nase', 1, 'Nase'], ['wangeR', 2, 'rechte Wange'], ['wangeL', 2, 'linke Wange'], ['kinn', 3, 'Kinn und Kiefer']];
+function skHull(p) { p = p.slice().sort((a, b) => a.x - b.x || a.y - b.y); const c = (o, a, b) => (a.x - o.x) * (b.y - o.y) - (a.y - o.y) * (b.x - o.x), lo = [], up = []; for (const q of p) { while (lo.length > 1 && c(lo[lo.length - 2], lo[lo.length - 1], q) <= 0) lo.pop(); lo.push(q); } for (const q of p.slice().reverse()) { while (up.length > 1 && c(up[up.length - 2], up[up.length - 1], q) <= 0) up.pop(); up.push(q); } return lo.slice(0, -1).concat(up.slice(0, -1)); }
+function skFill(W, H, pts, val, arr) { // Polygon füllen (Scanline)
+  const ys = pts.map(p => p.y), y0 = Math.max(0, Math.floor(Math.min(...ys))), y1 = Math.min(H - 1, Math.ceil(Math.max(...ys)));
+  for (let y = y0; y <= y1; y++) { const xs = []; for (let i = 0; i < pts.length; i++) { const a = pts[i], b = pts[(i + 1) % pts.length]; if ((a.y <= y + 0.5) !== (b.y <= y + 0.5)) xs.push(a.x + (y + 0.5 - a.y) / (b.y - a.y) * (b.x - a.x)); } xs.sort((a, b) => a - b); for (let i = 0; i + 1 < xs.length; i += 2) for (let x = Math.max(0, Math.ceil(xs[i] - 0.5)); x <= Math.min(W - 1, Math.floor(xs[i + 1] - 0.5)); x++) arr[y * W + x] = val; }
 }
-// Auswertung eines Fotos. Liefert Messwerte (m), Vorschläge für den Fragebogen (s), Qualität (q) und ein Vorschaubild (img).
-async function skFace(file) {
+const skGrow = (pts, f) => { const cx = pts.reduce((a, p) => a + p.x, 0) / pts.length, cy = pts.reduce((a, p) => a + p.y, 0) / pts.length; return pts.map(p => ({ x: cx + (p.x - cx) * f, y: cy + (p.y - cy) * f })); };
+// Ein Foto auswerten: Messwerte je Bereich, Seite (vorne/links/rechts), Qualität, Vorschau
+async function skFace1(file) {
   const bmp = await createImageBitmap(file, { imageOrientation: 'from-image' }).catch(() => null);
-  let im = bmp;
-  if (!im) { im = new Image(); im.src = URL.createObjectURL(file); await im.decode(); }
-  const W0 = im.width || im.naturalWidth, H0 = im.height || im.naturalHeight, k0 = Math.min(1, 1280 / Math.max(W0, H0));
+  let im = bmp; if (!im) { im = new Image(); im.src = URL.createObjectURL(file); await im.decode(); }
+  const W0 = im.width || im.naturalWidth, H0 = im.height || im.naturalHeight, k0 = Math.min(1, 1600 / Math.max(W0, H0));
   const c0 = document.createElement('canvas'); c0.width = Math.round(W0 * k0); c0.height = Math.round(H0 * k0); c0.getContext('2d').drawImage(im, 0, 0, c0.width, c0.height);
   const fl = await skFL(), r = fl.detect(c0), L = r && r.faceLandmarks && r.faceLandmarks[0];
   if (!L) return { none: 1 };
-  const P = L.map(p => ({ x: p.x * c0.width, y: p.y * c0.height })), d0 = Math.hypot(P[33].x - P[263].x, P[33].y - P[263].y);
-  // Gesicht ausschneiden und so skalieren, dass der Augenabstand etwa 220 px ist
+  const P = L.map(p => ({ x: p.x * c0.width, y: p.y * c0.height })), d0 = Math.hypot(P[10].x - P[152].x, P[10].y - P[152].y) / 1.9; // Maß: Gesichtshöhe, unabhängig von der Drehung
+  // Drehung: Nase im Verhältnis zu den Gesichtsrändern (0 = von vorn)
+  const lw = Math.hypot(P[1].x - P[234].x, P[1].y - P[234].y), rw = Math.hypot(P[454].x - P[1].x, P[454].y - P[1].y), yaw = (rw - lw) / Math.max(1, rw + lw);
+  const kind = Math.abs(yaw) < 0.22 ? 'v' : Math.abs(yaw) < 0.75 ? (yaw < 0 ? 'r' : 'l') : 'x'; // r = rechte Gesichtsseite zur Kamera (im Bild links)
   const xs = P.map(p => p.x), ys = P.map(p => p.y), bx0 = Math.max(0, Math.min(...xs) - 0.1 * d0), by0 = Math.max(0, Math.min(...ys) - 0.1 * d0);
   const bw = Math.min(c0.width, Math.max(...xs) + 0.1 * d0) - bx0, bh = Math.min(c0.height, Math.max(...ys) + 0.1 * d0) - by0, sc = Math.min(1.6, 220 / d0);
   const W = Math.round(bw * sc), H = Math.round(bh * sc), c = document.createElement('canvas'); c.width = W; c.height = H;
   const x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(c0, bx0, by0, bw, bh, 0, 0, W, H);
-  const Q = P.map(p => ({ x: (p.x - bx0) * sc, y: (p.y - by0) * sc })), d = d0 * sc, px = x.getImageData(0, 0, W, H).data;
-  const N = W * H, LL = new Float32Array(N), AA = new Float32Array(N), BB = new Float32Array(N), Z = new Int8Array(N).fill(-1);
-  for (let i = 0; i < N; i++) { const l = skLab(px[i * 4], px[i * 4 + 1], px[i * 4 + 2]); LL[i] = l[0]; AA[i] = l[1]; BB[i] = l[2]; }
-  const zs = skZones(Q, d), names = SKZ.map(z => z[0]);
-  names.forEach((n, zi) => { const z = zs[n]; for (let yy = Math.max(0, Math.floor(z.y - z.ry)); yy <= Math.min(H - 1, z.y + z.ry); yy++) for (let xx = Math.max(0, Math.floor(z.x - z.rx)); xx <= Math.min(W - 1, z.x + z.rx); xx++) if (((xx - z.x) / z.rx) ** 2 + ((yy - z.y) / z.ry) ** 2 <= 1) Z[yy * W + xx] = zi; });
-  // Haut: nah am typischen Hautton (Haare, Schatten raus), helle Glanzpunkte bleiben drin
-  const cheek = []; for (let i = 0; i < N; i++) if (Z[i] === 2 || Z[i] === 3) cheek.push(i);
-  const mL = skMed(cheek.map(i => LL[i])), mA = skMed(cheek.map(i => AA[i])), mB = skMed(cheek.map(i => BB[i]));
-  const skin = i => Z[i] >= 0 && LL[i] > mL - 22 && Math.abs(AA[i] - mA) < 20 && Math.abs(BB[i] - mB) < 22;
-  const zst = names.map((n, zi) => { const I = []; for (let i = 0; i < N; i++) if (Z[i] === zi && (skin(i) || LL[i] > mL + 8)) I.push(i); return { n, I, L: skMed(I.map(i => LL[i])), a: skMed(I.map(i => AA[i])), b: skMed(I.map(i => BB[i])) }; });
-  // Glanz: helle, farbarme Punkte (Spiegelung) in der T-Zone
-  const spec = Z2 => { let n = 0, t = 0; for (const z of zst.filter(z => Z2.includes(z.n))) for (const i of z.I) { t++; const C = Math.hypot(AA[i], BB[i]), C0 = Math.hypot(z.a, z.b); if (LL[i] > z.L + 12 && C < C0 * 0.75) n++; } return t ? n / t : 0; };
+  const Q = P.map(p => ({ x: (p.x - bx0) * sc, y: (p.y - by0) * sc })), d = d0 * sc, px = x.getImageData(0, 0, W, H).data, N = W * H;
+  // Maske: Gesichtsumriss, Löcher für Augen, Brauen, Mund, Nasenlöcher; dann Bereiche
+  const M = new Int8Array(N).fill(-1), face = new Uint8Array(N);
+  skFill(W, H, SKOVAL.map(i => Q[i]), 1, face);
+  for (const [ix, f] of SKHOLE) skFill(W, H, skGrow(ix.map(i => Q[i]), f), 0, face);
+  // Augen großzügig als Ellipse (Wimpern, Lidschatten, Augenwinkel), dazu Nasenflügel und -löcher
+  for (const ix of SKHOLE.slice(0, 2).map(h => h[0])) { const pts = ix.map(i => Q[i]), x0 = Math.min(...pts.map(p => p.x)), x1 = Math.max(...pts.map(p => p.x)), y0 = Math.min(...pts.map(p => p.y)), y1 = Math.max(...pts.map(p => p.y)), cx = (x0 + x1) / 2, ew = x1 - x0, cy = (y0 + y1) / 2 + 0.12 * ew, rx = ew * 0.85, ry = Math.max((y1 - y0) * 1.4, 0.32 * ew) + 0.12 * ew; // etwas tiefer: Augenringe sind keine Flecken
+    for (let yy = Math.max(0, Math.floor(cy - ry)); yy <= Math.min(H - 1, cy + ry); yy++) for (let xx = Math.max(0, Math.floor(cx - rx)); xx <= Math.min(W - 1, cx + rx); xx++) if (((xx - cx) / rx) ** 2 + ((yy - cy) / ry) ** 2 <= 1) face[yy * W + xx] = 0; }
+  for (const n of [98, 327, 2, 129, 358]) { const p = Q[n], rr = (n === 2 ? 0.07 : n > 128 ? 0.07 : 0.11) * d; for (let yy = Math.max(0, Math.floor(p.y - rr)); yy <= Math.min(H - 1, p.y + rr); yy++) for (let xx = Math.max(0, Math.floor(p.x - rr)); xx <= Math.min(W - 1, p.x + rr); xx++) if ((xx - p.x) ** 2 + (yy - p.y) ** 2 <= rr * rr) face[yy * W + xx] = 0; }
+  const nose = new Uint8Array(N); skFill(W, H, skHull(SKNOSE.map(i => Q[i])), 1, nose);
+  const by = (Q[105].y + Q[334].y) / 2 + 0.02 * d, my = (Q[61].y + Q[291].y) / 2, mx = Q[1].x;
+  // Seite: bei Seitenfotos nur die zur Kamera gewandte Hälfte (die andere ist verzerrt oder verdeckt)
+  for (let i = 0; i < N; i++) { if (!face[i]) continue; const xx = i % W, yy = (i / W) | 0;
+    if (kind === 'r' && xx > mx + 0.05 * d) continue; if (kind === 'l' && xx < mx - 0.05 * d) continue;
+    M[i] = nose[i] ? 1 : yy < by ? 0 : yy > my + 0.02 * d ? 4 : xx < mx ? 2 : 3; }
+  const zUse = kind === 'v' ? [0, 1, 2, 3, 4] : kind === 'r' ? [2, 4] : kind === 'l' ? [3, 4] : [];
+  for (let i = 0; i < N; i++) if (M[i] >= 0 && !zUse.includes(M[i])) M[i] = -1;
+  const LL = new Float32Array(N), AA = new Float32Array(N), BB = new Float32Array(N);
+  for (let i = 0; i < N; i++) if (M[i] >= 0) { const l = skLab(px[i * 4], px[i * 4 + 1], px[i * 4 + 2]); LL[i] = l[0]; AA[i] = l[1]; BB[i] = l[2]; }
+  const ref = []; for (let i = 0; i < N; i++) if (M[i] >= 0) ref.push(i);
+  if (ref.length < 500) return { none: 1 };
+  const mL = skMed(ref.map(i => LL[i])), mA = skMed(ref.map(i => AA[i])), mB = skMed(ref.map(i => BB[i]));
+  // Haut: nah am typischen Hautton (Haare, Bart, Schatten raus), helle Glanzpunkte bleiben drin
+  const skin = new Uint8Array(N); for (let i = 0; i < N; i++) if (M[i] >= 0 && LL[i] > mL - 22 && Math.abs(AA[i] - mA) < 18 && Math.abs(BB[i] - mB) < 20) skin[i] = 1;
+  const zst = SKZ.map((z, zi) => { const I = []; for (let i = 0; i < N; i++) if (M[i] === zi && (skin[i] || LL[i] > mL + 8)) I.push(i); return { n: z[0], I, L: skMed(I.map(i => LL[i])), a: skMed(I.map(i => AA[i])), b: skMed(I.map(i => BB[i])) }; });
+  const has = n => zst.find(z => z.n === n).I.length > 300;
+  const spec = Z2 => { let n = 0, t = 0; for (const z of zst.filter(z => Z2.includes(z.n))) for (const i of z.I) { t++; const C = Math.hypot(AA[i], BB[i]), C0 = Math.hypot(z.a, z.b); if (LL[i] > z.L + 12 && C < C0 * 0.75) n++; } return t ? n / t : null; };
   const shT = spec(['stirn', 'nase', 'kinn']), shC = spec(['wangeR', 'wangeL']);
-  // Rötung: Wangen gegenüber Stirn (a* = Rotanteil)
-  const zA = n => zst.find(z => z.n === n).a, red = (zA('wangeR') + zA('wangeL')) / 2 - zA('stirn');
-  // Stellen: Abweichung vom lokalen Mittel (Kastenfilter über Summenbild)
-  const box = (src, rad) => { const S2 = new Float64Array((W + 1) * (H + 1)), M = new Float64Array((W + 1) * (H + 1)); for (let yy = 0; yy < H; yy++) for (let xx = 0; xx < W; xx++) { const i = yy * W + xx, s = skin(i) ? 1 : 0, j = (yy + 1) * (W + 1) + xx + 1; S2[j] = src[i] * s + S2[j - 1] + S2[j - W - 1] - S2[j - W - 2]; M[j] = s + M[j - 1] + M[j - W - 1] - M[j - W - 2]; } const o = new Float32Array(N); for (let yy = 0; yy < H; yy++) for (let xx = 0; xx < W; xx++) { const x0 = Math.max(0, xx - rad), x1 = Math.min(W, xx + rad + 1), y0 = Math.max(0, yy - rad), y1 = Math.min(H, yy + rad + 1), g = (a, b) => b * (W + 1) + a; const m = M[g(x1, y1)] - M[g(x0, y1)] - M[g(x1, y0)] + M[g(x0, y0)]; o[yy * W + xx] = m ? (S2[g(x1, y1)] - S2[g(x0, y1)] - S2[g(x1, y0)] + S2[g(x0, y0)]) / m : src[yy * W + xx]; } return o; };
+  const zA = n => zst.find(z => z.n === n).a, chk = ['wangeR', 'wangeL'].filter(has), red = has('stirn') && chk.length ? chk.reduce((t, n) => t + zA(n), 0) / chk.length - zA('stirn') : null;
+  // Stellen: Abweichung vom lokalen Mittel (Kastenfilter über Summenbild, nur Hautpixel)
+  const box = (src, rad) => { const S2 = new Float64Array((W + 1) * (H + 1)), C2 = new Float64Array((W + 1) * (H + 1)); for (let yy = 0; yy < H; yy++) for (let xx = 0; xx < W; xx++) { const i = yy * W + xx, s = skin[i], j = (yy + 1) * (W + 1) + xx + 1; S2[j] = src[i] * s + S2[j - 1] + S2[j - W - 1] - S2[j - W - 2]; C2[j] = s + C2[j - 1] + C2[j - W - 1] - C2[j - W - 2]; } const o = new Float32Array(N); for (let yy = 0; yy < H; yy++) for (let xx = 0; xx < W; xx++) { const x0 = Math.max(0, xx - rad), x1 = Math.min(W, xx + rad + 1), y0 = Math.max(0, yy - rad), y1 = Math.min(H, yy + rad + 1), g = (a, b) => b * (W + 1) + a; const m = C2[g(x1, y1)] - C2[g(x0, y1)] - C2[g(x1, y0)] + C2[g(x0, y0)]; o[yy * W + xx] = m ? (S2[g(x1, y1)] - S2[g(x0, y1)] - S2[g(x1, y0)] + S2[g(x0, y0)]) / m : src[yy * W + xx]; } return o; };
   const rad = Math.max(4, Math.round(0.07 * d)), mAA = box(AA, rad), mLL = box(LL, rad), mBB = box(BB, rad);
-  const blobs = (test, minD, maxD, peak) => { const seen = new Uint8Array(N), out = []; const amin = Math.PI / 4 * (minD * d) ** 2, amax = Math.PI / 4 * (maxD * d) ** 2;
-    for (let i = 0; i < N; i++) { if (seen[i] || Z[i] < 0 || !test(i)) continue; const st = [i], cells = []; seen[i] = 1; let pk = 0;
-      while (st.length) { const j = st.pop(); cells.push(j); pk = Math.max(pk, peak(j)); const jx = j % W, jy = (j / W) | 0; for (const [ox, oy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const nx = jx + ox, ny = jy + oy; if (nx < 0 || ny < 0 || nx >= W || ny >= H) continue; const q = ny * W + nx; if (!seen[q] && Z[q] >= 0 && test(q)) { seen[q] = 1; st.push(q); } } }
-      if (cells.length < amin || cells.length > amax) continue; let sx = 0, sy = 0, x0 = W, x1 = 0, y0 = H, y1 = 0; for (const j of cells) { const jx = j % W, jy = (j / W) | 0; sx += jx; sy += jy; x0 = Math.min(x0, jx); x1 = Math.max(x1, jx); y0 = Math.min(y0, jy); y1 = Math.max(y1, jy); }
+  // Ring um die Stelle in 4 Richtungen: Pickel und Flecken heben sich zu allen Seiten ab, Schatten und Falten nur zu einer
+  const ring = (cx, cy, r, f, lim) => { const q = [[0, 0], [0, 0], [0, 0], [0, 0]], r0 = r * 1.4 + 1, r1 = r * 2.4 + 3;
+    for (let yy = Math.max(0, Math.floor(cy - r1)); yy <= Math.min(H - 1, cy + r1); yy++) for (let xx = Math.max(0, Math.floor(cx - r1)); xx <= Math.min(W - 1, cx + r1); xx++) { const dx = xx - cx, dy = yy - cy, dd = Math.hypot(dx, dy), i = yy * W + xx; if (dd < r0 || dd > r1 || !skin[i]) continue; const k = Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 0 : 1) : (dy > 0 ? 2 : 3); q[k][0] += f(i); q[k][1]++; }
+    const m = q.filter(x => x[1] >= 3).map(x => x[0] / x[1]); return m.length >= 3 && m.every(v => lim(v)); };
+  const blobs = (test, minD, maxD, peak, inner, lim) => { const seen = new Uint8Array(N), out = []; const amin = Math.PI / 4 * (minD * d) ** 2, amax = Math.PI / 4 * (maxD * d) ** 2;
+    for (let i = 0; i < N; i++) { if (seen[i] || !skin[i] || !test(i)) continue; const st = [i], cells = []; seen[i] = 1; let pk = 0, edge = 0;
+      while (st.length) { const j = st.pop(); cells.push(j); pk = Math.max(pk, peak(j)); const jx = j % W, jy = (j / W) | 0; for (const [ox, oy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const nx = jx + ox, ny = jy + oy; if (nx < 0 || ny < 0 || nx >= W || ny >= H) { edge++; continue; } const q = ny * W + nx; if (M[q] < 0) edge++; if (!seen[q] && skin[q] && test(q)) { seen[q] = 1; st.push(q); } } }
+      if (cells.length < amin || cells.length > amax || edge > cells.length * 0.4) continue; // am Rand der Maske (Augen, Haaransatz, Mund) nicht zählen
+      let sx = 0, sy = 0, x0 = W, x1 = 0, y0 = H, y1 = 0; for (const j of cells) { const jx = j % W, jy = (j / W) | 0; sx += jx; sy += jy; x0 = Math.min(x0, jx); x1 = Math.max(x1, jx); y0 = Math.min(y0, jy); y1 = Math.max(y1, jy); }
       const bw2 = x1 - x0 + 1, bh2 = y1 - y0 + 1; if (Math.max(bw2, bh2) > 2.6 * Math.min(bw2, bh2) || cells.length < 0.35 * bw2 * bh2) continue; // länglich = Falte, Haar, Schatten
-      out.push({ x: sx / cells.length, y: sy / cells.length, r: Math.max(bw2, bh2) / 2, z: Z[cells[0]], pk }); }
+      const cx = sx / cells.length, cy = sy / cells.length, rr = Math.max(bw2, bh2) / 2, iv = cells.reduce((a, j) => a + inner(j), 0) / cells.length;
+      if (!ring(cx, cy, rr, inner, v => lim(iv, v))) continue;
+      out.push({ x: cx, y: cy, r: rr, z: M[cells[0]], pk }); }
     return out; };
-  const redS = blobs(i => skin(i) && AA[i] - mAA[i] > 5 && LL[i] - mLL[i] < 4, 0.02, 0.16, i => AA[i] - mAA[i]).filter(b => b.pk > 8);
-  const darkS = blobs(i => skin(i) && LL[i] - mLL[i] < -7 && AA[i] - mAA[i] < 4 && BB[i] - mBB[i] > -3, 0.025, 0.2, i => mLL[i] - LL[i]).filter(b => b.pk > 10);
-  // Qualität: Auflösung, Helligkeit, Kopfdrehung, Farbstich (graue Wand/Augenweiß nicht verfügbar: nur grob über b*)
-  const yaw = Math.abs((P[1].x - P[234].x) - (P[454].x - P[1].x)) / Math.max(1, P[454].x - P[234].x);
-  const roll = Math.abs(Math.atan2(P[263].y - P[33].y, P[263].x - P[33].x) * 180 / Math.PI);
-  const q = { small: d0 < 90, dark: mL < 30, bright: mL > 85, turn: yaw > 0.35 || roll > 15, few: zst.some(z => z.I.length < 40) };
-  const lvl = (v, t) => t.filter(x => v >= x).length;
-  const s = {
-    glanz: shC > 0.06 ? 3 : 1 + lvl(shT, [0.025, 0.07]), // matt und normal sehen auf Fotos gleich aus
-    rot: lvl(red, [3.5, 6.5, 10]),
-    akne: Math.min(3, lvl(redS.length, [1, 3, 10])),
-    fleck: lvl(darkS.length, [2, 6])
-  };
-  const wo = [...new Set(redS.map(b => SKZ[b.z][1]))].sort();
-  if (redS.length >= 3 && wo.length) s.wo = wo;
-  if (q.small || q.few || q.turn) { delete s.akne; delete s.fleck; delete s.wo; }
-  if (q.dark || q.bright) { delete s.glanz; delete s.rot; }
-  // Vorschau: Gesichtsausschnitt mit Bereichen und gefundenen Stellen (bleibt nur im Speicher)
+  const redS = blobs(i => AA[i] - mAA[i] > 5 && LL[i] - mLL[i] < 4, 0.02, 0.16, i => AA[i] - mAA[i], i => AA[i], (a, v) => a - v > 4).filter(b => b.pk > 8);
+  const darkS = blobs(i => LL[i] - mLL[i] < -7 && AA[i] - mAA[i] < 4 && BB[i] - mBB[i] > -3, 0.025, 0.2, i => mLL[i] - LL[i], i => LL[i], (a, v) => v - a > 7).filter(b => b.pk > 10);
+  const cnt = B => Object.fromEntries(SKZ.map((z, zi) => [z[0], zUse.includes(zi) ? B.filter(b => b.z === zi).length : null]));
+  const q = { small: d0 < 90, dark: mL < 30, bright: mL > 85, turn: kind === 'x' };
+  // Vorschau: gemessene Haut hell, alles andere abgedunkelt, gefundene Stellen eingekreist (bleibt nur im Speicher)
   const k = Math.min(1, 360 / Math.max(W, H)), v = document.createElement('canvas'); v.width = Math.round(W * k); v.height = Math.round(H * k);
-  const g = v.getContext('2d'); g.drawImage(c, 0, 0, v.width, v.height); g.lineWidth = 1.5; g.setLineDash([4, 3]); g.strokeStyle = 'rgba(255,255,255,.85)';
-  for (const n of names) { const z = zs[n]; g.beginPath(); g.ellipse(z.x * k, z.y * k, z.rx * k, z.ry * k, 0, 0, 7); g.stroke(); }
-  g.setLineDash([]); g.lineWidth = 2;
-  for (const [B, col] of [[redS, '#E0475B'], [darkS, '#F2C14E']]) { g.strokeStyle = col; for (const b of B) { g.beginPath(); g.arc(b.x * k, b.y * k, Math.max(4, b.r * k + 3), 0, 7); g.stroke(); } }
-  const rd = n => Math.round(n * 10) / 10;
-  return { m: { shT: rd(shT * 100), shC: rd(shC * 100), red: rd(red), rs: redS.length, ds: darkS.length }, s, q, img: v.toDataURL('image/jpeg', 0.85) };
+  const sh = x.getImageData(0, 0, W, H); for (let i = 0; i < N; i++) if (M[i] < 0 || !skin[i] && !(LL[i] > mL + 8)) { sh.data[i * 4] *= 0.35; sh.data[i * 4 + 1] *= 0.35; sh.data[i * 4 + 2] *= 0.35; }
+  x.putImageData(sh, 0, 0); const g = v.getContext('2d'); g.drawImage(c, 0, 0, v.width, v.height); g.lineWidth = 2;
+  for (const [B, col] of [[redS, '#FF5A6E'], [darkS, '#F2C14E']]) { g.strokeStyle = col; for (const b of B) { g.beginPath(); g.arc(b.x * k, b.y * k, Math.max(5, b.r * k + 4), 0, 7); g.stroke(); } }
+  return { kind, q, sh: { T: shT, C: shC }, red, rs: cnt(redS), ds: cnt(darkS), img: v.toDataURL('image/jpeg', 0.85) };
+}
+// Mehrere Fotos zusammenführen: Glanz und Rötung vom Foto von vorn, Stellen je Bereich höchstens einmal (Maximum über die Fotos)
+function skFaceComb(F) {
+  const ok = F.filter(f => !f.none && !f.q.turn), front = ok.find(f => f.kind === 'v') || ok[0];
+  if (!front) return null;
+  const zmax = key => Object.fromEntries(SKZ.map(([n]) => [n, Math.max(-1, ...ok.filter(f => !f.q.small).map(f => f[key][n] == null ? -1 : f[key][n]))]));
+  const RS = zmax('rs'), DS = zmax('ds'), sum = Z => Object.values(Z).reduce((a, v) => a + Math.max(0, v), 0);
+  const seen = SKZ.filter(([n]) => RS[n] >= 0).map(z => z[0]), rs = sum(RS), ds = sum(DS);
+  const lvl = (v, t) => t.filter(x => v >= x).length, s = {}, fq = front.q, rd = n => n == null ? null : Math.round(n * 10) / 10;
+  const shT = front.sh.T, shC = front.sh.C;
+  if (!fq.dark && !fq.bright) { if (shT != null) s.glanz = shC > 0.06 ? 3 : 1 + lvl(shT, [0.025, 0.07]); if (front.red != null) s.rot = lvl(front.red, [3.5, 6.5, 10]); } // matt und normal sehen auf Fotos gleich aus
+  if (seen.length) { s.akne = Math.min(3, lvl(rs, [1, 3, 10])); s.fleck = lvl(ds, [2, 6]); const wo = [...new Set(SKZ.filter(([n]) => RS[n] > 0).map(z => z[1]))].sort(); if (rs >= 3 && wo.length) s.wo = wo; }
+  return { m: { shT: rd((shT || 0) * 100), red: rd(front.red), rs, ds, z: RS, n: ok.length, seen }, s };
 }
 const SKFK = { glanz: 'Glanz', rot: 'Rötung', akne: 'Unreinheiten', fleck: 'Dunkle Flecken', wo: 'Wo' };
+const SKKIND = { v: 'Von vorn', r: 'Rechte Seite', l: 'Linke Seite', x: 'Zu stark gedreht' };
 function skFaceCard(D) {
-  const F = D.fc, inp = '<input type="file" accept="image/*" id="skfin" hidden>';
-  const tip = '<p class="xs mut" style="margin:0">So wird es am genauesten: Tageslicht am Fenster, gerade von vorn, ohne Make-up und ohne Filter, Haare aus der Stirn, Handy auf Augenhöhe.</p>';
-  if (D.fb) return `<div class="card col" style="gap:8px"><h2 style="font-size:18px">Foto vom Gesicht</h2><p class="sm" style="margin:0">Lumi schaut sich das Foto an …</p>${SKFL ? '' : '<p class="xs mut" style="margin:0">Beim ersten Mal lädt Lumi das Gesichtsmodell (etwa 19 MB). Danach geht es auch ohne Internet.</p>'}</div>`;
-  if (!F) return `<div class="card col" style="gap:8px"><h2 style="font-size:18px">Foto vom Gesicht <span class="xs mut" style="font-weight:400">(freiwillig)</span></h2><p class="sm" style="margin:0">Lumi schaut sich dein Gesicht an und wählt unten passende Antworten vor: Glanz, Rötung, Unreinheiten und dunkle Flecken. Du prüfst sie und änderst, was nicht stimmt. ${skRef(28)}</p>${tip}<p class="xs mut" style="margin:0">Das Foto wird nur auf deinem Handy ausgewertet, nicht hochgeladen und nicht gespeichert.</p>${D.ferr ? `<p class="sm" style="margin:0;color:var(--red)">${esc(D.ferr)}</p>` : ''}<label class="btn2" style="display:flex;align-items:center;justify-content:center">${inp}Foto aufnehmen oder wählen</label></div>`;
-  const q = F.q, W = [q.turn && 'Das Gesicht ist gedreht oder schief, darum wählt Lumi bei Unreinheiten und Flecken nichts vor.', (q.small || q.few) && 'Das Gesicht ist im Foto zu klein für Pickel und Flecken. Geh näher ran.', q.dark && 'Das Foto ist sehr dunkel, Glanz und Rötung lassen sich nicht schätzen.', q.bright && 'Das Foto ist sehr hell, Glanz und Rötung lassen sich nicht schätzen.'].filter(Boolean);
+  const F = D.fc, FP = D.fp || [], inp = '<input type="file" accept="image/*" id="skfin" multiple hidden>';
+  const tip = '<p class="xs mut" style="margin:0">Bis zu 3 Fotos: eins von vorn, dann den Kopf etwa halb nach links und halb nach rechts drehen, sodass jeweils eine Wange gut zu sehen ist. Tageslicht am Fenster, ohne Make-up und ohne Filter, Haare aus der Stirn.</p>';
+  const busy = D.fb ? `<p class="sm" style="margin:0">Lumi schaut sich das Foto an …</p>${SKFL ? '' : '<p class="xs mut" style="margin:0">Beim ersten Mal lädt Lumi das Gesichtsmodell (etwa 19 MB). Danach geht es auch ohne Internet.</p>'}` : '';
+  const err = D.ferr ? `<p class="sm" style="margin:0;color:var(--red)">${esc(D.ferr)}</p>` : '';
+  if (!FP.length) return `<div class="card col" style="gap:8px"><h2 style="font-size:18px">Fotos vom Gesicht <span class="xs mut" style="font-weight:400">(freiwillig)</span></h2><p class="sm" style="margin:0">Lumi schaut sich die ganze Gesichtshaut an und wählt unten passende Antworten vor: Glanz, Rötung, Unreinheiten und dunkle Flecken. Du prüfst sie und änderst, was nicht stimmt. ${skRef(28)}</p>${tip}<p class="xs mut" style="margin:0">Die Fotos werden nur auf deinem Handy ausgewertet, nicht hochgeladen und nicht gespeichert.</p>${err}${busy || `<label class="btn2" style="display:flex;align-items:center;justify-content:center">${inp}Fotos aufnehmen oder wählen</label>`}</div>`;
+  const n = (x, a, b) => x === 1 ? a : b, zl = Z => SKZ.filter(([z]) => Z[z] > 0).map(([z, , l]) => `${l} ${Z[z]}`).join(', ');
+  const ph = FP.map((f, i) => { const W = [f.q.turn && 'Zu stark gedreht, Lumi zählt hier nichts. Dreh den Kopf nur etwa halb zur Seite.', f.q.small && 'Das Gesicht ist zu klein für Pickel und Flecken. Geh näher ran.', f.q.dark && 'Sehr dunkel: Glanz und Rötung lassen sich nicht schätzen.', f.q.bright && 'Sehr hell: Glanz und Rötung lassen sich nicht schätzen.'].filter(Boolean);
+    const r = Object.values(f.rs).reduce((a, v) => a + (v || 0), 0), dd = Object.values(f.ds).reduce((a, v) => a + (v || 0), 0);
+    return `<div class="skph"><img src="${f.img}" alt="Foto ${i + 1}: ${SKKIND[f.kind]}, gemessene Haut hell"><div class="hd"><b class="sm">${SKKIND[f.kind]}</b><button class="xb" data-a="skfdel" data-v="${i}" aria-label="Foto ${i + 1} entfernen">${ico('x', 16)}</button></div>${f.q.turn ? '' : `<p class="xs mut" style="margin:0">${r} ${n(r, 'rote', 'rote')}, ${dd} dunkle ${n(dd, 'Stelle', 'Stellen')}</p>`}${W.map(w => `<p class="xs" style="margin:0;color:var(--red)">${w}</p>`).join('')}</div>`; }).join('');
   const lab = k => { const Q = SKQ.find(x => x[1] === k); return k === 'wo' ? F.s.wo.map(i => Q[3][i]).join(', ') : Q[3][F.s[k]]; };
-  const n = (x, a, b) => x === 1 ? a : b;
-  const det = { glanz: `${String(F.m.shT).replace('.', ',')} % glänzende Punkte in Stirn, Nase und Kinn`, rot: `Wangen ${F.m.red >= 0 ? 'röter' : 'blasser'} als die Stirn (${String(Math.abs(F.m.red)).replace('.', ',')} Punkte) ${skRef(29)}`, akne: `${F.m.rs} ${n(F.m.rs, 'rote Stelle', 'rote Stellen')} gefunden`, fleck: `${F.m.ds} ${n(F.m.ds, 'dunkle Stelle', 'dunkle Stellen')} gefunden` };
-  return `<div class="card col" style="gap:10px"><h2 style="font-size:18px">Foto vom Gesicht</h2>
-   <img src="${F.img}" alt="Dein Foto mit den gemessenen Bereichen" style="width:100%;max-width:280px;align-self:center;border-radius:16px">
-   <p class="xs mut" style="margin:0;text-align:center">Gestrichelt: hier misst Lumi. Rot: rote Stellen, gelb: dunkle Stellen.</p>
-   ${W.map(w => `<p class="sm" style="margin:0;color:var(--red)">${w}</p>`).join('')}
-   <div class="col" style="gap:6px">${Object.keys(SKFK).filter(k => F.s[k] != null).map(k => `<div><b class="sm">${SKFK[k]}: ${esc(lab(k))}</b>${det[k] ? `<p class="xs mut" style="margin:1px 0 0">${det[k]}</p>` : ''}</div>`).join('')}</div>
-   <p class="xs mut" style="margin:0">Diese Antworten sind unten vorausgewählt und mit „Foto“ markiert. Ein Foto kann täuschen: Licht, Kamera und Make-up verändern viel. Tiefe Knoten unter der Haut sieht man auf Fotos nicht, darum wählt Lumi bei Unreinheiten höchstens „Mittel“. ${skRef(27, 29)}</p>
-   <div class="row" style="gap:8px"><label class="btn2" style="flex:1;display:flex;align-items:center;justify-content:center">${inp}Anderes Foto</label><button class="btn2" style="flex:1" data-a="skfx">Vorschläge entfernen</button></div></div>`;
+  const det = F ? { glanz: `${String(F.m.shT).replace('.', ',')} % glänzende Punkte in Stirn, Nase und Kinn`, rot: F.m.red == null ? '' : `Wangen ${F.m.red >= 0 ? 'röter' : 'blasser'} als die Stirn (${String(Math.abs(F.m.red)).replace('.', ',')} Punkte) ${skRef(29)}`, akne: `${F.m.rs} ${n(F.m.rs, 'rote Stelle', 'rote Stellen')}${F.m.rs ? ': ' + zl(F.m.z) : ''}`, fleck: `${F.m.ds} ${n(F.m.ds, 'dunkle Stelle', 'dunkle Stellen')}` } : {};
+  const miss = F ? SKZ.filter(([z]) => !F.m.seen.includes(z)).map(z => z[2]) : [];
+  return `<div class="card col" style="gap:10px"><h2 style="font-size:18px">Fotos vom Gesicht</h2>
+   <div class="skphs">${ph}</div>
+   <p class="xs mut" style="margin:0">Hell: hier misst Lumi (ganze Gesichtshaut ohne Augen, Brauen, Mund und Nasenlöcher). Rot: rote Stellen, gelb: dunkle Stellen. Bei Seitenfotos zählt nur die Wange, die zur Kamera zeigt, und jede Stelle nur einmal.</p>
+   ${busy}${err}
+   ${F ? `<div class="col" style="gap:6px">${Object.keys(SKFK).filter(k => F.s[k] != null).map(k => `<div><b class="sm">${SKFK[k]}: ${esc(lab(k))}</b>${det[k] ? `<p class="xs mut" style="margin:1px 0 0">${det[k]}</p>` : ''}</div>`).join('')}</div>
+   ${miss.length ? `<p class="xs mut" style="margin:0">Noch nicht gut zu sehen: ${esc(miss.join(', '))}.</p>` : ''}
+   <p class="xs mut" style="margin:0">Diese Antworten sind unten vorausgewählt und mit „Foto“ markiert. Ein Foto kann täuschen: Licht, Kamera und Make-up verändern viel. Tiefe Knoten unter der Haut sieht man auf Fotos nicht, darum wählt Lumi bei Unreinheiten höchstens „Mittel“. ${skRef(27, 29)}</p>` : ''}
+   <div class="row" style="gap:8px">${FP.length < 3 && !D.fb ? `<label class="btn2" style="flex:1;display:flex;align-items:center;justify-content:center">${inp}Foto dazu</label>` : ''}<button class="btn2" style="flex:1" data-a="skfx">Alle entfernen</button></div></div>`;
 }
-async function skFaceRun(file) {
+// Vom Foto vorgewählte Antworten zurücknehmen, wenn sie noch unverändert sind, und neu vorwählen
+function skFaceUndo(D) { if (!D.fc) return; for (const k of D.fk || []) if (JSON.stringify(D.a[k]) === JSON.stringify(D.fc.s[k])) delete D.a[k]; D.fk = []; }
+function skFaceApply(D) {
+  skFaceUndo(D); D.fc = skFaceComb(D.fp || []); D.fk = [];
+  if (D.fc) for (const k of Object.keys(D.fc.s)) if (D.a[k] == null || (k === 'wo' && !(D.a.wo || []).length)) { D.a[k] = k === 'wo' ? D.fc.s.wo.slice() : D.fc.s[k]; D.fk.push(k); }
+}
+async function skFaceRun(files) {
   const D = U.ska; if (!D || D.fb) return;
-  D.fb = 1; D.ferr = ''; render();
+  D.fb = 1; D.ferr = ''; D.fp = D.fp || []; render();
+  let none = 0;
   try {
-    const r = await skFace(file);
-    if (U.ska !== D) return;
-    if (r.none) { D.ferr = 'Lumi hat auf dem Foto kein Gesicht gefunden. Versuch es mit einem Foto von vorn, auf dem das ganze Gesicht zu sehen ist.'; D.fc = null; }
-    else { skFaceUndo(D); D.fc = r; D.fk = []; for (const k of Object.keys(r.s)) if (D.a[k] == null || (k === 'wo' && !(D.a.wo || []).length)) { D.a[k] = k === 'wo' ? r.s.wo.slice() : r.s[k]; D.fk.push(k); } }
+    for (const f of files) { if (D.fp.length >= 3) break; const r = await skFace1(f); if (U.ska !== D) return; if (r.none) none++; else D.fp.push(r); }
+    if (none) D.ferr = none > 1 ? `Auf ${none} Fotos hat Lumi kein Gesicht gefunden.` : 'Auf einem Foto hat Lumi kein Gesicht gefunden. Versuch es mit einem Foto, auf dem das ganze Gesicht zu sehen ist.';
+    skFaceApply(D);
   } catch (e) { if (U.ska === D) D.ferr = 'Das Gesichtsmodell ließ sich nicht laden. Beim ersten Mal braucht Lumi dafür Internet.'; }
   D.fb = 0; if (U.ska === D) render();
 }
-// Vom Foto vorgewählte Antworten zurücknehmen, wenn sie noch unverändert sind
-function skFaceUndo(D) { if (!D.fc) return; for (const k of D.fk || []) if (JSON.stringify(D.a[k]) === JSON.stringify(D.fc.s[k])) delete D.a[k]; D.fk = []; }
-document.addEventListener('change', e => { if (e.target.id === 'skfin' && e.target.files[0]) skFaceRun(e.target.files[0]); });
+document.addEventListener('change', e => { if (e.target.id === 'skfin' && e.target.files.length) skFaceRun([...e.target.files]); });
 // Fragebogen
 function skAnQView() {
   const D = U.ska, f = S.prof.sex === 'f', Q = SKQ.filter(q => q[4] !== 'f' || f);
@@ -3607,7 +3639,7 @@ function skAnRView() {
   <div class="hero rise"><div class="col" style="gap:4px;flex:1"><p class="xs" style="margin:0;color:#3F5443">Stand ${esc(cyFmt(an.at))}</p><p class="serif" style="font-size:20px;margin:0">${esc(skAnSum(e))}</p>${prev ? `<p class="sm" style="margin:0;color:#3F5443">${chg.length ? 'Seit dem letzten Mal: ' + esc(chg.join(', ')) + '.' : 'Seit dem letzten Mal ungefähr gleich.'}</p>` : ''}</div></div>
   ${P.DOC.length ? `<div class="card col skdoc" style="gap:8px"><h2 style="font-size:18px">Bitte in der Hautarztpraxis anschauen lassen</h2>${P.DOC.map(([t, x, r]) => `<div><b class="sm">${t}</b>${r.length ? ' ' + skRef(...r) : ''}<p class="sm" style="margin:2px 0 0">${x}</p></div>`).join('')}</div>` : ''}
   <div class="card col" style="gap:12px"><h2 style="font-size:18px">Dein Hautprofil</h2>${D.map(bar).join('')}
-   ${an.fs ? `<p class="xs mut" style="margin:0">Aus deinem Foto vom ${esc(cyFmt(an.fs.at))} gemessen: ${String(an.fs.m.shT).replace('.', ',')} % Glanzpunkte in der T-Zone, Wangen ${String(Math.abs(an.fs.m.red)).replace('.', ',')} Punkte ${an.fs.m.red >= 0 ? 'röter' : 'blasser'} als die Stirn, ${an.fs.m.rs} rote und ${an.fs.m.ds} dunkle Stellen ${skRef(28, 29)}. Die Antworten im Fragebogen hast du geprüft.</p>` : ''}
+   ${an.fs ? `<p class="xs mut" style="margin:0">Aus ${an.fs.m.n > 1 ? an.fs.m.n + ' Fotos' : 'deinem Foto'} vom ${esc(cyFmt(an.fs.at))} gemessen: ${String(an.fs.m.shT).replace('.', ',')} % Glanzpunkte in der T-Zone, ${an.fs.m.red == null ? '' : `Wangen ${String(Math.abs(an.fs.m.red)).replace('.', ',')} Punkte ${an.fs.m.red >= 0 ? 'röter' : 'blasser'} als die Stirn, `}${an.fs.m.rs} rote und ${an.fs.m.ds} dunkle Stellen ${skRef(28, 29)}. Die Antworten im Fragebogen hast du geprüft.</p>` : ''}
    ${kwl.length ? `<div><p class="xs mut" style="margin:0 0 4px">Aus deiner Beschreibung verstanden:</p><div class="tags">${kwl.map(x => `<span>${esc(x)}</span>`).join('')}</div></div>` : ''}</div>
   ${P.WARN.length ? `<div class="card col" style="gap:8px"><h2 style="font-size:18px">In deinen Produkten aufgefallen</h2>${P.WARN.map(([p, x, r]) => `<div>${p ? `<button class="lnk2" data-a="skedit" data-v="${p.id}"><b>${esc(p.n)}</b></button>` : ''}<p class="sm" style="margin:2px 0 0">${x} ${skRef(...r)}</p></div>`).join('')}</div>` : ''}
   <div class="card col" style="gap:6px"><h2 style="font-size:18px">Morgens</h2>${P.AM.map(stp).join('')}</div>
@@ -3624,7 +3656,7 @@ function skAnSrcView() {
   return `<div class="col"><div class="hd"><div class="row"><button class="ib" data-a="sv" data-v="anr" aria-label="Zurück">${ico('back', 20)}</button><h1 style="font-size:26px">Grundlagen</h1></div></div>
   <div class="card col" style="gap:8px"><h2 style="font-size:18px">So arbeitet die Analyse</h2>
    <p class="sm" style="margin:0">Lumi stellt keine Diagnose. Grundlage sind deine Antworten und deine Beschreibung, so wie es auch Hautarztpraxen mit Fragebögen tun. Mit Handyfotos lässt sich Haut nicht verlässlich messen: Licht, Kamera und Filter verändern Farbe und Glanz stärker als die Haut selbst. Darum ist das Foto freiwillig und macht nur Vorschläge.</p>
-   <p class="sm" style="margin:0">Foto: Ein Gesichtsmodell findet auf dem Handy die Punkte im Gesicht [28]. In festen Bereichen (Stirn, Nasenrücken, Wangen, Kinn) misst Lumi dann helle Glanzpunkte, den Rotanteil der Wangen im Vergleich zur Stirn [29] und kleine runde Stellen, die röter oder dunkler sind als die Haut drumherum. Längliche Stellen (Falten, Haare, Schatten) zählen nicht. Den Hautton schätzt Lumi bewusst nicht aus dem Foto, weil Licht und Kamera ihn zu stark verändern. Das Foto wird nicht hochgeladen und nicht gespeichert, nur die Messwerte.</p>
+   <p class="sm" style="margin:0">Foto: Ein Gesichtsmodell findet auf dem Handy die Punkte im Gesicht [28]. Gemessen wird die ganze Gesichtshaut ohne Augen, Brauen, Mund und Nasenlöcher, eingeteilt in Stirn, Nase, Wangen sowie Kinn und Kiefer. Bei Fotos von der Seite zählt nur die Wange, die zur Kamera zeigt, und jeder Bereich nur einmal. Lumi misst helle Glanzpunkte, den Rotanteil der Wangen im Vergleich zur Stirn [29] und kleine runde Stellen, die röter oder dunkler sind als die Haut drumherum. Längliche Stellen (Falten, Haare, Schatten) zählen nicht. Den Hautton schätzt Lumi bewusst nicht aus dem Foto, weil Licht und Kamera ihn zu stark verändern. Das Foto wird nicht hochgeladen und nicht gespeichert, nur die Messwerte.</p>
    <p class="sm" style="margin:0">1. Deine Haut wird auf mehreren Achsen eingeordnet (Talg, Empfindlichkeit, Pigment, Hautalterung) statt in einen einzigen „Hauttyp“ [2]. Die Fragen folgen geprüften Fragebögen: Talg nach einem mit Messgerät verglichenen Fragebogen [25], Empfindlichkeit nach der Sensitive Scale-10 mit Grenzwert 13 von 100 [26], Unreinheiten in fünf Stufen mit genauen Beschreibungen [18, 27], Lichttyp nach Fitzpatrick aus drei Fragen [1, 19]. Die Fragen sind in eigenen Worten formuliert, die Auswertung folgt den Studien.</p>
    <p class="sm" style="margin:0">2. Die Empfehlungen kommen aus Leitlinien und Studien, die Nummer in eckigen Klammern zeigt, woher. Lumi nennt Wirkstoffe, keine Marken, und prüft deine eingetragenen Produkte darauf.</p>
    <p class="sm" style="margin:0">3. Eigene Worte werden nach Stichwörtern durchsucht. Was erkannt wurde, siehst du in der Auswertung. Es gibt keine Cloud-KI und nichts wird verschickt.</p>
@@ -3641,7 +3673,8 @@ Object.assign(H, {
   skan() { const an = skAnF(); U.ska = { a: clone(an ? an.a : {}), txt: an ? an.txt || '' : '' }; U.sv = 'an'; render(); scrollTo(0, 0); },
   ska(v) { const [k, i] = v.split('|'); U.ska.a[k] = U.ska.a[k] === +i ? null : +i; if (U.ska.a[k] == null) delete U.ska.a[k]; render(); },
   skam(v) { const [k, i] = v.split('|'), a = U.ska.a[k] || (U.ska.a[k] = []), j = a.indexOf(+i); j < 0 ? a.push(+i) : a.splice(j, 1); render(); },
-  skfx() { skFaceUndo(U.ska); U.ska.fc = null; U.ska.fdrop = 1; render(); },
+  skfx() { skFaceUndo(U.ska); U.ska.fc = null; U.ska.fp = []; U.ska.ferr = ''; U.ska.fdrop = 1; render(); },
+  skfdel(i) { const D = U.ska; D.fp.splice(+i, 1); D.ferr = ''; skFaceApply(D); if (!D.fp.length) D.fdrop = 1; render(); },
   skasave() {
     const D = U.ska, t = $('#skatx'); if (t) D.txt = t.value.slice(0, 2000);
     const F = SKF(), an = { a: clone(D.a), txt: D.txt, at: dkey(), hist: (F.an && F.an.hist) || [] };
