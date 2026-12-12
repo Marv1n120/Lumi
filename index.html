@@ -184,6 +184,8 @@ ol.steps li{margin:4px 0}
 .cyc.pr{box-shadow:inset 0 0 0 2px var(--terra);color:var(--terra)}
 .cyc.ov{background:var(--sageL)}
 .cyc.t{font-weight:800;text-decoration:underline;text-underline-offset:3px}
+.cyc.xp{box-shadow:inset 0 0 0 2px var(--terra);background:var(--blush);color:var(--terra);font-weight:700}
+.cyl i.xp{background:var(--blush);box-shadow:inset 0 0 0 2px var(--terra)}
 .cyc.sel{outline:2px solid var(--sageD);outline-offset:1px}
 .cyc.sy::after{content:'';position:absolute;bottom:4px;left:50%;width:4px;height:4px;margin-left:-2px;border-radius:50%;background:currentColor;opacity:.7}
 .cyl{display:flex;flex-wrap:wrap;gap:12px}
@@ -3351,13 +3353,22 @@ function cyStats() {
   return { P, lens, avg, len, plen, spread, own: !!(+CYF().len || avg) };
 }
 // Stand an einem Tag: Zyklustag, Phase, nächste Periode, geschätzter Eisprung
+// Eigene Erwartung ("Ich glaube, sie kommt bald"): gilt, bis eine Periode nach dem Eintragen beginnt, längstens 7 Tage über das Datum hinaus
+function cyExp(k = dkey()) {
+  const x = CYF().exp; if (!x || !x.k || !x.at) return null;
+  if (dDiff(x.k, k) > 7) return null;
+  if (cyPeriods().some(p => p.s >= shiftK(x.at, -2))) return null;
+  return x;
+}
 function cyAt(k = dkey()) {
-  const st = cyStats(), P = st.P.filter(p => p.s <= k); if (!P.length) return null;
+  const st = cyStats(), P = st.P.filter(p => p.s <= k), x = cyExp(k);
+  if (!P.length) { if (!x) return null; const late = dDiff(x.k, k); return { st, last: null, day: 0, L: st.len, ov: 0, next: x.k, late, ph: late >= -7 ? 'lut' : 'foll', exp: 1, ovDate: null }; }
   const last = P[P.length - 1], day = dDiff(last.s, k) + 1, L = st.len, ov = Math.max(10, L - 14);
-  let next = shiftK(last.s, L); const late = dDiff(next, k);
+  const inExp = x && x.k > last.e && !(k <= last.e);
+  let next = inExp ? x.k : shiftK(last.s, L); const late = dDiff(next, k);
   const inP = k <= last.e || (day <= st.plen && dDiff(last.e, k) <= 1);
   const ph = inP ? 'mens' : day < ov - 1 ? 'foll' : day <= ov + 1 ? 'ovu' : 'lut';
-  return { st, last, day, L, ov, next, late, ph, ovDate: shiftK(last.s, ov - 1) };
+  return { st, last, day, L, ov, next, late, ph, exp: inExp ? 1 : 0, ovDate: shiftK(last.s, ov - 1) };
 }
 const cyFmt = k => new Date(k + 'T12:00').toLocaleDateString('de-DE', { day: 'numeric', month: 'long' });
 function cyHomeLine() {
@@ -3365,8 +3376,8 @@ function cyHomeLine() {
   const c = cyAt(); let a, b;
   if (!c) { a = 'Zyklus'; b = 'Periode eintragen'; }
   else if (c.ph === 'mens') { a = `Zyklus · Tag ${c.day}`; b = 'Periode'; }
-  else if (c.late > 0) { a = `Zyklus · Tag ${c.day}`; b = `Periode wäre seit ${c.late} Tag${c.late > 1 ? 'en' : ''} dran`; }
-  else { const n = -c.late; a = `Zyklus · Tag ${c.day} · ${CYPH[c.ph]}`; b = n === 0 ? 'Periode etwa heute' : n === 1 ? 'Periode etwa morgen' : `Periode in etwa ${n} Tagen`; }
+  else if (c.late > 0) { a = c.day ? `Zyklus · Tag ${c.day}` : 'Zyklus'; b = `Periode wäre seit ${c.late} Tag${c.late > 1 ? 'en' : ''} dran`; }
+  else { const n = -c.late; a = c.exp ? 'Zyklus · von dir erwartet' : `Zyklus · Tag ${c.day} · ${CYPH[c.ph]}`; b = n === 0 ? 'Periode könnte heute kommen' : n === 1 ? 'Periode könnte morgen kommen' : n <= 3 ? `Periode könnte in ${n} Tagen kommen` : `Periode in etwa ${n} Tagen`; }
   return `<button class="lnk rise" data-a="cygo" style="animation-delay:.18s"><span class="ic" style="background:var(--blush)">${ico('cy', 24, 'var(--terra)')}</span><span style="flex:1"><span class="xs mut" style="display:block">${esc(a)}</span><span class="serif" style="display:block;font-size:18px">${esc(b)}</span></span></button>`;
 }
 // Hinweise für Training und Essen nach Phase (klein, keine Pflicht)
@@ -3838,44 +3849,75 @@ function cyFoodTip() {
 function cyView() {
   const F = CYF(), c = cyAt(), st = cyStats(), t = dkey();
   const mk = U.cym || t.slice(0, 7), [yy, mm] = mk.split('-').map(Number), first = new Date(yy, mm - 1, 1), nd = new Date(yy, mm, 0).getDate();
-  const pred = new Set(); if (c) for (let i = 0; i < 3; i++) { const s = shiftK(c.last.s, c.L * (i + 1)); if (s > t) for (let j = 0; j < st.plen; j++) pred.add(shiftK(s, j)); }
-  const ovs = new Set(); if (c) for (let i = 0; i < 3; i++) { const o = shiftK(c.last.s, c.L * i + c.ov - 1); if (o > c.last.e) ovs.add(o); }
+  const pred = new Set(); if (c) for (let i = 0; i < 3; i++) { const s = shiftK(c.next, c.L * i); for (let j = 0; j < st.plen; j++) { const q = shiftK(s, j); if (q > t || (i === 0 && c.late <= 0)) pred.add(q); } }
+  const ovs = new Set(); if (c && c.last) for (let i = 0; i < 3; i++) { const o = shiftK(c.next, c.L * (i - 1) + c.ov - 1); if (o > c.last.e) ovs.add(o); }
+  const xk = (cyExp() || {}).k, maxF = shiftK(t, 60);
   const cells = [];
   for (let i = 0; i < wdi(first); i++) cells.push('<span></span>');
   for (let d = 1; d <= nd; d++) {
-    const k = `${yy}-${pad(mm)}-${pad(d)}`, e = F.days[k] || {}, fut = k > t;
-    const cls = [e.p > 0 ? 'p' : pred.has(k) ? 'pr' : '', ovs.has(k) && !(e.p > 0) ? 'ov' : '', k === t ? 't' : '', U.cyd === k ? 'sel' : '', (e.s || []).length ? 'sy' : ''].join(' ');
-    cells.push(`<button class="cyc ${cls}" data-a="cyday" data-v="${k}" ${fut ? 'disabled' : ''} aria-label="${cyFmt(k)}${e.p > 0 ? ', Periode' : pred.has(k) ? ', Periode erwartet' : ''}">${d}</button>`);
+    const k = `${yy}-${pad(mm)}-${pad(d)}`, e = F.days[k] || {}, fut = k > maxF;
+    const cls = [e.p > 0 ? 'p' : pred.has(k) ? 'pr' : '', ovs.has(k) && !(e.p > 0) ? 'ov' : '', k === t ? 't' : '', U.cyd === k ? 'sel' : '', (e.s || []).length ? 'sy' : '', k === xk ? 'xp' : ''].join(' ');
+    cells.push(`<button class="cyc ${cls}" data-a="cyday" data-v="${k}" ${fut ? 'disabled' : ''} aria-label="${cyFmt(k)}${e.p > 0 ? ', Periode' : k === xk ? ', von dir erwartet' : pred.has(k) ? ', Periode erwartet' : ''}">${d}</button>`);
   }
   const sel = U.cyd && F.days[U.cyd] ? F.days[U.cyd] : { p: 0, s: [] };
-  const ed = U.cyd ? `<div class="card col" style="gap:8px"><div class="hd"><h2 style="font-size:18px">${esc(dlabel(U.cyd))}</h2><button class="xb" data-a="cyday" data-v="" aria-label="Schließen">${ico('x', 16)}</button></div>
+  const ed = U.cyd && U.cyd > t ? `<div class="card col" style="gap:8px"><div class="hd"><h2 style="font-size:18px">${esc(cyFmt(U.cyd))}</h2><button class="xb" data-a="cyday" data-v="" aria-label="Schließen">${ico('x', 16)}</button></div>
+   <p class="sm" style="margin:0">${xk === U.cyd ? 'Du erwartest deine Periode an diesem Tag. Lumi rechnet damit, bis du sie einträgst.' : pred.has(U.cyd) ? 'Lumi erwartet hier deine Periode. Glaubst du, sie kommt an einem anderen Tag?' : 'Glaubst du, deine Periode kommt an diesem Tag?'}</p>
+   <button class="btn2" data-a="cyx" data-v="${xk === U.cyd ? '' : U.cyd}">${xk === U.cyd ? 'Doch nicht erwarten' : 'Hier erwarte ich sie'}</button></div>` : U.cyd ? `<div class="card col" style="gap:8px"><div class="hd"><h2 style="font-size:18px">${esc(dlabel(U.cyd))}</h2><button class="xb" data-a="cyday" data-v="" aria-label="Schließen">${ico('x', 16)}</button></div>
    <p class="sm mut" style="margin:0">Periode</p><div class="chips">${CYP.map((l, i) => `<button class="chip sm2 ${(sel.p || 0) === i ? 'on' : ''}" data-a="cyp" data-v="${i}" aria-pressed="${(sel.p || 0) === i}">${i ? l : 'Keine'}</button>`).join('')}</div>
    <p class="sm mut" style="margin:0">Beschwerden (optional)</p><div class="chips">${CYS.map(([k, l]) => `<button class="chip sm2 ${(sel.s || []).includes(k) ? 'on' : ''}" data-a="cys" data-v="${k}" aria-pressed="${(sel.s || []).includes(k)}">${l}</button>`).join('')}</div></div>` : '';
   let head;
-  if (!c) head = `<p class="serif" style="font-size:20px;margin:0">Noch keine Periode eingetragen</p><p class="sm" style="margin:0;color:#3F5443">Tippe im Kalender auf den ersten Tag deiner letzten Periode. Je mehr Zyklen eingetragen sind, desto genauer wird die Vorhersage.</p>`;
+  if (!c) head = `<p class="serif" style="font-size:20px;margin:0">Noch keine Periode eingetragen</p><p class="sm" style="margin:0;color:#3F5443">Trag deine letzte Periode nach, dann sagt dir Lumi, wann die nächste kommen könnte. Je mehr Zyklen eingetragen sind, desto genauer wird es.</p>`;
+  else if (c.exp && !c.last) head = `<p class="xs" style="margin:0;color:#3F5443">Von dir erwartet</p><p class="serif" style="font-size:20px;margin:0">${c.late > 0 ? `Periode wäre seit ${c.late} Tag${c.late > 1 ? 'en' : ''} dran` : c.late === 0 ? 'Periode könnte heute kommen' : `Periode könnte in ${-c.late} Tag${c.late === -1 ? '' : 'en'} kommen`}</p><p class="sm" style="margin:0;color:#3F5443">Trag den ersten Tag ein, wenn sie kommt. Ältere Perioden kannst du nachtragen, das macht die Vorhersage genauer.</p>`;
   else if (c.ph === 'mens') head = `<p class="xs" style="margin:0;color:#3F5443">Zyklustag ${c.day}</p><p class="serif" style="font-size:20px;margin:0">Periode</p><p class="sm" style="margin:0;color:#3F5443">Nächste Periode etwa am ${cyFmt(c.next)}.</p>`;
-  else head = `<p class="xs" style="margin:0;color:#3F5443">Zyklustag ${c.day} · ${CYPH[c.ph]}</p><p class="serif" style="font-size:20px;margin:0">${c.late > 0 ? `Periode wäre seit ${c.late} Tag${c.late > 1 ? 'en' : ''} dran` : c.late === 0 ? 'Periode etwa heute' : `Periode in etwa ${-c.late} Tag${c.late === -1 ? '' : 'en'}`}</p><p class="sm" style="margin:0;color:#3F5443">${c.late > 0 ? 'Zyklen schwanken, ein paar Tage später ist häufig. Trag den ersten Tag ein, wenn sie kommt.' : `Etwa am ${cyFmt(c.next)}.`}</p>`;
-  const todayP = (F.days[t] || {}).p > 0;
+  else head = `<p class="xs" style="margin:0;color:#3F5443">Zyklustag ${c.day} · ${CYPH[c.ph]}</p><p class="serif" style="font-size:20px;margin:0">${c.late > 0 ? `Periode wäre seit ${c.late} Tag${c.late > 1 ? 'en' : ''} dran` : c.late === 0 ? 'Periode könnte heute kommen' : c.late >= -3 ? `Periode könnte in ${-c.late} Tag${c.late === -1 ? '' : 'en'} kommen` : `Periode in etwa ${-c.late} Tagen`}</p><p class="sm" style="margin:0;color:#3F5443">${c.late > 0 ? 'Zyklen schwanken, ein paar Tage später ist häufig. Trag den ersten Tag ein, wenn sie kommt.' : c.exp ? `Von dir erwartet am ${cyFmt(c.next)}${c.next !== shiftK(c.last.s, c.L) ? ` (nach deinem Zyklus wäre es etwa der ${cyFmt(shiftK(c.last.s, c.L))})` : ''}.` : c.late >= -3 ? `Sie könnte bald kommen, etwa am ${cyFmt(c.next)}.` : `Etwa am ${cyFmt(c.next)}.`}</p>`;
+  const todayP = (F.days[t] || {}).p > 0, A = U.cyadd;
+  const addf = A ? `<div class="card col" id="cyadd" style="gap:8px"><div class="hd"><h2 style="font-size:18px">Periode nachtragen</h2><button class="xb" data-a="cyadd" aria-label="Schließen">${ico('x', 16)}</button></div>
+   <label class="f">Erster Tag<input class="in" type="date" id="cya1" max="${t}" value="${esc(A.s)}"></label>
+   <label class="f">Letzter Tag<input class="in" type="date" id="cya2" max="${t}" value="${esc(A.e)}" ${A.run ? 'disabled' : ''}></label>
+   <button class="chip sm2 ${A.run ? 'on' : ''}" data-a="cyarun" aria-pressed="${!!A.run}" style="align-self:flex-start">Sie läuft noch</button>
+   <p class="sm mut" style="margin:0">Stärke</p><div class="chips">${[1, 2, 3].map(i => `<button class="chip sm2 ${A.p === i ? 'on' : ''}" data-a="cyap" data-v="${i}" aria-pressed="${A.p === i}">${CYP[i]}</button>`).join('')}</div>
+   ${A.err ? `<div class="err">${esc(A.err)}</div>` : ''}<button class="btn" data-a="cyaok">Eintragen</button>
+   <p class="xs mut" style="margin:0">Einzelne Tage änderst du später im Kalender.</p></div>` : '';
+  const soon = !todayP && !(c && c.ph === 'mens') && !A ? `<button class="btn2" data-a="cysoon">${xk ? 'Erwartung ändern' : 'Ich glaube, sie kommt bald'}</button>` : '';
+  const soonf = U.cysoon ? `<div class="card col" style="gap:8px"><div class="hd"><h2 style="font-size:18px">Wann erwartest du sie?</h2><button class="xb" data-a="cysoon" aria-label="Schließen">${ico('x', 16)}</button></div>
+   <div class="chips">${[[0, 'Heute'], [1, 'Morgen'], [2, 'In 2 Tagen'], [3, 'In 3 Tagen'], [5, 'In etwa 5 Tagen']].map(([n, l]) => `<button class="chip sm2 ${xk === shiftK(t, n) ? 'on' : ''}" data-a="cyx" data-v="${shiftK(t, n)}">${l}</button>`).join('')}</div>
+   <p class="xs mut" style="margin:0">Oder tippe im Kalender auf einen Tag. ${xk ? '' : 'Lumi richtet Vorhersage, Training und Essen danach, bis du die Periode einträgst.'}</p>${xk ? `<button class="btn3" data-a="cyx" data-v="">Erwartung löschen</button>` : ''}</div>` : '';
   return `<div class="col"><div class="hd"><div class="row"><button class="ib" data-a="tab" data-v="${U.cyback || 'start'}" aria-label="Zurück">${ico('back', 20)}</button><h1 style="font-size:26px">Zyklus</h1></div></div>
-  <div class="hero rise" style="background:var(--blush)"><div class="col" style="gap:6px;flex:1">${head}<button class="btn" data-a="cytoday">${todayP ? 'Heute keine Periode' : 'Periode heute eintragen'}</button></div></div>
-  <div class="card col" style="gap:8px"><div class="hd"><button class="xb" data-a="cymon" data-v="-1" aria-label="Monat zurück">${ico('back', 18)}</button><b>${first.toLocaleDateString('de-DE', { month: 'long', year: 'numeric' })}</b><button class="xb" data-a="cymon" data-v="1" aria-label="Monat vor" ${mk >= t.slice(0, 7) ? 'disabled' : ''}><span style="display:flex;transform:scaleX(-1)">${ico('back', 18)}</span></button></div>
+  <div class="hero rise" style="background:var(--blush)"><div class="col" style="gap:6px;flex:1">${head}<button class="btn" data-a="cytoday">${todayP ? 'Heute keine Periode' : 'Periode heute eintragen'}</button>${A ? '' : `<button class="btn2" data-a="cyadd">Periode nachtragen</button>`}${soon}</div></div>
+  ${addf}${soonf}
+  <div class="card col" style="gap:8px"><div class="hd"><button class="xb" data-a="cymon" data-v="-1" aria-label="Monat zurück">${ico('back', 18)}</button><b>${first.toLocaleDateString('de-DE', { month: 'long', year: 'numeric' })}</b><button class="xb" data-a="cymon" data-v="1" aria-label="Monat vor" ${mk >= shiftK(t, 60).slice(0, 7) ? 'disabled' : ''}><span style="display:flex;transform:scaleX(-1)">${ico('back', 18)}</span></button></div>
    <div class="cyg">${WDN.map(w => `<span class="xs mut">${w}</span>`).join('')}${cells.join('')}</div>
-   <div class="cyl xs mut"><span><i class="p"></i>Periode</span><span><i class="pr"></i>erwartet</span><span><i class="ov"></i>Eisprung (geschätzt)</span></div>
-   <p class="xs mut" style="margin:0">Tippe auf einen Tag, um die Periode oder Beschwerden einzutragen.</p></div>
+   <div class="cyl xs mut"><span><i class="p"></i>Periode</span><span><i class="pr"></i>erwartet</span>${xk ? '<span><i class="xp"></i>von dir erwartet</span>' : ''}<span><i class="ov"></i>Eisprung (geschätzt)</span></div>
+   <p class="xs mut" style="margin:0">Tippe auf einen vergangenen Tag, um die Periode oder Beschwerden einzutragen, oder auf einen kommenden, wenn du sie dann erwartest.</p></div>
   ${ed}
-  ${c ? `<div class="info">${esc(CYTIP[c.ph])}</div>` : ''}
+  ${c && c.last ? `<div class="info">${esc(CYTIP[c.ph])}</div>` : ''}
   <div class="card col" style="gap:6px"><h2 style="font-size:18px">Dein Zyklus</h2>
    <div class="sumg"><div><b>${st.avg ? st.avg + ' Tage' : '–'}</b><span class="xs mut">Zykluslänge</span></div><div><b>${st.P.length ? st.plen + ' Tage' : '–'}</b><span class="xs mut">Periode</span></div></div>
    ${st.lens.length ? `<p class="xs mut" style="margin:0">Durchschnitt aus ${st.lens.length} ${st.lens.length > 1 ? 'Zyklen' : 'Zyklus'}. Letzte: ${st.lens.slice(-6).join(', ')} Tage${st.spread != null && st.spread > 9 ? '. Deine Zyklen schwanken stärker, die Vorhersage ist darum ungenauer.' : ''}</p>` : `<p class="xs mut" style="margin:0">Bis zwei Perioden eingetragen sind, rechnet Lumi mit ${CYF().len ? CYF().len : 28} Tagen.</p>`}
    <label class="f">Eigene Zykluslänge (optional)<input class="in" data-cylen inputmode="numeric" value="${esc(CYF().len || '')}" placeholder="automatisch"></label></div>
   <p class="xs mut" style="margin:0">Die Vorhersage und der Eisprung sind Schätzungen aus deinen Einträgen. Sie sind nicht zur Verhütung geeignet. Bei starken Beschwerden oder sehr unregelmäßigen Zyklen lohnt sich ein Besuch bei der Frauenärztin oder dem Frauenarzt. Deine Zyklusdaten bleiben auf deinem Handy und in deinem eigenen Konto.</p></div>`;
 }
+function cyaRead() { const A = U.cyadd; A.err = ''; const a = $('#cya1'), b = $('#cya2'); if (a) A.s = a.value; if (b && !b.disabled) A.e = b.value; return A; }
 const cyDay = k => CYF().days[k] || (CYF().days[k] = { p: 0, s: [] });
 const cyClean = k => { const e = CYF().days[k]; if (e && !(e.p > 0) && !(e.s || []).length) delete CYF().days[k]; };
 Object.assign(H, {
   cygo() { U.cyback = U.tab; U.tab = 'cy'; U.cyd = ''; U.cym = ''; render(); scrollTo(0, 0); },
-  cyday(k) { U.cyd = U.cyd === k ? '' : k; render(); },
-  cymon(v) { const t = dkey().slice(0, 7), [y, m] = (U.cym || t).split('-').map(Number), d = new Date(y, m - 1 + +v, 1), k = `${d.getFullYear()}-${pad(d.getMonth() + 1)}`; U.cym = k > t ? t : k; U.cyd = ''; render(); },
+  cyday(k) { U.cyd = U.cyd === k ? '' : k; U.cysoon = 0; render(); },
+  cyadd() { if (U.cyadd) { U.cyadd = null; render(); return; } const c = cyAt(); U.cyadd = { s: '', e: '', p: 2, run: 0 }; U.cysoon = 0; U.cyd = ''; render(); const i = $('#cya1'); if (i) i.scrollIntoView({ block: 'center' }); },
+  cyarun() { cyaRead(); U.cyadd.run = U.cyadd.run ? 0 : 1; render(); },
+  cyap(v) { cyaRead(); U.cyadd.p = +v; render(); },
+  cyaok() {
+    const A = cyaRead(), t = dkey(); if (!A.s) { A.err = 'Bitte wähle den ersten Tag.'; render(); return; }
+    if (A.s > t) { A.err = 'Der erste Tag darf nicht in der Zukunft liegen.'; render(); return; }
+    let e = A.run ? t : A.e || shiftK(A.s, cyStats().plen - 1); if (e > t) e = t;
+    if (e < A.s) { A.err = 'Der letzte Tag liegt vor dem ersten.'; render(); return; }
+    if (dDiff(A.s, e) > 9) { A.err = 'Eine Periode dauert höchstens 10 Tage. Bitte prüfe die Tage.'; render(); return; }
+    for (let k = A.s; k <= e; k = shiftK(k, 1)) { const d = cyDay(k); if (!(d.p > 0)) d.p = A.p; }
+    U.cyadd = null; U.cym = A.s.slice(0, 7); U.cyd = ''; save(); render();
+  },
+  cysoon() { U.cysoon = U.cysoon ? 0 : 1; U.cyadd = null; U.cyd = ''; render(); },
+  cyx(v) { const F = CYF(); if (v) F.exp = { k: v, at: dkey() }; else delete F.exp; U.cysoon = 0; U.cyd = v && v > dkey() ? v : ''; save(); render(); },
+  cymon(v) { const t = dkey().slice(0, 7), [y, m] = (U.cym || t).split('-').map(Number), d = new Date(y, m - 1 + +v, 1), k = `${d.getFullYear()}-${pad(d.getMonth() + 1)}`; const mx = dkey(new Date(Date.now() + 60 * 864e5)).slice(0, 7); U.cym = k > mx ? mx : k; U.cyd = ''; render(); },
   cyp(v) { const k = U.cyd; if (!k || k > dkey()) return; cyDay(k).p = +v; cyClean(k); save(); render(); },
   cys(v) { const k = U.cyd; if (!k || k > dkey()) return; const e = cyDay(k), i = e.s.indexOf(v); i < 0 ? e.s.push(v) : e.s.splice(i, 1); cyClean(k); save(); render(); },
   cytoday() { const k = dkey(), e = cyDay(k); e.p = e.p > 0 ? 0 : 2; cyClean(k); U.cyd = k; U.cym = ''; save(); render(); },

@@ -56,7 +56,7 @@ const seed = (pg, starts, len = 5) => pg.evaluate(([starts, len]) => { const t =
     ok(await pg.evaluate(y => S.cy.days[y].p === 0 && S.cy.days[y].s[0] === 'kopf', y), `${w}: nur Beschwerden an einem Tag`);
     await pg.click('[data-a=cys][data-v=kopf]');
     ok(await pg.evaluate(y => !S.cy.days[y], y), `${w}: leerer Tag wird entfernt`);
-    ok(await pg.evaluate(() => [...document.querySelectorAll('.cyc')].filter(e => e.disabled).every(e => e.dataset.v > dkey())), `${w}: Zukunft nicht wählbar`);
+    ok(await pg.evaluate(() => [...document.querySelectorAll('.cyc')].filter(e => e.disabled).every(e => e.dataset.v > shiftK(dkey(), 60))), `${w}: mehr als 60 Tage voraus nicht wählbar`);
     // Vormonate eintragen
     await pg.click('[data-a=cymon][data-v="-1"]');
     ok(await pg.evaluate(() => document.querySelectorAll('.cyc:not([disabled])').length >= 28), `${w}: Vormonat ganz wählbar`);
@@ -65,7 +65,9 @@ const seed = (pg, starts, len = 5) => pg.evaluate(([starts, len]) => { const t =
     t = await pg.textContent('#app');
     ok(t.includes('Zyklustag 1') && t.includes('Periode') && t.includes('28 Tage') && t.includes('Durchschnitt aus 2 Zyklen'), `${w}: Stand und Statistik`);
     ok(await pg.evaluate(() => document.querySelectorAll('.cyc.p').length >= 1), `${w}: Periodentage markiert`);
-    ok(await pg.evaluate(() => document.querySelector('[data-a=cymon][data-v="1"]').disabled), `${w}: nicht über den aktuellen Monat hinaus`);
+    for (let i = 0; i < 4; i++) { if (await pg.evaluate(() => document.querySelector('[data-a=cymon][data-v="1"]').disabled)) break; await pg.click('[data-a=cymon][data-v="1"]'); }
+    ok(await pg.evaluate(() => { const m = U.cym; return document.querySelector('[data-a=cymon][data-v="1"]').disabled && m === shiftK(dkey(), 60).slice(0, 7); }), `${w}: Kalender bis zwei Monate voraus`);
+    await pg.evaluate(() => { U.cym = ''; render(); });
     ok(!(await pg.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1)), `${w}: kein Überlauf`);
     const small = await pg.$$eval('.cyc', a => a.filter(e => e.getBoundingClientRect().height < 36).length);
     ok(!small, `${w}: Kalendertage groß genug`);
