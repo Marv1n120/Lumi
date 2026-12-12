@@ -36,7 +36,7 @@ const ans = async (pg, o) => { for (const [k, v] of Object.entries(o)) for (cons
     if (w === 390) await pg.screenshot({ path: SHOT + 'skan1.png', fullPage: true });
     await pg.click('[data-a=sv][data-v=ansrc]');
     t = await pg.textContent('#app');
-    ok(/Fitzpatrick TB/.test(t) && /Reynolds RV/.test(t) && /Hughes MCB/.test(t) && (await pg.$$eval('.card p b', a => a.filter(x => /^\[\d+\]$/.test(x.textContent)).length)) === 18, w + ': Quellenseite mit 18 Quellen');
+    ok(/Fitzpatrick TB/.test(t) && /Reynolds RV/.test(t) && /Hughes MCB/.test(t) && (await pg.$$eval('.card p b', a => a.filter(x => /^\[\d+\]$/.test(x.textContent)).length)) === 24 && /EuroGuiDerm evidence-based guideline for the treatment of acne/.test(t) && /Lin L et al/.test(t) && /Cochrane/.test(t), w + ': Quellenseite mit 24 Quellen, neueste Leitlinien');
     await pg.click('[data-a=sv][data-v=anr]');
     // Schwangerschaft, Rosazea, starke Akne
     await pg.evaluate(() => { S.sk.an.at = S.sk.an.hist[0].at = shiftK(dkey(), -29); render(); });
@@ -53,7 +53,7 @@ const ans = async (pg, o) => { for (const [k, v] of Object.entries(o)) for (cons
     // Trocken, Neurodermitis, ohne Produkte
     await pg.evaluate(() => { S.sk.prod = []; S.sk.an = null; U.sv = ''; render(); }); await pg.click('[data-a=skan]');
     await ans(pg, { fett: 0, glanz: 0, trock: 3, ekz: 2, akne: 0, sonne: 3, spf: 0 }); await pg.click('[data-a=skasave]'); t = await pg.textContent('#app');
-    ok(/Trockene Haut/.test(t) && /Ceramiden/.test(t) && /Jucken und Ekzeme/.test(t) && /noch keinen Sonnenschutz/.test(t) && !/Benzoylperoxid/.test(t), w + ': trockene Haut mit Ekzem ' + (t.match(/.{90}Benzoylperoxid.{30}/) || [''])[0] + (t.match(/.{80}Benzoylperoxid.{40}/) || [''])[0] + [/Trockene Haut/.test(t), /Ceramiden/.test(t), /Jucken und Ekzeme/.test(t), /noch keinen Sonnenschutz/.test(t), !/Benzoylperoxid/.test(t)]);
+    ok(/Trockene Haut/.test(t) && /Urea/.test(t) && /Jucken und Ekzeme/.test(t) && /noch keinen Sonnenschutz/.test(t) && !/Benzoylperoxid/.test(t), w + ': trockene Haut mit Ekzem ' + (t.match(/.{90}Benzoylperoxid.{30}/) || [''])[0] + (t.match(/.{80}Benzoylperoxid.{40}/) || [''])[0] + [/Trockene Haut/.test(t), /Urea/.test(t), /Jucken und Ekzeme/.test(t), /noch keinen Sonnenschutz/.test(t), !/Benzoylperoxid/.test(t)]);
     await pg.evaluate(() => H.tab('skin')); ok(/Trockene Haut/.test(await pg.textContent('#app')), w + ': Karte zeigt Ergebnis');
     await pg.evaluate(() => { S.sk.an.at = shiftK(dkey(), -30); render(); }); ok(/Vier Wochen um/.test(await pg.textContent('#app')), w + ': nach 4 Wochen neu einschätzen');
     const small = await pg.$$eval('[data-a]', a => a.filter(e => { const r = e.getBoundingClientRect(); return r.height && r.height < 30 && !e.classList.contains('lnk2') && !e.classList.contains('btn3'); }).map(e => e.dataset.a));
