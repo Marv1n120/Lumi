@@ -1,6 +1,6 @@
 /* Lumi Service Worker: App offline nutzbar. Bei jeder Veröffentlichung VERSION hochzählen. */
-const VERSION = 'lumi-v30';
-const MODEL = 'lumi-modell-1'; // Gesichtsmodell (vendor/mediapipe): eigener Speicher, bleibt beim Versionswechsel
+const VERSION = 'lumi-v31';
+const MODEL = 'lumi-modell-1'; // Gesichtsmodell und Texterkennung (vendor/mediapipe, vendor/ocr): eigener Speicher, bleibt beim Versionswechsel
 const FILES = ['./', 'index.html', 'config.js', 'manifest.json', 'vendor/supabase.js', 'vendor/barcode/ponyfill.js', 'vendor/barcode/zxing_reader.wasm', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png',
   'fonts/fraunces-latin-500-normal.woff2', 'fonts/fraunces-latin-600-normal.woff2',
   'fonts/dm-sans-latin-400-normal.woff2', 'fonts/dm-sans-latin-500-normal.woff2', 'fonts/dm-sans-latin-700-normal.woff2'];
@@ -15,7 +15,7 @@ self.addEventListener('fetch', e => {
   const u = new URL(e.request.url);
   if (e.request.method !== 'GET' || u.origin !== location.origin) return;
   const page = e.request.mode === 'navigate' || u.pathname.endsWith('config.js');
-  if (u.pathname.includes('/vendor/mediapipe/')) {
+  if (u.pathname.includes('/vendor/mediapipe/') || u.pathname.includes('/vendor/ocr/')) {
     // Gesichtsmodell erst bei Bedarf laden, dann aus dem Speicher (auch offline)
     e.respondWith(caches.open(MODEL).then(c => c.match(e.request).then(r => r || fetch(e.request).then(x => { if (x.ok) c.put(e.request, x.clone()); return x; }))));
     return;

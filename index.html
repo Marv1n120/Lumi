@@ -109,6 +109,9 @@ ul.soon{margin:0;padding-left:18px;color:var(--mut)}
 .lrow b{display:block}
 .lrow .xs{display:block}
 .skphs{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}.skph{display:flex;flex-direction:column;gap:4px;min-width:0}.skph img{width:100%;border-radius:14px;display:block}
+.pb{display:flex;flex-direction:column;gap:6px}.pbh,.pbr{display:grid;grid-template-columns:minmax(0,1.9fr) repeat(7,minmax(0,1fr));gap:2px;align-items:center}.pbh span{text-align:center;font-size:12px;color:var(--mut);display:flex;flex-direction:column;line-height:1.15}.pbh span small{font-size:11px}.pbh span.td{color:var(--sageD);font-weight:700}
+.pbn{display:flex;flex-direction:column;min-width:0}.pbn b{font-size:12.5px;line-height:1.2;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;hyphens:auto;-webkit-hyphens:auto}.pbn small{font-size:11px;color:var(--mut)}
+.pbc{justify-self:center;width:100%;max-width:32px;aspect-ratio:1;height:auto;border-radius:50%;border:0;background:transparent;padding:0;display:grid;place-items:center;color:#fff}button.pbc{border:2px solid var(--sage);min-height:0}span.pbc.fu{border:2px dashed var(--sageL)}button.pbc.on{background:var(--sageD);border-color:var(--sageD)}button.pbc.ms{border-color:var(--terra)}button.pbc:not(.dn):not(.on){border-style:dotted;border-color:var(--line)}
 .fsg{font-size:10px;font-weight:700;letter-spacing:.03em;text-transform:uppercase;background:var(--fur);color:var(--ink);border-radius:6px;padding:1px 5px;margin-left:4px;vertical-align:1px}
 .sksc{display:grid;grid-template-columns:repeat(11,1fr);gap:3px}.sksc button{min-height:34px;padding:0;border-radius:9px;border:0;background:var(--sageX);font:inherit;font-size:13px;color:var(--ink)}.sksc button.on{background:var(--sageD);color:#fff;font-weight:600}
 .skbar{position:relative;height:8px;border-radius:99px;background:linear-gradient(90deg,var(--sageX),var(--blush));margin-top:2px}
@@ -143,7 +146,7 @@ textarea.in.ta{height:auto;min-height:220px;padding:12px 14px;line-height:1.45;r
 ul.soon li{margin:4px 0}
 .seg{display:flex;background:var(--card);border-radius:16px;padding:4px;gap:4px}
 .card .seg{background:var(--bg)}
-.seg button{flex:1;min-height:42px;border:0;border-radius:12px;background:none;font-weight:500;color:var(--mut);transition:background .2s,color .2s}
+.seg button{flex:1;min-width:0;padding:0 4px;font-size:clamp(12.5px,3.9vw,15px);min-height:42px;border:0;border-radius:12px;background:none;font-weight:500;color:var(--mut);transition:background .2s,color .2s}
 .seg button.on{background:var(--sageL);color:#2F4A36;font-weight:700}
 .card .seg button.on{background:var(--card);box-shadow:0 1px 3px rgba(38,48,42,.08)}
 .dnav{display:flex;align-items:center;justify-content:space-between;gap:10px}
@@ -599,6 +602,7 @@ const IC = {
   cy: '<circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 1 0 16" fill="currentColor" stroke="none" opacity=".35"/><circle cx="12" cy="4" r="1.6" fill="currentColor"/>',
   wk: '<rect x="4" y="5" width="16" height="15" rx="3"/><path d="M4 10h16M9 3v4M15 3v4"/>',
   moon: '<path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/>',
+  check: '<path d="M5 12.5l4.5 4.5L19 7"/>',
   run: '<circle cx="14" cy="4.5" r="2"/><path d="M7 21l3-6 3 2 2 4M10 15l1-6 4 2 3-1M11 9L7 10l-2 3"/>'
 };
 const ico = (n, s = 22, c = 'currentColor') => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[n]}</svg>`;
@@ -680,7 +684,7 @@ function homeView() {
   </div>
   <button class="lnk rise" data-a="tab" data-v="train" style="animation-delay:.15s"><span class="ic">${ico('train', 26, 'var(--sageD)')}</span><span style="flex:1"><span class="xs mut" style="display:block">${esc(tSub)}</span><span class="serif" style="display:block;font-weight:500;font-size:17px">${esc(tTitle)}</span></span><span class="sm" style="font-weight:700;color:var(--sageD)">${S.tr.cur ? 'Weiter' : tp.t === 'kraft' && !tdone ? 'Starten' : 'Ansehen'}</span></button>
   ${hkSleepLine(dkey())}${cyHomeLine()}
-  ${(() => { const a = supAct(); if (!a.length) return ''; const n = a.filter(s => supTk(d, s.id)).length; return `<button class="lnk rise" data-a="hsup" style="animation-delay:.2s"><span class="ic">${ico('pill', 24, 'var(--sageD)')}</span><span style="flex:1"><span class="xs mut" style="display:block">Nahrungsergänzung</span><span class="serif" style="display:block;font-size:18px">${n === a.length ? 'Alles genommen' : `${n} von ${a.length} genommen`}</span></span></button>`; })()}
+  ${(() => { const a = supAct().filter(s => supDue(s, dkey()) || supTk(d, s.id)); if (!a.length) return ''; const n = a.filter(s => supTk(d, s.id)).length; return `<button class="lnk rise" data-a="hsup" style="animation-delay:.2s"><span class="ic">${ico('pill', 24, 'var(--sageD)')}</span><span style="flex:1"><span class="xs mut" style="display:block">Pillenbox</span><span class="serif" style="display:block;font-size:18px">${n === a.length ? 'Alles genommen' : `${n} von ${a.length} genommen`}</span></span></button>`; })()}
   ${U.cheer && ml >= c.water ? `<div class="ok row">${cat('cheer', 56)}<span>Wasserziel geschafft.</span></div>` : ''}
  </div>`;
 }
@@ -2289,9 +2293,9 @@ function foodView() {
   if (v === 'sup') return supView();
   if (v === 'supe' && U.su) return supEditView();
   if (v === 'set') return `<div class="col"><div class="hd"><div class="row"><button class="ib" data-a="fv" data-v="" aria-label="Zurück">${ico('back', 20)}</button><h1 style="font-size:26px">Allergien und Vorlieben</h1></div></div>${foodSetCard()}</div>`;
-  const seg = `<div class="seg" role="tablist">${[['', 'Tagebuch'], ['rez', 'Rezepte'], ['ein', 'Einkauf']].map(([k, l]) => `<button role="tab" data-a="fseg" data-v="${k}" class="${(U.fseg || '') === k ? 'on' : ''}" aria-selected="${(U.fseg || '') === k}">${l}</button>`).join('')}</div>`;
+  const seg = `<div class="seg" role="tablist">${[['', 'Tagebuch'], ['pil', 'Pillenbox'], ['rez', 'Rezepte'], ['ein', 'Einkauf']].map(([k, l]) => `<button role="tab" data-a="fseg" data-v="${k}" class="${(U.fseg || '') === k ? 'on' : ''}" aria-selected="${(U.fseg || '') === k}">${l}</button>`).join('')}</div>`;
   const head = `<div class="hd"><h1>Essen</h1><button class="ib" data-a="setgo" data-v="fd" aria-label="Einstellungen">${ico('gear', 22)}</button></div>`;
-  const body = U.fseg === 'rez' ? rcList() : U.fseg === 'ein' ? shopView() : diaryView();
+  const body = U.fseg === 'rez' ? rcList() : U.fseg === 'ein' ? shopView() : U.fseg === 'pil' ? supView() : diaryView();
   return `<div class="col">${head}${seg}${body}</div>`;
 }
 function ringCard(t, goal, burn, c) {
@@ -3059,6 +3063,49 @@ const SUPT = [
   ['Multivitamin', 'Tablette', 1, 'm', { vc: 80, vd: 5, b12: 2.5, fol: 200, va: 800, ca: 120, mg: 56, fe: 7, zn: 5, jod: 75 }],
   ['Kreatin', 'g', 3, '', {}]
 ];
+// Wissen zu häufigen Supplementen: Erkennen über den Namen oder das Etikett, übliche Form und Menge, Empfehlung mit Quelle
+// [Schlüssel, Anzeigename, Muster, Form, Menge, Wann, Rhythmus, Empfehlung, Quelle, Inhalt je Stück]
+const SUPK = [
+  ['dk', 'Vitamin D3 und K2', /d\s*3?\s*(\+|und|&|\/)?\s*k\s*2|k2\s*(\+|und|&)\s*d3/i, 'Kapsel', 1, 'm', 'd', 'Die Menge hängt von der Dosis ab: Bei 1000 bis 2000 IE pro Stück täglich, bei Depot-Präparaten (z. B. 10.000 oder 20.000 IE) nur alle paar Tage oder einmal pro Woche, so wie auf der Packung steht. Mit einer Mahlzeit, die etwas Fett enthält. Vitamin K2: Wer Blutverdünner wie Marcumar nimmt, bitte nur nach Rücksprache.', 'DGE: 20 µg (800 IE) Vitamin D am Tag, wenn die Haut kaum Sonne bekommt. EFSA: höchstens 100 µg (4000 IE) am Tag.', {}],
+  ['d', 'Vitamin D3', /vitamin\s*d\s*3?\b|cholecalciferol|\bd3\b/i, 'Tropfen', 1, 'm', 'd', 'Mit einer Mahlzeit, die etwas Fett enthält. Im Sommer mit viel Sonne brauchen viele weniger. Depot-Präparate nur im Abstand, wie auf der Packung.', 'DGE: 20 µg (800 IE) am Tag ohne eigene Bildung in der Haut. EFSA: höchstens 100 µg (4000 IE) am Tag.', { vd: 25 }],
+  ['o3', 'Omega-3', /omega[\s-]*3|fisch[oö]l|fish\s*oil|krill|algen[oö]l|\bepa\b|\bdha\b/i, 'Kapsel', 2, 'm', 'd', 'Zu einer Mahlzeit, dann gibt es weniger Fischaufstoßen. Entscheidend ist der Gehalt an EPA und DHA, nicht die Menge Öl.', 'EFSA: 250 mg EPA und DHA am Tag reichen für Erwachsene, bis 5 g am Tag gelten als unbedenklich.', { epa: 300 }],
+  ['kr', 'Kreatin', /kreatin|creatin/i, 'g', 3, '', 'd', 'Jeden Tag, auch an Tagen ohne Training, Uhrzeit egal. Eine Ladephase ist nicht nötig. Genug trinken.', 'ISSN (Kreider 2017): 3 bis 5 g Kreatin-Monohydrat am Tag, langfristig sicher.', {}],
+  ['mg', 'Magnesium', /magnesium/i, 'Kapsel', 1, 'a', 'd', 'Gern abends. Mehr als nötig führt oft zu weichem Stuhl.', 'EFSA: aus Nahrungsergänzung höchstens 250 mg Magnesium am Tag.', { mg: 150 }],
+  ['zn', 'Zink', /\bzink|\bzinc/i, 'Tablette', 1, 'a', 'd', 'Nicht zusammen mit Eisen oder Calcium nehmen, die hemmen sich gegenseitig.', 'EFSA: insgesamt höchstens 25 mg Zink am Tag.', { zn: 10 }],
+  ['fe', 'Eisen', /\beisen\b|\biron\b|ferro|eisen[- ]?bisglycinat/i, 'Tablette', 1, 'm', 'd', 'Nur bei nachgewiesenem Mangel (Blutwert Ferritin). Nüchtern oder mit Vitamin C, nicht mit Kaffee, Tee oder Milch.', 'BfR: Eisen nur nach ärztlicher Abklärung, zu viel schadet.', { fe: 14 }],
+  ['b12', 'Vitamin B12', /b\s*12|cobalamin/i, 'Tablette', 1, 'm', 'd', 'Für alle, die vegan essen, nötig. Hochdosierte Tabletten (1000 µg) reichen oft zwei- bis dreimal pro Woche.', 'DGE: Bei veganer Ernährung ist Vitamin B12 als Ergänzung nötig.', { b12: 500 }],
+  ['fol', 'Folsäure', /fols[aä]ure|folat|folic/i, 'Tablette', 1, 'm', 'd', 'Bei Kinderwunsch schon vor der Schwangerschaft beginnen.', 'DGE: 400 µg Folsäure am Tag bei Kinderwunsch und in der frühen Schwangerschaft.', { fol: 400 }],
+  ['jod', 'Jod', /\bjod|\biod/i, 'Tablette', 1, 'm', 'd', 'Bei Schilddrüsenerkrankungen nur nach Rücksprache.', 'EFSA: insgesamt höchstens 600 µg Jod am Tag.', { jod: 100 }],
+  ['ca', 'Calcium', /calcium|kalzium/i, 'Tablette', 1, 'a', 'd', 'Nicht zusammen mit Eisen oder Zink. Wer genug Milchprodukte isst, braucht meist keins.', 'EFSA: insgesamt höchstens 2500 mg Calcium am Tag.', { ca: 500 }],
+  ['vc', 'Vitamin C', /vitamin\s*c\b|ascorbin/i, 'Tablette', 1, 'm', 'd', 'Mit Obst und Gemüse bekommen die meisten genug.', 'DGE: 95 bis 110 mg Vitamin C am Tag insgesamt.', { vc: 200 }],
+  ['mv', 'Multivitamin', /multi[\s-]*vitamin|a[\s-]*z\b|vitamin[\s-]*komplex/i, 'Tablette', 1, 'm', 'd', 'Zum Frühstück. Achte darauf, dass du Vitamine nicht doppelt nimmst (z. B. noch extra Vitamin D).', 'Die Menge steht auf der Packung.', { vc: 80, vd: 5, b12: 2.5, fol: 200, va: 800, ca: 120, mg: 56, fe: 7, zn: 5, jod: 75 }],
+  ['el', 'Elektrolyte', /elektrolyt|electrolyt/i, 'Portion', 1, 'tr', 'b', 'Nur bei viel Schwitzen nötig, z. B. bei langen Einheiten oder Hitze.', 'Die Menge steht auf der Packung.', {}],
+  ['kol', 'Kollagen', /kollagen|collagen/i, 'g', 10, 'm', 'd', 'Die Belege für Haut und Gelenke sind bisher schwach.', 'Die Menge steht auf der Packung.', {}],
+  ['kof', 'Koffein', /koffein|caffeine|pre[\s-]*workout|booster/i, 'Portion', 1, 'tr', 'b', 'Nicht am späten Nachmittag, sonst leidet der Schlaf.', 'EFSA: bis 400 mg Koffein am Tag (200 mg auf einmal) sind für Erwachsene unbedenklich, in der Schwangerschaft bis 200 mg.', {}]
+];
+const supK = n => SUPK.find(k => k[2].test(n || ''));
+const SUPRH = [['d', 'Täglich'], ['n', 'Alle paar Tage'], ['w', 'An bestimmten Tagen'], ['b', 'Bei Bedarf']];
+const WDS = ['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So'];
+const supWd = k => (new Date(k + 'T12:00').getDay() + 6) % 7;
+// zuletzt genommen vor dem Tag k (nur Tage, für die Lumi etwas weiß)
+function supLast(s, k) { let best = null; for (const x of Object.keys(S.days)) if (x < k && (!best || x > best) && supTk(S.days[x], s.id)) best = x; return best; }
+// Ist das Supplement am Tag k dran? Alle N Tage zählt ab der letzten Einnahme, so verschiebt sich ein vergessener Tag nicht doppelt.
+// Seit wann es das Supplement gibt: eingetragen am (from), bei alten Einträgen der erste Tag mit Einnahme
+function supFrom(s) { if (s.from) return s.from; let f = dkey(); for (const x of Object.keys(S.days)) if (x < f && supTk(S.days[x], s.id)) f = x; return f; }
+function supDue(s, k) {
+  const rh = s.rh || 'd';
+  if (k < supFrom(s)) return false;
+  if (rh === 'd') return true;
+  if (rh === 'b') return false;
+  if (rh === 'w') return (s.wd || []).includes(supWd(k));
+  const N = Math.max(2, +s.ev || 2), today = dkey();
+  if (k > today) { const l = supTk(S.days[today], s.id) ? today : supLast(s, today); const base = l ? (dDiff(l, today) >= N ? today : shiftK(l, N)) : today; return k >= base && dDiff(base, k) % N === 0; }
+  const l = supLast(s, k); return !l || dDiff(l, k) >= N;
+}
+const supRhTxt = s => { const rh = s.rh || 'd'; return rh === 'n' ? `alle ${Math.max(2, +s.ev || 2)} Tage` : rh === 'w' ? ((s.wd || []).length ? (s.wd || []).slice().sort().map(i => WDS[i]).join(', ') : 'keine Tage gewählt') : rh === 'b' ? 'bei Bedarf' : 'täglich'; };
+// Anteil pro Tag im Schnitt (für Höchstmengen)
+const supPerDay = s => { const rh = s.rh || 'd'; return rh === 'n' ? 1 / Math.max(2, +s.ev || 2) : rh === 'w' ? (s.wd || []).length / 7 : rh === 'b' ? 0 : 1; };
+function supNextTxt(s) { for (let i = 1; i <= 14; i++) { const k = shiftK(dkey(), i); if (supDue(s, k)) return i === 1 ? 'morgen' : i === 2 ? 'übermorgen' : WDS[supWd(k)] + ' ' + new Date(k + 'T12:00').getDate() + '.'; } return ''; }
 // Höchstmengen für die tägliche Gesamtzufuhr (EFSA; Magnesium nur aus Nahrungsergänzung, Eisen: sichere Menge 2024)
 const SUPUL = { vd: 100, va: 3000, zn: 25, mg: 250, jod: 600, ca: 2500, fol: 1000, fe: 40, epa: 5000 };
 const SUF = () => FDF().sup || (FDF().sup = []);
@@ -3066,43 +3113,67 @@ const supAct = () => SUF().filter(s => !s.off);
 const supMiOf = (s, q) => { const o = {}; for (const k of MICK) if (s.mi && +s.mi[k]) o[k] = Math.round(+s.mi[k] * q * 100) / 100; return o; };
 const supTk = (d, id) => (d && d.sup || []).find(x => x.id === id);
 // geplante, aber noch nicht genommene Supplemente (für Lücken und Snack-Ideen heute)
-function supPlanMi(d) { const o = Object.fromEntries(MICK.map(k => [k, 0])); for (const s of supAct()) if (!supTk(d, s.id)) { const m = supMiOf(s, +s.dose || 0); for (const k in m) o[k] += m[k]; } return o; }
+function supPlanMi(d) { const o = Object.fromEntries(MICK.map(k => [k, 0])), k0 = Object.keys(S.days).find(x => S.days[x] === d) || dkey(); for (const s of supAct()) if (!supTk(d, s.id) && supDue(s, k0)) { const m = supMiOf(s, +s.dose || 0); for (const k in m) o[k] += m[k]; } return o; }
 function supOver(list) {
-  const o = {}; for (const s of list) { const m = supMiOf(s, +s.dose || 0); for (const k in m) o[k] = (o[k] || 0) + m[k]; }
-  return Object.keys(SUPUL).filter(k => o[k] > SUPUL[k]).map(k => { const u = MIC.find(m => m[0] === k)[2]; return `${micN(k)}: ${de(Math.round(o[k]))} ${u} am Tag aus Supplementen, die Höchstmenge laut EFSA liegt bei ${de(SUPUL[k])} ${u}.`; });
+  const o = {}; for (const s of list) { const m = supMiOf(s, (+s.dose || 0) * supPerDay(s)); for (const k in m) o[k] = (o[k] || 0) + m[k]; }
+  return Object.keys(SUPUL).filter(k => o[k] > SUPUL[k]).map(k => { const u = MIC.find(m => m[0] === k)[2]; return `${micN(k)}: ${de(Math.round(o[k]))} ${u} am Tag aus Supplementen (im Schnitt), die Höchstmenge laut EFSA liegt bei ${de(SUPUL[k])} ${u}.`; });
 }
 function supCard(k) {
   const d = S.days[k] || {}, act = supAct();
   if (!act.length) return '';
-  const done = act.filter(s => supTk(d, s.id)).length;
-  return `<div class="card col" style="gap:4px"><div class="hd"><div><h2 style="font-size:18px">Nahrungsergänzung</h2><span class="xs mut">${done} von ${act.length} genommen</span></div><button class="addb" data-a="fv" data-v="sup">Verwalten</button></div>
-   ${act.map(s => { const tk = supTk(d, s.id); return `<div class="lrow"><span style="flex:1;min-width:0"><b>${esc(s.n)}</b><span class="xs mut">${esc(supU(s, tk ? tk.q : +s.dose || 1))}${s.when ? ' · ' + SUPW.find(w => w[0] === s.when)[1].toLowerCase() : ''}</span></span>${ck(tk, 'suptk', s.id, s.n + ' genommen')}</div>`; }).join('')}</div>`;
+  const due = act.filter(s => supDue(s, k) || supTk(d, s.id)), rest = act.filter(s => !due.includes(s)), done = due.filter(s => supTk(d, s.id)).length;
+  return `<div class="card col" style="gap:4px"><div class="hd"><div><h2 style="font-size:18px">Pillenbox</h2><span class="xs mut">${due.length ? `${done} von ${due.length} genommen` : k === dkey() ? 'Heute ist nichts dran' : 'An dem Tag war nichts dran'}</span></div><button class="addb" data-a="fseg" data-v="pil">Woche</button></div>
+   ${due.map(s => { const tk = supTk(d, s.id); return `<div class="lrow"><span style="flex:1;min-width:0"><b>${esc(s.n)}</b><span class="xs mut">${esc(supU(s, tk ? tk.q : +s.dose || 1))}${s.when ? ' · ' + SUPW.find(w => w[0] === s.when)[1].toLowerCase() : ''}${(s.rh || 'd') !== 'd' ? ' · ' + esc(supRhTxt(s)) : ''}</span></span>${ck(tk, 'suptk', s.id + '|' + k, s.n + ' genommen')}</div>`; }).join('')}
+   ${rest.length ? `<p class="xs mut" style="margin:4px 0 0">Heute nicht dran: ${rest.map(s => { const n = (s.rh || 'd') === 'b' ? 'bei Bedarf' : supNextTxt(s); return esc(s.n) + (n ? ` (${esc(n)})` : ''); }).join(', ')}</p>` : ''}</div>`;
 }
 function supRow(s) {
   const m = supMiOf(s, +s.dose || 0), ks = Object.keys(m).filter(k => m[k] > 0), G = micGoal();
-  return `<button class="lrow lb" data-a="supedit" data-v="${s.id}"><span style="flex:1;min-width:0"><b>${esc(s.n)}</b><span class="xs mut">${esc(supU(s, +s.dose || 0))} am Tag${s.b ? ' · ' + esc(s.b) : ''}${s.off ? ' · pausiert' : ''}</span>${ks.length ? `<span class="tags">${ks.slice(0, 4).map(k => `<span>${micN(k)} ${Math.round(m[k] / G[k] * 100)} %</span>`).join('')}</span>` : ''}</span></button>`;
+  return `<button class="lrow lb" data-a="supedit" data-v="${s.id}"><span style="flex:1;min-width:0"><b>${esc(s.n)}</b><span class="xs mut">${esc(supU(s, +s.dose || 0))} ${esc(supRhTxt(s))}${s.b ? ' · ' + esc(s.b) : ''}${s.off ? ' · pausiert' : ''}</span>${s.note ? `<span class="xs" style="display:block">${esc(s.note)}</span>` : ''}${ks.length ? `<span class="tags">${ks.slice(0, 4).map(k => `<span>${micN(k)} ${Math.round(m[k] / G[k] * 100)} %</span>`).join('')}</span>` : ''}</span></button>`;
+}
+function supWeek() {
+  const act = supAct(), off = U.pw || 0, mon = shiftK(dkey(), -wdi() + off * 7), ks = Array.from({ length: 7 }, (_, i) => shiftK(mon, i)), today = dkey();
+  if (!act.length) return '';
+  const head = `<div class="pbh"><span></span>${ks.map((k, i) => `<span class="${k === today ? 'td' : ''}">${WDS[i]}<small>${new Date(k + 'T12:00').getDate()}</small></span>`).join('')}</div>`;
+  const row = s => `<div class="pbr"><span class="pbn"><b>${esc(s.n)}</b><small>${esc(supU(s, +s.dose || 1))}</small></span>${ks.map(k => { const tk = supTk(S.days[k], s.id), due = supDue(s, k), fut = k > today;
+    if (tk) return `<button class="pbc on" data-a="suptk" data-v="${s.id}|${k}" aria-label="${esc(s.n)} am ${dlabel(k)} genommen, zurücknehmen">${ico('check', 16)}</button>`;
+    if (fut) return `<span class="pbc ${due ? 'fu' : ''}" aria-label="${due ? 'dran' : ''}"></span>`;
+    if (due || (s.rh || 'd') === 'b') return `<button class="pbc ${due ? 'dn' : ''} ${due && k < today ? 'ms' : ''}" data-a="suptk" data-v="${s.id}|${k}" aria-label="${esc(s.n)} am ${dlabel(k)} abhaken"></button>`;
+    return '<span class="pbc"></span>'; }).join('')}</div>`;
+  return `<div class="card col" style="gap:8px"><div class="hd"><button class="ib" data-a="pw" data-v="-1" aria-label="Woche davor">${ico('back', 18)}</button><h2 style="font-size:18px">${off === 0 ? 'Diese Woche' : off === -1 ? 'Letzte Woche' : off === 1 ? 'Nächste Woche' : 'Woche ab ' + dlabel(mon)}</h2><button class="ib" data-a="pw" data-v="1" aria-label="Woche danach" style="transform:scaleX(-1)">${ico('back', 18)}</button></div>
+   <div class="pb">${head}${act.map(row).join('')}</div>
+   <p class="xs mut" style="margin:0">Kreis = dran, antippen zum Abhaken. Leer = an dem Tag nicht dran. Bei „alle paar Tage“ zählt Lumi ab der letzten Einnahme weiter.</p></div>`;
 }
 function supView() {
   const L = SUF(), ov = supOver(supAct());
-  return `<div class="col"><div class="hd"><div class="row"><button class="ib" data-a="fv" data-v="" aria-label="Zurück">${ico('back', 20)}</button><h1 style="font-size:clamp(20px,6.6vw,26px)">Nahrungsergänzung</h1></div></div>
-  ${L.length ? `<div class="card col" style="gap:4px">${L.map(supRow).join('')}</div>` : '<p class="sm mut" style="margin:0">Trag deine Supplemente ein. Lumi zeigt sie dir jeden Tag zum Abhaken und rechnet sie bei den Vitaminen und Mineralstoffen mit.</p>'}
+  return `<div class="col">${U.fseg === 'pil' ? '' : `<div class="hd"><div class="row"><button class="ib" data-a="fv" data-v="" aria-label="Zurück">${ico('back', 20)}</button><h1 style="font-size:clamp(20px,6.6vw,26px)">Pillenbox</h1></div></div>`}
+  ${supWeek()}
+  ${L.length ? `<div class="card col" style="gap:4px"><h2 style="font-size:18px">Deine Supplemente</h2>${L.map(supRow).join('')}</div>` : '<p class="sm mut" style="margin:0">Trag deine Supplemente ein: Lumi sagt dir, wie viel du nimmst und an welchen Tagen, und du hakst sie jeden Tag ab. Sie zählen bei den Vitaminen und Mineralstoffen mit.</p>'}
   ${ov.map(t => `<div class="info">${esc(t)} Sprich das am besten mit deiner Ärztin oder deinem Arzt ab.</div>`).join('')}
   <div class="card col" style="gap:8px"><p class="sm" style="margin:0;font-weight:700">Hinzufügen</p>
+   ${U.ocr ? `<p class="sm" style="margin:0" role="status">${esc(U.ocr)}</p>` : `<label class="btn" style="display:flex;align-items:center;justify-content:center"><input type="file" accept="image/*" id="supimg" hidden>Etikett fotografieren</label>`}
+   <p class="xs mut" style="margin:0">Fotografiere die Seite mit Name und Verzehrempfehlung. Lumi liest den Text auf dem Handy und füllt alles vor.</p>
    <div class="grid2"><button class="btn2" data-a="supscan">Barcode scannen</button><button class="btn2" data-a="supnew">Selbst eintragen</button></div>
+   ${U.err && !U.su ? `<div class="err">${esc(U.err)}</div>` : ''}
    <p class="xs mut" style="margin:4px 0 0">Oder eine Vorlage nehmen und mit der Packung abgleichen:</p>
-   <div class="chips">${SUPT.map((t, i) => `<button class="chip sm2" data-a="suptpl" data-v="${i}">${esc(t[0])}</button>`).join('')}</div></div>
+   <div class="chips">${SUPK.map((t, i) => `<button class="chip sm2" data-a="suptpl" data-v="${i}">${esc(t[1])}</button>`).join('')}</div></div>
   <p class="xs mut" style="margin:0">Proteinpulver trägst du am besten im Tagebuch wie Essen ein, dann zählen Kalorien und Eiweiß mit.</p></div>`;
 }
 function supEditView() {
   const s = U.su, isNew = !SUF().some(x => x.id === s.id), u = SUPU.find(x => x[0] === s.unit) || SUPU[0], G = micGoal();
   const ov = supOver([s]);
-  return `<div class="col"><div class="hd"><div class="row"><button class="ib" data-a="fv" data-v="sup" aria-label="Zurück">${ico('back', 20)}</button><h1 style="font-size:26px">${isNew ? 'Neues Supplement' : 'Supplement'}</h1></div></div>
+  return `<div class="col"><div class="hd"><div class="row"><button class="ib" data-a="fv" data-v="${U.fseg === 'pil' ? '' : 'sup'}" aria-label="Zurück">${ico('back', 20)}</button><h1 style="font-size:26px">${isNew ? 'Neues Supplement' : 'Supplement'}</h1></div></div>
   ${U.msg ? `<div class="ok">${esc(U.msg)}</div>` : ''}
   <label class="f">Name<input class="in" data-su="n" value="${esc(s.n)}" placeholder="zum Beispiel Omega-3" autocomplete="off"></label>
   <label class="f">Marke (optional)<input class="in" data-su="b" value="${esc(s.b)}" placeholder="zum Beispiel ESN" autocomplete="off"></label>
   <p class="sm mut" style="margin:0">Form</p><div class="chips">${SUPU.map(([x]) => `<button class="chip sm2 ${s.unit === x ? 'on' : ''}" data-a="supunit" data-v="${x}">${x}</button>`).join('')}</div>
-  <label class="f">Wie viel am Tag? (${u[1]})<input class="in" data-su="dose" inputmode="decimal" value="${esc(String(s.dose).replace('.', ','))}" placeholder="z. B. 3"></label>
-  <p class="sm mut" style="margin:0">Wann?</p><div class="chips">${SUPW.map(([x, l]) => `<button class="chip sm2 ${s.when === x ? 'on' : ''}" data-a="supwhen" data-v="${x}">${l}</button>`).join('')}</div>
+  <label class="f">Wie viel auf einmal? (${u[1]})<input class="in" data-su="dose" inputmode="decimal" value="${esc(String(s.dose).replace('.', ','))}" placeholder="z. B. 3"></label>
+  <p class="sm mut" style="margin:0">Wie oft?</p><div class="chips">${SUPRH.map(([x, l]) => `<button class="chip sm2 ${(s.rh || 'd') === x ? 'on' : ''}" data-a="suprh" data-v="${x}">${l}</button>`).join('')}</div>
+  ${(s.rh || 'd') === 'n' ? `<div class="row" style="gap:8px;align-items:center"><span class="sm">Alle</span><div class="chips">${[2, 3, 4, 5, 7, 10, 14].map(n => `<button class="chip sm2 ${(+s.ev || 2) === n ? 'on' : ''}" data-a="supev" data-v="${n}">${n}</button>`).join('')}</div><span class="sm">Tage</span></div>` : ''}
+  ${(s.rh || 'd') === 'w' ? `<div class="chips">${WDS.map((l, i) => `<button class="chip sm2 ${(s.wd || []).includes(i) ? 'on' : ''}" data-a="supwd" data-v="${i}" aria-pressed="${(s.wd || []).includes(i)}">${l}</button>`).join('')}</div>` : ''}
+  <p class="sm mut" style="margin:0">Wann am Tag?</p><div class="chips">${SUPW.map(([x, l]) => `<button class="chip sm2 ${s.when === x ? 'on' : ''}" data-a="supwhen" data-v="${x}">${l}</button>`).join('')}</div>
+  <label class="f">Notiz (optional)<textarea class="in ta" data-su="note" style="min-height:64px" placeholder="zum Beispiel: mit dem Frühstück, nicht mit Kaffee">${esc(s.note || '')}</textarea></label>
+  ${(() => { const K = supK(s.n); return K ? `<div class="card col" style="gap:4px"><p class="sm" style="margin:0;font-weight:700">Gut zu wissen: ${esc(K[1])}</p><p class="sm" style="margin:0">${esc(K[7])}</p><p class="xs mut" style="margin:0">Empfehlung: ${esc(K[8])}</p><p class="xs mut" style="margin:0">Maßgeblich ist die Verzehrempfehlung auf deiner Packung.</p></div>` : ''; })()}
+  ${s.ocr ? `<details class="hkx"><summary>Vom Etikett gelesen</summary><p class="xs" style="margin:6px 0 0;white-space:pre-wrap">${esc(s.ocr)}</p></details>` : ''}
   <div class="card col" style="gap:6px"><p class="sm" style="margin:0;font-weight:700">Inhalt pro ${esc(u[0])}</p><p class="xs mut" style="margin:0">Steht auf der Packung in der Nährwerttabelle. Felder ohne Angabe leer lassen.</p>
    ${MIC.map(([k, n, un]) => `<label class="mrow"><span>${n}</span><input class="in" data-sumi="${k}" inputmode="decimal" value="${s.mi && s.mi[k] ? esc(String(s.mi[k]).replace('.', ',')) : ''}" placeholder="–"><small>${un}</small></label>`).join('')}
    <p class="xs mut" style="margin:0">Omega-3 aus Fischöl oder Algenöl gehört zu „EPA und DHA“ (Summe beider Werte). Vitamin D: 1000 IE = 25 µg.</p></div>
@@ -3142,28 +3213,108 @@ async function supCode(code) {
   const has = p && Object.keys(p.mi).length;
   U.su = Object.assign({ id: uid(), n: '', b: '', unit: 'Kapsel', dose: 1, when: 'm', mi: {}, off: 0, code }, p && p.n ? p : {});
   if (!U.su.when) U.su.when = 'm';
+  supKnow(U.su);
   U.msg = p && p.n ? (has ? 'Gefunden. Prüfe kurz die Menge pro Tag und die Werte, dann speichern.' : 'Gefunden, aber ohne Nährwerte. Trag die Werte pro Stück von der Packung ein.') : err ? 'Keine Verbindung zur Produktdatenbank. Trag das Supplement selbst ein.' : 'Dieses Produkt kennt die Datenbank noch nicht. Trag es selbst ein, Lumi merkt es sich.';
   U.fv = 'supe'; render(); scrollTo(0, 0);
 }
+// Bekanntes Supplement: Form, Rhythmus und Inhalt ergänzen, wenn noch nichts eingetragen ist
+function supKnow(su, txt) {
+  const K = supK(su.n) || supK(txt); if (!K) return;
+  if (!su.n) su.n = K[1];
+  if (!su.when) su.when = K[5];
+  if (!su.rh) su.rh = K[6];
+  if (!su.mi || !Object.keys(su.mi).length) su.mi = clone(K[9]);
+}
+let OCRW = null;
+function ocrW() {
+  if (!OCRW) OCRW = (async () => {
+    if (!window.Tesseract) await new Promise((res, rej) => { const sc = document.createElement('script'); sc.src = 'vendor/ocr/tesseract.min.js'; sc.onload = res; sc.onerror = rej; document.head.appendChild(sc); });
+    const base = new URL('vendor/ocr/', location.href).href;
+    return Tesseract.createWorker('deu', 1, { workerPath: base + 'worker.min.js', corePath: base + 'tesseract-core-lstm.wasm.js', langPath: base.replace(/\/$/, ''), gzip: false, workerBlobURL: false, cacheMethod: 'none' });
+  })().catch(e => { OCRW = null; throw e; });
+  return OCRW;
+}
+// Etikett-Text auswerten: Name, Marke, Form, Menge, Rhythmus, Inhalt
+const SUPUW = [['Kapsel', /kapsel|softgel|caps/i], ['Tablette', /tablette|tabl|lutschtab|kautab|gummi|gummies|dragee/i], ['Tropfen', /tropfen/i], ['Messlöffel', /messl[oö]ffel|scoop/i], ['Sprühstoß', /spr[uü]hsto/i], ['g', /\bg(ramm)?\b/i], ['ml', /\bml\b/i], ['Portion', /portion|beutel|sachet|stick/i]];
+const supUnitOf = w => (SUPUW.find(([, re]) => re.test(w)) || ['Kapsel'])[0];
+function supFromText(t) {
+  const T = String(t || '').replace(/[|]/g, 'l').replace(/µ|\bug\b/g, 'µg'), flat = T.replace(/\s+/g, ' '), low = flat.toLowerCase();
+  const K = supK(flat), su = { id: uid(), n: '', b: '', unit: '', dose: 0, when: '', rh: '', ev: 3, wd: [], note: '', mi: {}, off: 0, ocr: T.trim().slice(0, 1500) };
+  // Name: bekanntes Supplement, sonst die erste kräftige Zeile
+  const lines = T.split(/\n/).map(x => x.trim()).filter(x => /[a-zäöü]{3}/i.test(x) && x.length <= 40);
+  su.n = K ? K[1] : (lines[0] || '');
+  if (K && /depot/i.test(flat)) su.n += ' Depot';
+  const iu = flat.match(/(\d{1,2}[.\s]?\d{3}|\d{3,4})\s*(i\.?\s?e\.?|iu\b|ie\b)/i);
+  if (iu && K && (K[0] === 'd' || K[0] === 'dk')) su.n += ' ' + iu[1].replace(/\s/g, '.') + ' IE';
+  // Verzehrempfehlung: "1 Kapsel täglich", "täglich 3 Kapseln", "alle 3 Tage 1 Kapsel", "1x wöchentlich", "an 2 Tagen pro Woche"
+  const rec = (low.match(/(verzehrempfehlung|empfohlene tages|anwendung|dosierung|einnahme)[^]*?$/) || [low])[0];
+  const UN = '(kapseln?|softgels?|tabletten?|lutschtabletten?|kautabletten?|gummis?|tropfen|messl[oö]ffel|sprühstö(ß|ss)e?|g\\b|gramm|ml\\b|portionen?|beutel|sticks?)';
+  const NUM = '(\\d+(?:[.,]\\d+)?|eine?n?|zwei|drei|vier|fünf)';
+  const wn = x => ({ ein: 1, eine: 1, einen: 1, zwei: 2, drei: 3, vier: 4, 'fünf': 5 })[x] || parseFloat(String(x).replace(',', '.'));
+  const m = rec.match(new RegExp(NUM + '\\s*(x\\s*)?' + UN, 'i')) || low.match(new RegExp(NUM + '\\s*' + UN + '[^.]{0,30}(täglich|pro tag|am tag|tag)', 'i'));
+  if (m) { su.dose = wn(m[1]); su.unit = supUnitOf(m[0].replace(m[1], "")); }
+  const ev = rec.match(/alle\s*(\d+|zwei|drei|vier|fünf|sieben)\s*tage|jeden\s*(\d+|zweiten|dritten|vierten)\.?\s*tag/i);
+  if (ev) { const v = ev[1] || ev[2]; su.rh = 'n'; su.ev = { zwei: 2, drei: 3, vier: 4, 'fünf': 5, sieben: 7, zweiten: 2, dritten: 3, vierten: 4 }[v] || +v || 3; }
+  else if (/(1\s*x|einmal|1-mal)\s*(pro|die|in der)?\s*woche|wöchentlich/i.test(rec)) { su.rh = 'n'; su.ev = 7; }
+  else if (/täglich|pro tag|am tag|tagesdosis|tagesportion/i.test(rec)) su.rh = 'd';
+  if (/abend/i.test(rec)) su.when = 'a'; else if (/morgen|frühstück/i.test(rec)) su.when = 'm'; else if (/training|workout/i.test(rec)) su.when = 'tr';
+  if (/mahlzeit|zum essen|zu einer mahlzeit/i.test(rec)) su.note = 'Zu einer Mahlzeit';
+  // Inhalt je Stück (einfach: Vitamin D in IE, EPA+DHA in mg, Magnesium und Zink in mg, B12 in µg)
+  // Angaben gelten meist je Tagesdosis, außer es steht "pro Kapsel" o. ä. dabei; Vitamin D in IE steht meist je Stück
+  const perU = /(pro|je)\s*(1\s*)?(kapsel|tablette|softgel|tropfen|stück)/i.test(flat), per = perU || !(su.dose > 0) ? 1 : su.dose, num = x => parseFloat(String(x).replace(/\s/g, '').replace(/\.(?=\d{3}\b)/g, '').replace(',', '.'));
+  if (iu) su.mi.vd = Math.round(num(iu[1]) / 40 / (/(pro|je)\s*tages/i.test(flat) ? per : 1) * 100) / 100;
+  const ep = flat.match(/(epa\s*(und|\+|&)\s*dha|omega[\s-]*3[\s-]*fetts[aä]uren)[^\d]{0,20}(\d{2,4})\s*mg/i); if (ep) su.mi.epa = Math.round(num(ep[3]) / per);
+  const mgm = flat.match(/magnesium[^\d]{0,25}(\d{2,4})\s*mg/i); if (mgm) su.mi.mg = Math.round(num(mgm[1]) / per);
+  const znm = flat.match(/zink[^\d]{0,25}(\d{1,2}(?:[.,]\d)?)\s*mg/i); if (znm) su.mi.zn = Math.round(num(znm[1]) / per * 10) / 10;
+  const b12 = flat.match(/b\s*12[^\d]{0,25}(\d{1,4})\s*µg/i); if (b12) su.mi.b12 = Math.round(num(b12[1]) / per);
+  const kr = flat.match(/kreatin[^\d]{0,30}(\d(?:[.,]\d)?)\s*g\b/i); if (K && K[0] === 'kr' && kr && !m) { su.dose = num(kr[1]); su.unit = 'g'; }
+  // Marke: Wort in Großbuchstaben am Anfang, das kein Supplement-Name ist
+  const br = T.split(/\n/).map(x => x.trim()).find(x => /^[A-ZÄÖÜ0-9&.\- ]{3,20}$/.test(x) && !supK(x) && !/KAPSELN|TABLETTEN|VEGAN|DEPOT|NAHRUNGS/.test(x)); if (br) su.b = br.charAt(0) + br.slice(1).toLowerCase();
+  supKnow(su, flat);
+  if (!su.unit) su.unit = K ? K[3] : 'Kapsel';
+  if (!su.dose) su.dose = K ? K[4] : 1;
+  if (!su.rh) su.rh = 'd';
+  return su;
+}
+async function supOcr(file) {
+  U.ocr = OCRW ? 'Lumi liest das Etikett …' : 'Lumi liest das Etikett … Beim ersten Mal wird die Texterkennung geladen (etwa 6 MB), danach geht es auch ohne Internet.'; U.err = ''; render();
+  try {
+    const bmp = await createImageBitmap(file, { imageOrientation: 'from-image' }), k = Math.min(1, 1800 / Math.max(bmp.width, bmp.height)), c = document.createElement('canvas');
+    c.width = Math.round(bmp.width * k); c.height = Math.round(bmp.height * k); c.getContext('2d').drawImage(bmp, 0, 0, c.width, c.height);
+    const w = await ocrW(), { data } = await w.recognize(c), t = (data && data.text || '').trim();
+    U.ocr = '';
+    if (t.replace(/\W/g, '').length < 6) { U.err = 'Lumi konnte auf dem Foto keinen Text lesen. Fotografiere die Packung gerade, nah und bei gutem Licht, sodass Name und Verzehrempfehlung gut zu sehen sind.'; render(); return; }
+    U.su = supFromText(t); U.err = '';
+    U.msg = supK(t) ? 'Erkannt. Prüfe Menge und Rhythmus mit der Packung, dann speichern.' : 'Text gelesen, aber kein bekanntes Supplement erkannt. Trag den Namen ein und prüfe die Angaben.';
+    U.fv = 'supe'; render(); scrollTo(0, 0);
+  } catch (e) { U.ocr = ''; U.err = 'Die Texterkennung ließ sich nicht laden. Beim ersten Mal braucht Lumi dafür Internet.'; render(); }
+}
+document.addEventListener('change', e => { if (e.target.id === 'supimg' && e.target.files[0]) supOcr(e.target.files[0]); });
 Object.assign(H, {
-  suptk(id) { const d = day(fday()), s = SUF().find(x => x.id === id); if (!s) return; d.sup = d.sup || []; const i = d.sup.findIndex(x => x.id === id); if (i >= 0) d.sup.splice(i, 1); else d.sup.push({ id, q: +s.dose || 1, mi: supMiOf(s, +s.dose || 1) }); save(); render(); },
-  hsup() { U.tab = 'food'; U.fseg = ''; U.fv = ''; U.fd = ''; U.msg = ''; U.err = ''; render(); scrollTo(0, 0); },
-  supnew() { U.su = { id: uid(), n: '', b: '', unit: 'Kapsel', dose: 1, when: 'm', mi: {}, off: 0 }; U.msg = ''; U.err = ''; U.fv = 'supe'; render(); scrollTo(0, 0); },
-  suptpl(i) { const t = SUPT[+i]; U.su = { id: uid(), n: t[0], b: '', unit: t[1], dose: t[2], when: t[3], mi: clone(t[4]), off: 0 }; U.msg = 'Vorlage mit üblichen Werten. Gleiche sie mit deiner Packung ab.'; U.err = ''; U.fv = 'supe'; render(); scrollTo(0, 0); },
-  supscan() { U.scan = 'sup'; U.scback = 'sup'; U.scmsg = ''; U.fv = 'scan'; render(); scrollTo(0, 0); },
+  suptk(v) { const [id, k0] = v.split('|'), k = k0 || fday(); if (k > dkey()) return; const d = day(k), s = SUF().find(x => x.id === id); if (!s) return; d.sup = d.sup || []; const i = d.sup.findIndex(x => x.id === id); if (i >= 0) d.sup.splice(i, 1); else d.sup.push({ id, q: +s.dose || 1, mi: supMiOf(s, +s.dose || 1) }); save(); render(); },
+  hsup() { U.tab = 'food'; U.fseg = 'pil'; U.fv = ''; U.fd = ''; U.msg = ''; U.err = ''; render(); scrollTo(0, 0); },
+  supnew() { U.su = { id: uid(), n: '', b: '', unit: 'Kapsel', dose: 1, when: 'm', rh: 'd', ev: 3, wd: [], note: '', mi: {}, off: 0 }; U.msg = ''; U.err = ''; U.fv = 'supe'; render(); scrollTo(0, 0); },
+  suptpl(i) { const t = SUPK[+i]; U.su = { id: uid(), n: t[1], b: '', unit: t[3], dose: t[4], when: t[5], rh: t[6], ev: 3, wd: [], note: '', mi: clone(t[9]), off: 0 }; U.msg = 'Vorlage mit üblichen Werten. Gleiche sie mit deiner Packung ab.'; U.err = ''; U.fv = 'supe'; render(); scrollTo(0, 0); },
+  supscan() { U.scan = 'sup'; U.scback = U.fseg === 'pil' ? '' : 'sup'; U.scmsg = ''; U.fv = 'scan'; render(); scrollTo(0, 0); },
   supedit(id) { const s = SUF().find(x => x.id === id); if (!s) return; U.su = clone(s); U.msg = ''; U.err = ''; U.fv = 'supe'; render(); scrollTo(0, 0); },
   supunit(v) { U.su.unit = v; render(); },
   supwhen(v) { U.su.when = v; render(); },
+  suprh(v) { U.su.rh = v; if (v === 'n' && !U.su.ev) U.su.ev = 3; if (v === 'w' && !(U.su.wd || []).length) U.su.wd = [wdi()]; render(); },
+  supev(v) { U.su.ev = +v; render(); },
+  supwd(v) { const a = U.su.wd || (U.su.wd = []), i = a.indexOf(+v); i < 0 ? a.push(+v) : a.splice(i, 1); render(); },
+  pw(v) { U.pw = (U.pw || 0) + +v; render(); },
   supsave() {
     const s = U.su; s.n = (s.n || '').trim(); s.b = (s.b || '').trim(); s.dose = num(s.dose);
     if (!s.n) { U.err = 'Bitte einen Namen eintragen.'; render(); return; }
-    if (!(s.dose > 0 && s.dose <= 100)) { U.err = 'Bitte eintragen, wie viel du am Tag nimmst.'; render(); return; }
+    if (!(s.dose > 0 && s.dose <= 100)) { U.err = 'Bitte eintragen, wie viel du auf einmal nimmst.'; render(); return; }
+    if (s.rh === 'w' && !(s.wd || []).length) { U.err = 'Bitte mindestens einen Wochentag wählen.'; render(); return; }
+    s.note = (s.note || '').trim().slice(0, 300); delete s.ocr;
     const mi = {}; for (const k of MICK) { const v = num(s.mi[k]); if (v > 0) mi[k] = v; } s.mi = mi;
-    const a = SUF(), i = a.findIndex(x => x.id === s.id); i >= 0 ? (a[i] = s) : a.push(s);
-    U.su = null; U.msg = ''; U.err = ''; U.fv = 'sup'; save(); render(); scrollTo(0, 0);
+    const a = SUF(), i = a.findIndex(x => x.id === s.id); if (i < 0 && !s.from) s.from = dkey(); i >= 0 ? (a[i] = s) : a.push(s);
+    U.su = null; U.msg = ''; U.err = ''; U.fv = U.fseg === 'pil' ? '' : 'sup'; save(); render(); scrollTo(0, 0);
   },
-  supoff() { const s = SUF().find(x => x.id === U.su.id); if (s) s.off = s.off ? 0 : 1; U.su = null; U.fv = 'sup'; save(); render(); },
-  supdel() { const s = U.su; if (!confirm(`„${s.n}“ löschen?`)) return; FDF().sup = SUF().filter(x => x.id !== s.id); U.su = null; U.fv = 'sup'; save(); render(); }
+  supoff() { const s = SUF().find(x => x.id === U.su.id); if (s) s.off = s.off ? 0 : 1; U.su = null; U.fv = U.fseg === 'pil' ? '' : 'sup'; save(); render(); },
+  supdel() { const s = U.su; if (!confirm(`„${s.n}“ löschen?`)) return; FDF().sup = SUF().filter(x => x.id !== s.id); U.su = null; U.fv = U.fseg === 'pil' ? '' : 'sup'; save(); render(); }
 });
 document.addEventListener('input', e => { const ds = e.target.dataset || {}; if (!U.su) return; if (ds.su) U.su[ds.su] = e.target.value; else if (ds.sumi) U.su.mi[ds.sumi] = e.target.value; });
 

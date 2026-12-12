@@ -24,7 +24,7 @@ const OFF = { '4250519600000': { product_name: 'Super Omega-3', brands: 'Testmar
     await pg.evaluate(() => { S.onb = 1; Object.assign(S.prof, { name: 'Test', sex: 'm', age: '28', h: '182', w: '80', act: 1, goal: 'keep', lvl: 'beg', place: 'gym', days: 3, consent: 1 }); S.fd = clone(DEF.fd); S.days = {}; U.tab = 'food'; U.fv = ''; U.fseg = ''; render(); });
     const txt = () => pg.textContent('#app'), ov = () => pg.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1);
     ok((await txt()).includes('Nahrungsergänzung eintragen'), `${w}: Link im Tagebuch`);
-    await pg.click('[data-a=fv][data-v=sup]');
+    await pg.click('[data-a=fseg][data-v=pil]');
     // Scannen mit Kamera
     await pg.click('[data-a=supscan]');
     await pg.evaluate(b => { window.__ean = b; }, bits('425051960000'));
@@ -44,7 +44,7 @@ const OFF = { '4250519600000': { product_name: 'Super Omega-3', brands: 'Testmar
     await pg.click('[data-a=supscan]'); await pg.fill('#scn', '4250519600017'); await pg.click('[data-a=scnum]');
     await pg.waitForFunction(() => U.fv === 'supe', null, { timeout: 8000 });
     ok((await txt()).includes('schon eingetragen'), `${w}: Doppelt erkannt`);
-    await pg.click('[data-a=fv][data-v=sup]');
+    await pg.click('.ib[data-a=fv]');
     // unbekannt
     await pg.click('[data-a=supscan]'); await pg.fill('#scn', '4006381333931'); await pg.click('[data-a=scnum]');
     await pg.waitForFunction(() => U.fv === 'supe', null, { timeout: 8000 });
@@ -63,34 +63,34 @@ const OFF = { '4250519600000': { product_name: 'Super Omega-3', brands: 'Testmar
     // Pflichtfelder
     await pg.click('[data-a=supnew]'); await pg.click('[data-a=supsave]');
     ok((await txt()).includes('Bitte einen Namen'), `${w}: Name Pflicht`);
-    await pg.click('[data-a=fv][data-v=sup]');
+    await pg.click('.ib[data-a=fv]');
     // Tagebuch: abhaken
-    await pg.click('[data-a=fv][data-v=""]');
+    await pg.click('[data-a=fseg][data-v=""]');
     t = await txt(); ok(t.includes('0 von 4 genommen') && t.includes('3 Kapseln') && t.includes('2 Tropfen'), `${w}: Tageskarte mit Mengen`);
     const id = await pg.evaluate(() => FDF().sup[0].id);
-    await pg.click(`[data-a=suptk][data-v="${id}"]`);
+    await pg.click(`.ck[data-a=suptk][data-v^="${id}|"]`);
     ok((await txt()).includes('1 von 4 genommen'), `${w}: abgehakt`);
     ok(await pg.evaluate(() => Math.round(dayMi(day()).o.epa) === 2000), `${w}: 2000 mg EPA+DHA im Tag`);
     t = await txt(); ok(t.includes('Vitamine und Mineralstoffe') && t.includes('Inklusive 1 genommenes Supplement') && !t.includes('EPA und DHA kommen fast nur'), `${w}: Nährstoffkarte rechnet Supplement mit`);
     // Snack-Idee berücksichtigt geplantes Magnesium
     await pg.evaluate(() => { const d = day(); d.food = [Object.assign(refOnly(fdRef('hafer')), { id: uid(), q: 50, u: 'g', m: 'f' })]; render(); });
     ok(await pg.evaluate(() => { const g = todayGap(); return g.mg < 0.01 && g.zn < 0.4; }), `${w}: Lücken zählen geplante Supplemente`);
-    await pg.click(`[data-a=suptk][data-v="${id}"]`);
+    await pg.click(`.ck[data-a=suptk][data-v^="${id}|"]`);
     ok(await pg.evaluate(() => !(day().sup || []).length), `${w}: Haken wieder weg`);
-    await pg.click(`[data-a=suptk][data-v="${id}"]`);
+    await pg.click(`.ck[data-a=suptk][data-v^="${id}|"]`);
     // anderer Tag
     await pg.click('[data-a=fday][data-v="-1"]');
-    t = await txt(); ok(t.includes('0 von 4 genommen'), `${w}: gestern eigener Stand`);
+    t = await txt(); ok(t.includes('An dem Tag war nichts dran'), `${w}: gestern eigener Stand`);
     await pg.click('[data-a=fday][data-v="1"]');
     // Bearbeiten, pausieren
-    await pg.click('[data-a=fv][data-v=sup]');
+    await pg.click('[data-a=fseg][data-v=pil]');
     const zid = await pg.evaluate(() => FDF().sup.find(s => s.n === 'Zink').id);
     await pg.click(`[data-a=supedit][data-v="${zid}"]`); await pg.click('[data-a=supoff]');
     ok((await txt()).includes('pausiert'), `${w}: pausiert`);
-    await pg.click('[data-a=fv][data-v=""]');
+    await pg.click('[data-a=fseg][data-v=""]');
     ok((await txt()).includes('1 von 3 genommen'), `${w}: pausiertes nicht in Tageskarte`);
     // Dosis ändern betrifft alte Haken nicht
-    await pg.click('[data-a=fv][data-v=sup]'); await pg.click(`[data-a=supedit][data-v="${id}"]`);
+    await pg.click('[data-a=fseg][data-v=pil]'); await pg.click(`[data-a=supedit][data-v="${id}"]`);
     await pg.fill('[data-su=dose]', '1'); await pg.click('[data-a=supsave]');
     ok(await pg.evaluate(() => Math.round(dayMi(day()).o.epa) === 2000), `${w}: alter Haken bleibt bei 2000 mg`);
     // Löschen
@@ -99,13 +99,13 @@ const OFF = { '4250519600000': { product_name: 'Super Omega-3', brands: 'Testmar
     ok(!(await ov()), `${w}: kein Überlauf`);
     // Startseite
     await pg.evaluate(() => H.tab('home'));
-    t = await txt(); ok(t.includes('Nahrungsergänzung') && t.includes('1 von 3 genommen'), `${w}: Startseite zeigt Supplemente`);
+    t = await txt(); ok(t.includes("Pillenbox") && t.includes('1 von 3 genommen'), `${w}: Startseite zeigt Supplemente`);
     await pg.screenshot({ path: SHOT + `s_home${w}.png`, fullPage: true });
     await pg.click('[data-a=hsup]');
-    ok(await pg.evaluate(() => U.tab === 'food' && !U.fv), `${w}: Startseite führt zum Tagebuch`);
+    ok(await pg.evaluate(() => U.tab === 'food' && U.fseg === 'pil'), `${w}: Startseite führt zur Pillenbox`); await pg.click('[data-a=fseg][data-v=""]');
     await pg.screenshot({ path: SHOT + `s_diary${w}.png`, fullPage: true });
     // Tippziele
-    const small = await pg.$$eval('[data-a=suptk]', a => a.filter(e => { const r = e.getBoundingClientRect(); return r.width < 44 || r.height < 44; }).length);
+    const small = await pg.$$eval(".ck[data-a=suptk]", a => a.filter(e => { const r = e.getBoundingClientRect(); return r.width < 44 || r.height < 44; }).length);
     ok(!small, `${w}: Haken groß genug`);
     // Speichern über Neustart
     await pg.waitForTimeout(400); await pg.reload(); await pg.waitForFunction(() => { try { return S.fd && U; } catch (e) { return false; } });
