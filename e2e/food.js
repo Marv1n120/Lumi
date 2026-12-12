@@ -228,7 +228,7 @@ const T = (pg, f) => pg.evaluate(f);
   await pg.click('[data-a=ftip]'); ok(await T(pg, () => S.fd.tips === 0), 'Tipps aus');
   // ---- Haut
   await T(pg, () => H.tab('skin')); t = await txt(pg);
-  ok(t.includes('Meine Produkte') && t.includes('Morgens') && t.includes('Einkaufsliste') && t.includes('Schritt 7'), 'Haut: Routine, Regal, Liste, Ausblick KI');
+  ok(t.includes('Meine Produkte') && t.includes('Morgens') && t.includes('Einkaufsliste') && t.includes('Haut analysieren'), 'Haut: Routine, Regal, Liste, Ausblick KI');
   await pg.click('[data-a=sv][data-v=add]'); await pg.click('text=Barcode scannen');
   await pg.fill('#scn', '4005800000004'); await pg.click('[data-a=scnum]');
   await pg.waitForFunction(() => U.sv === 'edit', null, { timeout: 5000 }).catch(() => { });
