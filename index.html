@@ -108,6 +108,8 @@ ul.soon{margin:0;padding-left:18px;color:var(--mut)}
 .lrow:first-of-type{border-top:0}
 .lrow b{display:block}
 .lrow .xs{display:block}
+.skrw{display:flex;align-items:center;gap:8px;border-top:1px solid var(--line)}.skrw:first-of-type{border-top:0}.skrw .lb{flex:1;min-width:0}
+.skle{flex:none;border:0;min-height:40px;padding:0 14px;border-radius:999px;background:var(--bg);font:inherit;font-size:13px;font-weight:600;color:var(--terra)}
 .lb{border:0;background:none;width:100%;text-align:left;min-height:44px;border-top:1px solid var(--line)}
 .prow{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;padding:10px 0;border-top:1px solid var(--line)}
 .prow>div:first-child{flex:1 1 100%!important}
@@ -3212,6 +3214,13 @@ function skLeft(p) { // Haltbarkeit nach dem Öffnen
   return Math.round((d - Date.now()) / 864e5);
 }
 const skUsed = p => !p.gone;
+// Leer: Produkt raus aus Routine und Regal, auf die Haut-Einkaufsliste (mit Verweis pid); gekauft abhaken holt es zurück
+function skEmpty(x) {
+  x.gone = 1; const L = SKF().list, has = L.find(l => !l.done && (l.pid === x.id || l.n === x.n));
+  if (has) { has.pid = x.id; return ''; }
+  const id = uid(); L.push({ id, n: x.n, b: x.b, pid: x.id, done: 0 }); return id;
+}
+function skUnlist(x) { SKF().list = SKF().list.filter(l => l.done || (l.pid !== x.id && l.n !== x.n)); }
 function skRoutine(t) { return SKF().prod.filter(p => skUsed(p) && p[t]).sort((a, b) => (SKTN[a.type] || SKTN.sonst)[2] - (SKTN[b.type] || SKTN.sonst)[2]); }
 function skHints() {
   const am = skRoutine('am'), pm = skRoutine('pm'), A = l => new Set(l.flatMap(actsOf)), a = A(am), p = A(pm), h = [];
@@ -3242,10 +3251,11 @@ function skHome() {
    ${R.map(p => `<div class="lrow"><span style="flex:1;min-width:0"><b>${esc(p.n)}</b><span class="xs mut">${esc((SKTN[p.type] || SKTN.sonst)[1])}${p.b ? ' · ' + esc(p.b) : ''}</span></span>${ck(done.includes(p.id), 'skck', t + '|' + p.id, 'Benutzt')}</div>`).join('') || `<p class="sm mut" style="margin:6px 0">Noch keine Produkte für ${t === 'am' ? 'morgens' : 'abends'}.</p>`}</div>
   ${hints.length ? `<div class="col" style="gap:6px">${hints.map(x => `<p class="info">${esc(x)}</p>`).join('')}</div>` : ''}
   <div class="card col" style="gap:4px"><div class="hd"><h2 style="font-size:18px">Meine Produkte</h2><button class="addb" data-a="sv" data-v="add">${ico('plus', 18)}<span>Hinzufügen</span></button></div>
-   ${shelf.length ? `<p class="xs mut" style="margin:4px 0 0">Gesicht</p>` : ''}${shelf.map(p => `<button class="lrow lb" data-a="skedit" data-v="${p.id}"><span style="flex:1;min-width:0"><b>${esc(p.n)}</b><span class="xs mut">${esc((SKTN[p.type] || SKTN.sonst)[1])} · ${p.am && p.pm ? 'morgens und abends' : p.am ? 'morgens' : p.pm ? 'abends' : 'nicht in der Routine'}${exp(p)}</span>${actsOf(p).length ? `<span class="tags">${actsOf(p).map(a => `<span>${ACTN[a]}</span>`).join('')}</span>` : ''}</span>${rp(p)}</button>`).join('')}
-   ${body.length ? `<p class="xs mut" style="margin:8px 0 0">Körper und Haare</p>` : ''}${body.map(p => `<button class="lrow lb" data-a="skedit" data-v="${p.id}"><span style="flex:1;min-width:0"><b>${esc(p.n)}</b><span class="xs mut">${esc(SKTN[p.type][1])}${p.b ? ' · ' + esc(p.b) : ''}${exp(p)}</span></span>${rp(p)}</button>`).join('')}
+   ${shelf.length ? `<p class="xs mut" style="margin:4px 0 0">Gesicht</p>` : ''}${shelf.map(p => `<div class="skrw"><button class="lrow lb" data-a="skedit" data-v="${p.id}"><span style="flex:1;min-width:0"><b>${esc(p.n)}</b><span class="xs mut">${esc((SKTN[p.type] || SKTN.sonst)[1])} · ${p.am && p.pm ? 'morgens und abends' : p.am ? 'morgens' : p.pm ? 'abends' : 'nicht in der Routine'}${exp(p)}</span>${actsOf(p).length ? `<span class="tags">${actsOf(p).map(a => `<span>${ACTN[a]}</span>`).join('')}</span>` : ''}</span>${rp(p)}</button><button class="skle" data-a="skleer" data-v="${p.id}" aria-label="${esc(p.n)} ist leer">Leer</button></div>`).join('')}
+   ${body.length ? `<p class="xs mut" style="margin:8px 0 0">Körper und Haare</p>` : ''}${body.map(p => `<div class="skrw"><button class="lrow lb" data-a="skedit" data-v="${p.id}"><span style="flex:1;min-width:0"><b>${esc(p.n)}</b><span class="xs mut">${esc(SKTN[p.type][1])}${p.b ? ' · ' + esc(p.b) : ''}${exp(p)}</span></span>${rp(p)}</button><button class="skle" data-a="skleer" data-v="${p.id}" aria-label="${esc(p.n)} ist leer">Leer</button></div>`).join('')}
    ${!shelfAll.length ? '<p class="sm mut" style="margin:0">Noch keine Produkte. Auch Shampoo, Duschgel und Bodylotion kannst du eintragen, Lumi sagt dir dann, ob sie gut sind.</p>' : ''}
-   ${gone.length ? `<p class="xs mut" style="margin:8px 0 0">Aufgebraucht: ${gone.map(p => `<button class="lnk2" data-a="skedit" data-v="${p.id}">${esc(p.n)}</button>`).join(', ')}</p>` : ''}</div>
+   ${U.skundo ? `<div class="info row" style="justify-content:space-between;gap:10px"><span>${esc(U.skundo.n)} steht auf der Einkaufsliste.</span><button class="btn3" data-a="skundo" style="flex:none;padding:6px 0">Rückgängig</button></div>` : ''}
+   ${gone.length ? `<p class="xs mut" style="margin:8px 0 0">Leer: ${gone.map(p => `<button class="lnk2" data-a="skedit" data-v="${p.id}">${esc(p.n)}</button>`).join(', ')}. Hakst du es auf der Einkaufsliste als gekauft ab, ist es wieder da.</p>` : ''}</div>
   <div class="card col" style="gap:6px"><div class="hd"><h2 style="font-size:18px">Einkaufsliste</h2>${F.list.some(x => x.done) ? '<button class="btn3 xs" data-a="sklclr" style="padding:6px 0">Erledigte entfernen</button>' : ''}</div>
    <div class="row"><input class="in" id="skin" placeholder="zum Beispiel Shampoo" autocomplete="off" data-enter="skladd"><button class="xb big2" data-a="skladd" aria-label="Hinzufügen" style="background:var(--sageX)">${ico('plus', 20)}</button></div>
    ${F.list.map(it => `<div class="lrow ${it.done ? 'dn' : ''}">${ck(it.done, 'sklck', it.id, 'Abhaken')}<span style="flex:1;min-width:0"><b>${esc(it.n)}</b>${it.b ? `<span class="xs mut">${esc(it.b)}</span>` : ''}</span><button class="xb" data-a="skldel" data-v="${it.id}" aria-label="Entfernen">${ico('x', 16)}</button></div>`).join('')}</div>
@@ -3276,7 +3286,7 @@ function skEditView() {
   <div id="skrate">${rateBox(p)}</div>
   ${fld('note', 'Notiz (optional)', 'zum Beispiel nur 2-mal pro Woche')}
   ${U.err ? `<div class="err">${esc(U.err)}</div>` : ''}<button class="btn" data-a="sksave">Speichern</button>
-  ${isNew ? '' : `<button class="btn2" data-a="skgone">${p.gone ? 'Wieder in Benutzung' : 'Aufgebraucht, auf die Einkaufsliste'}</button><button class="btn3 danger" data-a="skdel">Produkt löschen</button>`}</div>`;
+  ${isNew ? '' : `<button class="btn2" data-a="skgone">${p.gone ? 'Wieder in Benutzung' : 'Leer, auf die Einkaufsliste'}</button><button class="btn3 danger" data-a="skdel">Produkt löschen</button>`}</div>`;
 }
 function obfParse(p, code) {
   if (!p) return null;
@@ -3318,10 +3328,12 @@ Object.assign(H, {
     i >= 0 ? (a[i] = p) : a.push(p);
     U.sp = null; U.sv = ''; U.err = ''; save(); render(); scrollTo(0, 0);
   },
-  skgone() { const p = U.sp, a = SKF().prod, x = a.find(y => y.id === p.id); x.gone = x.gone ? 0 : 1; if (x.gone && !SKF().list.some(l => !l.done && l.n === x.n)) SKF().list.push({ id: uid(), n: x.n, b: x.b, done: 0 }); U.sp = null; U.sv = ''; save(); render(); },
+  skgone() { const p = U.sp, x = SKF().prod.find(y => y.id === p.id); if (x.gone) { x.gone = 0; skUnlist(x); } else skEmpty(x); U.sp = null; U.sv = ''; save(); render(); },
+  skleer(id) { const x = SKF().prod.find(y => y.id === id); if (!x) return; const added = skEmpty(x); U.skundo = { id, li: added, n: x.n }; save(); render(); clearTimeout(H._sku); H._sku = setTimeout(() => { if (U.skundo && U.skundo.id === id) { U.skundo = null; if (U.tab === 'skin' && !U.sv && !(document.activeElement || {}).matches?.('input')) render(); } }, 8000); },
+  skundo() { const u = U.skundo; if (!u) return; const x = SKF().prod.find(y => y.id === u.id); if (x) x.gone = 0; if (u.li) SKF().list = SKF().list.filter(l => l.id !== u.li); U.skundo = null; save(); render(); },
   skdel() { const p = U.sp; if (!confirm(`„${p.n}“ löschen?`)) return; SKF().prod = SKF().prod.filter(x => x.id !== p.id); U.sp = null; U.sv = ''; save(); render(); },
   skladd() { const t = ($('#skin')?.value || '').trim(); if (!t) return; SKF().list.push({ id: uid(), n: t, b: '', done: 0 }); save(); render(); setTimeout(() => $('#skin')?.focus(), 0); },
-  sklck(id) { const x = SKF().list.find(i => i.id === id); if (x) x.done = x.done ? 0 : 1; save(); render(); },
+  sklck(id) { const x = SKF().list.find(i => i.id === id); if (x) { x.done = x.done ? 0 : 1; const p = x.pid && SKF().prod.find(y => y.id === x.pid); if (p) p.gone = x.done ? 0 : 1; } save(); render(); },
   skldel(id) { SKF().list = SKF().list.filter(i => i.id !== id); save(); render(); },
   sklclr() { SKF().list = SKF().list.filter(i => !i.done); save(); render(); }
 });
