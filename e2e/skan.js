@@ -39,7 +39,7 @@ const ans = async (pg, o) => { for (const [k, v] of Object.entries(o)) for (cons
     if (w === 390) await pg.screenshot({ path: SHOT + 'skan1.png', fullPage: true });
     await pg.click('[data-a=sv][data-v=ansrc]');
     t = await pg.textContent('#app');
-    ok(/Fitzpatrick TB/.test(t) && /Reynolds RV/.test(t) && /Hughes MCB/.test(t) && (await pg.$$eval('.card p b', a => a.filter(x => /^\[\d+\]$/.test(x.textContent)).length)) === 27 && /Sensitive Scale-10/.test(t) && /EuroGuiDerm evidence-based guideline for the treatment of acne/.test(t) && /Lin L et al/.test(t) && /Cochrane/.test(t), w + ': Quellenseite mit 27 Quellen, neueste Leitlinien');
+    ok(/Fitzpatrick TB/.test(t) && /Reynolds RV/.test(t) && /Hughes MCB/.test(t) && (await pg.$$eval('.card p b', a => a.filter(x => /^\[\d+\]$/.test(x.textContent)).length)) === 29 && /Sensitive Scale-10/.test(t) && /EuroGuiDerm evidence-based guideline for the treatment of acne/.test(t) && /Lin L et al/.test(t) && /Cochrane/.test(t), w + ': Quellenseite mit 29 Quellen, neueste Leitlinien');
     await pg.click('[data-a=sv][data-v=anr]');
     // Schwangerschaft, Rosazea, starke Akne
     await pg.evaluate(() => { S.sk.an.at = S.sk.an.hist[0].at = shiftK(dkey(), -29); render(); });
