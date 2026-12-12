@@ -108,6 +108,7 @@ ul.soon{margin:0;padding-left:18px;color:var(--mut)}
 .lrow:first-of-type{border-top:0}
 .lrow b{display:block}
 .lrow .xs{display:block}
+.sksc{display:grid;grid-template-columns:repeat(11,1fr);gap:3px}.sksc button{min-height:34px;padding:0;border-radius:9px;border:0;background:var(--sageX);font:inherit;font-size:13px;color:var(--ink)}.sksc button.on{background:var(--sageD);color:#fff;font-weight:600}
 .skbar{position:relative;height:8px;border-radius:99px;background:linear-gradient(90deg,var(--sageX),var(--blush));margin-top:2px}
 .skbar i{position:absolute;top:-3px;width:14px;height:14px;border-radius:50%;background:var(--sageD);box-shadow:0 0 0 3px var(--card)}
 .ref{font-size:11px;color:var(--mut);white-space:nowrap}
@@ -3297,29 +3298,44 @@ const SKSRC = [
   ['Zhou et al. Guide to tinted sunscreens in skin of color. Int J Dermatol. 2024. doi:10.1111/ijd.16954', 'Bei Neigung zu Pigmentflecken getönten Sonnenschutz mit Eisenoxiden statt ungetöntem empfehlen; sichtbares Licht wird unterschätzt, besonders bei dunklerer Haut.'],
   ['He et al. Visible light protection: an updated review of tinted sunscreens. Photodermatol Photoimmunol Photomed. 2025. doi:10.1111/phpp.70033', 'Aktuelle Übersicht: Eisenoxide schützen vor sichtbarem Licht; mehr Eisenoxid heißt nicht automatisch mehr Schutz.'],
   ['Azelaic acid versus hydroquinone for managing patients with melasma: systematic review and meta-analysis of randomized controlled trials. Cureus. 2023;15(7):e41796.', 'Metaanalyse: Azelainsäure verbesserte Melasma mindestens so gut wie Hydrochinon.'],
-  ['Petrovici AG et al. A comprehensive review of azelaic acid pharmacological properties, clinical applications, and innovative topical formulations. Pharmaceuticals. 2025;18(9):1273.', 'Azelainsäure 15 bis 20 % wirkt bei Akne ähnlich wie Retinoide, dazu bei Rosazea und Flecken nach Pickeln; meist gut verträglich.']
+  ['Petrovici AG et al. A comprehensive review of azelaic acid pharmacological properties, clinical applications, and innovative topical formulations. Pharmaceuticals. 2025;18(9):1273.', 'Azelainsäure 15 bis 20 % wirkt bei Akne ähnlich wie Retinoide, dazu bei Rosazea und Flecken nach Pickeln; meist gut verträglich.'],
+  ['Baumann L et al. A validated questionnaire for quantifying skin oiliness. J Cosmet Dermatol Sci Appl. 2014;4:78–84.', 'Fragen nach Glanz, Abtupfen und Poren stimmten mit gemessenem Talg (Sebumeter) überein. Viele schätzen ihre Talgmenge zu niedrig ein.'],
+  ['Misery L et al. Sensitive skin: psychometric validation of the Sensitive Scale-10. Acta Derm Venereol. 2014;94:635–639; Legeas C et al. Proposal for cut-off scores for sensitive skin on Sensitive Scale-10 in a group of adult women. Acta Derm Venereol. 2021;101:adv00373. doi:10.2340/00015555-3741', 'Empfindliche Haut wird über die Stärke von 10 Beschwerden in den letzten 3 Tagen gemessen (je 0 bis 10, zusammen 0 bis 100). Ab 13 Punkten gilt Haut als empfindlich (erkannte 72 % der Betroffenen, 90 % der Nicht-Betroffenen richtig).'],
+  ['Woods AD et al. Validation of a self-administered acne severity index in a convenience sample of adults. J Cutan Med Surg. 2025. doi:10.1177/12034754251343884', 'Selbsteinschätzung von Akne stimmte in etwa 7 von 10 Fällen mit Hautärzten überein; konkrete Beschreibungen und Zählen verbessern das.']
 ];
+// [Bereich, Schlüssel, Frage, Antworten, Art ('multi', 'f' = nur Frauen, 'sc' = Skala 0 bis 10), Quellen]
+const SKSS = ['Gereizt, überempfindlich', 'Stechen', 'Brennen', 'Hitzegefühl', 'Spannen', 'Jucken', 'Schmerz', 'Unangenehmes Hautgefühl', 'Plötzliches Erröten (Flush)', 'Rötung'];
 const SKQ = [
-  ['Grundtyp', 'fett', 'Wie fühlt sich deine Haut etwa zwei Stunden nach dem Waschen an, ohne Creme?', ['Spannt oder schuppt', 'Angenehm, weder fettig noch trocken', 'Glänzt an Stirn, Nase und Kinn', 'Glänzt fast überall']],
-  ['Grundtyp', 'glanz', 'Wie sieht dein Gesicht mittags aus?', ['Matt, eher stumpf', 'Normal', 'Leichter Glanz in der Mitte', 'Deutlich ölig']],
-  ['Grundtyp', 'trock', 'Hast du raue, schuppige oder spannende Stellen?', ['Nie', 'Im Winter oder nach dem Waschen', 'Oft', 'Fast immer, auch mit Creme']],
-  ['Grundtyp', 'poren', 'Wie gut sieht man deine Poren?', ['Kaum', 'An der Nase', 'In der ganzen Gesichtsmitte', 'Fast überall deutlich']],
-  ['Empfindlichkeit', 'brenn', 'Brennt, sticht oder juckt es, wenn du neue Produkte benutzt?', ['Nie', 'Selten', 'Oft', 'Fast immer']],
-  ['Empfindlichkeit', 'rot', 'Wirst du schnell rot (Wärme, Sport, Alkohol, scharfes Essen)?', ['Nein', 'Ja, geht schnell wieder weg', 'Oft, bleibt eine Weile', 'Wangen oder Nase sind fast immer gerötet']],
-  ['Empfindlichkeit', 'ader', 'Siehst du feine Äderchen auf Wangen oder Nase?', ['Nein', 'Ein paar', 'Viele']],
-  ['Empfindlichkeit', 'ekz', 'Hattest du schon juckende, entzündete Stellen (Ekzem, Neurodermitis)?', ['Nein', 'Als Kind', 'Ja, immer wieder']],
-  ['Empfindlichkeit', 'allerg', 'Weißt du von einer Allergie auf Duftstoffe oder Konservierer?', ['Nein', 'Weiß ich nicht', 'Ja']],
-  ['Unreinheiten', 'akne', 'Wie viele Unreinheiten hast du meistens?', ['Keine', 'Ein paar Mitesser, kaum Pickel', 'Einige Pickel und Mitesser', 'Viele Pickel, einige entzündet', 'Viele entzündete Pickel oder tiefe, schmerzhafte Knoten']],
-  ['Unreinheiten', 'wo', 'Wo vor allem?', ['Stirn', 'Nase', 'Wangen', 'Kinn und Kiefer', 'Rücken oder Brust'], 'multi'],
-  ['Unreinheiten', 'narb', 'Bleibt nach Pickeln etwas zurück?', ['Nein', 'Rote oder dunkle Flecken, die langsam verblassen', 'Eingesunkene Narben']],
-  ['Unreinheiten', 'zyk', 'Werden die Pickel vor der Periode schlimmer?', ['Nein', 'Weiß ich nicht', 'Ja'], 'f'],
-  ['Ton und Sonne', 'sonne', 'Was passiert nach etwa einer Stunde Mittagssonne im Sommer ohne Sonnenschutz?', ['Immer Sonnenbrand, ich werde nie braun', 'Meist Sonnenbrand, ich werde kaum braun', 'Manchmal leichter Sonnenbrand, ich werde langsam braun', 'Selten Sonnenbrand, ich werde gut braun', 'Sehr selten Sonnenbrand, ich werde schnell dunkel', 'Nie Sonnenbrand, meine Haut ist sehr dunkel']],
-  ['Ton und Sonne', 'fleck', 'Hast du dunkle Flecken (Sonnenflecken, Flecken nach Pickeln, Melasma)?', ['Nein', 'Ein paar', 'Deutlich, sie stören mich']],
-  ['Ton und Sonne', 'spf', 'Wie oft benutzt du Sonnenschutz im Gesicht?', ['Nie', 'Nur im Urlaub', 'Im Sommer', 'Jeden Tag']],
-  ['Hautalterung', 'falt', 'Feine Linien oder Fältchen?', ['Keine', 'Nur beim Lächeln', 'Ein paar, auch in Ruhe', 'Deutlich']],
-  ['Zu dir', 'schw', 'Bist du schwanger, planst du eine Schwangerschaft oder stillst du?', ['Nein', 'Ja'], 'f'],
-  ['Zu dir', 'ziel', 'Was ist dir wichtig?', ['Weniger Pickel', 'Weniger Rötung', 'Mehr Feuchtigkeit', 'Weniger Glanz', 'Gleichmäßiger Hautton', 'Fältchen vorbeugen', 'Möglichst einfache Routine'], 'multi']
+  ['Grundtyp', 'fett', 'Wie fühlt sich deine Haut etwa zwei Stunden nach dem Waschen an, ohne Creme?', ['Spannt oder schuppt', 'Angenehm, weder fettig noch trocken', 'Glänzt an Stirn, Nase und Kinn', 'Glänzt fast überall'], '', [2, 25]],
+  ['Grundtyp', 'glanz', 'Wie sieht dein Gesicht mittags aus, ohne Puder?', ['Matt, eher stumpf', 'Normal', 'Leichter Glanz in der Mitte', 'Deutlich ölig'], '', [25]],
+  ['Grundtyp', 'tupf', 'Wie oft tupfst du tagsüber Glanz ab oder puderst nach?', ['Nie', 'Selten', 'Etwa einmal am Tag', 'Mehrmals am Tag'], '', [25]],
+  ['Grundtyp', 'poren', 'Wie gut sieht man deine Poren?', ['Kaum', 'An der Nase', 'In der ganzen Gesichtsmitte', 'Fast überall deutlich'], '', [25]],
+  ['Grundtyp', 'trock', 'Hast du raue, schuppige oder spannende Stellen?', ['Nie', 'Im Winter oder nach dem Waschen', 'Oft', 'Fast immer, auch mit Creme'], '', [2]],
+  ...SKSS.map((n, i) => ['Empfindlichkeit', 'ss' + i, n, null, 'sc', [26]]),
+  ['Empfindlichkeit', 'rot', 'Wirst du schnell rot (Wärme, Sport, Alkohol, scharfes Essen)?', ['Nein', 'Ja, geht schnell wieder weg', 'Oft, bleibt eine Weile', 'Wangen oder Nase sind fast immer gerötet'], '', [6]],
+  ['Empfindlichkeit', 'ader', 'Siehst du feine Äderchen auf Wangen oder Nase?', ['Nein', 'Ein paar', 'Viele'], '', [6]],
+  ['Empfindlichkeit', 'ekz', 'Hattest du schon juckende, entzündete Stellen (Ekzem, Neurodermitis)?', ['Nein', 'Als Kind', 'Ja, immer wieder'], '', [13]],
+  ['Empfindlichkeit', 'allerg', 'Weißt du von einer Allergie auf Duftstoffe oder Konservierer?', ['Nein', 'Weiß ich nicht', 'Ja'], '', [14]],
+  ['Unreinheiten', 'akne', 'Welche Beschreibung passt heute am besten?', ['Klar: keine Pickel, keine Mitesser', 'Fast klar: ein paar Mitesser, höchstens ein kleiner Pickel', 'Leicht: einige Mitesser und ein paar Pickel, keine Knoten', 'Mittel: viele Mitesser, mehrere entzündete Pickel, höchstens ein kleiner Knoten', 'Stark: viele entzündete Pickel, dazu tiefe, schmerzhafte Knoten'], '', [18, 27]],
+  ['Unreinheiten', 'wo', 'Wo vor allem?', ['Stirn', 'Nase', 'Wangen', 'Kinn und Kiefer', 'Rücken oder Brust'], 'multi', [4]],
+  ['Unreinheiten', 'narb', 'Bleibt nach Pickeln etwas zurück?', ['Nein', 'Rote oder dunkle Flecken, die langsam verblassen', 'Eingesunkene Narben'], '', [4, 5]],
+  ['Unreinheiten', 'zyk', 'Werden die Pickel vor der Periode schlimmer?', ['Nein', 'Weiß ich nicht', 'Ja'], 'f', [15, 5]],
+  ['Ton und Sonne', 'farbe', 'Welche Farbe hat deine Haut an Stellen, die nie Sonne abbekommen (z. B. Innenseite Oberarm)?', ['Sehr hell, rosig', 'Hell', 'Hell-beige', 'Oliv oder hellbraun', 'Braun', 'Dunkelbraun bis schwarz'], '', [1]],
+  ['Ton und Sonne', 'sonne', 'Was passiert nach etwa einer Stunde Mittagssonne im Sommer ohne Sonnenschutz?', ['Immer Sonnenbrand', 'Meist Sonnenbrand', 'Manchmal leichter Sonnenbrand', 'Selten Sonnenbrand', 'Sehr selten Sonnenbrand', 'Nie Sonnenbrand'], '', [1]],
+  ['Ton und Sonne', 'braun', 'Wie braun wirst du im Sommer?', ['Gar nicht', 'Kaum', 'Langsam, leicht', 'Gut', 'Schnell und dunkel', 'Meine Haut ist von Natur aus sehr dunkel'], '', [1]],
+  ['Ton und Sonne', 'fleck', 'Hast du dunkle Flecken (Sonnenflecken, Flecken nach Pickeln, Melasma)?', ['Nein', 'Ein paar', 'Deutlich, sie stören mich'], '', [21]],
+  ['Ton und Sonne', 'spf', 'Wie oft benutzt du Sonnenschutz im Gesicht?', ['Nie', 'Nur im Urlaub', 'Im Sommer', 'Jeden Tag'], '', [7]],
+  ['Hautalterung', 'falt', 'Feine Linien oder Fältchen?', ['Keine', 'Nur beim Lächeln', 'Ein paar, auch in Ruhe', 'Deutlich'], '', [2]],
+  ['Zu dir', 'schw', 'Bist du schwanger, planst du eine Schwangerschaft oder stillst du?', ['Nein', 'Ja'], 'f', [4]],
+  ['Zu dir', 'ziel', 'Was ist dir wichtig?', ['Weniger Pickel', 'Weniger Rötung', 'Mehr Feuchtigkeit', 'Weniger Glanz', 'Gleichmäßiger Hautton', 'Fältchen vorbeugen', 'Möglichst einfache Routine'], 'multi', []]
 ];
+// Einleitung je Bereich: was gemessen wird und woher die Fragen kommen
+const SKSEC = {
+  Grundtyp: ['Talg und Trockenheit werden getrennt erfragt. Die Fragen zu Glanz, Abtupfen und Poren lehnen sich an einen Fragebogen an, der mit gemessenem Talg verglichen wurde. Viele halten ihre Haut für trockener, als sie ist.', [2, 25]],
+  Empfindlichkeit: ['Wie stark hast du das in den letzten 3 Tagen im Gesicht gespürt? 0 = gar nicht, 10 = so stark wie vorstellbar. Angelehnt an die Sensitive Scale-10: zusammen 0 bis 100 Punkte, ab 13 gilt Haut als empfindlich.', [26]],
+  Unreinheiten: ['Schau dafür heute in den Spiegel, bei gutem Licht. Mit konkreten Beschreibungen schätzen sich Menschen deutlich genauer ein als mit „leicht“ oder „stark“. Pickel = rote, erhabene Stelle, auch mit Eiter. Knoten = tief, hart, schmerzt.', [18, 27]],
+  'Ton und Sonne': ['Der Lichttyp nach Fitzpatrick ergibt sich aus Hautfarbe, Sonnenbrand und Bräunung. Ab Typ III ist die eigene Einschätzung ungenauer, darum fragt Lumi alle drei.', [1, 19]]
+};
 // Eigene Beschreibung: Stichwörter → Signale (werden angezeigt, nichts passiert unsichtbar)
 const SKKW = [
   ['juck', /juck/, 'juckt'], ['brenn', /brenn|sticht|stech|kribbel/, 'brennt oder sticht'], ['rot', /rot|roet|gerötet|geroetet|flush/, 'Rötung'],
@@ -3336,18 +3352,24 @@ function skSleep() { const v = []; for (let i = 1; i <= 7; i++) { const h = hkOf
 // Auswertung: Achsen nach Baumann [2], Lichttyp nach Fitzpatrick [1], Unreinheiten nach IGA [18]
 function skEval(an) {
   const a = an.a || {}, kw = skKw(an.txt), v = k => a[k] == null ? 0 : +a[k], has = k => kw.includes(k), f = S.prof.sex === 'f';
-  const oil = Math.min(1, (v('fett') + v('glanz') + v('poren') * 0.5 + (has('fett') ? 1 : 0)) / 7.5);
+  const oilS = Math.round(Math.min(1, (v('fett') + v('glanz') + v('tupf') + v('poren') * 0.5 + (has('fett') ? 1 : 0)) / ('tupf' in a ? 10.5 : 7.5)) * 100);
+  const oil = oilS / 100;
   const dry = Math.min(1, (v('trock') + (a.fett === 0 ? 1.5 : 0) + (has('trock') || has('schupp') ? 1 : 0)) / 4.5);
   const type = a.fett === 2 && v('glanz') < 3 ? 'misch' : dry >= 0.5 && oil < 0.35 ? 'trocken' : oil >= 0.6 && dry < 0.35 ? 'fettig' : (oil >= 0.35 && dry >= 0.3) ? 'misch' : 'normal';
-  const sens = Math.min(1, (v('brenn') + v('rot') + v('ader') * 0.5 + v('ekz') * 0.75 + (a.allerg === 2 ? 1 : 0) + (has('brenn') ? 1 : 0) + (has('juck') ? 0.5 : 0)) / 8);
+  // Empfindlichkeit: Summe der 10 Beschwerden (0 bis 100), ab 13 empfindlich [26]; alte Antworten ohne Skala wie bisher
+  const ssN = SKSS.filter((x, i) => a['ss' + i] != null).length, ss = ssN ? SKSS.reduce((t, x, i) => t + v('ss' + i), 0) : null;
+  const sens = ss != null ? (ss >= 13 ? Math.min(1, 0.45 + (ss - 13) / 80) : ss / 13 * 0.44)
+    : Math.min(1, (v('brenn') + v('rot') + v('ader') * 0.5 + v('ekz') * 0.75 + (a.allerg === 2 ? 1 : 0) + (has('brenn') ? 1 : 0) + (has('juck') ? 0.5 : 0)) / 8);
   const acne = Math.max(v('akne'), has('knot') ? 4 : has('akne') && !a.akne ? 2 : 0);
   const pig = Math.min(2, Math.max(v('fleck'), a.narb === 1 ? 1 : 0, has('fleck') ? 1 : 0));
-  const photo = a.sonne == null ? null : v('sonne') + 1;
+  // Lichttyp nach Fitzpatrick [1]: Sonnenbrand zählt doppelt, dazu Hautfarbe und Bräunung
+  const ph = [['sonne', 2], ['farbe', 1], ['braun', 1]].filter(([k]) => a[k] != null);
+  const photo = ph.length ? Math.round(ph.reduce((t, [k, w]) => t + v(k) * w, 0) / ph.reduce((t, [, w]) => t + w, 0)) + 1 : null;
   const age = +S.prof.age || 0, aging = Math.min(3, Math.max(v('falt'), has('falt') ? 1 : 0));
   const preg = f && (a.schw === 1 || has('schw'));
   const ros = (v('rot') >= 3 || (v('rot') >= 2 && v('ader') >= 1)) || has('ros');
   const ekz = a.ekz === 2 || has('ekz') || (has('juck') && dry >= 0.5);
-  return { a, kw, oil, dry, type, sens, acne, pig, photo, age, aging, preg, ros, ekz, seb: has('seb'), mal: has('mal'), scar: a.narb === 2, zyk: f && a.zyk === 2, goals: a.ziel || [], sleep: skSleep(), spf: v('spf') };
+  return { a, kw, oil, oilS, ss, ssN, dry, type, sens, acne, pig, photo, age, aging, preg, ros, ekz, seb: has('seb'), mal: has('mal'), scar: a.narb === 2, zyk: f && a.zyk === 2, goals: a.ziel || [], sleep: skSleep(), spf: v('spf') };
 }
 const SKTYPE = { trocken: 'Trockene Haut', fettig: 'Ölige Haut', misch: 'Mischhaut', normal: 'Normale Haut' };
 const SKACNE = ['Keine Unreinheiten', 'Fast reine Haut', 'Leichte Unreinheiten', 'Mittelschwere Unreinheiten', 'Starke Unreinheiten'];
@@ -3407,11 +3429,11 @@ function skPlan(e) {
 }
 function skDims(e) {
   return [
-    ['Talg', e.type === 'trocken' ? 'eher trocken' : e.type === 'fettig' ? 'eher ölig' : e.type === 'misch' ? 'Mitte ölig, außen normal oder trocken' : 'ausgeglichen', (e.oil - e.dry + 1) / 2, 'trocken', 'ölig', [2]],
-    ['Empfindlichkeit', skSensL(e.sens), e.sens, 'robust', 'empfindlich', [2, 3]],
-    ['Unreinheiten', SKACNE[e.acne], e.acne / 4, 'keine', 'stark', [18, 5]],
+    ['Talg', ('tupf' in e.a ? `Talg-Wert ${e.oilS} von 100, ` : '') + (e.type === 'trocken' ? 'eher trocken' : e.type === 'fettig' ? 'eher ölig' : e.type === 'misch' ? 'Mitte ölig, außen normal oder trocken' : 'ausgeglichen'), (e.oil - e.dry + 1) / 2, 'trocken', 'ölig', 'tupf' in e.a ? [2, 25] : [2]],
+    ['Empfindlichkeit', e.ss != null ? `${e.ss} von 100 Punkten, ${e.ss >= 13 ? 'empfindlich (ab 13)' : 'unter der Grenze von 13'}` : skSensL(e.sens), e.sens, 'robust', 'empfindlich', e.ss != null ? [26] : [2, 3]],
+    ['Unreinheiten', `Stufe ${e.acne} von 4: ${SKACNE[e.acne]}`, e.acne / 4, 'keine', 'stark', [18, 27]],
     ['Pigment', ['gleichmäßig', 'ein paar Flecken', 'deutliche Flecken'][e.pig], e.pig / 2, 'gleichmäßig', 'Flecken', [2]],
-    ...(e.photo ? [['Lichttyp', ['', 'I: verbrennt sehr schnell', 'II: verbrennt schnell', 'III: mittel', 'IV: bräunt gut', 'V: dunkle Haut', 'VI: sehr dunkle Haut'][e.photo], (e.photo - 1) / 5, 'hell', 'dunkel', [1]]] : []),
+    ...(e.photo ? [['Lichttyp', ['', 'I: verbrennt sehr schnell', 'II: verbrennt schnell', 'III: mittel', 'IV: bräunt gut', 'V: dunkle Haut', 'VI: sehr dunkle Haut'][e.photo], (e.photo - 1) / 5, 'hell', 'dunkel', [1, 19]]] : []),
     ['Hautalterung', ['keine Zeichen', 'erste Linien', 'einige Fältchen', 'deutlich'][e.aging], e.aging / 3, 'keine', 'deutlich', [2]]
   ];
 }
@@ -3419,16 +3441,17 @@ function skAnSum(e) { return [SKTYPE[e.type], skSensL(e.sens), e.acne >= 2 ? SKA
 // Fragebogen
 function skAnQView() {
   const D = U.ska, f = S.prof.sex === 'f', Q = SKQ.filter(q => q[4] !== 'f' || f);
-  const miss = Q.filter(q => q[4] !== 'multi' && D.a[q[1]] == null).length;
+  const miss = Q.filter(q => !['multi', 'sc'].includes(q[4]) && D.a[q[1]] == null).length;
   let sec = '', html = '';
-  for (const [s, k, q, o, m] of Q) {
-    if (s !== sec) { html += `${sec ? '</div>' : ''}<div class="card col" style="gap:10px"><h2 style="font-size:18px">${s}</h2>`; sec = s; }
+  for (const [s, k, q, o, m, r] of Q) {
+    if (s !== sec) { const I = SKSEC[s]; html += `${sec ? '</div>' : ''}<div class="card col" style="gap:10px"><h2 style="font-size:18px">${s}</h2>${I ? `<p class="xs mut" style="margin:0">${I[0]} ${skRef(...I[1])}</p>` : ''}`; sec = s; }
     const multi = m === 'multi', cur = D.a[k];
-    html += `<div class="col" style="gap:6px"><p class="sm" style="margin:0;font-weight:600">${q}${multi ? ' <span class="xs mut" style="font-weight:400">(mehrere möglich)</span>' : ''}</p><div class="chips">${o.map((l, i) => { const on = multi ? (cur || []).includes(i) : cur === i; return `<button class="chip sm2 ${on ? 'on' : ''}" data-a="${multi ? 'skam' : 'ska'}" data-v="${k}|${i}" aria-pressed="${on}">${l}</button>`; }).join('')}</div></div>`;
+    if (m === 'sc') { html += `<div class="col" style="gap:4px"><p class="sm" style="margin:0;font-weight:600">${q}</p><div class="sksc">${Array.from({ length: 11 }, (x, i) => `<button class="${cur === i ? 'on' : ''}" data-a="ska" data-v="${k}|${i}" aria-pressed="${cur === i}" aria-label="${q}: ${i}">${i}</button>`).join('')}</div></div>`; if (k === 'ss9') { const t = SKSS.reduce((x, y, i) => x + (+D.a['ss' + i] || 0), 0); html += `<p class="xs" style="margin:0" id="skssum">Zusammen: <b>${t} von 100</b>${t >= 13 ? ', das spricht für empfindliche Haut.' : ', unter der Grenze von 13.'}</p>`; } continue; }
+    html += `<div class="col" style="gap:6px"><p class="sm" style="margin:0;font-weight:600">${q}${r && r.length ? ' ' + skRef(...r) : ''}${multi ? ' <span class="xs mut" style="font-weight:400">(mehrere möglich)</span>' : ''}</p><div class="chips">${o.map((l, i) => { const on = multi ? (cur || []).includes(i) : cur === i; return `<button class="chip sm2 ${on ? 'on' : ''}" data-a="${multi ? 'skam' : 'ska'}" data-v="${k}|${i}" aria-pressed="${on}">${l}</button>`; }).join('')}</div></div>`;
   }
   html += '</div>';
   return `<div class="col"><div class="hd"><div class="row"><button class="ib" data-a="sv" data-v="${skAnF() ? 'anr' : ''}" aria-label="Zurück">${ico('back', 20)}</button><h1 style="font-size:26px">Hautanalyse</h1></div></div>
-  <p class="sm mut" style="margin:0">Etwa 3 Minuten. Beantworte die Fragen so, wie deine Haut meistens ist, nicht an einem besonders guten oder schlechten Tag. Fotos braucht Lumi dafür nicht.</p>
+  <p class="sm mut" style="margin:0">Etwa 4 Minuten. Beantworte die Fragen so, wie deine Haut meistens ist, nicht an einem besonders guten oder schlechten Tag. Fotos braucht Lumi dafür nicht.</p>
   ${html}
   <div class="card col" style="gap:8px"><h2 style="font-size:18px">In deinen eigenen Worten</h2><p class="xs mut" style="margin:0">Beschreib deine Haut, so genau du magst: was dich stört, wann es schlimmer wird, was du schon probiert hast. Lumi erkennt Stichwörter darin und zeigt dir, was es verstanden hat.</p>
    <textarea class="in ta" id="skatx" style="min-height:120px" placeholder="${f ? 'Zum Beispiel: Am Kinn kommen vor der Periode oft Pickel, die Wangen spannen im Winter und werden schnell rot.' : 'Zum Beispiel: Die Stirn glänzt mittags, nach dem Rasieren brennt es, die Wangen werden im Winter schnell rot.'}">${esc(D.txt || '')}</textarea>
@@ -3443,7 +3466,7 @@ function skAnRView() {
   const bar = ([n, l, x, lo, hi, r]) => `<div class="col" style="gap:3px"><div class="hd"><b class="sm">${n}</b><span class="xs mut">${esc(l)} ${skRef(...r)}</span></div><div class="skbar"><i style="left:calc(${Math.round(Math.max(0, Math.min(1, x)) * 100)}% - 7px)"></i></div><div class="hd xs mut"><span>${lo}</span><span>${hi}</span></div></div>`;
   const stp = s => `<div class="skst"><div class="hd"><b>${s.title}</b>${skRef(...s.refs)}</div><p class="sm" style="margin:2px 0 0">${s.what}</p><p class="xs mut" style="margin:4px 0 0">${s.why}</p>${s.have.length ? `<p class="xs ok2" style="margin:6px 0 0">Hast du: ${s.have.map(p => esc(p.n) + ((e.sens >= 0.45 || e.ekz) && skFra(p) ? ' (mit Duftstoffen, siehe oben)' : '')).join(', ')}</p>` : s.buy ? `<div class="hd" style="margin-top:6px"><span class="xs mut">Noch nicht in deinen Produkten</span>${SKF().list.some(l => !l.done && l.n === s.buy) ? '<span class="xs ok2">Auf der Liste</span>' : `<button class="btn3 xs" data-a="skabuy" data-v="${esc(s.buy)}" style="padding:4px 0">Auf die Einkaufsliste</button>`}</div>` : ''}</div>`;
   const kwl = e.kw.map(k => SKKW.find(x => x[0] === k)[2]);
-  const chg = prev ? [['Unreinheiten', prev.acne, e.acne], ['Empfindlichkeit', Math.round(prev.sens * 10), Math.round(e.sens * 10)], ['Pigment', prev.pig, e.pig]].filter(([, a, b]) => a !== b).map(([n, a, b]) => `${n} ${b < a ? 'besser' : 'stärker'}`) : [];
+  const chg = prev ? [['Unreinheiten', prev.acne, e.acne], ['Empfindlichkeit', prev.ss != null && e.ss != null ? prev.ss : Math.round(prev.sens * 10), prev.ss != null && e.ss != null ? e.ss : Math.round(e.sens * 10)], ['Pigment', prev.pig, e.pig]].filter(([, a, b]) => a !== b).map(([n, a, b]) => `${n} ${b < a ? 'besser' : 'stärker'}`) : [];
   return `<div class="col"><div class="hd"><div class="row"><button class="ib" data-a="sv" data-v="" aria-label="Zurück">${ico('back', 20)}</button><h1 style="font-size:26px">Deine Haut</h1></div></div>
   <div class="hero rise"><div class="col" style="gap:4px;flex:1"><p class="xs" style="margin:0;color:#3F5443">Stand ${esc(cyFmt(an.at))}</p><p class="serif" style="font-size:20px;margin:0">${esc(skAnSum(e))}</p>${prev ? `<p class="sm" style="margin:0;color:#3F5443">${chg.length ? 'Seit dem letzten Mal: ' + esc(chg.join(', ')) + '.' : 'Seit dem letzten Mal ungefähr gleich.'}</p>` : ''}</div></div>
   ${P.DOC.length ? `<div class="card col skdoc" style="gap:8px"><h2 style="font-size:18px">Bitte in der Hautarztpraxis anschauen lassen</h2>${P.DOC.map(([t, x, r]) => `<div><b class="sm">${t}</b>${r.length ? ' ' + skRef(...r) : ''}<p class="sm" style="margin:2px 0 0">${x}</p></div>`).join('')}</div>` : ''}
@@ -3464,7 +3487,7 @@ function skAnSrcView() {
   return `<div class="col"><div class="hd"><div class="row"><button class="ib" data-a="sv" data-v="anr" aria-label="Zurück">${ico('back', 20)}</button><h1 style="font-size:26px">Grundlagen</h1></div></div>
   <div class="card col" style="gap:8px"><h2 style="font-size:18px">So arbeitet die Analyse</h2>
    <p class="sm" style="margin:0">Lumi stellt keine Diagnose und schaut sich keine Fotos an. Mit Handyfotos lässt sich Haut nicht verlässlich messen: Licht, Kamera und Filter verändern Farbe und Glanz stärker als die Haut selbst. Darum nutzt Lumi deine Antworten und deine Beschreibung, so wie es auch Hautarztpraxen mit Fragebögen tun.</p>
-   <p class="sm" style="margin:0">1. Deine Haut wird auf mehreren Achsen eingeordnet (Talg, Empfindlichkeit, Pigment, Hautalterung) statt in einen einzigen „Hauttyp“ [2]. Unreinheiten werden in fünf Stufen eingeteilt [18, 5], der Lichttyp nach Fitzpatrick bestimmt [1, 19].</p>
+   <p class="sm" style="margin:0">1. Deine Haut wird auf mehreren Achsen eingeordnet (Talg, Empfindlichkeit, Pigment, Hautalterung) statt in einen einzigen „Hauttyp“ [2]. Die Fragen folgen geprüften Fragebögen: Talg nach einem mit Messgerät verglichenen Fragebogen [25], Empfindlichkeit nach der Sensitive Scale-10 mit Grenzwert 13 von 100 [26], Unreinheiten in fünf Stufen mit genauen Beschreibungen [18, 27], Lichttyp nach Fitzpatrick aus drei Fragen [1, 19]. Die Fragen sind in eigenen Worten formuliert, die Auswertung folgt den Studien.</p>
    <p class="sm" style="margin:0">2. Die Empfehlungen kommen aus Leitlinien und Studien, die Nummer in eckigen Klammern zeigt, woher. Lumi nennt Wirkstoffe, keine Marken, und prüft deine eingetragenen Produkte darauf.</p>
    <p class="sm" style="margin:0">3. Eigene Worte werden nach Stichwörtern durchsucht. Was erkannt wurde, siehst du in der Auswertung. Es gibt keine KI und nichts wird verschickt.</p>
    <p class="sm" style="margin:0">4. Alle vier Wochen fragst du neu, Lumi vergleicht mit dem letzten Mal.</p></div>
@@ -3483,7 +3506,7 @@ Object.assign(H, {
   skasave() {
     const D = U.ska, t = $('#skatx'); if (t) D.txt = t.value.slice(0, 2000);
     const F = SKF(), an = { a: clone(D.a), txt: D.txt, at: dkey(), hist: (F.an && F.an.hist) || [] }, e = skEval(an);
-    const h = { at: an.at, type: e.type, sens: Math.round(e.sens * 100) / 100, acne: e.acne, pig: e.pig, aging: e.aging };
+    const h = { at: an.at, type: e.type, sens: Math.round(e.sens * 100) / 100, ss: e.ss, acne: e.acne, pig: e.pig, aging: e.aging };
     an.hist = an.hist.filter(x => x.at !== an.at).concat([h]).slice(-12);
     F.an = an; U.ska = null; U.sv = 'anr'; save(); render(); scrollTo(0, 0);
   },

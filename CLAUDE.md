@@ -144,3 +144,12 @@ Marvin wollte eine detaillierte, wissenschaftlich begründete Analyse mit eigene
 
 - Quellen aktualisiert (12.12.2026, Marvin: "die neuesten und am besten erforschten Studien"): per Websuche geprüft. Jetzt 24 Quellen in `SKSRC` (Nummern bleiben stabil, neue hinten): [5] EuroGuiDerm-Akne-Update 2026 (Nast, jdv.70331: Isotretinoin, Spironolacton) statt S3 2016; [9] Netzwerk-Metaanalyse Lin 2025 Sci Rep (23 RCTs) statt Mukherjee 2006; [10] Cochrane van Zuuren 2017 (Urea/Glycerin belegt, Ceramide unklar) statt Purnamawati; [13] EuroGuiDerm Neurodermitis 2022 + Living Update 2025; neu [19] Eilers 2013 (Selbsteinschätzung Lichttyp ab III ungenau), [20] Misery 2020 (empfindliche Haut: Auslöser meiden, Pflege, Sonnenschutz), [21] Zhou 2024 und [22] He 2025 (getönter Sonnenschutz mit Eisenoxiden), [23] Cureus 2023 Metaanalyse Azelainsäure vs. Hydrochinon, [24] Petrovici 2025 Azelainsäure. Geprüft, nichts Neueres gefunden: Hughes 2013 (größte Sonnenschutz-RCT), ROSCO 2019/2020, IFSI-Definition 2017, Niacinamid (nur kleine Studien).
 - Neu in der Logik: Wirkstoff `fe` (Eisenoxide, CI 77491/77492/77499) in `ACTV`; bei Pigment Warnung für Sonnenschutz ohne Eisenoxide; Hinweis "Dunklere Haut" ab Lichttyp IV; Azelainsäure als Alternative bei Akne und Flecken; Creme-Empfehlung Urea/Glycerin statt Ceramide. Quellen-Nummern-Fehler behoben (Zyklus-Akne zeigte auf SCCS statt Geller, Duftstoffe auf Wollenberg statt SCCS). sw lumi-v23.
+
+## Hautanalyse: Fragebogen nach geprüften Instrumenten (12.12.2026)
+- Neue Quellen 25 bis 27 (Nummern 1 bis 24 unverändert): Baumann 2014 (Talg-Fragebogen gegen Sebumeter geprüft), Misery 2014 + Legeas 2021 (Sensitive Scale-10, Grenzwert 13 von 100), Woods 2025 (Akne-Selbsteinschätzung, SAASI).
+- `SKQ` hat jetzt ein 6. Feld (Quellen je Frage, in der Frage als [n] gezeigt) und die Art 'sc' (Skala 0 bis 10). `SKSEC` = Einleitung je Bereich mit Quellen.
+- Talg: neue Frage `tupf` (Abtupfen/Pudern), Talg-Wert 0 bis 100 (`oilS`).
+- Empfindlichkeit: 10 Beschwerden der letzten 3 Tage `ss0` bis `ss9` (`SKSS`, eigene Worte nach SS-10), Summe live (`#skssum`), `e.ss`; ab 13 empfindlich (`sens` ≥ 0,45). Alte Antworten mit `brenn` und ohne Skala werden wie vorher ausgewertet. Frage `brenn` entfällt.
+- Unreinheiten: 5 Stufen mit IGA-Beschreibungen (Mitesser, Pickel, Knoten), Spiegel-Hinweis.
+- Lichttyp aus `sonne` (doppelt), `farbe`, `braun` (Fitzpatrick).
+- Ergebnis zeigt Zahlen: "14 von 100 Punkten, empfindlich (ab 13)", "Talg-Wert x von 100", "Stufe n von 4". Verlauf speichert `ss`. sw lumi-v24. Test e2e/skan.js.

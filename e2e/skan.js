@@ -15,8 +15,10 @@ const ans = async (pg, o) => { for (const [k, v] of Object.entries(o)) for (cons
       S.sk.prod = [m('c', 'Waschgel', 'rein', 'Aqua, Glycerin'), m('r', 'Retinol Serum', 'serum', 'Aqua, Retinol, Squalane', 1, 1), m('k', 'Duftcreme', 'creme', 'Aqua, Glycerin, Parfum, Linalool')]; S.sk.list = []; U.tab = 'skin'; render(); });
     ok(/Haut analysieren/.test(await pg.textContent('#app')), w + ': Karte Hautanalyse');
     await pg.click('[data-a=skan]');
+    ok((await pg.$$('.sksc')).length === 10 && /ab 13 gilt Haut als empfindlich/.test(await pg.textContent('#app')), w + ': Skala mit 10 Beschwerden');
     ok(await pg.isVisible('text=Werden die Pickel vor der Periode') && await pg.isVisible('text=schwanger'), w + ': Damen-Fragen da');
-    await ans(pg, { fett: 2, glanz: 2, trock: 1, poren: 2, brenn: 2, rot: 1, ader: 0, ekz: 0, allerg: 1, akne: 2, wo: [3], narb: 1, zyk: 2, sonne: 1, fleck: 1, spf: 2, falt: 0, schw: 0, ziel: [0, 4] });
+    await ans(pg, { fett: 2, glanz: 2, tupf: 1, trock: 1, poren: 2, ss1: 3, ss2: 4, ss4: 5, ss5: 2, rot: 1, ader: 0, ekz: 0, allerg: 1, akne: 2, wo: [3], narb: 1, zyk: 2, farbe: 1, sonne: 1, braun: 1, fleck: 1, spf: 2, falt: 0, schw: 0, ziel: [0, 4] });
+    ok(/14 von 100/.test(await pg.textContent('#skssum')), w + ': Summe live 14 von 100');
     await pg.fill('#skatx', 'Am Kinn kommen vor der Periode Pickel, die Wangen spannen im Winter und es brennt manchmal.');
     ok(/Unreinheiten/.test(await pg.textContent('#skakw')) && /brennt/.test(await pg.textContent('#skakw')), w + ': Stichwörter live erkannt');
     await pg.click('[data-a=ska][data-v="falt|1"]');
@@ -24,6 +26,7 @@ const ans = async (pg, o) => { for (const [k, v] of Object.entries(o)) for (cons
     await pg.click('[data-a=skasave]');
     let t = await pg.textContent('#app');
     ok(/Mischhaut/.test(t) && /etwas empfindlich|empfindlich/.test(t) && /Lichttyp II/.test(t), w + ': Zusammenfassung ' + (await pg.textContent('.hero')).trim().slice(0, 120));
+    ok(/14 von 100 Punkten, empfindlich \(ab 13\)/.test(t) && /Talg-Wert \d+ von 100/.test(t) && /Stufe 2 von 4/.test(t), w + ': Werte mit Zahlen');
     ok(/Benzoylperoxid 2,5 bis 5/.test(t) && /Adapalen/.test(t) && /LSF 50/.test(t) && /Getönt mit Eisenoxiden/.test(t) && /Niacinamid 4 bis 5/.test(t), w + ': Routine: BPO, Retinoid, LSF 50 getönt, Niacinamid');
     ok(/Pickel vor der Periode/.test(t), w + ': Zyklus-Hinweis');
     ok(/Retinoide nur abends/.test(t) && /Enthält Duftstoffe/.test(t), w + ': Produkte geprüft (Retinol morgens, Duftstoffe)');
@@ -36,7 +39,7 @@ const ans = async (pg, o) => { for (const [k, v] of Object.entries(o)) for (cons
     if (w === 390) await pg.screenshot({ path: SHOT + 'skan1.png', fullPage: true });
     await pg.click('[data-a=sv][data-v=ansrc]');
     t = await pg.textContent('#app');
-    ok(/Fitzpatrick TB/.test(t) && /Reynolds RV/.test(t) && /Hughes MCB/.test(t) && (await pg.$$eval('.card p b', a => a.filter(x => /^\[\d+\]$/.test(x.textContent)).length)) === 24 && /EuroGuiDerm evidence-based guideline for the treatment of acne/.test(t) && /Lin L et al/.test(t) && /Cochrane/.test(t), w + ': Quellenseite mit 24 Quellen, neueste Leitlinien');
+    ok(/Fitzpatrick TB/.test(t) && /Reynolds RV/.test(t) && /Hughes MCB/.test(t) && (await pg.$$eval('.card p b', a => a.filter(x => /^\[\d+\]$/.test(x.textContent)).length)) === 27 && /Sensitive Scale-10/.test(t) && /EuroGuiDerm evidence-based guideline for the treatment of acne/.test(t) && /Lin L et al/.test(t) && /Cochrane/.test(t), w + ': Quellenseite mit 27 Quellen, neueste Leitlinien');
     await pg.click('[data-a=sv][data-v=anr]');
     // Schwangerschaft, Rosazea, starke Akne
     await pg.evaluate(() => { S.sk.an.at = S.sk.an.hist[0].at = shiftK(dkey(), -29); render(); });
@@ -45,6 +48,9 @@ const ans = async (pg, o) => { for (const [k, v] of Object.entries(o)) for (cons
     ok(/In Schwangerschaft und Stillzeit bitte nicht benutzen/.test(t) && !/Adapalen \(Hautarztpraxis\)/.test(t), w + ': Schwanger: Retinoid-Warnung, kein Adapalen');
     ok(/Hautarztpraxis anschauen lassen/.test(t) && /Rosazea/.test(t) && /tiefe, schmerzhafte Knoten|Knoten können Narben/.test(t), w + ': Arzt-Hinweise Rosazea und starke Akne');
     ok(/Seit dem letzten Mal/.test(t), w + ': Vergleich mit dem letzten Mal');
+    // Alte Antworten ohne Skala (brenn) werden weiter ausgewertet
+    await pg.evaluate(() => { S.sk.an.a = { fett: 1, brenn: 3, rot: 2, akne: 0, sonne: 2 }; U.sv = 'anr'; render(); });
+    t = await pg.textContent('#app'); ok(/Normale Haut/.test(t) && /empfindlich/.test(t) && /Lichttyp III/.test(t) && !/von 100 Punkten/.test(t), w + ': alte Antworten ohne Skala');
     // Herren: keine Damen-Fragen
     await pg.evaluate(() => { S.prof.sex = 'm'; U.sv = ''; render(); }); await pg.click('[data-a=sv][data-v=anr]'); await pg.click('[data-a=skan]');
     ok(!(await pg.$('[data-v="zyk|0"]')) && !(await pg.$('[data-v="schw|0"]')), w + ': Herren ohne Zyklus- und Schwangerschaftsfrage ' + await pg.isVisible('text=vor der Periode') + await pg.isVisible('text=schwanger'));
