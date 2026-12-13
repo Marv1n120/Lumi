@@ -2684,16 +2684,33 @@ function vAmt(ref, v) { // gesprochene Menge in Eintragsmenge umrechnen
 }
 const VSR = () => window.SpeechRecognition || window.webkitSpeechRecognition;
 let VREC = null;
+function vJoin(res) { // iOS liefert Sätze teils doppelt bzw. aufsummiert: dann den längeren nehmen statt anhängen
+  let s = '';
+  for (const x of res) { const t = x[0].transcript; if (!t) continue; const a = s.trim().toLowerCase(), b = t.trim().toLowerCase(); if (a && b.startsWith(a)) s = t; else if (!a || !a.endsWith(b)) s += (s && !/\s$/.test(s) && !/^\s/.test(t) ? ' ' : '') + t; }
+  return s.trim();
+}
+function vDone(r, msg) { // Aufnahme sofort beenden, auch wenn iOS kein „end“ schickt
+  if (!r || r.fin) return; r.fin = 1; clearTimeout(r.tq); clearTimeout(r.tmax); clearTimeout(r.tfirst);
+  try { r.stop(); } catch (e) {}
+  setTimeout(() => { try { r.abort(); } catch (e) {} }, 1200);
+  if (VREC === r) VREC = null; U.vl = 0; if (msg && !U.vt) U.verr = msg; if (U.fv === 'voice') render();
+}
 function vStart() {
   const SR = VSR(); if (!SR) return;
-  if (VREC) { VREC.stop(); return; }
+  if (VREC) { vDone(VREC); return; }
   const r = new SR(); VREC = r; r.lang = 'de-DE'; r.interimResults = true; r.continuous = false;
   const base = U.vt ? U.vt.replace(/\s*$/, ' ') : '';
   U.vl = 1; U.verr = ''; render();
-  r.onresult = e => { let s = ''; for (const x of e.results) s += x[0].transcript; U.vt = (base + s).trim(); const ta = $('#vtx'); if (ta) ta.value = U.vt; vRefresh(); };
-  r.onerror = e => { U.verr = e.error === 'not-allowed' || e.error === 'service-not-allowed' ? 'Lumi darf das Mikrofon nicht benutzen. Erlaube es in den Einstellungen des iPhones, oder tippe ins Textfeld und nutze das Mikrofon der Tastatur.' : e.error === 'no-speech' ? 'Ich habe nichts gehört. Tippe nochmal und sprich los.' : 'Die Spracherkennung hat nicht geklappt. Nutze das Mikrofon der Tastatur im Textfeld.'; };
-  r.onend = () => { VREC = null; U.vl = 0; if (U.fv === 'voice') render(); };
-  try { r.start(); } catch (e) { VREC = null; U.vl = 0; U.verr = 'Die Spracherkennung ließ sich nicht starten. Nutze das Mikrofon der Tastatur im Textfeld.'; render(); }
+  r.onresult = e => {
+    const t = vJoin(e.results); if (!t) return;
+    U.vt = (base + t).trim(); const ta = $('#vtx'); if (ta) ta.value = U.vt; vRefresh();
+    clearTimeout(r.tfirst); clearTimeout(r.tq); if (!r.fin) r.tq = setTimeout(() => vDone(r), 2200); // 2 Sek. Pause = fertig
+  };
+  r.onerror = e => { if (r.fin && e.error === 'aborted') return; vDone(r); U.verr = e.error === 'not-allowed' || e.error === 'service-not-allowed' ? 'Lumi darf das Mikrofon nicht benutzen. Erlaube es in den Einstellungen des iPhones, oder nutze das Mikrofon der Tastatur.' : e.error === 'no-speech' ? 'Ich habe nichts gehört. Tippe nochmal und sprich los, oder nutze das Mikrofon der Tastatur.' : 'Die Spracherkennung hat nicht geklappt. Nutze das Mikrofon der Tastatur.'; render(); };
+  r.onend = () => vDone(r);
+  r.tfirst = setTimeout(() => vDone(r, 'Die Spracherkennung hat nichts geliefert. Auf dem iPhone klappt das Mikrofon der Tastatur zuverlässiger: Tippe auf „Mit Tastatur sprechen“.'), 8000);
+  r.tmax = setTimeout(() => vDone(r), 30000);
+  try { r.start(); } catch (e) { vDone(r); U.verr = 'Die Spracherkennung ließ sich nicht starten. Nutze das Mikrofon der Tastatur.'; render(); }
 }
 function vAltL(n, cur) { // bei gleichem Anfang nur den Unterschied zeigen: "Kirsche (Müller)"
   const A = n.split(' '), B = cur.split(' '); let i = 0; while (i < A.length - 1 && A[i] === B[i]) i++;
@@ -2720,7 +2737,8 @@ function voiceView() {
   return `<div class="col"><div class="hd"><div class="row"><button class="ib" data-a="fv" data-v="${U.vback || ''}" aria-label="Zurück">${ico('back', 20)}</button><h1 style="font-size:26px">Sagen, was du isst</h1></div></div>
   ${sr ? `<button class="vmic${U.vl ? ' on' : ''}" data-a="vrec" aria-label="${U.vl ? 'Aufnahme beenden' : 'Sprechen'}">${ico('mic', 34)}<span>${U.vl ? 'Ich höre zu … Tippen zum Beenden' : 'Tippen und sprechen'}</span></button>` : ''}
   <textarea class="in ta" id="vtx" style="min-height:84px" placeholder="${sr ? 'Oder hier schreiben' : 'Tippe hier und nutze das Mikrofon der Tastatur'}, zum Beispiel: 200 g Magerquark, eine Banane und ein Joghurt mit der Ecke">${esc(U.vt || '')}</textarea>
-  ${sr ? '' : '<p class="xs mut" style="margin:-4px 2px 0">Tipp: Auf der iPhone-Tastatur unten rechts ist ein Mikrofon. Darauf tippen und einfach sprechen.</p>'}
+  <button class="btn3" data-a="vkbd" style="text-align:left">Mit Tastatur sprechen</button>
+  <p class="xs mut" style="margin:-4px 2px 0">Auf der iPhone-Tastatur unten rechts ist ein Mikrofon. Darauf tippen, sprechen, fertig. Lumi liest beim Schreiben mit.</p>
   ${U.verr ? `<div class="err">${esc(U.verr)}</div>` : ''}
   <div id="vlist" class="col">${vList()}</div>
   <p class="xs mut" style="margin:0">Lumi sucht die Lebensmittel in der eigenen Liste und deinen Produkten. Mengen gehen in Gramm, Milliliter, Stück, Scheiben, Becher, Esslöffel und Teelöffel. Ohne Menge nimmt Lumi eine übliche Portion.</p></div>`;
@@ -2730,12 +2748,13 @@ let VREF = 0;
 Object.assign(H, {
   fvoice(m) { U.vt = ''; U.vp = null; U.verr = ''; U.vmHand = 0; U.vback = U.fv === 'add' ? 'add' : ''; const h = new Date().getHours(); U.vm = m || U.m && U.fv === 'add' && U.m || (h < 11 ? 'f' : h < 15 ? 'l' : h < 21 ? 'd' : 's'); U.fv = 'voice'; render(); scrollTo(0, 0); },
   vrec() { vStart(); },
+  vkbd() { if (VREC) vDone(VREC); const t = $('#vtx'); if (t) { t.focus(); const n = t.value.length; t.setSelectionRange(n, n); } },
   vmeal(m) { U.vm = m; U.vmHand = 1; const n = $('#vlist'); if (n) n.innerHTML = vList(); },
   valt(v) { const [i, j] = v.split('|').map(Number), it = U.vp.items[i], a = it.alts[j]; it.alts.splice(j, 1); it.alts.unshift(a); it.ref = a; Object.assign(it, vAmt(a, vSeg(it.said))); const n = $('#vlist'); if (n) n.innerHTML = vList(); },
   vq(v) { const [i, d] = v.split('|').map(Number), it = U.vp.items[i]; const step = it.u === 'g' ? (it.q >= 100 ? 50 : 10) : .5; it.q = Math.max(step, Math.round((it.q + d * step) * 10) / 10); const n = $('#vlist'); if (n) n.innerHTML = vList(); },
   vdel(i) { U.vp.items.splice(+i, 1); const n = $('#vlist'); if (n) n.innerHTML = vList(); },
   vsave() {
-    if (VREC) VREC.stop();
+    if (VREC) vDone(VREC);
     const d = fDay(), its = (U.vp && U.vp.items || []).filter(x => x.ref && x.q > 0); if (!its.length) return;
     for (const it of its) { const item = Object.assign(refOnly(it.ref), { q: it.q, u: it.u, m: U.vm || 'f', id: uid() }); d.food.push(item); addRec(item); }
     (U.mo || (U.mo = {}))[U.vm || 'f'] = 1;
