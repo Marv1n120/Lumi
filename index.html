@@ -228,7 +228,7 @@ html[data-look=data] .hero{min-height:0}
 html[data-look=data] svg text{font-family:'DM Sans',system-ui,sans-serif!important}
 html[data-look=data] nav button.on{background:var(--sageL)}
 /* Sammlung (Spiel) */
-.gamr{gap:12px}.gpill{background:var(--terra);color:#fff;font-weight:700;font-size:12px;border-radius:99px;padding:5px 11px;white-space:nowrap;animation:gpl 1.6s ease-in-out infinite}
+.gamr,.thr{gap:12px}.gpill{background:var(--terra);color:#fff;font-weight:700;font-size:12px;border-radius:99px;padding:5px 11px;white-space:nowrap;animation:gpl 1.6s ease-in-out infinite}
 @keyframes gpl{50%{transform:scale(1.07)}}
 .gbal{display:inline-flex;align-items:center;gap:5px;font-weight:700;background:#fff;border-radius:99px;padding:6px 12px}
 .gstage{display:flex;justify-content:center;padding:6px 0 2px}.gstage svg{cursor:pointer}
@@ -328,6 +328,7 @@ html[data-look=data] nav button.on{background:var(--sageL)}
 .mlt b{display:block;font:600 18px Fraunces,serif}.mlt .xs{display:block}.mlc{display:flex;width:32px;height:32px;border-radius:50%;background:var(--sageL);color:var(--sageD);align-items:center;justify-content:center;flex:none;transition:transform .2s}.mlb.op .mlc{transform:rotate(180deg)}
 .mli{padding:0 0 8px}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+#thw{position:fixed;inset:0;z-index:1000;background:#1d3324}#thw iframe{position:absolute;top:env(safe-area-inset-top);left:env(safe-area-inset-left);right:env(safe-area-inset-right);bottom:env(safe-area-inset-bottom);width:calc(100% - env(safe-area-inset-left) - env(safe-area-inset-right));height:calc(100% - env(safe-area-inset-top) - env(safe-area-inset-bottom));border:0;display:block}body.thon{overflow:hidden}
 </style>
 </head>
 <body>
@@ -641,6 +642,7 @@ const cat = (pose, size) => S.set.cat && !isData() ? catSVG(pose, size) : '';
 
 /* ========== Symbole ========== */
 const IC = {
+  paw: '<circle cx="12" cy="16" r="4"/><circle cx="6" cy="10" r="2"/><circle cx="10" cy="6" r="2"/><circle cx="14" cy="6" r="2"/><circle cx="18" cy="10" r="2"/>',
   fit: '<path d="M3 12h4l2-5 4 10 2-5h6"/>',
   train: '<path d="M6 7v10M18 7v10M3 10v4M21 10v4M6 12h12"/>',
   food: '<path d="M4 11h16a8 8 0 0 1-16 0zM8 7c0-2 2-2 2-4M13 7c0-2 2-2 2-4"/>',
@@ -730,7 +732,7 @@ function homeView() {
    </svg>
    <div class="col" style="gap:10px;flex:1">${mac('Eiweiß', tt.p, c.prot, '#E6ECE2', 'var(--sage)', 0)}${mac('Kohlenhydrate', tt.c, c.carb, '#F3EADB', 'var(--furD)', .15)}${mac('Fett', tt.f, c.fat, '#F6E3DC', 'var(--terra)', .3)}</div>
   </button>
-  ${gamRow()}
+  ${gamRow()}${thRow()}
   ${isData() ? todoCard() + dataCard() : ''}
   ${wrLine()}
   <div class="grid2 rise" style="animation-delay:.1s">
@@ -794,7 +796,7 @@ function legalView() {
    ${h('Kurz gesagt')}${P('Lumi speichert deine Daten zuerst auf deinem Gerät. Mit Konto werden sie in deinen eigenen, geschützten Speicher in Frankfurt abgeglichen, damit sie auf deinen Geräten gleich sind. Keine Werbung, kein Tracking, kein Verkauf von Daten.')}
    ${h('1. Verantwortlich')}${P(who)}
    ${h('2. Gesundheitsdaten und Einwilligung')}${P('Gewicht, Größe, Essen, Training, Schlaf, Schritte, Zyklus und deine Antworten in der Hautanalyse sind Gesundheitsdaten. Die Hautanalyse rechnet nur auf deinem Gerät. Fotos vom Gesicht sind freiwillig: Sie werden mit einem Gesichtsmodell (Google MediaPipe, läuft auf dem Gerät) ausgewertet, nicht hochgeladen und nicht gespeichert. Gespeichert werden nur die Messwerte (zum Beispiel Anzahl roter Stellen).')}${P('Gewicht, Größe, Essen, Training, Schlaf, Schritte und Zyklus sind Gesundheitsdaten. Lumi speichert sie nur mit deiner Einwilligung (Art. 9 Abs. 2 lit. a und Art. 6 Abs. 1 lit. a DSGVO), die du beim Einrichten gibst. Du kannst sie jederzeit widerrufen, indem du deine Daten löschst.')}
-   ${h('3. Speicherung auf deinem Gerät')}${P('Alles liegt im Speicher des Browsers auf deinem Gerät (IndexedDB). Fotos vom Barcode und von Etiketten (Supplements, Pflegeprodukte) werden nur auf dem Gerät ausgewertet und nicht gespeichert.')}
+   ${h('3. Speicherung auf deinem Gerät')}${P('Alles liegt im Speicher des Browsers auf deinem Gerät (IndexedDB). Das Tierheim-Spiel speichert seinen Spielstand nur auf dem Gerät und bekommt aus Lumi nur, ob du heute trainiert, dein Wasserziel erreicht und deine Hautpflege abgehakt hast. Fotos vom Barcode und von Etiketten (Supplements, Pflegeprodukte) werden nur auf dem Gerät ausgewertet und nicht gespeichert.')}
    ${h('4. Aufruf der App')}${P('Lumi wird über GitHub Pages (GitHub Inc., USA) ausgeliefert. Beim Aufruf verarbeitet GitHub technisch nötige Daten wie deine IP-Adresse, um die Seite auszuliefern und vor Missbrauch zu schützen (Art. 6 Abs. 1 lit. f DSGVO).')}
    ${h('5. Konto und Abgleich')}${P('Mit Konto nutzt Lumi Supabase (Supabase Inc., USA) mit Servern in Frankfurt am Main. Gespeichert werden deine E-Mail-Adresse, dein Passwort (nur als verschlüsselter Hash) und deine Lumi-Daten. Nur du kannst sie lesen. Mit Supabase besteht ein Vertrag zur Auftragsverarbeitung, für mögliche Zugriffe aus den USA gelten Standardvertragsklauseln. Die Daten bleiben, bis du dein Konto löschst.')}
    ${h('6. Gemeinsames Konto mit armoire')}${P('Dasselbe Konto gilt für die App armoire. Nutzt du beide, liest armoire aus Lumi nur, an welchen Tagen Training geplant ist und ob die Periode gerade da oder nah ist, um passende Outfits vorzuschlagen. Lumi liest aus armoire nur Ziel und Datum deiner Reise. Beides bleibt in deinem Konto.')}
@@ -4877,6 +4879,26 @@ const gCoin = (s = 18) => `<svg viewBox="0 0 40 40" width="${s}" height="${s}" a
 const gBoxSVG = (t, s = 90) => t === 'n'
   ? `<svg viewBox="0 0 120 110" width="${s}" height="${s * 110 / 120}" aria-hidden="true"><rect x="18" y="48" width="84" height="56" rx="10" fill="#F2B9A6" stroke="${CI}" stroke-width="3"/><rect x="52" y="48" width="16" height="56" fill="#7FA084" stroke="${CI}" stroke-width="3"/><rect x="12" y="34" width="96" height="20" rx="8" fill="#F6CDBD" stroke="${CI}" stroke-width="3"/><rect x="52" y="34" width="16" height="20" fill="#7FA084" stroke="${CI}" stroke-width="3"/><path d="M60 34 C46 16 34 26 44 34 M60 34 C74 16 86 26 76 34" fill="none" stroke="#7FA084" stroke-width="5" stroke-linecap="round"/></svg>`
   : `<svg viewBox="0 0 120 110" width="${s}" height="${s * 110 / 120}" aria-hidden="true"><defs><linearGradient id="ggb" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFE38A"/><stop offset=".5" stop-color="#F2C94C"/><stop offset="1" stop-color="#C08A12"/></linearGradient></defs><rect x="18" y="48" width="84" height="56" rx="10" fill="url(#ggb)" stroke="${CI}" stroke-width="3"/><rect x="52" y="48" width="16" height="56" fill="#7A4AC2" stroke="${CI}" stroke-width="3"/><rect x="12" y="34" width="96" height="20" rx="8" fill="#FFE38A" stroke="${CI}" stroke-width="3"/><rect x="52" y="34" width="16" height="20" fill="#7A4AC2" stroke="${CI}" stroke-width="3"/><path d="M60 34 C46 16 34 26 44 34 M60 34 C74 16 86 26 76 34" fill="none" stroke="#7A4AC2" stroke-width="5" stroke-linecap="round"/><path d="M30 62 l2 5 5 2 -5 2 -2 5 -2 -5 -5 -2 5 -2z M92 84 l1.5 3.5 3.5 1.5 -3.5 1.5 -1.5 3.5 -1.5 -3.5 -3.5 -1.5 3.5 -1.5z" fill="#fff"/></svg>`;
+// Tierheim-Spiel (tierheim/): eigener Spielstand im localStorage, läuft in einem Rahmen über Lumi
+function thDay() {
+  const d = S.days[dkey()] || {}, c = calc(), sk = d.skin || {};
+  return { d: dkey(), tr: ((d.tr || []).length || (d.cardio || []).length) ? 1 : 0, wa: c && (d.ml || 0) >= c.water ? 1 : 0, sk: ((sk.am || []).length || (sk.pm || []).length) ? 1 : 0 };
+}
+function thOpen() {
+  try { localStorage.setItem('lumi-th-day', JSON.stringify(thDay())); } catch (e) {}
+  if ($('#thw')) return;
+  const w = document.createElement('div'); w.id = 'thw';
+  w.innerHTML = '<iframe src="tierheim/index.html" title="Tierheim" allow="fullscreen"></iframe>';
+  document.body.appendChild(w); document.body.classList.add('thon');
+}
+function thClose() { const w = $('#thw'); if (w) w.remove(); document.body.classList.remove('thon'); render(); }
+window.addEventListener('message', e => { if (e.origin === location.origin && e.data && e.data.lumi === 'th-close') thClose(); });
+function thRow() {
+  if (!gOn()) return '';
+  const t = thDay(), n = t.tr + t.wa + t.sk;
+  return `<button class="lnk rise thr" data-a="thgo" style="animation-delay:.1s"><span class="ic" style="background:#1d3324;color:#f6d27a;font-weight:700">${ico('paw', 22, '#f6d27a')}</span><span style="flex:1"><span class="serif" style="display:block;font-size:18px">Tierheim</span><span class="xs mut" style="display:block">${n ? `Post aus Lumi: ${n} ${n === 1 ? 'Bonus' : 'Boni'} für heute` : 'Tiere versorgen, bauen, vermitteln'}</span></span><i aria-hidden="true">›</i></button>`;
+}
+H.thgo = () => thOpen();
 // Zeile auf der Startseite
 function gamRow() {
   if (!gOn() || !S.g || !S.g.start) return '';

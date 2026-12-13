@@ -1,9 +1,11 @@
 /* Lumi Service Worker: App offline nutzbar. Bei jeder Veröffentlichung VERSION hochzählen. */
-const VERSION = 'lumi-v40';
+const VERSION = 'lumi-v41';
 const MODEL = 'lumi-modell-1'; // Gesichtsmodell und Texterkennung (vendor/mediapipe, vendor/ocr): eigener Speicher, bleibt beim Versionswechsel
 const FILES = ['./', 'index.html', 'config.js', 'manifest.json', 'vendor/supabase.js', 'vendor/barcode/ponyfill.js', 'vendor/barcode/zxing_reader.wasm', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png',
   'fonts/fraunces-latin-500-normal.woff2', 'fonts/fraunces-latin-600-normal.woff2',
-  'fonts/dm-sans-latin-400-normal.woff2', 'fonts/dm-sans-latin-500-normal.woff2', 'fonts/dm-sans-latin-700-normal.woff2'];
+  'fonts/dm-sans-latin-400-normal.woff2', 'fonts/dm-sans-latin-500-normal.woff2', 'fonts/dm-sans-latin-700-normal.woff2',
+  'fonts/pixelify-sans-latin-400-normal.woff2', 'fonts/pixelify-sans-latin-600-normal.woff2',
+  'tierheim/index.html', 'tierheim/art.js', 'tierheim/art2.js', 'tierheim/world.js', 'tierheim/scenes.js', 'tierheim/game.js', 'tierheim/td.js', 'tierheim/more.js'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(VERSION).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));
@@ -23,7 +25,7 @@ self.addEventListener('fetch', e => {
   if (page) {
     // Seite und Zugangsdaten: erst Netz (damit Updates ankommen), offline aus dem Speicher.
     e.respondWith(fetch(e.request).then(r => { const c = r.clone(); caches.open(VERSION).then(x => x.put(e.request, c)); return r; })
-      .catch(() => caches.match(e.request).then(r => r || caches.match('index.html'))));
+      .catch(() => caches.match(e.request, { ignoreSearch: true }).then(r => r || caches.match(u.pathname.includes('/tierheim/') ? 'tierheim/index.html' : 'index.html'))));
   } else {
     e.respondWith(caches.match(e.request).then(r => r || fetch(e.request)));
   }
