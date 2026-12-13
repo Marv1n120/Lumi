@@ -344,3 +344,11 @@ const _psave=H.psave;H.psave=()=>{const first=!G.pl;_psave();if(first&&G.pl){if(
 // Zufalls-Events erst nach dem Tutorial
 const _revTick=revTick;revTick=function(){if(tutOn()){RLAST=performance.now();return}_revTick()};
 (()=>{const st=document.createElement('style');st.textContent='#tut{position:absolute;left:calc(env(safe-area-inset-left) + 8px);top:calc(env(safe-area-inset-top) + 58px);z-index:4;width:min(300px,calc(100% - 16px));background:var(--par);border:3px solid var(--wood);box-shadow:inset -3px -3px 0 var(--par2);padding:8px 10px;color:var(--ink)}#tut[hidden]{display:none}#tut p{margin:2px 0 4px;font-size:15px;line-height:1.3}#tut .tn{font-size:12px;color:var(--mut)}#tut .btns{margin-top:4px}';document.head.appendChild(st)})();
+/* Pflege mit Wartezeit: jede Pflege-Art pro Tier erst nach einer Pause wieder (echte Zeit, läuft auch bei geschlossener App) */
+const CDM={feed:120,pet:45,play:90};
+const cdLeft=(a,v)=>((a.cw&&a.cw[v])||0)+CDM[v]*60000-Date.now();
+const cdTxt=ms=>{const m=Math.max(1,Math.ceil(ms/60000));return m<60?`${m} Min.`:`${Math.floor(m/60)} Std.${m%60?' '+m%60+' Min.':''}`};
+const CDW={feed:n=>`${n} ist noch satt.`,pet:n=>`${n} möchte gerade nicht gestreichelt werden.`,play:n=>`${n} ist noch müde vom Spielen.`};
+const _care4=H.care;H.care=v=>{const a=A(D&&D.v);if(a&&CDM[v]){const l=cdLeft(a,v);if(l>0){D.msg=`${CDW[v](a.name)} Wieder in ${cdTxt(l)}`;renderD();return}}const c0=a&&a.cd?a.cd[v]:undefined;_care4(v);if(a&&CDM[v]&&a.cd&&a.cd[v]!==c0){a.cw=a.cw||{};a.cw[v]=Date.now();save();if(D&&D.k==='animal')renderD()}};
+const _dAnimal=DLG.animal;DLG.animal=id=>{let h=_dAnimal(id);const a=A(id);if(!a||!h)return h;for(const v in CDM){const l=cdLeft(a,v);if(l>0)h=h.replace(new RegExp(`(data-a="care" data-v="${v}")>([^<]*)(?: <small>[^<]*</small>)?`),`$1 disabled>$2 <small>wieder in ${cdTxt(l)}</small>`)}return h};
+setInterval(()=>{if(D&&D.k==='animal'&&!D.edit)renderD()},30000);
