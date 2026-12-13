@@ -22,7 +22,7 @@ let G;try{G=JSON.parse(localStorage.getItem(SAVE)||'null')}catch(e){G=null}if(!G
 function save(){try{localStorage.setItem(SAVE,JSON.stringify(G))}catch(e){}}
 const lv=a=>{let n=1;while((n+1)*n*50<=a)n++;return n};const lvB=n=>n*(n-1)*50;
 const tl=t=>t<25?'Scheu':t<50?'Vorsichtig':t<80?'Vertraut':'Bester Freund';
-const A=id=>G.an.find(a=>a.id===id);
+const A=id=>G.an.find(a=>a.id===id)||(id<0&&typeof teamA==='function'?teamA(id):undefined);
 const resid=sp=>G.an.filter(a=>a.sp===sp);
 
 function annex(x,r,sp,X0,Y0,W,H){const L=lv(G.ans);if(!G.built[sp]){dashed(x,X0,Y0,W,H);signPost(x,X0+W/2-8,Y0+H/2-8,L<BLV[sp]);return}
