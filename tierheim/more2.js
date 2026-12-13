@@ -31,8 +31,8 @@ addEventListener('pagehide',()=>save());setInterval(()=>save(),15000);
 
 /* ---------- Weniger Familien auf einmal ---------- */
 if(G.v2==null){G.v2=1;if(!G.pl)G.req=G.req.slice(0,1);G.rqt=Date.now()+rnd(8,14)*60000;save()}
-const maxReq=()=>Math.min(3,1+Math.floor(lv(G.ans)/3));
-function reqTick(){if(!G.pl)return;const now=Date.now();if(!G.rqt)G.rqt=now+rnd(10,20)*60000;if(G.req.length<maxReq()&&now>=G.rqt){G.req.push(newReq());G.rqt=now+rnd(10,20)*60000;mkVis();save();if(scene==='hof')toast('Eine Familie wartet am Tor und sucht ein Tier.')}}
+const maxReq=()=>Math.min(4,1+Math.floor(lv(G.ans)/3)+(G.loc==='strand'?1:0));const rqGap=()=>(G.loc==='strand'?rnd(5,10):rnd(10,20))*60000;
+function reqTick(){if(!G.pl||(G.intro!=null&&G.intro<3))return;const now=Date.now();if(!G.rqt)G.rqt=now+rqGap();if(G.req.length<maxReq()&&now>=G.rqt){G.req.push(newReq());G.rqt=now+rqGap();mkVis();save();if(scene==='hof')toast('Eine Familie wartet am Tor und sucht ein Tier.')}}
 setInterval(reqTick,20000);setTimeout(reqTick,3000);
 const _board=DLG.board;DLG.board=()=>G.req.length?_board():`<h2>Pinnwand: Vermittlung</h2><p class="mut">Gerade sucht niemand ein Tier. Familien kommen immer wieder mal vorbei, die nächste ${G.req.length<maxReq()?'in etwa '+Math.max(1,Math.round((G.rqt-Date.now())/60000))+' Minuten':'sobald du bekannter bist'}.</p>`;
 
@@ -46,11 +46,11 @@ const ageTxt=a=>{const y=ageY(a);return y<1?`${Math.max(1,Math.floor(y*12))} Mon
 function rollAge(sp){const g=AGE[sp],r=Math.random();const y=r<.25?rnd(.2,g.j):r<.85?rnd(g.j,g.s):rnd(g.s,Math.min(g.max-3,g.s+3));return Date.now()-y*YEAR}
 
 /* ---------- Krankheiten ---------- */
-const KR={floh:{n:'Flöhe',c:20,d:'juckt sich ständig'},zahn:{n:'Zahnschmerzen',c:35,d:'frisst nur vorsichtig'},pfote:{n:'Verletzte Pfote',c:40,d:'humpelt etwas'},erk:{n:'Erkältung',c:25,d:'niest und ist schlapp'},
+const KR={floh:{n:'Flöhe',c:40,d:'juckt sich ständig'},zahn:{n:'Zahnschmerzen',c:70,d:'frisst nur vorsichtig'},pfote:{n:'Verletzte Pfote',c:80,d:'humpelt etwas'},erk:{n:'Erkältung',c:45,d:'niest und ist schlapp'},
 herz:{n:'Herzschwäche',ch:1,d:'braucht viel Ruhe'},niere:{n:'Nierenleiden',ch:1,d:'braucht Spezialfutter'},alt:{n:'Altersschwäche',ch:1,d:'ist sehr alt und schwach'}};
-const vetC=k=>{const c=KR[k].c||15;return G.biz&&G.biz.arzt?Math.ceil(c/2):c};
+const vetC=k=>{const c=(KR[k].c||30)*(G.loc==='stadt'?1.5:1);return Math.ceil(G.biz&&G.biz.arzt?c/2:c)};
 const isX=a=>COATS[a.sp][a.c]&&COATS[a.sp][a.c].x;
-function rollKr(a){const sen=aStage(a)==='senior',r=Math.random();if(!isX(a)&&r<(sen?.14:.05))return chron(a,pick(sen?['herz','niere','alt']:['herz','niere']));if(r<.3)a.kr=pick(['floh','zahn','pfote','erk'])}
+function rollKr(a){const sen=aStage(a)==='senior',r=Math.random();if(!isX(a)&&r<(sen?.14:.05))return chron(a,pick(sen?['herz','niere','alt']:['herz','niere']));if(r<(G.loc==='stadt'?.6:.3))a.kr=pick(['floh','zahn','pfote','erk'])}
 function chron(a,k){a.kr=k;a.end=Date.now()+rnd(30,55)*864e5}
 /* bestehende Tiere: Alter nachtragen */
 G.an.forEach(a=>{if(!a.born)a.born=rollAge(a.sp)});if(G.stray&&!G.stray.born){G.stray.born=rollAge(G.stray.sp)}G.grave=G.grave||[];
@@ -82,7 +82,7 @@ const ageAdd=(a,q)=>{const s=aStage(a);if(q&&q.age==='alt')return s==='senior'?-
 function canAdopt(a,q){if(a.kr)return{ok:0,why:KR[a.kr].ch?'Gnadenplatz, bleibt bei dir':'muss erst zum Tierarzt'};if(q.age==='jung'&&aStage(a)!=='jung')return{ok:0,why:'sie möchten ein Jungtier'};const need=Math.max(10,q.min+ageAdd(a,q));if(!a.tr.includes(q.tr))return{ok:0,why:'passt nicht'};if(a.trust<need)return{ok:0,why:`noch zu scheu (braucht ${need})`};return{ok:1,why:'passt'}}
 const _newReq=newReq;newReq=function(){const q=_newReq(),r=Math.random();if(r<.25){q.age='jung';q.txt=q.txt.replace(/\.$/,', am liebsten ein Jungtier.')}else if(r<.35){q.age='alt';q.txt=q.txt.replace(/\.$/,'. Gern auch ein älteres Tier.')}return q};
 DLG.req=i=>{const q=G.req[i];if(!q)return'';const c=resid(q.sp);return`<div class="dh"><img class="por hum" src="${humU(q)}" alt=""><div><h2>${esc(q.who)}</h2><p>„${esc(q.txt)}“</p></div></div><div class="mut">Gesucht: ${SPN[q.sp]}, ${q.tr}, Vertrauen ab ${q.min}${q.age==='jung'?', Jungtier':''}. Ältere Tiere brauchen mehr Vertrauen${q.age==='alt'?', hier aber nicht':''}. Belohnung ${q.t} Taler und ${q.a} Ansehen.</div><div class="alist">${c.length?c.map(a=>{const r=canAdopt(a,q);return`<div class="arow"><img src="${portraitA(a)}" alt=""><span><b>${esc(a.name)}</b> <span class="mut">${STN[aStage(a)]}</span><br>${tags(a.tr,q.tr)}<span class="mut">Vertrauen ${a.trust}, ${r.why}</span></span><button class="px grn" data-a="adopt" data-v="${i}:${a.id}"${r.ok?'':' disabled'}>Vermitteln</button></div>`}).join(''):`<p class="mut">Du hast gerade keine passenden Tiere.</p>`}</div>`};
-const _adopt9=H.adopt;H.adopt=v=>{const[i,id]=v.split(':').map(Number);const q=G.req[i],a=A(id);if(!a||!q||!canAdopt(a,q).ok)return;const n=G.req.length;_adopt9(v);if(G.req.length===n&&G.req[i]!==q){G.req.splice(i,1);if(!G.rqt||G.rqt<Date.now())G.rqt=Date.now()+rnd(10,20)*60000;mkVis();save()}};
+const _adopt9=H.adopt;H.adopt=v=>{const[i,id]=v.split(':').map(Number);const q=G.req[i],a=A(id);if(!a||!q||!canAdopt(a,q).ok)return;const n=G.req.length;_adopt9(v);if(G.req.length===n&&G.req[i]!==q){G.req.splice(i,1);if(!G.rqt||G.rqt<Date.now())G.rqt=Date.now()+rqGap();mkVis();save()}};
 
 /* ---------- Tierfriedhof im Hinterhof ---------- */
 MAPS2.werk.w=600;RB.werk=null;
