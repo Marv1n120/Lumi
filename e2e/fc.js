@@ -29,6 +29,12 @@ const R2 = Object.assign({}, R1, { d: '13.12.2026', m: Object.assign({}, R1.m, {
     ok(await pg.locator('#app b:text("x")').count() === 0 && t.includes('<b>x</b>'), w + ': Text aus dem Code wird nicht als HTML ausgeführt');
     ok(await pg.evaluate(() => fcPri().join()) === 'hint,rueV', w + ': Haltung → hintere Schulter');
     if (w === 390) await pg.screenshot({ path: SHOT + 'fc.png', fullPage: true });
+    ok(/Nächster Check lohnt sich ab/.test(t), w + ': nächster Termin genannt');
+    await pg.evaluate(() => { T().fc[0].at -= 43 * 864e5; U.tv = ''; render(); });
+    ok(/Zeit für einen neuen Form-Check/.test(await pg.textContent('#app')) && /neuer fällig/.test(await pg.textContent('#app')), w + ': Hinweis nach 6 Wochen');
+    await pg.click('[data-a=fcsn]'); ok(!/Zeit für einen neuen Form-Check/.test(await pg.textContent('#app')), w + ': in einer Woche wieder');
+    await pg.evaluate(() => { T().fcSn = Date.now() - 1; render(); }); ok(/Zeit für einen neuen Form-Check/.test(await pg.textContent('#app')), w + ': nach der Woche wieder da');
+    await pg.click('[data-a=tv][data-v=fc]');
     await pg.click('[data-a=fcuse]'); ok(await pg.evaluate(() => T().fcUse === 0 && fcPri().length === 0), w + ': Ausrichten aus');
     await pg.click('[data-a=fcdel]'); ok(await pg.evaluate(() => T().fc.length) === 1, w + ': Löschen');
     ok(await pg.evaluate(() => document.documentElement.scrollWidth <= innerWidth), w + ': kein Querscrollen');

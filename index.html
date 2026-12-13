@@ -1235,9 +1235,17 @@ function fcPri() {
   const f = T().fc && T().fc[0]; if (!f || !T().fcUse) return [];
   return [...new Set(f.pl.map(x => x.id === 'haltung' ? 'hint' : x.id).filter(k => FCUP.includes(k)))].slice(0, 2);
 }
+const FCDAYS = 42; // sichtbare Veränderungen brauchen etwa 6 bis 8 Wochen
+function fcNext() { const f = T().fc && T().fc[0]; return f && f.at ? f.at + FCDAYS * 864e5 : 0; }
+function fcDue() { const n = fcNext(); return !!n && Date.now() >= n && !(T().fcSn && Date.now() < T().fcSn); }
+function fcHint() {
+  if (!fcDue()) return '';
+  const w = Math.floor((Date.now() - T().fc[0].at) / (7 * 864e5));
+  return `<div class="ok col rise" style="gap:8px"><span><b>Zeit für einen neuen Form-Check.</b> Dein letzter ist ${w} Wochen her. Nach 6 bis 8 Wochen Training sieht man Veränderungen, und Lumi kann deinen Plan nachjustieren.</span><div class="row"><button class="btn2" data-a="tv" data-v="fc">Form-Check machen</button><button class="btn3" data-a="fcsn">In einer Woche</button></div></div>`;
+}
 function fcTile() {
   const f = T().fc && T().fc[0];
-  return `<button class="lnk" data-a="tv" data-v="fc"><span class="ic" style="background:var(--sageL)">${ico('lift', 24, 'var(--sageD)')}</span><span style="flex:1"><span class="xs mut" style="display:block">Form-Check${f ? ' · ' + esc(f.d) : ''}</span><span class="serif" style="display:block;font-weight:500;font-size:16px">${f ? (fcPri().length ? 'Mehr für ' + fcPri().map(k => FCN[k]).join(' und ') : 'Dein Ergebnis') : 'Muskeln per Foto einschätzen'}</span></span><i aria-hidden="true">›</i></button>`;
+  return `<button class="lnk" data-a="tv" data-v="fc"><span class="ic" style="background:var(--sageL)">${ico('lift', 24, 'var(--sageD)')}</span><span style="flex:1"><span class="xs mut" style="display:block">Form-Check${f ? ' · ' + esc(f.d) : ''}${fcDue() ? ' · neuer fällig' : ''}</span><span class="serif" style="display:block;font-weight:500;font-size:16px">${f ? (fcPri().length ? 'Mehr für ' + fcPri().map(k => FCN[k]).join(' und ') : 'Dein Ergebnis') : 'Muskeln per Foto einschätzen'}</span></span><i aria-hidden="true">›</i></button>`;
 }
 function fcView() {
   const L = T().fc || [], f = L[0], pv = L[1], u = U.fcx || '';
@@ -1251,6 +1259,7 @@ function fcView() {
   <div class="card col" style="gap:8px"><h2 style="font-size:18px">Code einfügen</h2><textarea class="in ta" data-fc="1" placeholder="LUMI-FC1. …" aria-label="Code vom Form-Check" style="min-height:70px">${esc(u)}</textarea>
    ${navigator.clipboard && navigator.clipboard.readText ? '<button class="btn2" data-a="fcpaste">Aus der Zwischenablage einfügen</button>' : ''}<button class="btn" data-a="fcadd">Übernehmen</button>${U.fcok ? '<div class="ok">Übernommen. Dein Ergebnis steht unten.</div>' : ''}${U.err ? `<div class="err">${esc(U.err)}</div>` : ''}</div>
   ${f ? `<div class="card col" style="gap:6px"><div class="hd"><h2 style="font-size:18px">Ergebnis vom ${esc(f.d)}</h2><button class="btn3" data-a="fcdel" style="min-height:40px">Löschen</button></div><p class="sm" style="margin:0">${esc(f.z)}</p>
+   ${fcNext() ? `<p class="xs mut" style="margin:0">${Date.now() >= fcNext() ? 'Ein neuer Check lohnt sich jetzt.' : 'Nächster Check lohnt sich ab ' + new Date(fcNext()).toLocaleDateString('de-DE', { day: 'numeric', month: 'long' }) + '. Lumi erinnert dich.'}</p>` : ''}
    ${f.vg ? `<p class="sm" style="margin:0"><b>Seit dem letzten Mal:</b> ${esc(f.vg)}</p>` : ''}
    ${f.kf ? `<p class="sm" style="margin:0"><b>Körperfett grob:</b> ${f.kf[0]} bis ${f.kf[1]} %${pv && pv.kf ? ` <span class="xs mut">(vorher ${pv.kf[0]} bis ${pv.kf[1]} %)</span>` : ''}</p>` : ''}
    ${Object.keys(FCN).filter(k => f.m[k]).map(k => bar(k, f.m[k], pv && pv.m[k])).join('')}
@@ -1271,6 +1280,7 @@ Object.assign(H, {
     U.fcok = 1; save(); render(); scrollTo(0, 0);
   },
   fcdel() { if (!confirm('Dieses Ergebnis löschen?')) return; T().fc.shift(); if (T().plan && !T().plan.cu && !T().plan.ed) newPlan(); save(); render(); },
+  fcsn() { T().fcSn = Date.now() + 7 * 864e5; save(); render(); },
   fcuse() { T().fcUse = T().fcUse ? 0 : 1; if (T().plan && !T().plan.cu && !T().plan.ed) newPlan(); save(); render(); }
 });
 document.addEventListener('input', e => { if (e.target.dataset && e.target.dataset.fc) U.fcx = e.target.value; });
@@ -1279,7 +1289,7 @@ function trainHome() {
   const runC = R ? `<button class="lnk" data-a="tv" data-v="run"><span class="ic" style="background:var(--blush)">${ico('run', 24, 'var(--terra)')}</span><span style="flex:1"><span class="xs mut" style="display:block">Laufplan · ${de(R.km, R.km % 1 ? 1 : 0)} km in ${R.wk} Wochen</span><span class="serif" style="display:block;font-weight:500;font-size:16px">${R.done >= R.wk * 3 ? 'Geschafft' : `Lauf ${R.done + 1} von ${R.wk * 3}`}</span></span></button>` : `<button class="lnk" data-a="tv" data-v="run"><span class="ic" style="background:var(--blush)">${ico('run', 24, 'var(--terra)')}</span><span style="flex:1"><span class="serif" style="display:block;font-weight:500;font-size:16px">Laufplan erstellen</span><span class="xs mut">zum Beispiel 5 km in 8 Wochen</span></span></button>`;
   return `<div class="col"><div class="hd"><h1>Training</h1><button class="ib" data-a="setgo" data-v="tr" aria-label="Einstellungen">${ico('gear', 22)}</button></div>
   ${banner ? `<div class="ok col" style="gap:8px"><span>Deine Einstellungen haben sich geändert. Soll Lumi den Plan neu erstellen? Deine eigenen Änderungen gehen dabei verloren.</span><div class="row"><button class="btn2" data-a="preset">Neu erstellen</button><button class="btn3" data-a="pkeep">Behalten</button></div></div>` : ''}
-  ${todayCard()}${cyTrainHint()}${tripHint()}${weekCard()}
+  ${todayCard()}${cyTrainHint()}${tripHint()}${fcHint()}${weekCard()}
   <div class="grid2 rise" style="animation-delay:.1s"><button class="tile" data-a="tv" data-v="plan"><p class="sm mut">Mein Plan</p><p class="serif" style="font-size:17px;margin-top:2px">${esc(planDays().map(dayName).join(', '))}</p></button><button class="tile" data-a="tv" data-v="cardio"><p class="sm mut">Cardio-Tagebuch</p><p class="serif" style="font-size:17px;margin-top:2px">Eintragen</p></button></div>
   ${runC}${fcTile()}${recentCard()}</div>`;
 }
