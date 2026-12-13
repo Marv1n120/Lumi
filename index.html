@@ -319,6 +319,10 @@ html[data-look=data] nav button.on{background:var(--sageL)}
 .advb{display:flex;align-items:center;gap:12px;width:100%;border:0;border-radius:20px;padding:10px 14px;background:linear-gradient(160deg,#22305A,#3A2A54);color:#FFF6E4;position:relative;text-align:left}.advb.on{box-shadow:0 0 0 3px #F6D776}.advb i{position:absolute;top:10px;right:12px;width:9px;height:9px;border-radius:50%;background:#F2A65A}
 .adr.op{background:var(--card);color:var(--ink);border-width:2.5px}.adr.op.rg{border-color:#6F7F71}.adr.op.rs{border-color:#3E6AA8}.adr.op.re{border-color:#7A4AC2}.adr.op.rl{border-color:#B5820F;background:#FFF6D8}
 .adr.op svg{width:88%;height:88%}.adr.op .n{position:absolute;left:6px;top:3px;font-size:11px;font-weight:700;font-family:inherit;line-height:1.2;color:var(--mut)}
+.vbtn{display:flex;align-items:center;justify-content:center;gap:8px}
+.vmic{display:flex;flex-direction:column;align-items:center;gap:8px;border:0;background:var(--sageL);color:var(--sageD);border-radius:24px;padding:18px;font-weight:700}.vmic svg{width:64px;height:64px;padding:15px;border-radius:50%;background:var(--card);box-sizing:border-box}
+.vmic.on{background:var(--blush);color:var(--terra)}.vmic.on svg{animation:vpl 1.2s ease-in-out infinite}@keyframes vpl{50%{box-shadow:0 0 0 10px rgba(201,112,90,.25)}}
+.vit{display:flex;align-items:flex-start;gap:8px;padding:6px 0;border-bottom:1px solid var(--line,#E6E2D8)}.vit:last-of-type{border-bottom:0}.vit b{display:block}.vit .xs{display:block}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -644,6 +648,7 @@ const IC = {
   link: '<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>',
   up: '<path d="M12 19V5M5 12l7-7 7 7"/>',
   plus: '<path d="M12 5v14M5 12h14"/>',
+  mic: '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3M9 21h6"/>',
   pill: '<path d="M10.5 20.5a5 5 0 0 1-7-7l7-7a5 5 0 0 1 7 7z"/><path d="M8.5 8.5l7 7"/>',
   cy: '<circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 1 0 16" fill="currentColor" stroke="none" opacity=".35"/><circle cx="12" cy="4" r="1.6" fill="currentColor"/>',
   wk: '<rect x="4" y="5" width="16" height="15" rx="3"/><path d="M4 10h16M9 3v4M15 3v4"/>',
@@ -790,6 +795,7 @@ function legalView() {
    ${h('6. Gemeinsames Konto mit armoire')}${P('Dasselbe Konto gilt für die App armoire. Nutzt du beide, liest armoire aus Lumi nur, an welchen Tagen Training geplant ist und ob die Periode gerade da oder nah ist, um passende Outfits vorzuschlagen. Lumi liest aus armoire nur Ziel und Datum deiner Reise. Beides bleibt in deinem Konto.')}
    ${h('7. Apple Health')}${P('Lumi liest Health nicht selbst. Ein Kurzbefehl, den du baust, gibt Schritte, aktive Kalorien, Strecke, Gewicht und Schlaf weiter: per Zwischenablage oder, mit Konto, direkt an deinen Speicher. Dafür gibt es einen persönlichen Schlüssel, gespeichert wird nur ein Prüfwert davon. Er kann nur Werte schreiben, nichts lesen.')}
    ${h('8. Lebensmittel und Pflegeprodukte')}${P('Beim Barcode-Scannen und bei der Online-Suche schickt Lumi nur die Nummer oder das Suchwort (auch einen vom Etikett gelesenen Produktnamen) an die freien Datenbanken Open Food Facts und Open Beauty Facts (Open Food Facts, Frankreich). Persönliche Daten werden dabei nicht übertragen.')}
+   ${h('8a. Spracheingabe beim Essen')}${P('Wenn du beim Essen auf das Mikrofon tippst, nutzt Lumi die Spracherkennung deines Browsers bzw. Geräts. Bei Apple kann die Aufnahme dafür an Apple (Diktierfunktion) gehen, bei Chrome an Google. Lumi selbst bekommt nur den erkannten Text, speichert keine Aufnahme und schickt nichts an eigene Server. Ohne Mikrofon kannst du den Text auch tippen.')}
    ${h('9. Deine Rechte')}${P('Du hast das Recht auf Auskunft, Berichtigung, Löschung, Einschränkung, Datenübertragbarkeit und Widerspruch. Deine Daten bekommst du unter Einstellungen › Meine Daten › Herunterladen. Löschen: auf dem Gerät unter Meine Daten, das Konto in armoire unter Konto › Konto löschen (löscht auch die Lumi-Daten in der Cloud). Du kannst dich bei einer Datenschutz-Aufsichtsbehörde beschweren, zum Beispiel bei der Landesbeauftragten für den Datenschutz Niedersachsen.')}
    ${h('Impressum')}${P(who)}
    <p class="xs mut" style="margin:0">Stand: Dezember 2026</p>
@@ -2072,7 +2078,129 @@ const FDMORE = [
 ["nudelsalat","Nudelsalat","aus",200,5,22,10,"","",0,"salat nudeln","t"],
 ["fertigsal","Gemischter Salat (Beilage)","aus",40,1.5,4,2,"150 Schale","",0,"beilagensalat",""]
 ];
-for (const r of FDRAW.concat(FDMORE)) {
+// Markenprodukte aus deutschen Supermärkten (Richtwerte je 100 g bzw. 100 ml, je nach Sorte etwas anders; genau per Barcode)
+const FDMARKT = [
+["x_ecke_erd","Joghurt mit der Ecke Erdbeere (Müller)","kue",110,3.6,16,3.4,"150 Becher","mi",4.5,"mueller muller ecke fruchtjoghurt","t"],
+["x_ecke_kir","Joghurt mit der Ecke Kirsche (Müller)","kue",110,3.5,16,3.3,"150 Becher","mi",4.5,"mueller muller ecke fruchtjoghurt","t"],
+["x_ecke_sch","Joghurt mit der Ecke Schoko-Balls (Müller)","kue",145,4,20,5.2,"150 Becher","mi gl",4.5,"mueller muller ecke schokoballs crunchy knusper","t"],
+["x_ecke_van","Joghurt mit der Ecke Vanille-Schokoflakes (Müller)","kue",140,3.8,19,5,"150 Becher","mi",4.5,"mueller muller ecke schokoflakes","t"],
+["x_froop","Froop Erdbeere (Müller)","kue",105,3.3,15,3.4,"150 Becher","mi",4.5,"mueller muller fruchtjoghurt","t"],
+["x_mmilch_sch","Müllermilch Schoko","kue",75,3.5,11,1.6,"400 Flasche","mi",2.5,"mueller muller milchmischgetraenk kakao schokomilch","ml t"],
+["x_mmilch_erd","Müllermilch Erdbeere","kue",72,3.3,11,1.5,"400 Flasche","mi",2.5,"mueller muller milchmischgetraenk","ml t"],
+["x_mmilch_ban","Müllermilch Banane","kue",72,3.3,11,1.5,"400 Flasche","mi",2.5,"mueller muller milchmischgetraenk","ml t"],
+["x_ehr_pud","High Protein Pudding Schoko (Ehrmann)","kue",75,10,6,1.3,"200 Becher","mi",5,"ehrmann protein pudding","t"],
+["x_ehr_jog","Protein-Joghurt (Ehrmann, Milbona, Milsani)","kue",65,10,5,0.5,"200 Becher","mi",4,"high protein joghurt ehrmann milbona milsani","t"],
+["x_ehr_drink","Protein-Drink Schoko (Ehrmann, Milbona)","kue",70,8,7,1,"500 Flasche","mi",4,"high protein milchdrink","ml t"],
+["x_almig","Almighurt Fruchtjoghurt (Ehrmann)","kue",105,3.4,15,3.3,"150 Becher","mi",4,"ehrmann fruchtjoghurt","t"],
+["x_monte","Monte Milchdessert (Zott)","kue",147,3.6,17,7,"55 Becher","mi nu",8,"zott dessert","t"],
+["x_zottsahne","Sahnejoghurt Frucht (Zott)","kue",125,2.9,15,6,"150 Becher","mi",4,"zott cremig","t"],
+["x_actimel","Actimel (Danone)","kue",72,2.7,11,1.5,"100 Flasche","mi",6,"danone joghurtdrink","ml t"],
+["x_dany","Dany Sahne Vanille (Danone)","kue",120,3,17,4.5,"115 Becher","mi",6,"danone pudding dessert","t"],
+["x_paula","Paula Pudding (Dr. Oetker)","kue",110,3,17,3.2,"125 Becher","mi",5,"dr oetker pudding vanille schokoflecken","t"],
+["x_vpud","Vanillepudding","kue",90,3,15,2.5,"125 Becher","mi",3,"pudding","t"],
+["x_grutze","Rote Grütze","kue",90,0.5,21,0.2,"","",4,"gruetze",""],
+["x_pingui","Kinder Pingui","kue",444,6,36,30,"30 Stück","mi gl ei",14,"ferrero kinder","t"],
+["x_philly","Philadelphia Original","kue",235,5.4,4,22,"","mi",12,"frischkaese","t"],
+["x_leerd","Leerdammer Original","kue",356,27,0,27,"25 Scheibe","mi",14,"kaese","t"],
+["x_babybel","Mini Babybel","kue",305,22,0,24,"20 Stück","mi",16,"kaese","t"],
+["x_obazda","Obazda","kue",300,10,3,27,"","mi",12,"obatzda kaese aufstrich","t"],
+["x_oatly","Haferdrink Barista (z. B. Oatly, Alpro)","kue",59,1,6.6,3,"200 Glas","gl",2.5,"oatly alpro hafermilch barista","ml"],
+["x_alpro_jog","Alpro Soja-Joghurtalternative Natur","kue",50,4,2.1,2.3,"","so",3.5,"alpro sojajoghurt vegan",""],
+["x_vhack","Vegane Mühlen Hack (Rügenwalder)","kue",160,18,4,7,"","so",15,"ruegenwalder vegan hack",""],
+["x_vnugg","Vegane Nuggets (Rügenwalder)","kue",225,14,17,10,"20 Stück","so gl",14,"ruegenwalder vegan nuggets",""],
+["x_vschnitz","Veganes Schnitzel (Rügenwalder)","kue",215,14,15,10,"100 Stück","so gl",14,"ruegenwalder vegan",""],
+["x_fsalat","Fleischsalat","kue",290,8,4,27,"","ei sf",9,"",""],
+["x_ksalat_m","Kartoffelsalat mit Mayonnaise","kue",180,1.8,13,13,"","ei sf",4,"kartoffelsalat",""],
+["x_ksalat_e","Kartoffelsalat mit Essig und Öl","kue",110,1.8,14,5,"","sf",4,"kartoffelsalat schwaebisch",""],
+["x_krsalat","Krautsalat","kue",70,1.2,8,3.5,"","",4,"coleslaw",""],
+["x_eisalat","Eiersalat","kue",230,7,3,21,"","ei sf",10,"",""],
+["x_hsalat","Heringssalat","kue",160,6,10,10,"","fi ei",10,"",""],
+["x_bifi","BiFi Original","fle",520,23,2,47,"25 Stück","",25,"salami snack wurst","t"],
+["x_pulled","Pulled Pork","fle",160,20,3,7,"","",14,"",""],
+["x_wings","Chicken Wings","fle",230,19,2,16,"","",10,"haehnchenfluegel",""],
+["x_cevap","Cevapcici","fle",260,16,2,21,"25 Stück","",11,"",""],
+["x_kassler","Kassler","fle",140,20,0,6.5,"","",12,"kasseler",""],
+["x_fischfrik","Fischfrikadelle","fis",200,12,14,10,"80 Stück","fi gl ei",11,"fischbulette",""],
+["x_surimi","Surimi","fis",95,8,14,0.5,"15 Stück","fi ei",10,"krebsfleischersatz",""],
+["x_burgerbr","Burger-Brötchen","bro",270,9,48,4.5,"70 Stück","gl se",4,"burger buns",""],
+["x_franz","Franzbrötchen","bro",380,6,47,18,"90 Stück","gl mi",9,"zimtgebaeck",""],
+["x_mohnbr","Mohnbrötchen","bro",290,10,48,6,"60 Stück","gl",6,"broetchen",""],
+["x_kuerbr","Kürbiskernbrötchen","bro",300,12,40,10,"80 Stück","gl",8,"broetchen",""],
+["x_milchbr","Milchbrötchen","bro",330,9,52,9,"40 Stück","gl mi ei",7,"broetchen",""],
+["x_apfelt","Apfeltasche","bro",330,4,40,17,"110 Stück","gl mi",8,"",""],
+["x_nussecke","Nussecke","bro",470,7,45,29,"100 Stück","gl nu mi ei",12,"",""],
+["x_bienen","Bienenstich","bro",330,5,40,16,"100 Stück","gl mi ei nu",10,"kuchen",""],
+["x_mohnsch","Mohnschnecke","bro",360,6,50,15,"100 Stück","gl mi ei",9,"",""],
+["x_quarkb","Quarkbällchen","bro",380,7,44,19,"25 Stück","gl mi ei",9,"",""],
+["x_pudbrez","Puddingbrezel / Puddingteilchen","bro",330,5,40,16,"100 Stück","gl mi ei",9,"plunder",""],
+["x_ofenbag","Ofenbaguette Salami (TK)","tk",240,9,28,10,"125 Stück","gl mi",8,"baguette",""],
+["x_express","Express-Reis (Beutel)","tro",150,3,30,1.8,"125 Portion","",6,"uncle bens reis",""],
+["x_terrine","5 Minuten Terrine (zubereitet)","tro",75,2,10,2.4,"","gl mi",6,"maggi instant",""],
+["x_protmuesli","Protein-Müsli","tro",380,25,45,9,"","gl mi so nu",14,"muesli",""],
+["x_frosties","Frosties (Kellogg's)","tro",375,4.5,87,0.6,"","gl",9,"kelloggs cornflakes",""],
+["x_smacks","Smacks (Kellogg's)","tro",375,6,84,1.4,"","gl",9,"kelloggs",""],
+["x_cini","Cini Minis","tro",420,5.5,73,11,"","gl mi",10,"nestle",""],
+["x_nesquikf","Nesquik Knusper-Frühstück","tro",380,8,78,3.5,"","gl",10,"nestle",""],
+["x_chili","Chili con Carne (Dose)","kon",110,7,10,4,"","",5,"",""],
+["x_nutella","Nutella","gew",539,6.3,57.5,30.9,"15 EL","mi nu so",9,"ferrero nuss nougat","t"],
+["x_hela","Curry-Gewürzketchup (Hela)","gew",110,1,25,0.3,"15 EL","se",4,"ketchup curry",""],
+["x_knobi","Knoblauchsoße","gew",400,1,6,40,"15 EL","ei mi",8,"knoblauchsauce doenersosse",""],
+["x_risto_sal","Ristorante Pizza Salame (Dr. Oetker)","tk",274,11,24,15,"320 Stück","gl mi",8,"dr oetker tiefkuehlpizza",""],
+["x_risto_moz","Ristorante Pizza Mozzarella (Dr. Oetker)","tk",245,10,25,11.5,"335 Stück","gl mi",8,"dr oetker tiefkuehlpizza",""],
+["x_wagner","Steinofen Pizza Salami (Wagner)","tk",254,10,26,12,"320 Stück","gl mi",7,"tiefkuehlpizza",""],
+["x_schlemm","Schlemmerfilet Bordelaise (Iglo)","tk",150,12,6,9,"190 Stück","fi gl mi",12,"iglo fisch",""],
+["x_frosta","Fertiggericht Pfanne (z. B. Frosta)","tk",120,6,15,3.5,"","gl mi",9,"frosta paella frikassee bami",""],
+["x_gyoza","Gyoza","tk",200,7,28,6,"20 Stück","gl so",12,"dumplings",""],
+["x_wedges","Kartoffelecken / Wedges (TK, gebacken)","tk",150,2.5,21,6,"","",4,"",""],
+["x_bj_cookie","Ben & Jerry's Cookie Dough","tk",260,4,31,14,"","mi ei gl so",16,"eis",""],
+["x_magnum","Magnum Classic","tk",300,3.6,28,19,"80 Stück","mi so",12,"langnese eis",""],
+["x_cornetto","Cornetto Erdbeer","tk",255,3,34,12,"75 Stück","mi gl so",10,"langnese eis",""],
+["x_kriegel","Kinder Riegel","sna",566,8.7,53.5,35,"21 Stück","mi so",14,"ferrero kinder schokolade",""],
+["x_kbueno","Kinder Bueno","sna",572,8.6,49.5,37.3,"22 Stück","mi gl nu so",16,"ferrero kinder",""],
+["x_kcountry","Kinder Country","sna",561,9,51,34,"24 Stück","mi gl so",14,"ferrero kinder",""],
+["x_duplo","Duplo","sna",556,5.5,57,33.5,"18 Stück","mi gl nu so",14,"ferrero",""],
+["x_hanuta","Hanuta","sna",542,7.7,53,33,"22 Stück","mi gl nu so",14,"ferrero",""],
+["x_knoppers","Knoppers","sna",543,9,50,33,"25 Stück","mi gl nu so",12,"storck",""],
+["x_pickup","Pick Up! Choco","sna",497,6,63,24,"28 Stück","mi gl so",12,"bahlsen",""],
+["x_prinzen","Prinzen Rolle","sna",480,6,67,20,"10 Stück","gl so",8,"de beukelaer kekse",""],
+["x_oreo","Oreo","sna",470,5,68,20,"11 Stück","gl so",9,"kekse",""],
+["x_milka","Milka Alpenmilch","sna",539,6.3,59,29.5,"","mi nu so",10,"schokolade",""],
+["x_ritter","Ritter Sport Voll-Nuss","sna",568,9,44,38,"","mi nu so",12,"schokolade",""],
+["x_toffifee","Toffifee","sna",520,6,58,28,"8 Stück","mi nu so",14,"storck",""],
+["x_merci","Merci","sna",560,7.5,50,36,"10 Stück","mi nu so",18,"storck pralinen",""],
+["x_raffa","Raffaello","sna",630,7,35,50,"10 Stück","mi nu gl",22,"ferrero pralinen",""],
+["x_rocher","Ferrero Rocher","sna",603,8,44,43,"12 Stück","mi nu gl so",22,"pralinen",""],
+["x_yogu","Yogurette","sna",568,6,55,36,"12 Stück","mi so",14,"ferrero",""],
+["x_mars","Mars","sna",449,4.2,70,17,"51 Stück","mi so",9,"schokoriegel",""],
+["x_snickers","Snickers","sna",481,9,57,24,"50 Stück","mi er so",9,"schokoriegel",""],
+["x_twix","Twix","sna",495,4.5,64,24,"25 Stück","mi gl so",9,"schokoriegel",""],
+["x_bounty","Bounty","sna",487,3.7,59,26,"28 Stück","mi so",10,"schokoriegel kokos",""],
+["x_kitkat","KitKat","sna",518,7,60,27,"42 Stück","mi gl so",10,"schokoriegel",""],
+["x_milkyway","Milky Way","sna",449,3.6,71,16.5,"22 Stück","mi so ei",10,"schokoriegel",""],
+["x_lion","Lion","sna",475,5,68,20,"42 Stück","mi gl so",10,"schokoriegel",""],
+["x_mmpeanut","M&M's Peanut","sna",515,9.5,56,27,"","mi er so",12,"mms",""],
+["x_smarties","Smarties","sna",465,4.5,70,18,"","mi gl",12,"",""],
+["x_goldb","Goldbären (Haribo)","sna",343,6.9,77,0.5,"","",6,"haribo gummibaerchen fruchtgummi",""],
+["x_katjes","Katjes Fruchtgummi (vegan)","sna",330,0.5,79,0.2,"","",7,"fruchtgummi",""],
+["x_maoam","Maoam","sna",380,1,83,6,"","",8,"kaubonbons",""],
+["x_pringles","Pringles Original","sna",535,4.5,51,34,"","gl",12,"chips",""],
+["x_chipsfr","Chipsfrisch ungarisch (funny-frisch)","sna",530,6,49,34,"","",9,"chips paprika",""],
+["x_crunchips","Crunchips Paprika (Lorenz)","sna",530,5.5,51,33,"","",9,"chips",""],
+["x_pombaer","Pom-Bär","sna",525,4,57,31,"","",11,"chips",""],
+["x_corny","Corny Müsliriegel Schoko","sna",430,6,66,15,"25 Stück","gl mi so",10,"muesliriegel",""],
+["x_barebells","Proteinriegel (z. B. Barebells)","sna",364,36,31,13,"55 Stück","mi so",30,"barebells esn proteinriegel",""],
+["x_mrtom","Mr. Tom Erdnussriegel","sna",530,19,45,30,"40 Stück","er",10,"erdnussriegel",""],
+["x_rwschoko","Reiswaffel mit Schokolade","sna",480,7,65,21,"17 Stück","mi so",9,"reiswaffeln",""],
+["x_redbull","Red Bull","get",46,0,11,0,"250 Dose","",4.5,"energy drink","ml"],
+["x_redbullsf","Red Bull Sugarfree","get",3,0,0,0,"250 Dose","",4.5,"energy drink zuckerfrei","ml"],
+["x_monster","Monster Energy","get",47,0,12,0,"500 Dose","",3,"energy drink","ml"],
+["x_monsterul","Monster Ultra","get",2,0,0.9,0,"500 Dose","",3,"energy drink zuckerfrei","ml"],
+["x_caprisun","Capri-Sun","get",25,0,6,0,"200 Beutel","",3,"saft","ml"],
+["x_mate","Club-Mate","get",20,0,5,0,"500 Flasche","",3,"mate","ml"],
+["x_cafflatte","Caffè Latte (Kühlregal, z. B. Emmi, Starbucks)","get",64,3,8.5,1.9,"230 Becher","mi",5,"kaffee latte","ml t"],
+["x_yfood","Trinkmahlzeit (z. B. Yfood)","get",66,6.6,5.5,2.4,"500 Flasche","mi so",7,"yfood","ml t"],
+];
+for (const r of FDRAW.concat(FDMORE, FDMARKT)) {
   const [id, n, c, k, p, ch, f, pc, al, pr, syn, fl] = r, pp = (pc || '').split(' ');
   FD[id] = { id, n, c, per: { k, p, c: ch, f }, pg: pp[0] ? +pp[0] : 0, pl: pp[1] || '', al: al ? al.split(' ') : [], pr: pr || 0, s: nrm(n + ' ' + (syn || '')), ml: /\bml\b/.test(fl || ''), t: /\bt\b/.test(fl || '') || c === 'fle' || c === 'fis' };
 }
@@ -2334,6 +2462,7 @@ function foodView() {
   if (v === 'item' && U.it) return itemView();
   if (v === 'prod' && U.pf) return prodView();
   if (v === 'quick') return quickView();
+  if (v === 'voice') return voiceView();
   if (v === 'meal' && U.ml) return mealView();
   if (v === 'r' && RCI[U.rid]) return rcView();
   if (v === 'sup') return supView();
@@ -2380,7 +2509,7 @@ function diaryView() {
      ${es.length > 1 ? `<button class="btn3 xs" data-a="fmealnew" data-v="${m}" style="text-align:left;padding:6px 0">Als eigene Mahlzeit speichern</button>` : ''}</div>`;
   }).join('');
   const copy = !food.length ? (() => { const ks = Object.keys(S.days).filter(x => x !== k && x <= dkey() && (S.days[x].food || []).length).sort().reverse().slice(0, 4); return ks.length ? `<div class="card col" style="gap:8px"><p class="sm" style="margin:0">Einen Tag übernehmen?</p><div class="chips">${ks.map(x => `<button class="chip sm2" data-a="fcopy" data-v="${x}">${dlabel(x)} · ${de(tot(S.days[x]).k)} kcal</button>`).join('')}</div></div>` : ''; })() : '';
-  return `${nav}${ringCard(t, goal, burn, c)}${fTip(t, goal, c, k)}${copy}${supCard(k)}${meals}${snackCard(k)}${microCard(k)}${fWeekCard(k, c)}
+  return `${nav}${U.msg ? `<div class="ok">${esc(U.msg)}</div>` : ''}${ringCard(t, goal, burn, c)}<button class="btn2 vbtn" data-a="fvoice">${ico('mic', 20)}Sagen, was du isst</button>${fTip(t, goal, c, k)}${copy}${supCard(k)}${meals}${snackCard(k)}${microCard(k)}${fWeekCard(k, c)}
    ${SUF().length ? '' : '<button class="btn3" data-a="fv" data-v="sup" style="text-align:left">Nahrungsergänzung eintragen</button>'}<button class="btn3" data-a="fv" data-v="set" style="text-align:left">Allergien und Vorlieben</button>`;
 }
 function fWeekCard(k, c) {
@@ -2418,9 +2547,134 @@ function fAddList() {
   const out = sec('Aus dem Vorrat (Meal Prep)', prep) + (yest ? sec('Gestern', yest) : '') + sec('Favoriten', fav) + sec('Eigene Mahlzeiten', meals) + sec('Zuletzt gegessen', rec);
   return out || '<p class="sm mut" style="margin:4px">Suche oben nach einem Lebensmittel, zum Beispiel „Haferflocken“, oder scanne einen Barcode.</p>';
 }
+/* ---------- Essen per Sprache: "200 Gramm Magerquark und eine Banane" ---------- */
+const VNUM = { ein: 1, eine: 1, einen: 1, einem: 1, einer: 1, eins: 1, zwei: 2, drei: 3, vier: 4, fuenf: 5, sechs: 6, sieben: 7, acht: 8, neun: 9, zehn: 10, elf: 11, zwoelf: 12, zwanzig: 20, dreissig: 30, vierzig: 40, fuenfzig: 50, sechzig: 60, siebzig: 70, achtzig: 80, neunzig: 90, hundert: 100, einhundert: 100, zweihundert: 200, dreihundert: 300, vierhundert: 400, fuenfhundert: 500, tausend: 1000, halbe: 0.5, halben: 0.5, halbes: 0.5, halber: 0.5, halb: 0.5, anderthalb: 1.5, eineinhalb: 1.5, zweieinhalb: 2.5 };
+// [Muster, Einheit: g = Gramm, ml, x = Stück/Packung (Größe aus dem Lebensmittel), oder feste Gramm]
+const VUNIT = [[/^(kg|kilo|kilogramm)$/, 'g', 1000], [/^(g|gr|gramm)$/, 'g', 1], [/^(ml|milliliter)$/, 'ml', 1], [/^(l|liter)$/, 'ml', 1000], [/^(cl|zentiliter)$/, 'ml', 10],
+  [/^(el|essloeffel?n?)$/, 'g', 15], [/^(tl|teeloeffel?n?)$/, 'g', 5], [/^(handvoll)$/, 'g', 30], [/^(prise)$/, 'g', 1], [/^(tassen?)$/, 'ml', 200], [/^(schuesseln?|teller)$/, 'g', 250], [/^(glaeser|glas)$/, 'ml', 200],
+  [/^(stueck|stk|scheiben?|becher|flaschen?|dosen?|packungs?|packungen|portionen?|beutel|kugeln?)$/, 'x', 0]];
+const VSTOP = new Set('ich habe hab hatte hatten gegessen getrunken esse trinke isst gerade eben heute noch etwa ungefaehr circa ca so ein paar von vom der die das den dem des zum zur zu mir mal und oder aber also dann danach dazu plus sowie frueh fruehstueck mittag mittagessen abend abendessen snack snacks zwischendurch nachmittag morgens mittags abends als mit einem einen einer eine ein'.split(' '));
+const vWords = s => nrm(s).replace(/(\d),(\d)/g, '$1.$2').replace(/[^a-z0-9.%&+ ]/g, ' ').split(/\s+/).filter(Boolean);
+const vStem = w => w.length > 5 ? w.replace(/(en|er|n|e|s)$/, '') : w.length >= 4 ? w.replace(/(er|n|s)$/, '') : w;
+function vMatch(q) { // beste Lebensmittel zu einem gesprochenen Namen
+  const all = vWords(q), ws = all.filter(w => !VSTOP.has(w) && !/^\d/.test(w) && w.length >= 2), nums = all.filter(w => /^\d+(\.\d+)?$/.test(w)).map(w => w.replace('.', ','));
+  if (!ws.length) return [];
+  const st = ws.map(vStem), out = [], ww = (n, w) => new RegExp('(^|[^a-z])' + w + '($|[^a-z])').test(n);
+  const score = (s, n) => {
+    let m = 0, whole = 0; const nn = nrm(n);
+    for (let i = 0; i < ws.length; i++) if (s.includes(ws[i]) || (st[i].length >= 2 && ww(s, st[i])) || (st[i].length >= 4 && s.includes(st[i]))) { m++; if (ww(nn, ws[i]) || ww(nn, st[i]) || ww(s, ws[i])) whole++; }
+    if (!m) return 0;
+    return m / ws.length + whole * .12 / ws.length + (nn.startsWith(st[0]) ? .15 : 0) + (ws.length > 1 && m === ws.length ? .1 : 0) + (nums.some(x => nn.includes(x + ' ') || nn.endsWith(x)) ? .3 : 0) - Math.min(.12, nn.length / 400);
+  };
+  for (const [code, p] of Object.entries(FDF().prod)) { const sc = score(nrm(p.n + ' ' + (p.b || '')), p.n); if (sc > .45) out.push({ ref: prRef(code), sc: sc + .05 }); }
+  for (const x of Object.values(FD)) { const sc = score(x.s, x.n); if (sc > .45) out.push({ ref: fdRef(x.id), sc }); }
+  for (const r of FDF().rec) { const o = out.find(z => z.ref.key === r.key); if (o) o.sc += .08; } // schon mal gegessen
+  return out.sort((a, b) => b.sc - a.sc).slice(0, 4).map(z => z.ref);
+}
+function vSeg(seg) { // Menge, Einheit und Name aus einem Stück Text
+  const W = vWords(seg); let n = null, unit = null, uf = 0, uw = ''; const rest = [];
+  for (let i = 0; i < W.length; i++) {
+    const w = W[i];
+    if (n == null && /^\d+(\.\d+)?$/.test(w)) { n = +w; continue; }
+    if (n == null && VNUM[w] != null && !(w.startsWith('ein') && W[i + 1] && VNUM[W[i + 1]] != null)) { n = VNUM[w]; if (w === 'halb' && W[i + 1] === 'kilo') n = 500, unit = 'g', uf = 1, i++; continue; }
+    if (n != null && VNUM[w] != null && VNUM[w] >= 100 && n < 10) { n *= VNUM[w]; continue; } // "zwei hundert"
+    const u = !unit && VUNIT.find(([re]) => re.test(w));
+    if (u && (n != null || rest.length === 0)) { unit = u[1]; uf = u[2]; uw = w; continue; }
+    rest.push(w);
+  }
+  return { n, unit, uf, uw, name: rest.join(' ') };
+}
+function vParse(text) {
+  const t = String(text || '').trim(); if (!t) return { meal: '', items: [] };
+  const low = nrm(t), meal = /fruehstueck|morgens/.test(low) ? 'f' : /mittag/.test(low) ? 'l' : /abend/.test(low) ? 'd' : /snack|zwischendurch|nachmittag/.test(low) ? 's' : '';
+  let parts = t.replace(/\b(dr|st|bzw|ca)\./gi, '$1').split(/\s*(?:(?<!\d),|,(?!\d)|;|\.(?!\d)|\bund\b|\bdazu\b|\bplus\b|\bsowie\b|\bdanach\b|\bausserdem\b|\baußerdem\b)\s*/i).filter(x => x && x.trim());
+  // "mit" trennt nur, wenn danach kein Teil des Namens folgt (Joghurt mit der Ecke, Brötchen mit Butter → zwei Teile)
+  const out = [];
+  for (const p of parts) {
+    const sub = p.split(/\s+mit\s+/i);
+    if (sub.length > 1) { const whole = vMatch(p)[0], first = vMatch(sub[0])[0]; if (whole && nrm(whole.n).includes(' mit ') && (!first || nrm(whole.n).length > nrm(first.n).length)) { out.push(p); continue; } }
+    out.push(...sub);
+  }
+  const items = [];
+  for (const seg of out) {
+    const v = vSeg(seg); if (!v.name || !vWords(v.name).some(w => !VSTOP.has(w) && !/^\d/.test(w))) continue;
+    const alts = vMatch(v.name), ref = alts[0];
+    items.push(Object.assign({ said: seg.trim(), alts, ref: ref || null }, vAmt(ref, v)));
+  }
+  return { meal, items };
+}
+function vAmt(ref, v) { // gesprochene Menge in Eintragsmenge umrechnen
+  if (!ref) return { q: 0, u: 'g' };
+  if (v.uw && ref.pg && ref.pl && nrm(ref.pl).slice(0, 3) === v.uw.slice(0, 3)) return { q: v.n != null ? v.n : 1, u: 'stk' }; // "3 EL Olivenöl", "2 Scheiben Brot"
+  if (v.unit === 'g' || v.unit === 'ml') return { q: Math.round((v.n != null ? v.n : 1) * v.uf), u: 'g' };
+  const cnt = v.n != null ? v.n : 1;
+  if (ref.por) return { q: cnt, u: 'por' };
+  if (v.unit === 'x' || v.n != null) { if (ref.pg) return { q: cnt, u: 'stk' }; if (ref.srv) return { q: cnt, u: 'srv' }; if (v.n != null && v.n >= 20 && v.unit !== 'x') return { q: v.n, u: 'g' }; return { q: Math.round(cnt * 100), u: 'g' }; }
+  return defQ(ref);
+}
+const VSR = () => window.SpeechRecognition || window.webkitSpeechRecognition;
+let VREC = null;
+function vStart() {
+  const SR = VSR(); if (!SR) return;
+  if (VREC) { VREC.stop(); return; }
+  const r = new SR(); VREC = r; r.lang = 'de-DE'; r.interimResults = true; r.continuous = false;
+  const base = U.vt ? U.vt.replace(/\s*$/, ' ') : '';
+  U.vl = 1; U.verr = ''; render();
+  r.onresult = e => { let s = ''; for (const x of e.results) s += x[0].transcript; U.vt = (base + s).trim(); const ta = $('#vtx'); if (ta) ta.value = U.vt; vRefresh(); };
+  r.onerror = e => { U.verr = e.error === 'not-allowed' || e.error === 'service-not-allowed' ? 'Lumi darf das Mikrofon nicht benutzen. Erlaube es in den Einstellungen des iPhones, oder tippe ins Textfeld und nutze das Mikrofon der Tastatur.' : e.error === 'no-speech' ? 'Ich habe nichts gehört. Tippe nochmal und sprich los.' : 'Die Spracherkennung hat nicht geklappt. Nutze das Mikrofon der Tastatur im Textfeld.'; };
+  r.onend = () => { VREC = null; U.vl = 0; if (U.fv === 'voice') render(); };
+  try { r.start(); } catch (e) { VREC = null; U.vl = 0; U.verr = 'Die Spracherkennung ließ sich nicht starten. Nutze das Mikrofon der Tastatur im Textfeld.'; render(); }
+}
+function vAltL(n, cur) { // bei gleichem Anfang nur den Unterschied zeigen: "Kirsche (Müller)"
+  const A = n.split(' '), B = cur.split(' '); let i = 0; while (i < A.length - 1 && A[i] === B[i]) i++;
+  const t = i >= 2 ? A.slice(i).join(' ') : n; return t.length > 28 ? t.slice(0, 27) + '…' : t;
+}
+function vList() {
+  const P = U.vp || { items: [] }; U.vrefs = [];
+  if (!P.items.length) return U.vt ? '<p class="sm mut" style="margin:4px">Noch nichts erkannt. Sag zum Beispiel „200 Gramm Magerquark und eine Banane“.</p>' : '';
+  const rows = P.items.map((it, i) => {
+    if (!it.ref) return `<div class="vit no"><div style="flex:1;min-width:0"><b>„${esc(it.said)}“</b><span class="xs" style="color:var(--terra)">Nicht gefunden. Über die Suche eintragen oder anders sagen.</span></div><button class="xb" data-a="vdel" data-v="${i}" aria-label="Entfernen">${ico('x', 16)}</button></div>`;
+    const e = Object.assign({}, it.ref, { q: it.q, u: it.u }), k = Math.round(eV(e).k);
+    return `<div class="vit"><div style="flex:1;min-width:0"><b>${esc(it.ref.n)}</b><span class="xs mut">${esc(amtTxt(e))} · ${de(k)} kcal</span>
+      ${it.alts.length > 1 ? `<div class="chips" style="margin-top:6px;gap:6px"><span class="xs mut" style="align-self:center">Oder:</span>${it.alts.slice(1).map((a, j) => `<button class="chip sm2" data-a="valt" data-v="${i}|${j + 1}">${esc(vAltL(a.n, it.ref.n))}</button>`).join('')}</div>` : ''}</div>
+      <div class="row" style="gap:4px;flex:none"><button class="xb" data-a="vq" data-v="${i}|-1" aria-label="Weniger">−</button><button class="xb" data-a="vq" data-v="${i}|1" aria-label="Mehr">+</button><button class="xb" data-a="vdel" data-v="${i}" aria-label="Entfernen">${ico('x', 16)}</button></div></div>`;
+  }).join('');
+  const ok = P.items.filter(x => x.ref), sum = Math.round(ok.reduce((a, it) => a + eV(Object.assign({}, it.ref, { q: it.q, u: it.u })).k, 0));
+  return `<div class="card col" style="gap:8px">${rows}${ok.length ? `<p class="sm" style="margin:2px 0 0">Zusammen <b>${de(sum)} kcal</b></p>` : ''}</div>
+  <p class="sm mut" style="margin:0">Mahlzeit</p><div class="chips">${MEALS.map(([m, l]) => `<button class="chip ${U.vm === m ? 'on' : ''}" data-a="vmeal" data-v="${m}">${l}</button>`).join('')}</div>
+  ${ok.length ? `<button class="btn" data-a="vsave">${ok.length === 1 ? 'Eintragen' : `Alle ${ok.length} eintragen`}</button>` : ''}`;
+}
+function vRefresh(keepMeal) { const P = vParse(U.vt || ''); if (P.meal && !U.vmHand) U.vm = P.meal; U.vp = P; const n = $('#vlist'); if (n) n.innerHTML = vList(); }
+function voiceView() {
+  const sr = !!VSR();
+  return `<div class="col"><div class="hd"><div class="row"><button class="ib" data-a="fv" data-v="${U.vback || ''}" aria-label="Zurück">${ico('back', 20)}</button><h1 style="font-size:26px">Sagen, was du isst</h1></div></div>
+  ${sr ? `<button class="vmic${U.vl ? ' on' : ''}" data-a="vrec" aria-label="${U.vl ? 'Aufnahme beenden' : 'Sprechen'}">${ico('mic', 34)}<span>${U.vl ? 'Ich höre zu … Tippen zum Beenden' : 'Tippen und sprechen'}</span></button>` : ''}
+  <textarea class="in ta" id="vtx" style="min-height:84px" placeholder="${sr ? 'Oder hier schreiben' : 'Tippe hier und nutze das Mikrofon der Tastatur'}, zum Beispiel: 200 g Magerquark, eine Banane und ein Joghurt mit der Ecke">${esc(U.vt || '')}</textarea>
+  ${sr ? '' : '<p class="xs mut" style="margin:-4px 2px 0">Tipp: Auf der iPhone-Tastatur unten rechts ist ein Mikrofon. Darauf tippen und einfach sprechen.</p>'}
+  ${U.verr ? `<div class="err">${esc(U.verr)}</div>` : ''}
+  <div id="vlist" class="col">${vList()}</div>
+  <p class="xs mut" style="margin:0">Lumi sucht die Lebensmittel in der eigenen Liste und deinen Produkten. Mengen gehen in Gramm, Milliliter, Stück, Scheiben, Becher, Esslöffel und Teelöffel. Ohne Menge nimmt Lumi eine übliche Portion.</p></div>`;
+}
+document.addEventListener('input', e => { if (e.target.id === 'vtx') { U.vt = e.target.value; clearTimeout(VREF); VREF = setTimeout(vRefresh, 250); } });
+let VREF = 0;
+Object.assign(H, {
+  fvoice(m) { U.vt = ''; U.vp = null; U.verr = ''; U.vmHand = 0; U.vback = U.fv === 'add' ? 'add' : ''; const h = new Date().getHours(); U.vm = m || U.m && U.fv === 'add' && U.m || (h < 11 ? 'f' : h < 15 ? 'l' : h < 21 ? 'd' : 's'); U.fv = 'voice'; render(); scrollTo(0, 0); },
+  vrec() { vStart(); },
+  vmeal(m) { U.vm = m; U.vmHand = 1; const n = $('#vlist'); if (n) n.innerHTML = vList(); },
+  valt(v) { const [i, j] = v.split('|').map(Number), it = U.vp.items[i], a = it.alts[j]; it.alts.splice(j, 1); it.alts.unshift(a); it.ref = a; Object.assign(it, vAmt(a, vSeg(it.said))); const n = $('#vlist'); if (n) n.innerHTML = vList(); },
+  vq(v) { const [i, d] = v.split('|').map(Number), it = U.vp.items[i]; const step = it.u === 'g' ? (it.q >= 100 ? 50 : 10) : .5; it.q = Math.max(step, Math.round((it.q + d * step) * 10) / 10); const n = $('#vlist'); if (n) n.innerHTML = vList(); },
+  vdel(i) { U.vp.items.splice(+i, 1); const n = $('#vlist'); if (n) n.innerHTML = vList(); },
+  vsave() {
+    if (VREC) VREC.stop();
+    const d = fDay(), its = (U.vp && U.vp.items || []).filter(x => x.ref && x.q > 0); if (!its.length) return;
+    for (const it of its) { const item = Object.assign(refOnly(it.ref), { q: it.q, u: it.u, m: U.vm || 'f', id: uid() }); d.food.push(item); addRec(item); }
+    U.vt = ''; U.vp = null; U.fv = ''; U.msg = its.length === 1 ? `${its[0].ref.n} eingetragen.` : `${its.length} Lebensmittel eingetragen.`; save(); render(); scrollTo(0, 0);
+  },
+});
 function fAddView() {
   return `<div class="col"><div class="hd"><div class="row"><button class="ib" data-a="fv" data-v="" aria-label="Zurück">${ico('back', 20)}</button><h1 style="font-size:26px">${MEALN[U.m]}</h1></div><span class="xs mut">${dlabel(fday())}</span></div>
   <input class="in" data-fq="1" placeholder="Suchen, zum Beispiel Banane" value="${esc(U.fq || '')}" autocomplete="off" enterkeyhint="search">
+  <button class="btn2 vbtn" data-a="fvoice">${ico('mic', 20)}Sagen, was du isst</button>
   <div class="grid2"><button class="btn2" data-a="fscan">Barcode scannen</button><button class="btn2" data-a="fv" data-v="quick">Nur Kalorien</button></div>
   <div id="flist" class="col">${fAddList()}</div></div>`;
 }

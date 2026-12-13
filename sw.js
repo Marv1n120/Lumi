@@ -1,5 +1,5 @@
 /* Lumi Service Worker: App offline nutzbar. Bei jeder Veröffentlichung VERSION hochzählen. */
-const VERSION = 'lumi-v34';
+const VERSION = 'lumi-v35';
 const MODEL = 'lumi-modell-1'; // Gesichtsmodell und Texterkennung (vendor/mediapipe, vendor/ocr): eigener Speicher, bleibt beim Versionswechsel
 const FILES = ['./', 'index.html', 'config.js', 'manifest.json', 'vendor/supabase.js', 'vendor/barcode/ponyfill.js', 'vendor/barcode/zxing_reader.wasm', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png',
   'fonts/fraunces-latin-500-normal.woff2', 'fonts/fraunces-latin-600-normal.woff2',
