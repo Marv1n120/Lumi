@@ -7,6 +7,7 @@ const SHOT = '/tmp/claude-0/s/934083108126/scratchpad/lumi/';
 async function dev(b, w, when) {
   const ctx = await b.newContext({ viewport: { width: w, height: 800 }, serviceWorkers: 'block' });
   if (when) await ctx.clock.setFixedTime(new Date(when));
+  await ctx.addInitScript(() => { window.__noAdv = 1; }); // Adventskalender eigener Test (e2e/adv.js)
   await serve(ctx, {}); const pg = await ctx.newPage(); pg.errs = [];
   pg.on('pageerror', e => pg.errs.push(e.message)); pg.on('dialog', d => d.accept());
   pg.on('console', m => m.type() === 'error' && !/404|ERR_FAILED/.test(m.text()) && pg.errs.push(m.text()));

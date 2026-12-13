@@ -232,7 +232,7 @@ html[data-look=data] nav button.on{background:var(--sageL)}
 @keyframes gpl{50%{transform:scale(1.07)}}
 .gbal{display:inline-flex;align-items:center;gap:5px;font-weight:700;background:#fff;border-radius:99px;padding:6px 12px}
 .gstage{display:flex;justify-content:center;padding:6px 0 2px}.gstage svg{cursor:pointer}
-.gtabs{display:flex;gap:4px;background:var(--card);border-radius:18px;padding:4px}.gtabs button{flex:1;border:0;background:none;border-radius:14px;padding:9px 2px;font:600 12.5px var(--sans,inherit);color:var(--mut);position:relative}
+.gtabs{display:flex;gap:4px;background:var(--card);border-radius:18px;padding:4px}.gtabs button{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;border:0;background:none;border-radius:14px;padding:9px 2px;font-size:12.5px;font-weight:600;font-family:inherit;color:var(--mut);position:relative}
 .gtabs button.on{background:var(--sageL);color:var(--ink)}.gtabs i{position:absolute;top:6px;right:8px;width:7px;height:7px;border-radius:50%;background:var(--terra)}
 .ggrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(98px,1fr));gap:8px}
 .git{border:2px solid transparent;border-radius:18px;padding:4px 3px 9px;text-align:center;display:flex;flex-direction:column;align-items:center;background:var(--card);font:inherit;color:inherit}
@@ -264,6 +264,7 @@ html[data-look=data] nav button.on{background:var(--sageL)}
 @keyframes gpop{0%{opacity:0;transform:scale(.2)}100%{opacity:1;transform:scale(1)}}
 .gtag{font-weight:800;font-size:13px;letter-spacing:.18em;padding:5px 14px;border-radius:99px;color:#fff;margin-bottom:6px}
 .gnm{font:600 24px Fraunces,serif;margin-top:6px}.gov .btn2{background:#fff}
+.gov.ag .gbx2,.gov.ag .gfl{display:none}.gov.ag .gres,.gov.ag .gray,.gov.ag .gcf,.gov.ag .gsp{animation-delay:0s!important}
 .gfl{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none;animation:gfla .7s 1.5s ease-out}@keyframes gfla{0%{opacity:1}100%{opacity:0}}
 .shine{background:linear-gradient(90deg,#C08A12,#FFF1B8,#C08A12);background-size:200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent!important;animation:gglm 1.6s linear infinite}@keyframes gglm{to{background-position:-200% 0}}
 .gcf{position:absolute;top:-16px;width:8px;height:14px;border-radius:2px;opacity:0;animation-name:gfall;animation-timing-function:linear;animation-fill-mode:forwards}@keyframes gfall{0%{opacity:1}100%{opacity:1;transform:translateY(110vh) rotate(720deg)}}
@@ -305,6 +306,19 @@ html[data-look=data] nav button.on{background:var(--sageL)}
 @keyframes grow{from{transform:scaleX(0)}}
 @keyframes rise{from{transform:translateY(10px);opacity:0}}
 @keyframes pop{0%{transform:scale(.6);opacity:0}70%{transform:scale(1.08)}100%{transform:scale(1);opacity:1}}
+.gsn{animation:gsnf 7s linear infinite}@keyframes gsnf{from{transform:translate(0,0)}to{transform:translate(10px,165px)}}
+.gflk{transform-box:fill-box;transform-origin:50% 100%;animation:gflk .9s ease-in-out infinite alternate}@keyframes gflk{to{transform:scaleY(.82) skewX(4deg)}}
+.advh{position:relative;overflow:hidden;border-radius:22px;padding:16px 16px 14px;background:linear-gradient(160deg,#22305A,#3A2A54);color:#FFF6E4}.advh h2{font-size:22px;margin:0;color:#FFF6E4}.advh p{margin:4px 0 0}
+.advh .fl{position:absolute;width:5px;height:5px;border-radius:50%;background:#fff;opacity:.8;animation:advs 6s linear infinite}@keyframes advs{from{transform:translateY(-20px)}to{transform:translateY(160px)}}
+.adv{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.adr{position:relative;aspect-ratio:1;border-radius:14px;border:2px solid rgba(38,48,42,.18);display:flex;align-items:center;justify-content:center;font:600 26px Fraunces,serif;color:#FFF6E4;padding:0;overflow:hidden;min-height:44px}
+.adr.c0{background:#B8423E}.adr.c1{background:#3F7A55}.adr.c2{background:#C99A3E}.adr.c3{background:#2E4E7A}
+.adr.c0::after,.adr.c1::after,.adr.c2::after,.adr.c3::after{content:"";position:absolute;inset:5px;border:1.5px dashed rgba(255,246,228,.45);border-radius:10px;pointer-events:none}
+.adr.lk{opacity:.5}.adr.now{box-shadow:0 0 0 3px #F6D776,0 0 18px rgba(246,215,118,.8);animation:advp 1.6s ease-in-out infinite}@keyframes advp{50%{transform:scale(1.05)}}
+.adr.ms{box-shadow:0 0 0 2.5px #F6D776}.adr.d24:not(.op){background:linear-gradient(145deg,#F6D776,#C08A12);color:#5A3A08}.adr.d24:not(.op)::before{content:'';position:absolute;inset:0;background:radial-gradient(circle at 30% 25%,rgba(255,255,255,.55),transparent 45%)}
+.advb{display:flex;align-items:center;gap:12px;width:100%;border:0;border-radius:20px;padding:10px 14px;background:linear-gradient(160deg,#22305A,#3A2A54);color:#FFF6E4;position:relative;text-align:left}.advb.on{box-shadow:0 0 0 3px #F6D776}.advb i{position:absolute;top:10px;right:12px;width:9px;height:9px;border-radius:50%;background:#F2A65A}
+.adr.op{background:var(--card);color:var(--ink);border-width:2.5px}.adr.op.rg{border-color:#6F7F71}.adr.op.rs{border-color:#3E6AA8}.adr.op.re{border-color:#7A4AC2}.adr.op.rl{border-color:#B5820F;background:#FFF6D8}
+.adr.op svg{width:88%;height:88%}.adr.op .n{position:absolute;left:6px;top:3px;font-size:11px;font-weight:700;font-family:inherit;line-height:1.2;color:var(--mut)}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -409,6 +423,7 @@ function profErr(p = S.prof) {
 /* ========== Katze ========== */
 const CI = '#26302A';
 const gsq = (x, y, w, h, c) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${c}"/>`;
+const gStarP = (cx, cy, R, r) => 'M' + Array.from({ length: 10 }, (_, i) => { const a = -Math.PI / 2 + i * Math.PI / 5, q = i % 2 ? r : R; return (cx + Math.cos(a) * q).toFixed(1) + ' ' + (cy + Math.sin(a) * q).toFixed(1); }).join(' L') + ' Z';
 // Zubehör (Koordinaten: Kopf bei 60/50, Körper bei 60/90, Pfote bei 86/96)
 const GA = {
   schleife: `<path d="M60 76 L46 68 L46 84 Z M60 76 L74 68 L74 84 Z" fill="#E58FA8" stroke="${CI}" stroke-width="2.5" stroke-linejoin="round"/><circle cx="60" cy="76" r="4" fill="#E58FA8" stroke="${CI}" stroke-width="2.5"/>`,
@@ -443,6 +458,21 @@ const GA = {
   lasso: `<ellipse cx="100" cy="62" rx="16" ry="10" fill="none" stroke="#C9A27A" stroke-width="3.5"/><path d="M86 94 Q94 80 88 68" fill="none" stroke="#C9A27A" stroke-width="3.5" stroke-linecap="round"/>`,
   kanne: `<g shape-rendering="crispEdges">${gsq(84, 76, 20, 16, '#7FA7C9')}${gsq(84, 76, 20, 3, '#A9C9E3')}${gsq(104, 80, 4, 4, '#7FA7C9')}${gsq(108, 76, 4, 4, '#7FA7C9')}${gsq(112, 72, 4, 4, '#7FA7C9')}${gsq(88, 70, 12, 4, '#5E86A8')}${gsq(116, 66, 3, 3, '#8BE0FF')}${gsq(120, 72, 3, 3, '#8BE0FF')}</g>`,
   koban: `<ellipse cx="60" cy="100" rx="10" ry="13" fill="#F2C94C" stroke="${CI}" stroke-width="2.5"/><path d="M55 96 h10 M55 102 h10 M60 92 v16" stroke="#A57A12" stroke-width="2"/>`,
+  // Winterwunderland (Adventskalender)
+  wmuetze: `<path d="M28 32 Q42 -12 84 -2 Q102 4 108 24 Q96 12 86 14 Q90 24 92 32 Z" fill="#C83A3A" stroke="${CI}" stroke-width="3" stroke-linejoin="round"/><rect x="25" y="27" width="70" height="11" rx="5.5" fill="#FBF8F3" stroke="${CI}" stroke-width="2.5"/><circle cx="108" cy="26" r="7.5" fill="#FBF8F3" stroke="${CI}" stroke-width="2.5"/>`,
+  geweih: `<g fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M44 28 L38 4 M40 13 L29 9 M38 5 L44 -5 M38 5 L30 -2 M76 28 L82 4 M80 13 L91 9 M82 5 L76 -5 M82 5 L90 -2" stroke="${CI}" stroke-width="8"/><path d="M44 28 L38 4 M40 13 L29 9 M38 5 L44 -5 M38 5 L30 -2 M76 28 L82 4 M80 13 L91 9 M82 5 L76 -5 M82 5 L90 -2" stroke="#A86B3C" stroke-width="4"/></g>`,
+  mistel: `<g transform="translate(42 20) rotate(-18)"><path d="M0 4 Q2 -4 0 -10" stroke="${CI}" stroke-width="2" fill="none"/><ellipse cx="-8" cy="-6" rx="9" ry="4.5" fill="#4E9A5A" stroke="${CI}" stroke-width="2" transform="rotate(-28 -8 -6)"/><ellipse cx="8" cy="-6" rx="9" ry="4.5" fill="#4E9A5A" stroke="${CI}" stroke-width="2" transform="rotate(28 8 -6)"/><circle cx="-3" cy="3" r="3.4" fill="#D8323C" stroke="${CI}" stroke-width="1.5"/><circle cx="3.5" cy="3.5" r="3.4" fill="#D8323C" stroke="${CI}" stroke-width="1.5"/><circle cx="0" cy="-1.5" r="3.4" fill="#E8484F" stroke="${CI}" stroke-width="1.5"/></g>`,
+  eiskrone: `<path d="M34 30 L38 6 L47 20 L53 -6 L60 14 L67 -6 L73 20 L82 6 L86 30 Z" fill="#D6F0FB" stroke="#4F86AE" stroke-width="2.5" stroke-linejoin="round"/><path d="M53 -6 L57 18 M67 -6 L63 18 M38 6 L44 26 M82 6 L76 26" stroke="#fff" stroke-width="1.5" opacity=".9"/><circle cx="60" cy="22" r="3.5" fill="#9CCFEA" stroke="#4F86AE" stroke-width="1.5"/><path class="tw" d="M90 0 l1.5 3.5 3.5 1.5 -3.5 1.5 -1.5 3.5 -1.5 -3.5 -3.5 -1.5 3.5 -1.5z" fill="#fff"/>`,
+  rnase: `<circle cx="60" cy="57" r="6.5" fill="#E0322F" stroke="${CI}" stroke-width="2"/><circle cx="57.8" cy="54.8" r="1.8" fill="#fff" opacity=".85"/>`,
+  sterne: [47, 73].map(x => `<path d="${gStarP(x, 49, 12, 5.5)}" fill="#F6D776" fill-opacity=".55" stroke="#C08A12" stroke-width="2.5" stroke-linejoin="round"/>`).join('') + `<path d="M58 48 Q60 46 62 48" stroke="#C08A12" stroke-width="2.5" fill="none"/>`,
+  wschal: `<path d="M34 72 Q60 86 86 72 L84 81 Q60 95 36 81 Z" fill="#C83A3A" stroke="${CI}" stroke-width="2.5" stroke-linejoin="round"/><path d="M45 79 l-1 8 M55 82 l0 9 M66 82 l1 8 M76 78 l2 7" stroke="#FBF8F3" stroke-width="3"/><path d="M68 84 L72 106 L62 106 L60 86 Z" fill="#C83A3A" stroke="${CI}" stroke-width="2.5" stroke-linejoin="round"/><path d="M62 92 l9 -1 M63 99 l9 -1" stroke="#FBF8F3" stroke-width="3"/><path d="M63 106 v4 M67 106 v4 M71 106 v4" stroke="${CI}" stroke-width="2" stroke-linecap="round"/>`,
+  lichter: `<path d="M34 74 Q60 90 86 74" stroke="#2F5A3A" stroke-width="2.2" fill="none"/>` + [.08, .23, .38, .54, .69, .84].map((t, i) => { const x = (1 - t) * (1 - t) * 34 + 2 * (1 - t) * t * 60 + t * t * 86, y = (1 - t) * (1 - t) * 74 + 2 * (1 - t) * t * 90 + t * t * 74; return `<ellipse cx="${x.toFixed(1)}" cy="${(y + 4).toFixed(1)}" rx="3" ry="4.5" fill="${['#F6D776', '#E5487A', '#7FD6C4', '#F2A65A', '#9CB7E0', '#E8484F'][i]}" stroke="${CI}" stroke-width="1.5" class="gblk" style="animation-delay:${i * .17}s"/>`; }).join(''),
+  lebkb: `<circle cx="60" cy="84" r="3" fill="#E8484F" stroke="#fff" stroke-width="1.5"/><circle cx="60" cy="94" r="3" fill="#4E9A5A" stroke="#fff" stroke-width="1.5"/><path d="M40 100 q4 -3 8 0 q4 3 8 0 M64 100 q4 -3 8 0 q4 3 8 0" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round"/>`,
+  zuckers: `<path d="M90 100 L90 66 Q90 55 99 55 Q108 55 108 64" fill="none" stroke="${CI}" stroke-width="10" stroke-linecap="round"/><path d="M90 100 L90 66 Q90 55 99 55 Q108 55 108 64" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round"/><path d="M90 100 L90 66 Q90 55 99 55 Q108 55 108 64" fill="none" stroke="#D8323C" stroke-width="6" stroke-dasharray="4 5"/>`,
+  kakao: `<path d="M99 79 q8 0 8 7 q0 7 -8 7" fill="none" stroke="${CI}" stroke-width="2.5"/><rect x="80" y="74" width="20" height="22" rx="4" fill="#C83A3A" stroke="${CI}" stroke-width="2.5"/><path d="M82 84 h16" stroke="#fff" stroke-width="2.5"/><ellipse cx="90" cy="74" rx="10" ry="3.5" fill="#7A4A2A" stroke="${CI}" stroke-width="2.5"/><rect x="84" y="69" width="5" height="5" rx="1.5" fill="#fff" stroke="${CI}" stroke-width="1.2"/><rect x="91" y="68" width="5" height="5" rx="1.5" fill="#fff" stroke="${CI}" stroke-width="1.2"/><path d="M86 64 q2 -4 0 -8 M93 64 q2 -4 0 -8" stroke="#B9BDB5" stroke-width="2" fill="none" stroke-linecap="round"/>`,
+  lebk: `<g transform="translate(93 78)"><path d="M-5 -9 a7 7 0 1 1 10 0 l9 4 -2 5 -8 -2 0 6 6 12 -5 3 -5 -8 -5 8 -5 -3 6 -12 0 -6 -8 2 -2 -5 z" fill="#C98A52" stroke="${CI}" stroke-width="2.2" stroke-linejoin="round"/><circle cx="-2.5" cy="-14" r="1.3" fill="${CI}"/><circle cx="2.5" cy="-14" r="1.3" fill="${CI}"/><path d="M-3 -10.5 q3 2.5 6 0" stroke="#fff" stroke-width="1.5" fill="none" stroke-linecap="round"/><circle cx="0" cy="-1" r="1.6" fill="#E8484F"/><circle cx="0" cy="4" r="1.6" fill="#4E9A5A"/><path d="M-12 -5 l3 1 M9 -4 l3 -1 M-6 15 l2 -2 M6 15 l-2 -2" stroke="#fff" stroke-width="1.5" stroke-linecap="round"/></g>`,
+  geschenk: `<rect x="80" y="78" width="22" height="18" rx="2.5" fill="#4E9A5A" stroke="${CI}" stroke-width="2.5"/><rect x="78" y="73" width="26" height="7" rx="2" fill="#6CB06E" stroke="${CI}" stroke-width="2.5"/><rect x="88.5" y="73" width="5" height="23" fill="#E9C46A"/><path d="M91 73 C84 64 80 70 86 73 M91 73 C98 64 102 70 96 73" fill="none" stroke="#E9C46A" stroke-width="3" stroke-linecap="round"/>`,
+  kugel: `<rect x="80" y="88" width="24" height="9" rx="3" fill="#8A5A3A" stroke="${CI}" stroke-width="2.5"/><circle cx="92" cy="74" r="15" fill="#DFF1FB" fill-opacity=".6" stroke="${CI}" stroke-width="2.5"/><path d="M92 66 L98 78 H86 Z" fill="#4E9A5A"/><rect x="90.5" y="78" width="3" height="4" fill="#8A5A3A"/><path d="M80 82 Q92 88 104 82" stroke="#fff" stroke-width="3" fill="none"/>` + [[86, 66], [98, 64], [95, 72], [84, 74], [100, 75]].map(([x, y], i) => `<circle cx="${x}" cy="${y}" r="1.3" fill="#fff" class="tw" style="animation-delay:${i * .3}s"/>`).join('') + `<path d="M84 64 q3 -5 8 -6" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round" opacity=".8"/>`,
 };
 // Hintergründe (Feld -24..144 x -24..128)
 const GBG = {
@@ -462,8 +492,15 @@ const GBG = {
     [0, 1, 2, 3].map(r => [0, 1, 2, 3, 4, 5, 6].map(c => gsq(-18 + c * 12, 70 + r * 12, 6, 6, r % 2 ? '#F2C94C' : '#4E9A3A') + gsq(-18 + c * 12, 76 + r * 12, 6, 3, '#8B5A2B')).join('')).join('') +
     gsq(96, 14, 40, 30, '#C2455B') + gsq(92, 8, 48, 8, '#7A3A3A') + gsq(100, 2, 32, 6, '#7A3A3A') + gsq(110, 26, 12, 18, '#5A2A2A') + gsq(112, 18, 8, 6, '#FFE9B0') +
     [0, 1, 2, 3, 4, 5, 6, 7].map(i => gsq(-24 + i * 21, 112, 3, 14, '#C9A27A')).join('') + gsq(-24, 116, 168, 3, '#C9A27A') + gsq(-10, -10, 20, 6, '#fff') + gsq(-4, -14, 10, 4, '#fff') + gsq(70, -4, 24, 6, '#fff') + `</g>`,
+  schnee: `<rect x="-24" y="-24" width="168" height="152" rx="22" fill="#D5E3F0"/><g clip-path="url(#gclip)"><path d="M-24 102 Q20 90 64 102 T144 96 V128 H-24 Z" fill="#fff"/><path d="M-24 112 Q40 104 144 114 V128 H-24 Z" fill="#EEF4FA"/>${gFlakes(16)}</g>`,
+  kamin: `<rect x="-24" y="-24" width="168" height="152" rx="22" fill="#F3DCCB"/><g clip-path="url(#gclip)"><path d="M-24 -24 V128 M-4 -24 V128 M16 -24 V128 M100 -24 V128 M120 -24 V128" stroke="#EAC9B2" stroke-width="5"/><rect x="-24" y="112" width="168" height="16" fill="#C9A27A"/><rect x="-18" y="-8" width="30" height="34" rx="3" fill="#A9C9E3" stroke="${CI}" stroke-width="2.5"/><path d="M-3 -8 V26 M-18 9 H12" stroke="${CI}" stroke-width="2.5"/><path d="M-17 22 Q-3 16 11 22 V25 H-17 Z" fill="#fff"/><circle cx="-10" cy="0" r="1.2" fill="#fff"/><circle cx="4" cy="4" r="1.2" fill="#fff"/><rect x="108" y="56" width="40" height="58" fill="#B5573F" stroke="${CI}" stroke-width="2.5"/><path d="M108 70 H148 M108 84 H148 M108 98 H148 M118 56 V70 M134 70 V84 M120 84 V98" stroke="#8E3F2C" stroke-width="1.5"/><path d="M116 114 V90 Q130 78 144 90 V114 Z" fill="#3A2A24"/><path class="gflk" d="M120 114 Q118 100 126 94 Q124 104 130 100 Q130 90 136 88 Q134 100 140 104 Q142 110 140 114 Z" fill="#F2A65A"/><path class="gflk" style="animation-delay:.3s" d="M124 114 Q124 106 129 102 Q130 108 133 106 Q136 110 134 114 Z" fill="#F6D776"/><rect x="102" y="48" width="46" height="9" rx="2" fill="#8A5A3A" stroke="${CI}" stroke-width="2.5"/><path d="M112 57 v10 q0 4 -4 4 h-4 v-6 h2 v-8 Z M130 57 v10 q0 4 -4 4 h-4 v-6 h2 v-8 Z" fill="#C83A3A" stroke="${CI}" stroke-width="2"/><path d="M106 57 h8 M124 57 h8" stroke="#fff" stroke-width="3"/></g>`,
+  wmarkt: `<rect x="-24" y="-24" width="168" height="152" rx="22" fill="#1E2A4A"/><g clip-path="url(#gclip)">` + [[-8, -12], [24, -18], [100, -16], [132, 20], [-16, 30], [118, -2]].map(([x, y], i) => `<circle cx="${x}" cy="${y}" r="${i % 2 ? 1.3 : 2}" fill="#fff"/>`).join('') + `<path d="M-24 2 Q60 26 144 2" stroke="#3A4A2A" stroke-width="1.8" fill="none"/>` + Array.from({ length: 9 }, (_, i) => { const t = (i + .5) / 9, x = -24 + t * 168, y = 2 + 2 * (1 - t) * t * 24; return `<circle cx="${x.toFixed(1)}" cy="${(y + 3).toFixed(1)}" r="2.6" fill="${['#F6D776', '#E5487A', '#7FD6C4', '#F2A65A'][i % 4]}" class="gblk" style="animation-delay:${i * .13}s"/>`; }).join('') +
+    [[-26, 'M-30 60 L-6 42 L18 60 Z'], [104, 'M98 58 L124 40 L150 58 Z']].map(([x, roof]) => `<rect x="${x}" y="58" width="40" height="50" fill="#8A5A3A" stroke="${CI}" stroke-width="2.5"/><path d="${roof}" fill="#C83A3A" stroke="${CI}" stroke-width="2.5" stroke-linejoin="round"/><path d="${roof.replace(/Z$/, '')}" fill="none" stroke="#fff" stroke-width="4" stroke-linejoin="round" transform="translate(0 -2)"/><rect x="${x + 4}" y="70" width="32" height="16" fill="#F6D776" opacity=".85"/><rect x="${x}" y="84" width="40" height="5" fill="#6E4520"/>`).join('') +
+    `<path d="M-24 106 Q60 96 144 106 V128 H-24 Z" fill="#EEF4FA"/>${gFlakes(10)}</g>`,
+  wnacht: `<rect x="-24" y="-24" width="168" height="152" rx="22" fill="#22305A"/><g clip-path="url(#gclip)"><circle cx="112" cy="2" r="13" fill="#FFF6C8"/>` + [[-10, -10], [20, -16], [60, -14], [88, 18], [134, 40], [-14, 40], [40, 6]].map(([x, y], i) => `<circle cx="${x}" cy="${y}" r="${i % 2 ? 1.3 : 2}" fill="#fff" class="${i % 3 ? '' : 'tw'}"/>`).join('') + `<path d="M-24 96 Q30 80 80 94 T144 88 V128 H-24 Z" fill="#EAF2FA"/><path d="M-24 110 Q60 100 144 112 V128 H-24 Z" fill="#fff"/>${gFlakes(8)}</g>`,
 };
-const GDEFS = `<defs><linearGradient id="gsun" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFD9A8"/><stop offset="1" stop-color="#F7B6C8"/></linearGradient><linearGradient id="gdsk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F7A26B"/><stop offset="1" stop-color="#FCD9A0"/></linearGradient></defs>`;
+function gFlakes(n) { let o = ''; for (let i = 0; i < n; i++) o += `<circle class="gsn" cx="${(-20 + (i * 47) % 160)}" cy="-30" r="${1.4 + (i % 3) * .7}" fill="#fff" style="animation-duration:${5 + (i % 5) * 1.3}s;animation-delay:-${(i * 1.7) % 8}s"/>`; return o; }
+const GDEFS = `<defs><clipPath id="gclip"><rect x="-24" y="-24" width="168" height="152" rx="22"/></clipPath><linearGradient id="gsun" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFD9A8"/><stop offset="1" stop-color="#F7B6C8"/></linearGradient><linearGradient id="gdsk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F7A26B"/><stop offset="1" stop-color="#FCD9A0"/></linearGradient></defs>`;
 // Würfel-Katze (3D-Blöcke) und Pixel-Katze
 function vxShade(hex, f) { const n = parseInt(hex.slice(1), 16); return '#' + [n >> 16, n >> 8 & 255, n & 255].map(v => Math.max(0, Math.min(255, Math.round(v * f))).toString(16).padStart(2, '0')).join(''); }
 function vxCube(x, y, w, h, d, base, cell, face, top, rnd) {
@@ -502,7 +539,7 @@ const GHORSE = `<g stroke="${CI}" stroke-width="2.5" stroke-linejoin="round"><pa
 // Gegenstände: id: [Name, Seltenheit g/s/e/l, Platz, Welt, Aussehen (nur Fell)]
 const GSLOT = [['kopf', 'Kopf'], ['gesicht', 'Gesicht'], ['hals', 'Hals'], ['pfote', 'Pfote'], ['bg', 'Hintergrund'], ['fell', 'Fell und Skins']];
 const GR = { g: ['Gewöhnlich', '#6F7F71'], s: ['Selten', '#3E6AA8'], e: ['Episch', '#7A4AC2'], l: ['Legendär', '#B5820F'] };
-const GWORLD = { wuerfel: 'Würfelwelt', weltall: 'Weltall', westen: 'Wilder Westen', hof: 'Pixel-Hof' };
+const GWORLD = { wuerfel: 'Würfelwelt', weltall: 'Weltall', westen: 'Wilder Westen', hof: 'Pixel-Hof', winter: 'Winterwunderland' };
 const GIT = {
   muetze: ['Bommelmütze', 'g', 'kopf'], cap: ['Basecap', 'g', 'kopf'], antenne: ['Antennen-Haarreif', 'g', 'kopf', 'weltall'], hut: ['Cowboyhut', 'g', 'kopf', 'westen'], stroh: ['Strohhut', 'g', 'kopf', 'hof'],
   rund: ['Runde Brille', 'g', 'gesicht'], pbrille: ['Pixel-Brille', 'g', 'gesicht', 'wuerfel'],
@@ -526,6 +563,14 @@ const GIT = {
   drache: ['Drachenkatze', 'l', 'fell', '', { F: '#8FD6C4', FD: '#5BB3A0', P: '#F6D776', horns: '#F6D776', wings: '#B57CF5', belly: '#DDF5EC', eyes: 'glow', iris: '#F6D776', tailC: '#5BB3A0' }],
   gold: ['Goldene Glückskatze', 'l', 'fell', '', { F: '#F2C94C', FD: '#D9A21E', P: '#E5487A', noStripes: 1, wave: 1, neck: 'glocke', front: 'koban', glow: '#FFE38A' }],
   wkatze: ['Würfel-Katze', 'l', 'fell', 'wuerfel', { scene: 'vox' }], schiff: ['Sternenschiff', 'l', 'fell', 'weltall', { scene: 'schiff' }], pony: ['Cowgirl mit Pony', 'l', 'fell', 'westen', { scene: 'pony' }], pixel: ['Pixel-Katze', 'l', 'fell', 'hof', { scene: 'pix' }],
+  // Winterwunderland: im Adventskalender, in Boxen nur vom 1.12. bis 6.1. (gSeason)
+  wmuetze: ['Weihnachtsmütze', 'g', 'kopf', 'winter'], rnase: ['Rentiernase', 'g', 'gesicht', 'winter'], wschal: ['Strickschal', 'g', 'hals', 'winter'], zuckers: ['Zuckerstange', 'g', 'pfote', 'winter'], kakao: ['Heiße Schokolade', 'g', 'pfote', 'winter'], schnee: ['Schneefall', 'g', 'bg', 'winter'],
+  geweih: ['Rentiergeweih', 's', 'kopf', 'winter'], mistel: ['Mistelzweig', 's', 'kopf', 'winter'], sterne: ['Sternenbrille', 's', 'gesicht', 'winter'], lichter: ['Lichterkette', 's', 'hals', 'winter'], lebk: ['Lebkuchenmann', 's', 'pfote', 'winter'], geschenk: ['Kleines Geschenk', 's', 'pfote', 'winter'], kamin: ['Kaminzimmer', 's', 'bg', 'winter'],
+  lebkatze: ['Lebkuchen-Katze', 's', 'fell', 'winter', { F: '#C98A52', FD: '#A86B3C', P: '#F2A0A0', noStripes: 1, neck: 'lebkb', patch: `<path d="M34 38 q4 -4 8 0 q4 4 8 0 M70 38 q4 -4 8 0 q4 4 8 0" stroke="#fff" stroke-width="2.5" fill="none" stroke-linecap="round"/>` }],
+  eiskrone: ['Eiskrone', 'e', 'kopf', 'winter'], kugel: ['Schneekugel', 'e', 'pfote', 'winter'], wmarkt: ['Weihnachtsmarkt', 'e', 'bg', 'winter'],
+  eiskatze: ['Eiskristall-Katze', 'e', 'fell', 'winter', { F: '#EAF6FC', FD: '#BFE0F0', P: '#9CCFEA', line: '#3E6A8A', eyes: 'glow', iris: '#7FD6F5', cheek: '#BFE3F5', nose: '#7FB8DA', glow: '#BFE8FF', noStripes: 1, patch: `<g stroke="#7FB8DA" stroke-width="2" stroke-linecap="round"><path d="M60 24 v12 M54.8 27 l10.4 6 M65.2 27 l-10.4 6"/></g>`, bg: 'schnee' }],
+  rentier: ['Rentier-Katze', 'e', 'fell', 'winter', { F: '#B97A48', FD: '#8A5A3A', P: '#F2A0A0', belly: '#F3E2C8', noStripes: 1, hat: 'geweih', face: 'rnase', bg: 'schnee' }],
+  schlitten: ['Schlittenfahrt', 'l', 'fell', 'winter', { scene: 'schlitten', glow: '#FFE38A', cheek: '#F7A6C4' }],
 };
 // Katze zeichnen: pose (sit, cheer, sleep, lift, bowl, mask), Größe, Ausstattung W (Platz → Gegenstand)
 function catSVG(pose, size = 100, W) {
@@ -538,6 +583,7 @@ function catSVG(pose, size = 100, W) {
   if (L.scene === 'pix') return box(GBG.hof + pixCat());
   const inner = catInner(L.scene ? 'sit' : pose, L, W);
   if (L.scene === 'schiff') return box(GBG.weltall + `<ellipse cx="60" cy="52" rx="42" ry="40" fill="#BFE8FF" fill-opacity=".35" stroke="#fff" stroke-width="2.5"/><g transform="translate(25 14) scale(.58)">${inner}</g><path d="M4 76 Q60 56 116 76 Q124 84 116 90 Q60 108 4 90 Q-4 84 4 76 Z" fill="#C9CFD6" stroke="${CI}" stroke-width="3"/>` + [20, 40, 60, 80, 100].map((x, i) => `<circle cx="${x}" cy="${88 - Math.abs(60 - x) / 6}" r="3.5" fill="${['#F6D776', '#E5487A', '#7FD6C4', '#F6D776', '#E5487A'][i]}" class="gblk" style="animation-delay:${i * .2}s"/>`).join('') + `<path d="M34 100 L60 128 L86 100 Z" fill="#8BE0FF" opacity=".35"/>`);
+  if (L.scene === 'schlitten') { const ci = catInner('sit', L, Object.assign({}, W, { kopf: W.kopf || 'wmuetze' })); return box(GBG.wnacht + `<path d="M118 20 l2 5 5 2 -5 2 -2 5 -2 -5 -5 -2 5 -2z M100 36 l1.5 3.5 3.5 1.5 -3.5 1.5 -1.5 3.5 -1.5 -3.5 -3.5 -1.5 3.5 -1.5z M132 44 l1.2 3 3 1.2 -3 1.2 -1.2 3 -1.2 -3 -3 -1.2 3 -1.2z" fill="#FFE38A" class="tw"/><ellipse cx="10" cy="76" rx="16" ry="18" fill="#B98A5A" stroke="${CI}" stroke-width="2.5"/><path d="M2 60 Q10 54 18 60" stroke="${CI}" stroke-width="2.5" fill="none"/><rect x="0" y="52" width="9" height="9" rx="1.5" fill="#4E9A5A" stroke="${CI}" stroke-width="1.8"/><rect x="10" y="50" width="10" height="11" rx="1.5" fill="#E5487A" stroke="${CI}" stroke-width="1.8"/><g transform="translate(30 4) scale(.62)">${ci}</g><path d="M6 84 H106 Q116 84 116 94 V102 H12 Q4 102 6 84 Z" fill="#C83A3A" stroke="${CI}" stroke-width="3" stroke-linejoin="round"/><path d="M10 90 H112" stroke="#E9C46A" stroke-width="3"/><path d="M24 102 V112 M92 102 V112" stroke="${CI}" stroke-width="3"/><path d="M0 112 H112 Q128 112 126 98" fill="none" stroke="${CI}" stroke-width="7" stroke-linecap="round"/><path d="M0 112 H112 Q128 112 126 98" fill="none" stroke="#E9C46A" stroke-width="3.5" stroke-linecap="round"/>`); }
   if (L.scene === 'pony') return box(GBG.wueste + GHORSE + `<g transform="translate(30 8) scale(.6)">${inner}</g>`);
   const bg = GBG[W.bg] || GBG[L.bg] || '';
   if (bg) return box(bg + inner);
@@ -561,8 +607,8 @@ function catInner(pose, L, W) {
     (L.tuft ? `<path d="M46 27 Q48 6 60 14 Q66 0 76 16 Q82 10 80 26 Q70 22 60 26 Q52 22 46 27 Z" fill="${L.tuft}" ${st} stroke-linejoin="round"/>` : '') + eyesOf(e) +
     `<ellipse cx="39" cy="60" rx="6" ry="3.5" fill="${L.cheek || P}"/><ellipse cx="81" cy="60" rx="6" ry="3.5" fill="${L.cheek || P}"/><path d="M57 56 L63 56 L60 59.5 Z" fill="${L.nose || 'var(--terra)'}"/>` +
     (e === 'happy' ? `<path d="M54 62 Q60 70 66 62 Z" fill="var(--terra)" stroke="${CI}" stroke-width="2" stroke-linejoin="round"/>` : `<path d="M54 62 Q57 66 60 62 Q63 66 66 62" fill="none" stroke="${CI}" stroke-width="2" stroke-linecap="round"/>`) +
-    (GA[W.gesicht] || '');
-  const head = (e = 'open') => `${earsS}<ellipse cx="60" cy="50" rx="34" ry="28" fill="${F}" ${st}/>${face(e)}${GA[W.kopf] || ''}`;
+    (GA[W.gesicht] || GA[L.face] || '');
+  const head = (e = 'open') => `${earsS}<ellipse cx="60" cy="50" rx="34" ry="28" fill="${F}" ${st}/>${face(e)}${GA[W.kopf] || GA[L.hat] || ''}`;
   const wave = L.wave && pose === 'sit';
   const body = (L.wings ? `<path d="M38 82 C10 60 -6 70 2 92 C10 86 18 94 14 104 C24 98 32 102 34 96 Z" fill="${L.wings}" ${st} stroke-linejoin="round"/><path d="M82 82 C110 60 126 70 118 92 C110 86 102 94 106 104 C96 98 88 102 86 96 Z" fill="${L.wings}" ${st} stroke-linejoin="round"/>` : '') +
     `<ellipse cx="60" cy="90" rx="28" ry="22" fill="${F}" ${st}/>${L.belly ? `<ellipse cx="60" cy="94" rx="15" ry="13" fill="${L.belly}"/>` : ''}<ellipse cx="47" cy="110" rx="8" ry="5" fill="${F}" ${st}/>${wave ? '' : `<ellipse cx="73" cy="110" rx="8" ry="5" fill="${F}" ${st}/>`}${GA[L.neck] || ''}${GA[W.hals] || ''}`;
@@ -4297,6 +4343,8 @@ const GDEF = { start: '', last: '', d: {}, ds: {}, st: 0, best: 0, jw: '', bc: 0
 const GPRICE = { n: 250, g: 1200 }, GDUP = { g: 30, s: 60, e: 150, l: 400 };
 const GODDS = { n: [['g', 65], ['s', 28], ['e', 7]], g: [['s', 20], ['e', 55], ['l', 25]] };
 const gOn = () => !!(S.onb && !isData());
+const gSeason = (k = dkey()) => { const m = +k.slice(5, 7), d = +k.slice(8, 10); return m === 12 || (m === 1 && d <= 6); };
+const gAvail = id => GIT[id][3] !== 'winter' || gSeason();
 const wkOf = k => shiftK(k, -wdi(new Date(k + 'T12:00')));
 const gHash = s => { let h = 7; for (const ch of s) h = (h * 31 + ch.charCodeAt(0)) >>> 0; return h; };
 function gHit(df) { const g = S.prof.goal; return g === 'lose' ? df <= 100 && df >= -700 : g === 'keep' ? Math.abs(df) <= 200 : df >= -150 && df <= 450; }
@@ -4347,6 +4395,7 @@ const GBD = [
   ['w_weltall', 'Weltall', 'Die ganze Welt gesammelt', 'planet', '#C9D2F2', '#2E3570'],
   ['w_westen', 'Wilder Westen', 'Die ganze Welt gesammelt', 'hufeisen', '#F3D2B0', '#8A4E22'],
   ['w_hof', 'Pixel-Hof', 'Die ganze Welt gesammelt', 'scheune', '#F6D6D6', '#9A2E3A'],
+  ['w_winter', 'Winterwunderland', 'Die ganze Welt gesammelt', 'flocke', '#D6ECF8', '#2E6A9A'],
 ];
 const GSYM = {
   herz: c => `<path d="M50 72 C30 58 26 42 38 36 C46 32 50 40 50 42 C50 40 54 32 62 36 C74 42 70 58 50 72 Z" fill="${c}"/>`,
@@ -4364,6 +4413,7 @@ const GSYM = {
   planet: c => `<circle cx="50" cy="50" r="15" fill="${c}"/><ellipse cx="50" cy="50" rx="27" ry="8" fill="none" stroke="${c}" stroke-width="4" transform="rotate(-20 50 50)"/>`,
   hufeisen: c => `<path d="M34 30 V52 A16 16 0 0 0 66 52 V30" fill="none" stroke="${c}" stroke-width="10" stroke-linecap="round"/><circle cx="34" cy="40" r="2" fill="#fff"/><circle cx="66" cy="40" r="2" fill="#fff"/><circle cx="38" cy="58" r="2" fill="#fff"/><circle cx="62" cy="58" r="2" fill="#fff"/>`,
   scheune: c => `<path d="M28 46 L50 28 L72 46 V72 H28 Z" fill="${c}"/><rect x="43" y="54" width="14" height="18" fill="#fff" opacity=".85"/><path d="M43 54 L57 72 M57 54 L43 72" stroke="${c}" stroke-width="2"/>`,
+  flocke: c => `<g stroke="${c}" stroke-width="5" stroke-linecap="round"><path d="M50 26 V74 M29.2 38 L70.8 62 M70.8 38 L29.2 62"/><path d="M44 30 L50 36 L56 30 M44 70 L50 64 L56 70" fill="none" stroke-width="3.5"/></g>`,
   welt: c => `<circle cx="50" cy="50" r="22" fill="none" stroke="${c}" stroke-width="5"/><path d="M28 50 H72 M50 28 C40 40 40 60 50 72 C60 60 60 40 50 28" stroke="${c}" stroke-width="4" fill="none"/>`,
 };
 // Abzeichen als Aufnäher: Sechseck mit gestrichelter Naht
@@ -4424,12 +4474,50 @@ function gDraw(t) {
   let r;
   if (t === 'g' && G.gp >= 3) r = 'l';
   else { let x = Math.random() * 100; for (const [k, p] of odds) { if ((x -= p) < 0) { r = k; break; } } r = r || odds[odds.length - 1][0]; }
-  const free = q => Object.keys(GIT).filter(id => GIT[id][1] === q && !own.has(id));
+  const free = q => Object.keys(GIT).filter(id => GIT[id][1] === q && !own.has(id) && gAvail(id));
   let pool = free(r);
   if (!pool.length) { const alt = odds.map(o => o[0]).filter(q => free(q).length); if (alt.length && !(t === 'g' && r === 'l')) { r = alt[Math.floor(Math.random() * alt.length)]; pool = free(r); } }
   if (t === 'g') G.gp = r === 'l' ? 0 : G.gp + 1;
-  if (!pool.length) { const any = Object.keys(GIT).filter(id => GIT[id][1] === r); const id = any[Math.floor(Math.random() * any.length)]; G.bc += GDUP[r]; return { id, r, dup: GDUP[r] }; }
+  if (!pool.length) { const any = Object.keys(GIT).filter(id => GIT[id][1] === r && gAvail(id)); const id = any[Math.floor(Math.random() * any.length)]; G.bc += GDUP[r]; return { id, r, dup: GDUP[r] }; }
   const id = pool[Math.floor(Math.random() * pool.length)]; G.own.push(id); return { id, r };
+}
+/* ---------- Adventskalender: 24 Türchen vom 1. bis 24.12., nachholen bis 31.12. ----------
+   Türchen 1 bis 23: Gewöhnlich 60 %, Selten 30 %, Episch 10 % aus allen Sachen, Neues bevorzugt, Winter-Sachen zu 70 %.
+   Türchen 24: Legendär (zuerst die Schlittenfahrt). Zustand S.g.adv = { y: Jahr, o: { Nummer: { id, r, dup } } } */
+const ADVODDS = [['g', 60], ['s', 30], ['e', 10]];
+const ADVORD = [7, 15, 1, 20, 11, 4, 18, 9, 23, 2, 13, 6, 22, 16, 10, 3, 19, 8, 12, 21, 5, 14, 17, 24];
+const advNow = (k = dkey()) => { if (window.__noAdv) return 0; const m = +k.slice(5, 7), d = +k.slice(8, 10); return m === 12 ? Math.min(d, 24) : 0; };
+const advOn = () => gOn() && !!advNow();
+function advSt() { const y = +dkey().slice(0, 4), G = S.g; if (!G.adv || G.adv.y !== y) G.adv = { y, o: {} }; return G.adv; }
+const advWait = () => { if (!advOn() || !S.g || !S.g.start) return 0; const A = advSt(), n = advNow(); let c = 0; for (let i = 1; i <= n; i++) if (!A.o[i]) c++; return c; };
+function advDraw(n) {
+  const G = S.g, own = new Set(G.own), all = Object.keys(GIT);
+  const free = q => all.filter(id => GIT[id][1] === q && !own.has(id));
+  let r, pool;
+  if (n === 24) { r = 'l'; pool = free('l'); if (pool.includes('schlitten')) pool = ['schlitten']; }
+  else {
+    let x = Math.random() * 100; for (const [k, p] of ADVODDS) { if ((x -= p) < 0) { r = k; break; } } r = r || 'g';
+    pool = free(r);
+    if (!pool.length) { const alt = ADVODDS.map(o => o[0]).filter(q => free(q).length); if (alt.length) { r = alt.includes('g') ? 'g' : alt[0]; pool = free(r); } }
+    const w = pool.filter(id => GIT[id][3] === 'winter'); if (w.length && Math.random() < .7) pool = w;
+  }
+  if (!pool.length) { const any = all.filter(id => GIT[id][1] === r); return { id: any[Math.floor(Math.random() * any.length)], r, dup: GDUP[r] }; }
+  const id = pool[Math.floor(Math.random() * pool.length)]; G.own.push(id); return { id, r };
+}
+const advDoor = (s2 = 90) => `<svg viewBox="0 0 120 110" width="${s2}" height="${s2 * 110 / 120}" aria-hidden="true"><rect x="14" y="40" width="92" height="64" rx="10" fill="#B8423E" stroke="${CI}" stroke-width="3"/><path d="M14 52 Q30 40 46 50 Q60 38 74 50 Q90 40 106 52 V48 Q106 36 94 36 H26 Q14 36 14 48 Z" fill="#fff" stroke="${CI}" stroke-width="2.5" stroke-linejoin="round"/><rect x="52" y="40" width="16" height="64" fill="#E9C46A" stroke="${CI}" stroke-width="2.5"/><path d="M60 38 C46 18 32 28 44 38 M60 38 C74 18 88 28 76 38" fill="none" stroke="#E9C46A" stroke-width="5" stroke-linecap="round"/><path d="${gStarP(30, 74, 8, 3.5)} ${gStarP(90, 84, 6, 2.6)}" fill="#F6D776"/></svg>`;
+function advView() {
+  const A = advSt(), n = advNow(), wait = advWait(), d = +dkey().slice(8, 10);
+  const head = `<div class="advh">${[8, 22, 40, 61, 77, 90].map((x, i) => `<i class="fl" style="left:${x}%;animation-delay:-${i * 1.1}s;animation-duration:${5 + i % 3}s"></i>`).join('')}
+    <h2>Adventskalender</h2><p class="sm">${d > 24 ? 'Frohe Weihnachten! Offene Türchen kannst du noch bis Silvester öffnen.' : d === 24 ? 'Heute ist Heiligabend: Hinter Türchen 24 wartet etwas Legendäres.' : wait ? (wait === 1 ? 'Ein Türchen wartet auf dich.' : `${wait} Türchen warten auf dich. Verpasste kannst du nachholen.`) : 'Für heute ist alles offen. Morgen wartet das nächste Türchen.'}</p>
+    <p class="xs" style="opacity:.85">Gewöhnlich 60 % · Selten 30 % · Episch 10 % · Türchen 24: Legendär</p></div>`;
+  const doors = ADVORD.map((i, j) => {
+    const o = A.o[i], lk = i > n;
+    if (o) { const it = GIT[o.id]; return `<button class="adr op r${o.r}${i === 24 ? ' d24' : ''}" data-a="advshow" data-v="${i}" aria-label="Türchen ${i}: ${esc(it[0])}"><span class="n">${i}</span>${catSVG('sit', 64, { [it[2]]: o.id }).replace(' data-a="gcat"', '')}</button>`; }
+    return `<button class="adr c${j % 4}${lk ? ' lk' : i === n ? ' now' : ' ms'}${i === 24 ? ' d24' : ''}" data-a="advo" data-v="${i}" ${lk ? `disabled aria-label="Türchen ${i}, ab dem ${i}. Dezember"` : `aria-label="Türchen ${i} öffnen"`}>${i}</button>`;
+  }).join('');
+  const got = Object.values(A.o).filter(o => !o.dup).length, win = Object.keys(GIT).filter(id => GIT[id][3] === 'winter'), wown = win.filter(id => S.g.own.includes(id)).length;
+  return `${head}<div class="adv">${doors}</div>
+  <p class="xs mut" style="margin:0">${got ? `${got} neue ${got === 1 ? 'Sache' : 'Sachen'} aus dem Kalender · ` : ''}Winterwunderland: ${wown} von ${win.length} gesammelt. Weihnachtssachen gibt es bis zum 6. Januar auch in den Boxen.</p>`;
 }
 const gCoin = (s = 18) => `<svg viewBox="0 0 40 40" width="${s}" height="${s}" aria-hidden="true" style="flex:none;vertical-align:-3px"><circle cx="20" cy="20" r="18" fill="#F2C94C" stroke="${CI}" stroke-width="2.5"/><ellipse cx="20" cy="23" rx="5" ry="4" fill="${CI}"/><circle cx="14.5" cy="17" r="2" fill="${CI}"/><circle cx="18" cy="14" r="2" fill="${CI}"/><circle cx="22" cy="14" r="2" fill="${CI}"/><circle cx="25.5" cy="17" r="2" fill="${CI}"/></svg>`;
 const gBoxSVG = (t, s = 90) => t === 'n'
@@ -4438,7 +4526,8 @@ const gBoxSVG = (t, s = 90) => t === 'n'
 // Zeile auf der Startseite
 function gamRow() {
   if (!gOn() || !S.g || !S.g.start) return '';
-  const G = S.g, open = G.box.filter(b => !b.o).length, nb = G.nb.length;
+  const G = S.g, open = G.box.filter(b => !b.o).length, nb = G.nb.length, aw = advWait();
+  if (aw) return `<button class="lnk rise gamr advr" data-a="gam" data-v="adv" style="animation-delay:.08s">${advDoor(40)}<span style="flex:1"><span class="serif" style="display:block;font-size:18px">Adventskalender</span><span class="xs mut" style="display:block">${de(gCoins())} Pfötchen · Pfotenspur ${gStreak()} ${gStreak() === 1 ? 'Tag' : 'Tage'}</span></span><span class="gpill">${aw === 1 ? 'Türchen wartet' : aw + ' Türchen'}</span></button>`;
   return `<button class="lnk rise gamr" data-a="gam" data-v="${open ? 'box' : 'kl'}" style="animation-delay:.08s">${gCoin(30)}<span style="flex:1"><span class="serif" style="display:block;font-size:18px">${de(gCoins())} Pfötchen</span><span class="xs mut" style="display:block">Pfotenspur ${gStreak()} ${gStreak() === 1 ? 'Tag' : 'Tage'}${nb ? ' · neues Abzeichen' : ''}</span></span>${open ? `<span class="gpill">${open === 1 ? 'Geschenk wartet' : open + ' Geschenke'}</span>` : `<span class="sm" style="font-weight:700;color:var(--sageD)">Sammlung</span>`}</button>`;
 }
 function gWeek() {
@@ -4453,10 +4542,11 @@ function gItemCard(id, on) {
 function gamView() {
   if (!gOn()) { U.tab = 'start'; return homeView(); }
   gSync();
-  const G = S.g, sub = U.gs || 'kl', coins = gCoins();
-  const tabs = [['kl', 'Kleiderschrank'], ['box', 'Boxen'], ['auf', 'Aufgaben'], ['abz', 'Abzeichen']];
+  const G = S.g, sub = U.gs === 'adv' && !advOn() ? 'kl' : U.gs || 'kl', coins = gCoins();
+  const tabs = [['kl', 'Schrank'], ['box', 'Boxen'], ['auf', 'Aufgaben'], ['abz', 'Abzeichen']], aw = advOn() ? advWait() : 0;
   let body = '';
-  if (sub === 'kl') {
+  if (sub === 'adv' && advOn()) body = advView();
+  else if (sub === 'kl') {
     const sl = U.gsl || 'kopf', ids = Object.keys(GIT).filter(id => GIT[id][2] === sl);
     const scene = G.wear.fell && GIT[G.wear.fell][4].scene;
     body = `<div class="chips" style="margin-top:4px">${GSLOT.map(([k, l]) => `<button class="chip sm2 ${sl === k ? 'on' : ''}" data-a="gsl" data-v="${k}">${l}</button>`).join('')}</div>
@@ -4486,15 +4576,16 @@ function gamView() {
   }
   return `<div class="col"><div class="hd"><div class="row"><button class="ib" data-a="tab" data-v="start" aria-label="Zurück">${ico('back', 20)}</button><h1 style="font-size:26px">Sammlung</h1></div><span class="gbal">${gCoin(20)} ${de(coins)}</span></div>
   <div class="gstage">${catSVG('sit', 150)}</div>
+  ${advOn() && sub !== 'adv' ? `<button class="advb${sub === 'adv' ? ' on' : ''}" data-a="gam" data-v="adv">${advDoor(44)}<span style="flex:1;text-align:left"><b class="serif" style="display:block;font-size:17px">Adventskalender</b><span class="xs">${aw ? (aw === 1 ? 'Ein Türchen wartet' : aw + ' Türchen warten') : 'Morgen wartet das nächste Türchen'}</span></span>${aw ? '<i></i>' : ''}</button>` : ''}
   <div class="gtabs">${tabs.map(([k, l]) => `<button class="${sub === k ? 'on' : ''}" data-a="gam" data-v="${k}">${l}${k === 'box' && G.box.some(b => !b.o) ? '<i></i>' : ''}${k === 'abz' && G.nb.length ? '<i></i>' : ''}</button>`).join('')}</div>
   ${body}${U.gres ? gReveal() : ''}</div>`;
 }
 // Ziehung: Box wackelt, dann Lichtstrahlen in der Farbe der Seltenheit
 function gReveal() {
-  const { id, r, dup, t } = U.gres, it = GIT[id];
+  const { id, r, dup, t, n, again } = U.gres, it = GIT[id];
   const fx = r === 'l' ? Array.from({ length: 70 }, (_, i) => `<i class="gcf" style="left:${(i * 37) % 100}%;background:${['#FFD95A', '#FFF1B8', '#C08A12', '#F7B6C8', '#B57CF5'][i % 5]};animation-duration:${1.8 + (i % 7) * .3}s;animation-delay:${1.6 + (i % 10) * .06}s"></i>`).join('')
     : Array.from({ length: r === 'e' ? 26 : r === 's' ? 16 : 0 }, (_, i) => `<i class="gsp ${r}" style="left:${(i * 41) % 100}%;top:${(i * 29) % 100}%;animation-delay:${1.6 + (i % 8) * .12}s"></i>`).join('');
-  return `<div class="gov ${r}" role="dialog" aria-label="Box geöffnet"><div class="gray ${r}"></div><div class="gbx2">${gBoxSVG(t, 170)}</div>${fx}<div class="gres"><span class="gtag" style="background:${GR[r][1]}">${GR[r][0].toUpperCase()}</span>${catSVG('sit', 190, { [it[2]]: id })}<div class="gnm${r === 'l' ? ' shine' : ''}">${esc(it[0])}</div>${dup ? `<p class="sm" style="margin:6px 0 0;opacity:.85">Schon da: +${dup} Pfötchen</p>` : ''}<div class="row" style="gap:8px;margin-top:16px">${dup ? '' : `<button class="btn" data-a="gwearx" data-v="${id}">Anziehen</button>`}<button class="btn2" data-a="gresx">Weiter</button></div></div><div class="gfl"></div></div>`;
+  return `<div class="gov ${r}${again ? ' ag' : ''}" role="dialog" aria-label="Box geöffnet"><div class="gray ${r}"></div><div class="gbx2">${t === 'a' ? advDoor(170) : gBoxSVG(t, 170)}</div>${fx}<div class="gres">${t === 'a' ? `<p class="sm" style="margin:0 0 8px;opacity:.85">${n === 24 ? 'Frohe Weihnachten!' : 'Türchen ' + n}</p>` : ''}<span class="gtag" style="background:${GR[r][1]}">${GR[r][0].toUpperCase()}</span>${catSVG('sit', 190, { [it[2]]: id })}<div class="gnm${r === 'l' ? ' shine' : ''}">${esc(it[0])}</div>${dup ? `<p class="sm" style="margin:6px 0 0;opacity:.85">Schon da: +${dup} Pfötchen</p>` : ''}<div class="row" style="gap:8px;margin-top:16px">${dup ? '' : `<button class="btn" data-a="gwearx" data-v="${id}">Anziehen</button>`}<button class="btn2" data-a="gresx">Weiter</button></div></div><div class="gfl"></div></div>`;
 }
 const GH = {
   gam(v) { if (!gOn()) return; U.tab = 'gam'; U.gs = v || 'kl'; U.gres = null; render(); scrollTo(0, 0); },
@@ -4506,6 +4597,8 @@ const GH = {
   gopen(id) { const b = S.g.box.find(x => x.id === id && !x.o); if (!b) return; b.o = 1; const res = gDraw(b.t); U.gres = Object.assign(res, { t: b.t }); GLAST = ''; save(); render(); },
   gwearx(id) { S.g.wear[GIT[id][2]] = id; U.gres = null; U.gs = 'kl'; U.gsl = GIT[id][2]; save(); render(); scrollTo(0, 0); },
   gresx() { U.gres = null; render(); },
+  advo(v) { const n = +v; if (!advOn() || n < 1 || n > advNow()) return; const A = advSt(); if (A.o[n]) return; const res = advDraw(n); if (res.dup) S.g.bc += res.dup; A.o[n] = { id: res.id, r: res.r, dup: res.dup || 0 }; U.gres = Object.assign({}, res, { t: 'a', n }); GLAST = ''; save(); render(); },
+  advshow(v) { const o = advSt().o[+v]; if (!o) return; U.gres = { id: o.id, r: o.r, t: 'a', n: +v, again: 1 }; render(); },
 };
 Object.assign(H, GH);
 // ---------- Austausch mit armoire (gleiches Konto) ----------
