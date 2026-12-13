@@ -261,11 +261,11 @@ if(k==='stern')REV.it=[{x:-20,y:30,t:'stern',vx:120}];
 if(k==='nebel')REV.it=revSpots(5).map(p=>({...p,t:pick(['pilz','kast','feder'])}));
 if(k==='besonders'){specStray();toast(`Etwas ganz Besonderes! Am Tor steht ${G.stray.name}, ${COATS[G.stray.sp][G.stray.c].n}. Das passiert nur ganz selten.`);REV=null;revBar();return}
 revBar();toast(`${E.n}! ${E.d}`)}
-function revEnd(msg){if(!REV)return;const k=REV.k,E=REVS[k];if(msg!==false)toast(msg||`${E.n} ist vorbei.`);REV=null;revBar();if(k==='nordlicht'&&!G.stray&&Math.random()<.25)setTimeout(()=>revStart('besonders'),2500)}
+function revEnd(msg){if(!REV)return;const k=REV.k,E=REVS[k];if(msg!==false)toast(msg||`Event beendet: ${E.n}.`);REV=null;revBar();if(k==='nordlicht'&&!G.stray&&Math.random()<.25)setTimeout(()=>revStart('besonders'),2500)}
 function revBar(){let b=$('#rev');if(!REV||scene==='td'){if(b)b.hidden=true;return}if(!b){b=document.createElement('button');b.id='rev';b.dataset.a='revgo';$('#stage').appendChild(b)}const E=REVS[REV.k],s=Math.max(0,Math.ceil((REV.end-Date.now())/1000));b.hidden=false;b.textContent=`${E.n} · ${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}${E.hof&&scene!=='hof'?' · im Hof':''}`}
 H.revgo=()=>{if(!REV)return;const E=REVS[REV.k];if(E.hof&&scene!=='hof')enter('hof');else if(REV.k==='turnier'&&scene!=='hof')enter('hof');else toast(E.d)};
 function revTick(){const now=performance.now(),dt=Math.min(.1,(now-RLAST)/1000);RLAST=now;if(document.hidden)return;
-if(REV){if(Date.now()>=REV.end){if(REV.k==='hase'&&REV.it.length)revEnd('Der Hase ist allein nach Hause gehoppelt.');else revEnd()}else{REV.it.forEach(i=>{if(i.t==='stern'){i.x+=i.vx*dt;i.y+=18*dt;if(i.x>500){i.x=-20;i.y=14+Math.random()*50}}});if(Math.floor(now/1000)!==revTick.s){revTick.s=Math.floor(now/1000);revBar()}}}
+if(REV){if(Date.now()>=REV.end){revEnd()}else{REV.it.forEach(i=>{if(i.t==='stern'){i.x+=i.vx*dt;i.y+=18*dt;if(i.x>500){i.x=-20;i.y=14+Math.random()*50}}});if(Math.floor(now/1000)!==revTick.s){revTick.s=Math.floor(now/1000);revBar()}}}
 else if(G.pl){G.rt-=dt;if(G.rt<=0&&!D&&!BM&&!PK){G.rt=(15+Math.random()*10)*60;save();revStart()}}
 if(REV&&REV.k!=='stern'&&!REV.it.length&&REVS[REV.k].hof)revEnd(false)}
 const ITN={pilz:'Pilz',kast:'Kastanien',feder:'Feder'};
@@ -299,7 +299,7 @@ if(o.t==='stern'){G.box=(G.box||0)+1;m='Wunsch erfüllt: eine Lumi-Box!';REV.it=
 if(ITN[o.t]){G.herz+=4;m=`${ITN[o.t]} gefunden: +4 Herzen (${5-REV.it.length} von 5)`;if(!REV.it.length){G.box=(G.box||0)+1;m='Alles gefunden! Dafür gibt es eine Lumi-Box.'}}
 for(let j=0;j<5;j++)FX.push({k:'h',x:o.x+rnd(-6,6),y:o.y-10,vy:-20,t:0,d:1,sc:'hof'});
 if(!REV.it.length&&evNow()){evSt().n+=2;m+=` +2 ${evNow().t}`}
-save();hud();toast(m);if(!REV.it.length&&REVS[k].hof)setTimeout(()=>{if(REV&&REV.k===k)revEnd(`${REVS[k].n} geschafft!`)},50);return true}
+save();hud();toast(m);if(!REV.it.length&&REVS[k].hof)setTimeout(()=>{if(REV&&REV.k===k)revEnd(`Event beendet: ${REVS[k].n}. Alles gefunden.`)},50);return true}
 // Haken: zeichnen, tippen, Boni
 const _moreList=moreList;moreList=function(list){_moreList(list);revTick();revDraw(list)};
 const _tapW2=tapWorld;tapWorld=function(x,y){if(!BM&&revTap(x,y))return;_tapW2(x,y)};
