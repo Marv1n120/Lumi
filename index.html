@@ -4508,8 +4508,7 @@ const advDoor = (s2 = 90) => `<svg viewBox="0 0 120 110" width="${s2}" height="$
 function advView() {
   const A = advSt(), n = advNow(), wait = advWait(), d = +dkey().slice(8, 10);
   const head = `<div class="advh">${[8, 22, 40, 61, 77, 90].map((x, i) => `<i class="fl" style="left:${x}%;animation-delay:-${i * 1.1}s;animation-duration:${5 + i % 3}s"></i>`).join('')}
-    <h2>Adventskalender</h2><p class="sm">${d > 24 ? 'Frohe Weihnachten! Offene Türchen kannst du noch bis Silvester öffnen.' : d === 24 ? 'Heute ist Heiligabend: Hinter Türchen 24 wartet etwas Legendäres.' : wait ? (wait === 1 ? 'Ein Türchen wartet auf dich.' : `${wait} Türchen warten auf dich. Verpasste kannst du nachholen.`) : 'Für heute ist alles offen. Morgen wartet das nächste Türchen.'}</p>
-    <p class="xs" style="opacity:.85">Gewöhnlich 60 % · Selten 30 % · Episch 10 % · Türchen 24: Legendär</p></div>`;
+    <h2>Adventskalender</h2><p class="sm">${d > 24 ? 'Frohe Weihnachten! Offene Türchen kannst du noch bis Silvester öffnen.' : d === 24 ? 'Heute ist Heiligabend: Hinter Türchen 24 wartet etwas Legendäres.' : wait ? (wait === 1 ? 'Ein Türchen wartet auf dich.' : `${wait} Türchen warten auf dich. Verpasste kannst du nachholen.`) : 'Für heute ist alles offen. Morgen wartet das nächste Türchen.'}</p>${d < 24 ? '\n    <p class="xs" style="opacity:.85">Hinter Türchen 24 wartet etwas Legendäres.</p>' : ''}</div>`;
   const doors = ADVORD.map((i, j) => {
     const o = A.o[i], lk = i > n;
     if (o) { const it = GIT[o.id]; return `<button class="adr op r${o.r}${i === 24 ? ' d24' : ''}" data-a="advshow" data-v="${i}" aria-label="Türchen ${i}: ${esc(it[0])}"><span class="n">${i}</span>${catSVG('sit', 64, { [it[2]]: o.id }).replace(' data-a="gcat"', '')}</button>`; }
