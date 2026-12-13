@@ -642,6 +642,7 @@ const cat = (pose, size) => S.set.cat && !isData() ? catSVG(pose, size) : '';
 
 /* ========== Symbole ========== */
 const IC = {
+  flex: '<circle cx="12" cy="4" r="2.2"/><path d="M8.5 8.5h7l-1.2 6.5h-4.6z"/><path d="M8.5 8.5 5 10 3.5 6.5M15.5 8.5 19 10l1.5-3.5"/><path d="M10 15l-1 6M14 15l1 6"/>',
   paw: '<circle cx="12" cy="16" r="4"/><circle cx="6" cy="10" r="2"/><circle cx="10" cy="6" r="2"/><circle cx="14" cy="6" r="2"/><circle cx="18" cy="10" r="2"/>',
   fit: '<path d="M3 12h4l2-5 4 10 2-5h6"/>',
   train: '<path d="M6 7v10M18 7v10M3 10v4M21 10v4M6 12h12"/>',
@@ -1247,7 +1248,7 @@ function fcHint() {
 }
 function fcTile() {
   const f = T().fc && T().fc[0];
-  return `<button class="lnk" data-a="tv" data-v="fc"><span class="ic" style="background:var(--sageL)">${ico('lift', 24, 'var(--sageD)')}</span><span style="flex:1"><span class="xs mut" style="display:block">Form-Check${f ? ' · ' + esc(f.d) : ''}${fcDue() ? ' · neuer fällig' : ''}</span><span class="serif" style="display:block;font-weight:500;font-size:16px">${f ? (fcPri().length ? 'Mehr für ' + fcPri().map(k => FCN[k]).join(' und ') : 'Dein Ergebnis') : 'Muskeln per Foto einschätzen'}</span></span><i aria-hidden="true">›</i></button>`;
+  return `<button class="lnk" data-a="tv" data-v="fc"><span class="ic" style="background:var(--sageL)">${ico('flex', 24, 'var(--sageD)')}</span><span style="flex:1"><span class="xs mut" style="display:block">Form-Check${f ? ' · ' + esc(f.d) : ''}${fcDue() ? ' · neuer fällig' : ''}</span><span class="serif" style="display:block;font-weight:500;font-size:16px">${f ? (fcPri().length ? 'Mehr für ' + fcPri().map(k => FCN[k]).join(' und ') : 'Dein Ergebnis') : 'Muskeln per Foto einschätzen'}</span></span><i aria-hidden="true">›</i></button>`;
 }
 function fcView() {
   const L = T().fc || [], f = L[0], pv = L[1], u = U.fcx || '';
