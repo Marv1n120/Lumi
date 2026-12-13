@@ -368,7 +368,7 @@ function idb() {
   return DB || (DB = new Promise((ok, no) => {
     const r = indexedDB.open('lumi', 1);
     r.onupgradeneeded = () => r.result.createObjectStore('kv');
-    r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error);
+    r.onsuccess = () => ok(r.result); r.onerror = () => { DB = null; no(r.error); };
   }));
 }
 async function kvGet(k) { const d = await idb(); return new Promise((ok, no) => { const r = d.transaction('kv').objectStore('kv').get(k); r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error); }); }
@@ -376,6 +376,7 @@ async function kvSet(k, v) { const d = await idb(); return new Promise((ok, no) 
 async function kvDel(k) { const d = await idb(); return new Promise(ok => { const t = d.transaction('kv', 'readwrite'); t.objectStore('kv').delete(k); t.oncomplete = () => ok(); }); }
 let saveT;
 function save(quiet) {
+  if (U.dbErr) return; // Daten nicht geladen: nichts überschreiben
   clearTimeout(saveT);
   saveT = setTimeout(() => kvSet('state', S).catch(() => {}), 120);
   if (!quiet) cDirty();
@@ -758,7 +759,7 @@ function onbView() {
   const dots = `<div class="dots" aria-label="Schritt ${i + 1} von ${OBN}">${Array.from({ length: OBN }, (_, k) => `<i class="${k <= i ? 'on' : ''}"></i>`).join('')}</div>`;
   const nav = (next = 'Weiter') => `${U.err ? `<div class="err" role="alert">${esc(U.err)}</div>` : ''}<button class="btn" data-a="obn">${next}</button>${i ? '<button class="btn3" data-a="obb">Zurück</button>' : ''}`;
   let body;
-  if (U.login || (CL.step === 'newpw' && CL.st === 'in')) body = `<h1>Anmelden</h1>${acctCard()}${CL.st === 'in' && CL.step !== 'newpw' ? `<p class="sm mut" style="margin:0">${CL.busy ? 'Deine Daten werden geladen …' : 'In diesem Konto ist noch kein Profil. Beantworte kurz die Fragen.'}</p><button class="btn" data-a="obl" data-v="0">Weiter</button>` : '<button class="btn3" data-a="obl" data-v="0">Zurück</button>'}`;
+  if (U.login || (CL.step === 'newpw' && CL.st === 'in')) body = `<h1>Anmelden</h1>${acctCard()}${CL.st === 'in' && CL.step !== 'newpw' ? `<p class="sm mut" style="margin:0">${CL.busy ? 'Deine Daten werden geladen …' : `In diesem Konto (<b>${esc(CL.email)}</b>) sind noch keine Lumi-Daten gespeichert. Hast du Lumi vielleicht mit einer anderen E-Mail benutzt? Dann tippe auf „Andere E-Mail“ und melde dich damit an.`}</p>${CL.busy ? '' : '<button class="btn2" data-a="logout">Andere E-Mail</button><button class="btn3" data-a="obl" data-v="0">Lumi mit diesem Konto neu einrichten</button>'}` : '<button class="btn3" data-a="obl" data-v="0">Zurück</button>'}`;
   else if (i === 0) body = `<div style="display:flex;justify-content:center;padding:20px 0 0">${catSVG('sit', 150)}</div><h1 style="font-size:40px;text-align:center">Lumi</h1><p class="mut" style="text-align:center;margin:0">Fitness, Training, Essen und Hautpflege an einem Ort. Ein paar Fragen, dann rechnet Lumi deine Ziele aus.</p>${nav('Los geht’s')}${CL.st !== 'off' ? '<button class="btn3" data-a="obl" data-v="1">Ich habe schon ein Konto</button>' : ''}`;
   else if (i === 1) body = `${dots}<h1>Wer bist du?</h1>${field('name', 'Vorname', 'zum Beispiel Marvin', 'text')}<p class="sm mut" style="margin:0">Profil</p><div class="chips">${chip('sex', 'm', 'Herren')}${chip('sex', 'f', 'Damen')}</div><p class="xs mut" style="margin:0">Das Profil bestimmt die Kalorienformel und passende Pläne. Du kannst es später ändern.</p>${nav()}`;
   else if (i === 2) body = `${dots}<h1>Deine Körperdaten</h1><div class="grid2">${field('age', 'Alter', 'Jahre', 'numeric')}${field('h', 'Größe in cm', 'z. B. 178', 'numeric')}${field('w', 'Gewicht in kg', 'z. B. 72,5')}${field('gw', 'Zielgewicht in kg', 'optional')}</div>${nav()}`;
@@ -5400,7 +5401,7 @@ Object.assign(H, {
     if (error) { CL.err = AUTHERR(error.message); CL.msg = ''; } else { CL.step = 'login'; CL.err = ''; CL.msg = 'Passwort geändert.'; }
     render();
   },
-  async logout() { await sb.auth.signOut(); ARM = {}; localStorage.removeItem('lumi-arm'); CL.msg = 'Abgemeldet. Deine Daten bleiben auf diesem Gerät.'; acctR(); },
+  async logout() { await sb.auth.signOut(); ARM = {}; localStorage.removeItem('lumi-arm'); CL.st = 'out'; CL.uid = ''; CL.msg = U.login ? '' : 'Abgemeldet. Deine Daten bleiben auf diesem Gerät.'; if (U.login) render(); else acctR(); },
   syncnow() { cSync(); }
 });
 async function onSession(sess) {
@@ -5409,7 +5410,7 @@ async function onSession(sess) {
   CL.email = sess.user.email || ''; CL.st = 'in';
   if (CL.uid === uid) { acctR(); return; }
   if (M.uid && M.uid !== uid) {
-    if (!confirm('Auf diesem Gerät sind Daten eines anderen Kontos. Sollen sie durch die Daten dieses Kontos ersetzt werden?')) { await sb.auth.signOut(); return; }
+    if (S.onb && !confirm('Auf diesem Gerät sind Daten eines anderen Kontos. Sollen sie durch die Daten dieses Kontos ersetzt werden?')) { await sb.auth.signOut(); return; }
     S = clone(DEF); M = clone(MDEF); ARM = {}; localStorage.removeItem('lumi-arm'); U.ob = 0; U.tab = 'start'; await kvSet('state', S); await saveM(); render();
   }
   CL.uid = uid;
@@ -5442,8 +5443,12 @@ document.addEventListener('visibilitychange', () => {
 
 /* ========== Start ========== */
 (async function start() {
-  try { const s = await kvGet('state'); if (s) S = s; } catch (e) { }
-  try { const m = await kvGet('sync'); if (m) M = Object.assign(clone(MDEF), m); } catch (e) { }
+  // Lesen bis zu dreimal versuchen. Scheitert es (nicht: ist leer), nichts überschreiben und neu öffnen lassen.
+  const rd = async k => { for (let i = 0; ; i++) { try { return await kvGet(k); } catch (e) { if (i >= 2) throw e; await new Promise(z => setTimeout(z, 300)); } } };
+  try { const s = await rd('state'); if (s) S = s; } catch (e) { U.dbErr = 1; }
+  try { const m = await rd('sync'); if (m) M = Object.assign(clone(MDEF), m); } catch (e) { U.dbErr = 1; }
+  try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {}); } catch (e) { }
+  if (U.dbErr) { $('#app').innerHTML = `<div class="card col" style="margin:40px 16px"><h1>Kurz neu öffnen</h1><p class="mut" style="margin:0">Lumi konnte deine Daten gerade nicht vom Gerät lesen. Es ist nichts verloren. Schließe Lumi ganz und öffne es neu.</p><button class="btn" onclick="location.reload()">Neu laden</button></div>`; return; }
   fixS(); render();
   cloudInit();
   if ('serviceWorker' in navigator && location.protocol !== 'file:') {
