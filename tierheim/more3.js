@@ -16,7 +16,7 @@ const LOCD={dorf:{n:'Dorf',t:'Tierheim im Dorf',d:'Das kleine Tierheim deiner Ta
 strand:{n:'Strand',t:'Strandhaus',d:'Ein Tierheim direkt am Meer. Völlig überfüllt, dort wurde lange niemand vermittelt. Familien kommen hier aber oft vorbei.'},
 stadt:{n:'Stadt',t:'Stadttierheim',d:'Mitten in der Stadt. Viele kranke Tiere, der Tierarzt ist teurer und die Rechnungen höher. Hier musst du gut rechnen.'}};
 const LORD=['dorf','strand','stadt'];
-const LOCF=['rep','idl','an','req','built','cap','biz','deco','ans','stray','tdr','td','rqt','thn','grave','gs','clean','intro','flap','bt','qt'];
+const LOCF=['fur','rep','idl','an','req','built','cap','biz','deco','ans','stray','tdr','td','rqt','thn','grave','gs','clean','intro','flap','bt','qt'];
 G.loc=G.loc||'dorf';G.locs=G.locs||{};G.locs.dorf=G.locs.dorf||{};G.locs.dorf.un=1;G.mail=G.mail||[];G.gs=G.gs||{ad:0,heal:0,wv:0,care:0,take:0};
 const locM=k=>G.locs[k]||(G.locs[k]={});
 function locStore(){const o=locM(G.loc);LOCF.forEach(f=>{o[f]=G[f]})}
@@ -134,3 +134,58 @@ setInterval(()=>{if(!G.flap||isNight())return;G.an.filter(a=>a.sp==='dog').forEa
 if(G.loc!=='dorf'||LMAPS[G.loc]!==undefined){MAPS.length=0;MAPS.push(...LMAPS[G.loc]);MAPS2.hof.n=thName()}
 setTimeout(()=>{goalPill();if(G.loc!=='dorf'){HB=null;hofBg()}},50);
 if(G.pl&&G.intro===0)setTimeout(()=>{if(!D)openD('aunt')},600);
+
+/* ---------- Möbel umstellen ----------
+Möbel sind ins Raumbild gemalt. Beim Malen wird jedes prop() erfasst (FL[scene]), eigene Plätze kommen aus G.fur[scene][name#n]. Verschieben malt den Raum neu; Hindernisse und Tipp-Flächen, die zu einem Möbelstück gehören, wandern mit. */
+const FURH=['bench','sand','bowlW','mailbox','nwb'],FURX=['board'],FL={};let FREC=null;
+const FURN={rug:'Teppich',wardrobe:'Kleiderschrank',mirror:'Spiegel',coat:'Garderobe',plant:'Pflanze',pic:'Bild',ktree:'Kratzbaum',cbed:'Katzenbett',dbed:'Hundekorb',dbed2:'Hundekorb',bowl:'Napf',bowlW:'Wassernapf',bone:'Knochen',desk:'Schreibtisch',sack:'Futtersack',barrel:'Fass',hay:'Heu',bench:'Bank',sand:'Sandkasten',mailbox:'Briefkasten',nwb:'Nachtwache-Tafel'};
+const _prop4=prop;prop=function(n){const c=_prop4(n);if(c)c.__pn=n;return c};
+const _di4=CanvasRenderingContext2D.prototype.drawImage;
+CanvasRenderingContext2D.prototype.drawImage=function(img,a,b){
+if(FREC&&arguments.length===3&&img&&img.__pn&&this.canvas===FREC.c&&!FURX.includes(img.__pn)&&(FREC.s!=='hof'||FURH.includes(img.__pn))){
+const n=img.__pn,i=FREC.n[n]||0;FREC.n[n]=i+1;const k=n+'#'+i,o=furPos(FREC.s)[k],x=o?o.x:a,y=o?o.y:b;
+FREC.list.push({k,n,x,y,dx:a,dy:b,w:img.width,h:img.height});
+if(BM&&BM.fk===k&&BM.fs===FREC.s)return;return _di4.call(this,img,x,y)}
+return _di4.apply(this,arguments)};
+const _rug4=rug;rug=function(x,cx,cy,rx,ry,c1,c2){if(!FREC||x.canvas!==FREC.c)return _rug4(x,cx,cy,rx,ry,c1,c2);
+const i=FREC.n.rug||0;FREC.n.rug=i+1;const k='rug#'+i,o=furPos(FREC.s)[k],dx=cx-rx,dy=cy-ry,X0=o?o.x:dx,Y0=o?o.y:dy;
+FREC.list.push({k,n:'rug',x:X0,y:Y0,dx,dy,w:2*rx,h:2*ry+1,ra:[rx,ry,c1,c2]});if(BM&&BM.fk===k&&BM.fs===FREC.s)return;_rug4(x,X0+rx,Y0+ry,rx,ry,c1,c2)};
+function furPos(s){G.fur=G.fur||{};return G.fur[s]||(G.fur[s]={})}
+function furRec(s,fn,c){const old=FREC;FREC={s,n:{},list:[],c};try{return fn()}finally{FL[s]=FREC.list;FREC=old}}
+const _roomBg4=roomBg;roomBg=function(s){if(s==='werk')return _roomBg4(s);const m=MAPS2[s];if(!RB[s])RB[s]=cv(m.w,m.h);return furRec(s,()=>_roomBg4(s),RB[s])};
+const _hofBg4=hofBg;hofBg=function(){if(!HB)HB=cv(480,320);return furRec('hof',()=>_hofBg4(),HB)};
+function furEnsure(s){if(FL[s]||!DSC.includes(s))return;if(s==='hof')hofBg();else roomBg(s)}
+function furRedraw(s){if(s==='hof')hofBg();else roomBg(s);delete GR[s];if(s===scene)labels()}
+/* Hindernisse und Tipp-Flächen mitnehmen */
+function furShift(s){furEnsure(s);return(FL[s]||[]).filter(f=>f.x!==f.dx||f.y!==f.dy).map(f=>({x1:f.dx-6,y1:f.dy-6,x2:f.dx+f.w+6,y2:f.dy+f.h+6,ox:f.x-f.dx,oy:f.y-f.dy}))}
+const inB=(r,b)=>r[0]>=b.x1&&r[1]>=b.y1&&r[2]<=b.x2&&r[3]<=b.y2;
+const _solids4=solids;solids=function(s){const R=_solids4(s);if(!DSC.includes(s))return R;const sh=furShift(s);return R.map(r=>{const b=sh.find(b=>inB(r,b));return b?[r[0]+b.ox,r[1]+b.oy,r[2]+b.ox,r[3]+b.oy]:r})};
+const _objs4=objs;objs=function(s){const O=_objs4(s);if(!DSC.includes(s))return O;const sh=furShift(s);O.forEach(o=>{const b=sh.find(b=>inB(o.rc,b));if(!b)return;o.rc=[o.rc[0]+b.ox,o.rc[1]+b.oy,o.rc[2]+b.ox,o.rc[3]+b.oy];if(o.ap)o.ap=[o.ap[0]+b.ox,o.ap[1]+b.oy];if(o.lp)o.lp=[o.lp[0]+b.ox,o.lp[1]+b.oy]});return O};
+function furHit(x,y){furEnsure(scene);const L=FL[scene]||[];for(let i=L.length-1;i>=0;i--){const f=L[i];if(x>=f.x&&x<f.x+f.w&&y>=f.y&&y<f.y+f.h)return f}return null}
+function furOk(f,x,y){const m=MAPS2[scene];if(x<4||y<0||x+f.w>m.w-4||y+f.h>m.h-4)return false;
+/* nicht vor Türen und Durchgänge */
+return f.n==='rug'||!_objs4(scene).some(o=>o.a==='enter'&&x<o.rc[2]+6&&x+f.w>o.rc[0]-6&&y<o.rc[3]+6&&y+f.h>o.rc[1]-6)}
+const _tw4=tapWorld;tapWorld=function(x,y){
+if(BM&&BM.fk){const f=BM.ff;BM.x=Math.round(x-f.w/2);BM.y=Math.round(y-f.h+4);BM.ok=furOk(f,BM.x,BM.y);bmBar();return}
+if(BM&&!BM.k&&DSC.includes(scene)){_tw4(x,y);if(!BM)return;if(BM.sel==null){const f=furHit(x,y);BM.fsel=f?f.k:null}else BM.fsel=null;bmBar();return}
+return _tw4(x,y)};
+const _bmBar4=bmBar;bmBar=function(){_bmBar4();const b=$('#bm');if(!b||!BM)return;
+const f=k=>(FL[scene]||[]).find(q=>q.k===k),nm=k=>FURN[k.split('#')[0]]||'Möbelstück';
+if(BM.fk){b.innerHTML=`<span>${esc(nm(BM.fk))}: ${BM.x==null?'Tippe, wo es stehen soll.':BM.ok?'Passt hier.':'Hier geht es nicht (Rand oder Tür).'}</span><button class="px grn" data-a="fok"${BM.ok?'':' disabled'}>Hinstellen</button><button class="px alt" data-a="fx">Abbrechen</button>`;return}
+if(BM.fsel){const q=f(BM.fsel);b.innerHTML=`<span>${esc(nm(BM.fsel))} ausgewählt.</span><button class="px" data-a="fmv">Verschieben</button>${q&&(q.x!==q.dx||q.y!==q.dy)?'<button class="px alt" data-a="frs">Alter Platz</button>':''}<button class="px alt" data-a="bmx">Fertig</button>`;return}
+if(!BM.k&&BM.sel==null){const sp=b.querySelector('span');if(sp)sp.textContent=`Umstellen (${MAPS2[scene].n}): Tippe auf ein Möbelstück oder eine Deko.`}};
+Object.assign(H,{
+fmv(){const q=(FL[scene]||[]).find(f=>f.k===BM.fsel);if(!q)return;BM={k:null,sel:null,fk:q.k,fs:scene,ff:q,x:null,y:null,ok:false};furRedraw(scene);bmBar()},
+fok(){if(!BM||!BM.fk||!BM.ok)return;furPos(BM.fs)[BM.fk]={x:BM.x,y:BM.y};const s=BM.fs,k=BM.fk;BM={k:null,sel:null,fsel:k};furRedraw(s);save();bmBar();toast('Steht.')},
+fx(){const s=BM&&BM.fs;BM={k:null,sel:null};if(s)furRedraw(s);bmBar()},
+frs(){const k=BM&&BM.fsel;if(!k)return;delete furPos(scene)[k];furRedraw(scene);save();bmBar();toast('Wieder am alten Platz.')}});
+/* Vorschau beim Verschieben und Rahmen um die Auswahl */
+const _moreList4=moreList;moreList=function(list){_moreList4(list);if(!BM||!DSC.includes(scene))return;
+if(BM.fk&&BM.fs===scene&&BM.x!=null){const f=BM.ff;list.push({y:9999,f:()=>{X.globalAlpha=.75;if(f.ra)_rug4(X,BM.x+f.ra[0],BM.y+f.ra[1],...f.ra);else X.drawImage(prop(f.n),BM.x,BM.y);X.globalAlpha=1;X.strokeStyle=BM.ok?'#8fc25a':'#e07a5f';X.lineWidth=1;X.strokeRect(BM.x-.5,BM.y-.5,f.w+1,f.h+1)}})}
+if(BM.fsel){const f=(FL[scene]||[]).find(q=>q.k===BM.fsel);if(f)list.push({y:9999,f:()=>{X.strokeStyle='#f6d27a';X.lineWidth=1;X.strokeRect(f.x-.5,f.y-.5,f.w+1,f.h+1)}})}};
+window.moreList=moreList;
+/* Beim Standortwechsel neu erfassen */
+const _applyLoc4=applyLoc;applyLoc=function(){for(const k in FL)delete FL[k];for(const k in GR)delete GR[k];_applyLoc4()};
+const _enter4=enter;enter=function(to,pos){if(BM&&BM.fk){const s=BM.fs;BM={k:null,sel:null};furRedraw(s)}_enter4(to,pos)};
+const _menu4=DLG.menu;DLG.menu=v=>_menu4(v).replace('<button class="px" data-a="env">','<button class="px" data-a="furgo">Möbel umstellen</button><button class="px" data-a="env">');
+H.furgo=()=>{closeD();if(scene==='td'||scene==='werk'){enter('flur');setTimeout(()=>bmStart({k:null,sel:null}),300)}else bmStart({k:null,sel:null})};
