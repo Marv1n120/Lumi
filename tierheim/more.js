@@ -218,3 +218,58 @@ if(window.parent!==window){const hb=$('#hb'),bt=document.createElement('button')
  H.thback=()=>{save();parent.postMessage({lumi:'th-close'},location.origin)};
  window.addEventListener('message',e=>{if(e.origin===location.origin&&e.data&&e.data.lumi==='th-day'){postSync();if(D&&D.k==='mail')renderD()}})}
 document.addEventListener('visibilitychange',()=>{if(document.hidden)save()});
+
+/* ---------- Zufalls-Events: alle paar Minuten etwas Überraschendes, nur kurz ---------- */
+const REVS={
+gold:{n:'Glücksregen',d:'Überall im Hof glitzern Taler. Schnell einsammeln!',s:45,w:3,hof:1},
+lief:{n:'Futterlieferung',d:'Ein Lieferwagen hat Futtersäcke am Tor verloren. Sammle sie ein!',s:60,w:3,hof:1},
+hase:{n:'Ausgebüxt',d:'Der Hase der Nachbarn ist im Hof verschwunden. Findest du ihn?',s:90,w:2,hof:1},
+paket:{n:'Geheimnisvolles Paket',d:'Am Tor liegt ein Paket ohne Absender. Was wohl drin ist?',s:60,w:2,hof:1},
+spende:{n:'Spendenstunde',d:'Eine Stiftung verdoppelt alles: Vermittlungen und Betriebe bringen doppelt so viel.',s:180,w:2},
+regen:{n:'Regenbogen',d:'Unter dem Regenbogen sind alle Tiere gut drauf: doppeltes Vertrauen beim Versorgen.',s:180,w:2},
+stern:{n:'Sternschnuppen',d:'Tippe eine an, dann gibt es eine Lumi-Box.',s:40,w:3,hof:1,night:1}};
+let REV=null,RNEXT=performance.now()+90000,RLAST=performance.now();
+const revOn=k=>REV&&REV.k===k&&Date.now()<REV.end;
+function revSpots(n){const g=grid('hof'),o=[];let tries=0;while(o.length<n&&tries++<400){const x=30+Math.random()*420|0,y=140+Math.random()*104|0;if(freeAt(g,x,y)&&!o.some(p=>Math.abs(p.x-x)<20&&Math.abs(p.y-y)<12))o.push({x,y})}return o}
+function revStart(k){if(!k){const night=isNight(),ks=Object.keys(REVS).filter(q=>!REVS[q].night||night);let r=Math.random()*ks.reduce((a,q)=>a+REVS[q].w,0);k=ks.find(q=>(r-=REVS[q].w)<0)||ks[0]}
+const E=REVS[k];REV={k,end:Date.now()+E.s*1000,it:[],got:0};
+if(k==='gold')REV.it=revSpots(8).map(p=>({...p,t:'coin'}));
+if(k==='lief')REV.it=[[300,272],[330,276],[360,270],[390,278],[420,272]].map(([x,y])=>({x,y,t:'sack'}));
+if(k==='hase')REV.it=revSpots(1).map(p=>({...p,t:'hase'}));
+if(k==='paket')REV.it=[{x:250,y:276,t:'paket'}];
+if(k==='stern')REV.it=[{x:-20,y:30,t:'stern',vx:120}];
+revBar();toast(`${E.n}! ${E.d}`)}
+function revEnd(msg){if(!REV)return;const E=REVS[REV.k];if(msg!==false)toast(msg||(REV.it.length&&E.hof?`${E.n} ist vorbei.`:`${E.n} ist vorbei.`));REV=null;revBar()}
+function revBar(){let b=$('#rev');if(!REV||scene==='td'){if(b)b.hidden=true;return}if(!b){b=document.createElement('button');b.id='rev';b.dataset.a='revgo';$('#stage').appendChild(b)}const E=REVS[REV.k],s=Math.max(0,Math.ceil((REV.end-Date.now())/1000));b.hidden=false;b.textContent=`${E.n} · ${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}${E.hof&&scene!=='hof'?' · im Hof':''}`}
+H.revgo=()=>{if(!REV)return;const E=REVS[REV.k];if(E.hof&&scene!=='hof')enter('hof');else toast(E.d)};
+function revTick(){const now=performance.now(),dt=Math.min(.1,(now-RLAST)/1000);RLAST=now;
+if(REV){if(Date.now()>=REV.end){if(REV.k==='hase'&&REV.it.length)revEnd('Der Hase ist allein nach Hause gehoppelt.');else revEnd()}else{REV.it.forEach(i=>{if(i.t==='stern'){i.x+=i.vx*dt;i.y+=18*dt;if(i.x>500){i.x=-20;i.y=14+Math.random()*50}}});if(Math.floor(now/1000)!==revTick.s){revTick.s=Math.floor(now/1000);revBar()}}}
+else if(now>RNEXT&&!D&&!BM&&!PK&&G.pl&&!document.hidden){RNEXT=now+(180+Math.random()*240)*1000;revStart()}
+if(REV&&REV.k!=='stern'&&!REV.it.length&&REVS[REV.k].hof)revEnd(false)}
+function revDraw(list){if(!REV||scene!=='hof')return;const now=performance.now(),b=Math.round(Math.sin(now/200)*1.5);
+REV.it.filter(i=>i.t!=='stern').forEach(i=>list.push({y:i.y,f:()=>{
+if(i.t==='coin'){X.drawImage(icoC('coin'),i.x-4,i.y-10+b);if(Math.sin(now/150+i.x)>.6)Rr(X,'#fff6c2',i.x+3,i.y-12+b,1,1)}
+if(i.t==='sack')X.drawImage(prop('sack'),i.x-8,i.y-14);
+if(i.t==='hase'){const s=aSpr('rab','weiss',Math.floor(now/600)%3?'sit':'walk0',0,0);X.drawImage(s,i.x-s.width/2,i.y-s.height+1)}
+if(i.t==='paket'){Rr(X,'#a8693a',i.x-7,i.y-10+b,14,10);Rr(X,'#c98a52',i.x-7,i.y-10+b,14,2);Rr(X,'#c8462c',i.x-1,i.y-10+b,2,10);Rr(X,'#c8462c',i.x-7,i.y-6+b,14,2);dot(X,'#f2c94c',i.x-2,i.y-13+b,4,3)}
+}}))}
+const _envOver=envOver;envOver=function(now,dt){_envOver(now,dt);if(!REV||scene!=='hof')return;REV.it.forEach(i=>{if(i.t!=='stern')return;const x=i.x|0,y=i.y|0;for(let k=1;k<16;k++){X.globalAlpha=1-k/16;Rr(X,'#fff6c2',x-k*3,y-k,3,2)}X.globalAlpha=1;Rr(X,'#ffffff',x-2,y-2,5,5);Rr(X,'#fff6c2',x,y-5,1,11);Rr(X,'#fff6c2',x-5,y,11,1);if(Math.sin(now/90)>0){Rr(X,'#ffffff',x-1,y-4,3,9);Rr(X,'#ffffff',x-4,y-1,9,3)}})};
+function revTap(x,y){if(!REV||scene!=='hof')return false;const i=REV.it.findIndex(o=>o.t==='stern'?Math.hypot(x-o.x,y-o.y)<22:Math.abs(x-o.x)<12&&y>o.y-18&&y<o.y+6);if(i<0)return false;const o=REV.it.splice(i,1)[0],k=REV.k;let m='';
+if(o.t==='coin'){const t=Math.round(8*mult());G.taler+=t;m=`+${t} Taler`}
+if(o.t==='sack'){G.futter+=6;m='+6 Futter'}
+if(o.t==='hase'){G.herz+=15;const t=Math.round(30*mult());G.taler+=t;m=`Gefunden! Die Nachbarn bedanken sich: +15 Herzen, +${t} Taler`}
+if(o.t==='paket'){const r=Math.random();if(r<.4){G.box=(G.box||0)+1;m='Im Paket: eine Lumi-Box!'}else if(r<.75){const t=Math.round(60*mult());G.taler+=t;m=`Im Paket: ${t} Taler!`}else{G.futter+=25;G.herz+=8;m='Im Paket: 25 Futter und 8 Herzen!'}}
+if(o.t==='stern'){G.box=(G.box||0)+1;m='Wunsch erfüllt: eine Lumi-Box!';REV.it=[]}
+for(let j=0;j<5;j++)FX.push({k:'h',x:o.x+rnd(-6,6),y:o.y-10,vy:-20,t:0,d:1,sc:'hof'});
+if(!REV.it.length&&evNow()){evSt().n+=2;m+=` +2 ${evNow().t}`}
+save();hud();toast(m);if(!REV.it.length&&REVS[k].hof)setTimeout(()=>{if(REV&&REV.k===k)revEnd(`${REVS[k].n} geschafft!`)},50);return true}
+// Haken: zeichnen, tippen, Boni
+const _moreList=moreList;moreList=function(list){_moreList(list);revTick();revDraw(list)};
+const _tapW2=tapWorld;tapWorld=function(x,y){if(!BM&&revTap(x,y))return;_tapW2(x,y)};
+const _bzget=H.bzget;H.bzget=k=>{const r=G[BIZ[k].r];_bzget(k);if(revOn('spende')){const g=G[BIZ[k].r]-r;if(g>0){G[BIZ[k].r]+=g;save();hud();if(D)D.msg=(D.msg||'')+` Spendenstunde: nochmal +${g}.`;renderD()}}};
+const _adopt2=H.adopt;H.adopt=v=>{const t0=G.taler;_adopt2(v);if(revOn('spende')){const g=G.taler-t0;if(g>0){G.taler+=g;save();hud();setTimeout(()=>toast(`Spendenstunde: nochmal +${g} Taler.`),1600)}}};
+const _care2=H.care;H.care=v=>{const a=A(D&&D.v),b=a?a.trust:0;_care2(v);if(revOn('regen')&&a&&a.trust>b){const g=a.trust-b;a.trust=Math.min(100,a.trust+g);save();if(D){D.msg=(D.msg?D.msg+' ':'')+`Regenbogen: doppeltes Vertrauen.`;renderD()}}};
+const _go2=go;go=function(s){_go2(s);revBar()};
+const _enter3=enter;enter=function(to,pos){_enter3(to,pos);setTimeout(revBar,200)};
+(()=>{const st=document.createElement('style');st.textContent='#rev{position:absolute;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top) + 44px);z-index:3;font:inherit;font-size:15px;font-weight:600;background:#2a3450;color:#f6e27a;border:2px solid #11162a;box-shadow:inset -2px -2px 0 #1a2038;padding:4px 12px;min-height:36px;cursor:pointer;white-space:nowrap}#rev[hidden]{display:none}';document.head.appendChild(st)})();
+window.revStart=revStart;
