@@ -20,7 +20,7 @@ const SHOT = '/tmp/claude-0/s/934083108126/scratchpad/lumi/';
   ok(/Noch offen/.test(mt) && !/Beispielwerten/.test(mt), 'Post zeigt echte Werte');
   const box0 = await fr.evaluate(() => G.box); await fr.click('[data-a=claim][data-v=tr]');
   ok(await fr.evaluate(() => G.box) === box0 + 1 && /Abgeholt/.test(await fr.textContent('.dbox')), 'Training abgeholt: Box +1');
-  await fr.evaluate(() => { closeD(); postSync(); }); ok(await fr.evaluate(() => G.daily.tr) === 0, 'nicht doppelt abholbar');
+  await fr.evaluate(() => { G.howto = 1; closeD(); postSync(); }); ok(await fr.evaluate(() => G.daily.tr) === 0, 'nicht doppelt abholbar');
   const ff = await fr.evaluate(() => getComputedStyle(document.body).fontFamily); ok(/Pixelify/.test(ff), 'Schrift lokal');
   ok(await fr.evaluate(() => document.fonts.check("16px 'Pixelify Sans'")), 'Pixelschrift geladen');
   await pg.screenshot({ path: SHOT + 'th1.png' });
