@@ -198,3 +198,6 @@ Marvin: Kalender sofort, Türchen zufällig gewöhnlich bis episch (episch selte
 - Datenschutz 8a: Spracherkennung des Geräts (Apple/Google können Audio verarbeiten), Lumi bekommt nur Text.
 - `FDMARKT` (119 Markenprodukte aus deutschen Supermärkten, Richtwerte, ids `x_…`): Müller (Joghurt mit der Ecke in 4 Sorten, Froop, Müllermilch), Ehrmann/Milbona Protein, Zott, Danone, Dr. Oetker (Paula, Ristorante), Rügenwalder vegan, Ferrero/Kinder, Mars, Haribo, Chips, Energy Drinks, Bäckerei-Teilchen, Feinkostsalate u. a. Zusammen 621 Lebensmittel. Genaue Werte weiter per Barcode.
 - Test e2e/voice.js (Spracherkennung als Attrappe, Text, ohne Erkennung, Mikrofon verboten, Suche nach Marken). Auf dem iPhone (Homescreen-App, Safari-Spracherkennung) nicht getestet. sw lumi-v35.
+
+## Essen: Mahlzeiten aufklappbar (13.12.2026)
+Marvin fand das Tagebuch zu lang zum Scrollen. Frühstück, Mittag, Abend, Snacks stehen jetzt in einer Karte (`.mls`) direkt unter Ring und "Sagen, was du isst": je Zeile Pfeil (`mtog`, Zustand `U.mo[m]`, nicht gespeichert), Name, "n Einträge · kcal" bzw. "Noch nichts eingetragen" und "Hinzufügen". Die Einträge erscheinen erst beim Aufklappen. Nach dem Eintragen (`fsave`, `vsave`, `fyest`, `fmealadd`, `qksave`) klappt die Mahlzeit automatisch auf. Tipps, Pillenbox, Snack-Idee usw. stehen darunter.

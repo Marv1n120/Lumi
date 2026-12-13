@@ -323,6 +323,10 @@ html[data-look=data] nav button.on{background:var(--sageL)}
 .vmic{display:flex;flex-direction:column;align-items:center;gap:8px;border:0;background:var(--sageL);color:var(--sageD);border-radius:24px;padding:18px;font-weight:700}.vmic svg{width:64px;height:64px;padding:15px;border-radius:50%;background:var(--card);box-sizing:border-box}
 .vmic.on{background:var(--blush);color:var(--terra)}.vmic.on svg{animation:vpl 1.2s ease-in-out infinite}@keyframes vpl{50%{box-shadow:0 0 0 10px rgba(201,112,90,.25)}}
 .vit{display:flex;align-items:flex-start;gap:8px;padding:6px 0;border-bottom:1px solid var(--line,#E6E2D8)}.vit:last-of-type{border-bottom:0}.vit b{display:block}.vit .xs{display:block}
+.mls{gap:0;padding-top:6px;padding-bottom:6px}.mlb{border-bottom:1px solid var(--line,#E6E2D8)}.mlb:last-child{border-bottom:0}
+.mlh{display:flex;align-items:center;gap:8px;min-height:56px}.mlt{flex:1;min-width:0;display:flex;align-items:center;gap:10px;border:0;background:none;padding:8px 0;color:inherit;font:inherit;text-align:left}
+.mlt b{display:block;font:600 18px Fraunces,serif}.mlt .xs{display:block}.mlc{display:flex;width:32px;height:32px;border-radius:50%;background:var(--sageL);color:var(--sageD);align-items:center;justify-content:center;flex:none;transition:transform .2s}.mlb.op .mlc{transform:rotate(180deg)}
+.mli{padding:0 0 8px}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -648,6 +652,7 @@ const IC = {
   link: '<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>',
   up: '<path d="M12 19V5M5 12l7-7 7 7"/>',
   plus: '<path d="M12 5v14M5 12h14"/>',
+  down: '<path d="M6 9l6 6 6-6"/>',
   mic: '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3M9 21h6"/>',
   pill: '<path d="M10.5 20.5a5 5 0 0 1-7-7l7-7a5 5 0 0 1 7 7z"/><path d="M8.5 8.5l7 7"/>',
   cy: '<circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 1 0 16" fill="currentColor" stroke="none" opacity=".35"/><circle cx="12" cy="4" r="1.6" fill="currentColor"/>',
@@ -2502,14 +2507,15 @@ function diaryView() {
   if (!c || profErr()) return `${nav}<div class="err">Bitte prüfe zuerst dein Profil in den Einstellungen, dann rechnet Lumi dein Tagesziel aus.</div>`;
   const t = tot(d), burn = burnOf(d), goal = c.kcal + burn;
   const food = d.food || [];
-  const meals = MEALS.map(([m, l]) => {
-    const es = food.map((e, i) => [e, i]).filter(([e]) => e.m === m), sum = Math.round(es.reduce((a, [e]) => a + eV(e).k, 0));
-    return `<div class="card col" style="gap:4px"><div class="hd"><div><h2 style="font-size:18px">${l}</h2>${sum ? `<span class="xs mut">${de(sum)} kcal</span>` : ''}</div><button class="addb" data-a="fadd" data-v="${m}" aria-label="${l} hinzufügen">${ico('plus', 18)}<span>Hinzufügen</span></button></div>
-     ${es.map(([e, i]) => `<button class="lrow lb" data-a="fedit" data-v="${i}"><span style="flex:1;min-width:0"><b>${esc(e.n)}</b><span class="xs mut">${esc(amtTxt(e))}${e.b ? ' · ' + esc(e.b) : ''}</span></span><span class="sm">${de(Math.round(eV(e).k))} kcal</span></button>`).join('')}
-     ${es.length > 1 ? `<button class="btn3 xs" data-a="fmealnew" data-v="${m}" style="text-align:left;padding:6px 0">Als eigene Mahlzeit speichern</button>` : ''}</div>`;
-  }).join('');
+  const MO = U.mo || (U.mo = {});
+  const meals = `<div class="card col mls">` + MEALS.map(([m, l]) => {
+    const es = food.map((e, i) => [e, i]).filter(([e]) => e.m === m), sum = Math.round(es.reduce((a, [e]) => a + eV(e).k, 0)), op = !!MO[m];
+    return `<div class="mlb${op ? ' op' : ''}"><div class="mlh"><button class="mlt" data-a="mtog" data-v="${m}" aria-expanded="${op}"><span class="mlc">${ico('down', 18)}</span><span style="flex:1;min-width:0;text-align:left"><b>${l}</b><span class="xs mut">${es.length ? `${es.length} ${es.length === 1 ? 'Eintrag' : 'Einträge'} · ${de(sum)} kcal` : 'Noch nichts eingetragen'}</span></span></button><button class="addb" data-a="fadd" data-v="${m}" aria-label="${l} hinzufügen">${ico('plus', 18)}<span>Hinzufügen</span></button></div>
+     ${op ? `<div class="mli">${es.length ? '' : '<p class="xs mut" style="margin:4px 0">Tippe auf Hinzufügen.</p>'}${es.map(([e, i]) => `<button class="lrow lb" data-a="fedit" data-v="${i}"><span style="flex:1;min-width:0"><b>${esc(e.n)}</b><span class="xs mut">${esc(amtTxt(e))}${e.b ? ' · ' + esc(e.b) : ''}</span></span><span class="sm">${de(Math.round(eV(e).k))} kcal</span></button>`).join('')}
+     ${es.length > 1 ? `<button class="btn3 xs" data-a="fmealnew" data-v="${m}" style="text-align:left;padding:6px 0">Als eigene Mahlzeit speichern</button>` : ''}</div>` : ''}</div>`;
+  }).join('') + `</div>`;
   const copy = !food.length ? (() => { const ks = Object.keys(S.days).filter(x => x !== k && x <= dkey() && (S.days[x].food || []).length).sort().reverse().slice(0, 4); return ks.length ? `<div class="card col" style="gap:8px"><p class="sm" style="margin:0">Einen Tag übernehmen?</p><div class="chips">${ks.map(x => `<button class="chip sm2" data-a="fcopy" data-v="${x}">${dlabel(x)} · ${de(tot(S.days[x]).k)} kcal</button>`).join('')}</div></div>` : ''; })() : '';
-  return `${nav}${U.msg ? `<div class="ok">${esc(U.msg)}</div>` : ''}${ringCard(t, goal, burn, c)}<button class="btn2 vbtn" data-a="fvoice">${ico('mic', 20)}Sagen, was du isst</button>${fTip(t, goal, c, k)}${copy}${supCard(k)}${meals}${snackCard(k)}${microCard(k)}${fWeekCard(k, c)}
+  return `${nav}${U.msg ? `<div class="ok">${esc(U.msg)}</div>` : ''}${ringCard(t, goal, burn, c)}<button class="btn2 vbtn" data-a="fvoice">${ico('mic', 20)}Sagen, was du isst</button>${meals}${fTip(t, goal, c, k)}${copy}${supCard(k)}${snackCard(k)}${microCard(k)}${fWeekCard(k, c)}
    ${SUF().length ? '' : '<button class="btn3" data-a="fv" data-v="sup" style="text-align:left">Nahrungsergänzung eintragen</button>'}<button class="btn3" data-a="fv" data-v="set" style="text-align:left">Allergien und Vorlieben</button>`;
 }
 function fWeekCard(k, c) {
@@ -2668,6 +2674,7 @@ Object.assign(H, {
     if (VREC) VREC.stop();
     const d = fDay(), its = (U.vp && U.vp.items || []).filter(x => x.ref && x.q > 0); if (!its.length) return;
     for (const it of its) { const item = Object.assign(refOnly(it.ref), { q: it.q, u: it.u, m: U.vm || 'f', id: uid() }); d.food.push(item); addRec(item); }
+    (U.mo || (U.mo = {}))[U.vm || 'f'] = 1;
     U.vt = ''; U.vp = null; U.fv = ''; U.msg = its.length === 1 ? `${its[0].ref.n} eingetragen.` : `${its.length} Lebensmittel eingetragen.`; save(); render(); scrollTo(0, 0);
   },
 });
@@ -2844,6 +2851,7 @@ Object.assign(H, {
   fseg(v) { U.fseg = v; U.fv = ''; U.msg = ''; render(); },
   fv(v) { U.fv = v; U.err = ''; U.msg = ''; if (v === 'quick') U.qk = null; if (v === 'add') { U.offr = null; U.offerr = ''; } render(); scrollTo(0, 0); },
   fday(v) { const k = shiftK(fday(), +v); if (k > dkey()) return; U.fd = k === dkey() ? '' : k; render(); },
+  mtog(m) { const o = U.mo || (U.mo = {}); o[m] = o[m] ? 0 : 1; render(); },
   fadd(m) { U.m = m; U.fq = ''; U.offr = null; U.offerr = ''; U.fv = 'add'; render(); scrollTo(0, 0); },
   fpick(i) { const r = U.refs && U.refs[+i]; if (!r) return; if (r.src && r.src.t === 'off') { FDF().prod[r.src.id] = r.p; save(); openItem(prRef(r.src.id)); return; } openItem(r); },
   fedit(i) { const e = (S.days[fday()].food || [])[+i]; if (!e) return; openItem(refOnly(e), { q: e.q, u: e.u, m: e.m, idx: +i }); },
@@ -2859,15 +2867,15 @@ Object.assign(H, {
       item.id = uid(); d.food.push(item); addRec(item);
       if (e.src && e.src.t === 'prep') { const p = FDF().prep.find(x => x.id === e.src.id); if (p) p.left = Math.max(0, p.left - e.q); }
     }
-    U.it = null; U.fv = ''; save(); render(); scrollTo(0, 0);
+    (U.mo || (U.mo = {}))[item.m] = 1; U.it = null; U.fv = ''; save(); render(); scrollTo(0, 0);
   },
   fdel() { const e = U.it, d = fDay(); d.food.splice(e.idx, 1); U.it = null; U.fv = ''; save(); render(); },
   ffav() { const F = FDF(), e = U.it, i = F.fav.findIndex(f => f.key === e.key); if (i >= 0) F.fav.splice(i, 1); else F.fav.unshift(Object.assign(refOnly(e), { q: e.q, u: e.u })); save(); render(); },
-  fyest() { const y = (S.days[shiftK(fday(), -1)] || {}).food || [], d = fDay(); for (const e of y.filter(e => e.m === U.m)) d.food.push(Object.assign(clone(e), { id: uid() })); U.fv = ''; save(); render(); scrollTo(0, 0); },
+  fyest() { const y = (S.days[shiftK(fday(), -1)] || {}).food || [], d = fDay(); for (const e of y.filter(e => e.m === U.m)) d.food.push(Object.assign(clone(e), { id: uid() })); (U.mo || (U.mo = {}))[U.m] = 1; U.fv = ''; save(); render(); scrollTo(0, 0); },
   fcopy(k) { const d = fDay(); for (const e of (S.days[k].food || [])) d.food.push(Object.assign(clone(e), { id: uid() })); save(); render(); },
   fmealnew(m) { U.ml = { n: '', items: (fDay().food || []).filter(e => e.m === m).map(e => Object.assign(refOnly(e), { q: e.q, u: e.u })) }; U.fv = 'meal'; render(); scrollTo(0, 0); },
   fmealsave() { const x = U.ml; if (!x.n.trim()) { U.err = 'Bitte gib der Mahlzeit einen Namen.'; render(); return; } FDF().meals.unshift({ id: uid(), n: x.n.trim(), items: x.items }); U.ml = null; U.fv = ''; U.err = ''; save(); render(); },
-  fmealadd(i) { const x = FDF().meals[+i], d = fDay(); for (const e of x.items) { const it = Object.assign(clone(e), { id: uid(), m: U.m }); d.food.push(it); } U.fv = ''; save(); render(); scrollTo(0, 0); },
+  fmealadd(i) { const x = FDF().meals[+i], d = fDay(); for (const e of x.items) { const it = Object.assign(clone(e), { id: uid(), m: U.m }); d.food.push(it); } (U.mo || (U.mo = {}))[U.m] = 1; U.fv = ''; save(); render(); scrollTo(0, 0); },
   fmealdel(i) { const x = FDF().meals[+i]; if (!confirm(`„${x.n}“ löschen?`)) return; FDF().meals.splice(+i, 1); save(); fRefresh(); },
   fscan() { U.scan = 'food'; U.scback = 'add'; U.scmsg = ''; U.fv = 'scan'; render(); scrollTo(0, 0); },
   scnum() { const c = ($('#scn')?.value || '').replace(/\D/g, ''); if (!okCode(c)) { scSt('Bitte die 8 oder 13 Ziffern unter dem Barcode eintippen.'); return; } scanStop(); onCode(c); },
@@ -2897,7 +2905,7 @@ Object.assign(H, {
     if (!(k > 0)) { U.err = 'Bitte die Kalorien eintragen.'; render(); return; }
     const z = v => { const n = num(v); return n > 0 ? r1(n) : 0; };
     fDay().food.push({ id: uid(), key: 'q', n: f.n.trim() || 'Schnell eingetragen', per: { k: Math.round(k), p: z(f.p), c: z(f.c), f: z(f.f) }, por: 1, q: 1, u: 'por', m: U.m, src: { t: 'q' } });
-    U.qk = null; U.err = ''; U.fv = ''; save(); render(); scrollTo(0, 0);
+    (U.mo || (U.mo = {}))[U.m] = 1; U.qk = null; U.err = ''; U.fv = ''; save(); render(); scrollTo(0, 0);
   },
   rfil(v) { U.rcf = v; render(); },
   ropt(k) { U.ro = U.ro || {}; U.ro[k] = !U.ro[k]; render(); },
