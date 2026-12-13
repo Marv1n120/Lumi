@@ -312,3 +312,35 @@ const _go2=go;go=function(s){_go2(s);revBar()};
 const _enter3=enter;enter=function(to,pos){_enter3(to,pos);setTimeout(revBar,200)};
 (()=>{const st=document.createElement('style');st.textContent='#rev{position:absolute;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top) + 44px);z-index:3;font:inherit;font-size:15px;font-weight:600;background:#2a3450;color:#f6e27a;border:2px solid #11162a;box-shadow:inset -2px -2px 0 #1a2038;padding:4px 12px;min-height:36px;cursor:pointer;white-space:nowrap}#rev[hidden]{display:none}.r-m{color:#c0408a}';document.head.appendChild(st)})();
 window.revStart=revStart;
+
+/* ---------- Tutorial beim ersten Spielen ---------- */
+if(G.tut==null)G.tut=G.pl?'x':0;
+const TUT=[
+{t:'Willkommen in deinem Tierheim! Tippe irgendwo auf den Boden, dann läufst du dorthin.'},
+{t:'Das hier sind deine Tiere. Tippe eins an.',ar:()=>{const a=G.an.find(a=>sceneOf(a,ent(a))===scene);if(!a)return null;const e=ent(a);return[e.x,e.y-26]}},
+{t:'Füttern, Streicheln oder Spielen: So wächst das Vertrauen. Probier eins aus.'},
+{t:'Am Tor warten Familien, die ein Tier suchen. Tippe sie an. Passt ein Tier mit genug Vertrauen, kannst du es vermitteln.',ar:()=>scene==='hof'&&VIS[0]?[VIS[0].x,VIS[0].y-44]:null,hof:1},
+{t:'Jetzt ab ins Haus: Tippe auf die Tür. Drinnen sind Katzenzimmer, Hundezimmer und das Büro mit der Pinnwand.',ar:()=>scene==='hof'?[240,62]:null,hof:1},
+{t:'Oben rechts: In der Tasche liegen deine Lumi-Boxen mit Sachen zum Anziehen für die Tiere. Unter ··· findest du Bauen und Deko und das aktuelle Event.',btn:'Weiter'},
+{t:'Unten links im Hof geht es in den Hinterhof zu deinen Betrieben, abends lohnt sich die Nachtwache. Und die Post bringt Boni für deinen Tag in Lumi. Viel Spaß!',btn:'Los geht’s'}];
+let TUTX=null;
+function tutOn(){return typeof G.tut==='number'&&G.tut<TUT.length&&G.pl&&scene!=='td'}
+function tutNext(){if(!tutOn())return;G.tut++;if(G.tut>=TUT.length)G.tut='x';save();tutBox()}
+function tutBox(){let b=$('#tut');if(!tutOn()||D||BM||PK){if(b)b.hidden=true;return}if(!b){b=document.createElement('div');b.id='tut';$('#stage').appendChild(b)}const s=TUT[G.tut];b.hidden=false;
+b.innerHTML=`<span class="tn">${G.tut+1} von ${TUT.length}</span><p>${s.t}</p><div class="btns">${s.btn?`<button class="px grn" data-a="tutok">${s.btn}</button>`:''}<button class="px alt" data-a="tutx">${G.tut===TUT.length-1?'Schließen':'Überspringen'}</button></div>`}
+H.tutok=()=>tutNext();H.tutx=()=>{G.tut='x';save();tutBox()};
+function tutTick(){if(!tutOn()){const b=$('#tut');if(b&&!b.hidden)b.hidden=true;return}const st=G.tut;
+if(st===0){if(!TUTX)TUTX=[P.x,P.y];else if(Math.hypot(P.x-TUTX[0],P.y-TUTX[1])>16)tutNext()}
+if(st===1&&D&&D.k==='animal')tutNext();
+if(st===3&&D&&(D.k==='req'||D.k==='board'))tutNext();
+if(st===4&&scene==='flur')tutNext();
+const b=$('#tut');if(b&&(!!D||!!BM)!==b.hidden)tutBox();else if(!b)tutBox()}
+function tutDraw(list){if(!tutOn()||D)return;const s=TUT[G.tut];if(!s.ar)return;const p=s.ar();if(!p)return;const now=performance.now(),bb=Math.round(Math.abs(Math.sin(now/260))*4);
+list.push({y:9999,f:()=>{const x=Math.round(p[0]),y=Math.round(p[1])-bb;Rr(X,'#2b1d14',x-4,y-9,9,6);Rr(X,'#f6d27a',x-3,y-8,7,4);Pg(X,'#2b1d14',[x-6,y-3,x+6,y-3,x,y+4]);Pg(X,'#f6d27a',[x-4,y-3,x+4,y-3,x,y+2])}})}
+const _care3=H.care;H.care=v=>{const st=G.tut;_care3(v);if(st===2&&tutOn())setTimeout(()=>{if(G.tut===2)tutNext()},400)};
+const _closeD=closeD;closeD=function(){_closeD();setTimeout(tutBox,0)};
+const _moreList2=moreList;moreList=function(list){_moreList2(list);tutTick();tutDraw(list)};
+const _psave=H.psave;H.psave=()=>{const first=!G.pl;_psave();if(first&&G.pl){if(G.tut==='x'||G.tut==null)G.tut=0;TUTX=null;save();setTimeout(tutBox,300)}};
+// Zufalls-Events erst nach dem Tutorial
+const _revTick=revTick;revTick=function(){if(tutOn()){RLAST=performance.now();return}_revTick()};
+(()=>{const st=document.createElement('style');st.textContent='#tut{position:absolute;left:calc(env(safe-area-inset-left) + 8px);top:calc(env(safe-area-inset-top) + 58px);z-index:4;width:min(300px,calc(100% - 16px));background:var(--par);border:3px solid var(--wood);box-shadow:inset -3px -3px 0 var(--par2);padding:8px 10px;color:var(--ink)}#tut[hidden]{display:none}#tut p{margin:2px 0 4px;font-size:15px;line-height:1.3}#tut .tn{font-size:12px;color:var(--mut)}#tut .btns{margin-top:4px}';document.head.appendChild(st)})();
