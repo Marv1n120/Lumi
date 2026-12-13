@@ -346,7 +346,7 @@ const DEF = {
   g: {},
   hk: {},
   cy: { on: null, days: {}, len: null },
-  tr: { opt: { warm: 1, stretch: 1, rest: 1, cardio: 1, wake: 0 }, wd: null, dur: 45, equip: [], inj: [], ban: [], pref: {}, own: [], links: {}, plan: null, cur: null, home: '', low: '', run: null, base: {} },
+  tr: { opt: { warm: 1, stretch: 1, rest: 1, cardio: 1, wake: 0 }, wd: null, dur: 45, equip: [], inj: [], ban: [], pref: {}, own: [], links: {}, plan: null, cur: null, home: '', low: '', run: null, base: {}, fc: [], fcUse: 1 },
   fd: { diet: '', al: [], no: [], tips: 1, budget: 0, fav: [], rec: [], meals: [], prod: {}, list: [], spent: {}, prep: [], rfav: [], sup: [] },
   sk: { prod: [], list: [] },
   days: {}
@@ -800,6 +800,7 @@ function legalView() {
    ${h('6. Gemeinsames Konto mit armoire')}${P('Dasselbe Konto gilt für die App armoire. Nutzt du beide, liest armoire aus Lumi nur, an welchen Tagen Training geplant ist und ob die Periode gerade da oder nah ist, um passende Outfits vorzuschlagen. Lumi liest aus armoire nur Ziel und Datum deiner Reise. Beides bleibt in deinem Konto.')}
    ${h('7. Apple Health')}${P('Lumi liest Health nicht selbst. Ein Kurzbefehl, den du baust, gibt Schritte, aktive Kalorien, Strecke, Gewicht und Schlaf weiter: per Zwischenablage oder, mit Konto, direkt an deinen Speicher. Dafür gibt es einen persönlichen Schlüssel, gespeichert wird nur ein Prüfwert davon. Er kann nur Werte schreiben, nichts lesen.')}
    ${h('8. Lebensmittel und Pflegeprodukte')}${P('Beim Barcode-Scannen und bei der Online-Suche schickt Lumi nur die Nummer oder das Suchwort (auch einen vom Etikett gelesenen Produktnamen) an die freien Datenbanken Open Food Facts und Open Beauty Facts (Open Food Facts, Frankreich). Persönliche Daten werden dabei nicht übertragen.')}
+   ${h('8b. Form-Check')}${P('Der Form-Check ist freiwillig und läuft nicht in Lumi, sondern auf einer Seite bei Claude (Anthropic) über dein eigenes Claude-Konto. Dort machst du Fotos von deinem Oberkörper, Claude wertet sie aus. Für diese Verarbeitung gelten die Bedingungen von Anthropic. Lumi bekommt keine Fotos, sondern nur den Ergebnis-Code, den du selbst einfügst (Einschätzung der Muskelgruppen, grobe Körperfett-Spanne, Tipps). Er wird wie deine übrigen Trainingsdaten gespeichert und lässt sich unter Training › Form-Check löschen.')}
    ${h('8a. Spracheingabe beim Essen')}${P('Wenn du beim Essen auf das Mikrofon tippst, nutzt Lumi die Spracherkennung deines Browsers bzw. Geräts. Bei Apple kann die Aufnahme dafür an Apple (Diktierfunktion) gehen, bei Chrome an Google. Lumi selbst bekommt nur den erkannten Text, speichert keine Aufnahme und schickt nichts an eigene Server. Ohne Mikrofon kannst du den Text auch tippen.')}
    ${h('9. Deine Rechte')}${P('Du hast das Recht auf Auskunft, Berichtigung, Löschung, Einschränkung, Datenübertragbarkeit und Widerspruch. Deine Daten bekommst du unter Einstellungen › Meine Daten › Herunterladen. Löschen: auf dem Gerät unter Meine Daten, das Konto in armoire unter Konto › Konto löschen (löscht auch die Lumi-Daten in der Cloud). Du kannst dich bei einer Datenschutz-Aufsichtsbehörde beschweren, zum Beispiel bei der Landesbeauftragten für den Datenschutz Niedersachsen.')}
    ${h('Impressum')}${P(who)}
@@ -1010,6 +1011,9 @@ function split(s = sCount()) { return s <= 3 ? ['A', 'B'] : s === 4 ? ['O', 'U']
 function tpl(k) {
   const t = TPL[k].slice();
   if (S.prof.sex === 'f' && 'ABUL'.includes(k)) { const i = t.indexOf('po'); if (i > 2) t.splice(i, 1); if (i !== 2) t.splice(2, 0, 'po'); }
+  // Form-Check: Muskeln zum Aufholen weiter nach vorn (an Oberkörpertagen), fehlende ergänzen
+  const pri = fcPri();
+  if (pri.length && t.some(x => FCUP.includes(x))) pri.slice().reverse().forEach(m => { const i = t.indexOf(m); if (i >= 0) t.splice(i, 1); t.splice(Math.min(4, t.length), 0, m); });
   return t;
 }
 function nSets(i) { const d = T().dur; return d === 30 ? 2 : S.prof.lvl === 'pro' && d === 60 && i < 2 ? 4 : 3; }
@@ -1019,7 +1023,7 @@ function genDay(k, home) {
     if (out.length >= max) break;
     const c = cands(slot, home).find(e => !used.has(e.id));
     if (!c) continue;
-    used.add(c.id); out.push({ id: c.id, s: nSets(out.length) });
+    used.add(c.id); out.push({ id: c.id, s: Math.min(4, nSets(out.length) + (fcPri().includes(slot) && T().dur !== 30 ? 1 : 0)) });
   }
   return out;
 }
@@ -1030,7 +1034,7 @@ const COARSE = { brust: 'Brust', rueH: 'Rücken', rueV: 'Rücken', schulter: 'Sc
 function dayDesc(k) { if (!isCu() && DAYS2[k]) return DAYS2[k]; const m = [...new Set((T().plan.days[k] || []).map(x => COARSE[exOf(x.id).m]))].filter(Boolean); return m.slice(0, 4).join(', ') || 'eigener Tag'; }
 function dayType(k) { if (STRD[k]) return k; const ms = (T().plan.days[k] || []).map(x => exOf(x.id).m), lo = ms.filter(m => ['quad', 'unil', 'hinge', 'beinb', 'waden', 'po'].includes(m)).length; return lo > ms.length * 0.6 ? 'L' : lo < ms.length * 0.25 ? 'O' : 'A'; }
 const rngOf = (x, e) => [x.lo || e.lo, x.hi || e.hi];
-function planKey() { return hsh({ l: S.prof.lvl, p: S.prof.place, d: T().dur, x: S.prof.sex, e: T().equip, i: T().inj, s: split().join(''), b: T().ban, o: T().own.map(o => o.id + o.m) }); }
+function planKey() { return hsh({ l: S.prof.lvl, p: S.prof.place, d: T().dur, x: S.prof.sex, e: T().equip, i: T().inj, s: split().join(''), b: T().ban, o: T().own.map(o => o.id + o.m), f: fcPri().join() }); }
 function newPlan() { const home = S.prof.place === 'home'; T().plan = { k: planKey(), ed: 0, days: Object.fromEntries(split().map(d => [d, genDay(d, home)])) }; }
 function ensurePlan() {
   const P = T().plan, k = planKey();
@@ -1159,6 +1163,7 @@ function trainView() {
   if (v === 'run') return runView();
   if (v === 'pick') return pickView();
   if (v === 'imp') return impView();
+  if (v === 'fc') return fcView();
   return trainHome();
 }
 function todayCard() {
@@ -1210,6 +1215,65 @@ function recentCard() {
   const dd = k => new Date(k + 'T12:00').toLocaleDateString('de-DE', { weekday: 'short', day: 'numeric', month: 'numeric' });
   return `<div class="card col rise" style="animation-delay:.15s"><h2 style="font-size:18px">Zuletzt</h2>${items.slice(0, 6).map(x => `<div class="lrow"><div style="flex:1;min-width:0"><b>${esc(x.txt)}</b><span class="xs mut">${dd(x.k)} · ${esc(x.sub)}</span></div><button class="xb" data-a="tdel" data-v="${x.k}|${x.kind}|${x.i}" aria-label="Eintrag löschen">${ico('x', 16)}</button></div>`).join('')}</div>`;
 }
+// Form-Check: Auswertung von Körperfotos läuft auf einer Claude-Seite (eigenes Claude-Konto), Lumi speichert nur das Ergebnis, nie Fotos
+const FCURL = 'https://claude.ai/artifact/44oRVRbzDXRGDqoAcQP1z2';
+const FCUP = ['brust', 'rueH', 'rueV', 'schulter', 'seite', 'hint', 'bizeps', 'trizeps'];
+const FCN = { brust: 'Brust', schulter: 'Vordere Schulter', seite: 'Seitliche Schulter', hint: 'Hintere Schulter', bizeps: 'Bizeps', trizeps: 'Trizeps', rueH: 'Oberer Rücken', rueV: 'Latissimus', bauch: 'Bauch und Rumpf' };
+function fcDec(t) {
+  const m = String(t || '').match(/LUMI-FC1\.([A-Za-z0-9_-]+)/); if (!m) return null;
+  try {
+    const b = atob(m[1].replace(/-/g, '+').replace(/_/g, '/')), o = JSON.parse(new TextDecoder().decode(Uint8Array.from(b, c => c.charCodeAt(0))));
+    if (!o || o.v !== 1 || typeof o.m !== 'object') return null;
+    const str = (x, n) => String(x == null ? '' : x).slice(0, n), arr = (a, n, l) => (Array.isArray(a) ? a : []).slice(0, n).map(x => str(x, l));
+    const mm = {}; for (const k in FCN) { const v = Number(o.m[k]); if (v >= 1 && v <= 5) mm[k] = Math.round(v); }
+    const kf = Array.isArray(o.kf) && o.kf.length === 2 && o.kf.every(x => Number(x) > 2 && Number(x) < 60) ? o.kf.map(Number) : null;
+    return { d: str(o.d, 12), at: Date.now(), z: str(o.z, 600), m: mm, s: Object.fromEntries(Object.keys(mm).map(k => [k, ['hoch', 'mittel', 'niedrig'].includes(o.s && o.s[k]) ? o.s[k] : 'mittel'])), kf, st: arr(o.st, 4, 200), au: arr(o.au, 4, 200), h: str(o.h, 300), vg: str(o.vg, 400),
+      pl: (Array.isArray(o.pl) ? o.pl : []).slice(0, 4).map(x => ({ id: str(x && x.id, 20), w: str(x && x.w, 240), u: arr(x && x.u, 4, 60) })) };
+  } catch (e) { return null; }
+}
+function fcPri() {
+  const f = T().fc && T().fc[0]; if (!f || !T().fcUse) return [];
+  return [...new Set(f.pl.map(x => x.id === 'haltung' ? 'hint' : x.id).filter(k => FCUP.includes(k)))].slice(0, 2);
+}
+function fcTile() {
+  const f = T().fc && T().fc[0];
+  return `<button class="lnk" data-a="tv" data-v="fc"><span class="ic" style="background:var(--sageL)">${ico('lift', 24, 'var(--sageD)')}</span><span style="flex:1"><span class="xs mut" style="display:block">Form-Check${f ? ' · ' + esc(f.d) : ''}</span><span class="serif" style="display:block;font-weight:500;font-size:16px">${f ? (fcPri().length ? 'Mehr für ' + fcPri().map(k => FCN[k]).join(' und ') : 'Dein Ergebnis') : 'Muskeln per Foto einschätzen'}</span></span><i aria-hidden="true">›</i></button>`;
+}
+function fcView() {
+  const L = T().fc || [], f = L[0], pv = L[1], u = U.fcx || '';
+  const bar = (k, v, o) => `<div class="col" style="gap:2px;margin:6px 0"><div class="row" style="justify-content:space-between"><span class="sm"><b>${FCN[k]}</b>${f.s[k] === 'niedrig' ? ' <span class="xs mut">(schlecht zu sehen)</span>' : ''}</span><span class="sm">${v}/5${o && o !== v ? ` <span class="xs" style="color:${v > o ? 'var(--sageD)' : 'var(--terra)'}">${v > o ? '+' : ''}${v - o} seit ${esc(pv.d)}</span>` : ''}</span></div><div class="bar" style="background:var(--line)"><i style="width:${v * 20}%;background:var(--sage)"></i></div></div>`;
+  const li = a => a.length ? `<ul class="sm" style="margin:4px 0;padding-left:20px">${a.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : '';
+  return `<div class="col"><div class="hd"><div class="row">${back()}<h1 style="font-size:26px">Form-Check</h1></div></div>
+  <div class="card col" style="gap:8px"><p class="sm" style="margin:0">Claude schaut sich fünf Fotos von deinem Oberkörper an und schätzt ein, welche Muskeln schon stark sind und wo du aufholen kannst. Lumi richtet danach deinen Plan aus.</p>
+   <ol class="sm" style="margin:0;padding-left:20px"><li>Seite öffnen und die Fotos nach Anleitung machen.</li><li>„Fotos auswerten“, dann „Code kopieren“.</li><li>Zurück in Lumi den Code hier einfügen.</li></ol>
+   <a class="btn" href="${FCURL}" target="_blank" rel="noopener" style="display:flex;align-items:center;justify-content:center;text-decoration:none">Form-Check öffnen</a>
+   <p class="xs mut" style="margin:0">Freiwillig. Die Fotos gehen zur Auswertung an Claude (Anthropic) über dein eigenes Claude-Konto, Lumi bekommt und speichert keine Fotos, nur das Ergebnis.</p></div>
+  <div class="card col" style="gap:8px"><h2 style="font-size:18px">Code einfügen</h2><textarea class="in ta" data-fc="1" placeholder="LUMI-FC1. …" aria-label="Code vom Form-Check" style="min-height:70px">${esc(u)}</textarea>
+   ${navigator.clipboard && navigator.clipboard.readText ? '<button class="btn2" data-a="fcpaste">Aus der Zwischenablage einfügen</button>' : ''}<button class="btn" data-a="fcadd">Übernehmen</button>${U.fcok ? '<div class="ok">Übernommen. Dein Ergebnis steht unten.</div>' : ''}${U.err ? `<div class="err">${esc(U.err)}</div>` : ''}</div>
+  ${f ? `<div class="card col" style="gap:6px"><div class="hd"><h2 style="font-size:18px">Ergebnis vom ${esc(f.d)}</h2><button class="btn3" data-a="fcdel" style="min-height:40px">Löschen</button></div><p class="sm" style="margin:0">${esc(f.z)}</p>
+   ${f.vg ? `<p class="sm" style="margin:0"><b>Seit dem letzten Mal:</b> ${esc(f.vg)}</p>` : ''}
+   ${f.kf ? `<p class="sm" style="margin:0"><b>Körperfett grob:</b> ${f.kf[0]} bis ${f.kf[1]} %${pv && pv.kf ? ` <span class="xs mut">(vorher ${pv.kf[0]} bis ${pv.kf[1]} %)</span>` : ''}</p>` : ''}
+   ${Object.keys(FCN).filter(k => f.m[k]).map(k => bar(k, f.m[k], pv && pv.m[k])).join('')}
+   ${f.st.length ? '<h3 class="sm" style="margin:6px 0 0">Schon stark</h3>' + li(f.st) : ''}${f.au.length ? '<h3 class="sm" style="margin:6px 0 0">Aufholen</h3>' + li(f.au) : ''}${f.h ? `<p class="sm" style="margin:0"><b>Haltung:</b> ${esc(f.h)}</p>` : ''}</div>
+  <div class="card col" style="gap:6px"><h2 style="font-size:18px">Für deinen Plan</h2>${f.pl.map(x => `<div><p class="sm" style="margin:0"><b>${esc(FCN[x.id] || (x.id === 'haltung' ? 'Haltung' : x.id))}</b>: ${esc(x.w)}</p>${x.u.length ? `<p class="xs mut" style="margin:0">${x.u.map(esc).join(' · ')}</p>` : ''}</div>`).join('')}
+   <label class="row" style="gap:10px;margin-top:4px"><input type="checkbox" data-a="fcuse" ${T().fcUse ? 'checked' : ''} style="width:22px;height:22px;accent-color:#4E7356"><span class="sm">Plan danach ausrichten${fcPri().length ? ': ' + fcPri().map(k => FCN[k]).join(' und ') + ' kommen früher dran und bekommen einen Satz mehr' : ''}</span></label></div>` : ''}
+  ${L.length > 1 ? `<div class="card col" style="gap:4px"><h2 style="font-size:18px">Frühere Checks</h2>${L.slice(1).map(x => `<p class="sm" style="margin:0">${esc(x.d)}: ${Object.keys(FCN).filter(k => x.m[k]).map(k => FCN[k] + ' ' + x.m[k]).join(', ')}</p>`).join('')}</div>` : ''}
+  <p class="xs mut">Eine Einschätzung anhand von Fotos, keine Untersuchung. Bei Schmerzen oder Haltungsbeschwerden lieber ärztlich oder physiotherapeutisch abklären.</p></div>`;
+}
+Object.assign(H, {
+  async fcpaste() { try { const t = await navigator.clipboard.readText(); if (t) { U.fcx = t; U.err = ''; render(); } } catch (e) { U.err = 'Einfügen ging nicht. Tippe lange in das Feld und wähle „Einsetzen“.'; render(); } },
+  fcadd() {
+    const el = $('[data-fc]'); if (el) U.fcx = el.value; U.fcok = 0;
+    const r = fcDec(U.fcx);
+    if (!r) { U.err = 'Das ist kein gültiger Code. Kopiere ihn auf der Form-Check-Seite mit „Code kopieren“.'; render(); return; }
+    T().fc = [r, ...(T().fc || [])].slice(0, 12); U.fcx = ''; U.err = '';
+    if (T().fcUse && T().plan && !T().plan.cu && !T().plan.ed) newPlan();
+    U.fcok = 1; save(); render(); scrollTo(0, 0);
+  },
+  fcdel() { if (!confirm('Dieses Ergebnis löschen?')) return; T().fc.shift(); if (T().plan && !T().plan.cu && !T().plan.ed) newPlan(); save(); render(); },
+  fcuse() { T().fcUse = T().fcUse ? 0 : 1; if (T().plan && !T().plan.cu && !T().plan.ed) newPlan(); save(); render(); }
+});
+document.addEventListener('input', e => { if (e.target.dataset && e.target.dataset.fc) U.fcx = e.target.value; });
 function trainHome() {
   const P = T().plan, R = T().run, banner = !P.cu && P.ed && P.k !== planKey();
   const runC = R ? `<button class="lnk" data-a="tv" data-v="run"><span class="ic" style="background:var(--blush)">${ico('run', 24, 'var(--terra)')}</span><span style="flex:1"><span class="xs mut" style="display:block">Laufplan · ${de(R.km, R.km % 1 ? 1 : 0)} km in ${R.wk} Wochen</span><span class="serif" style="display:block;font-weight:500;font-size:16px">${R.done >= R.wk * 3 ? 'Geschafft' : `Lauf ${R.done + 1} von ${R.wk * 3}`}</span></span></button>` : `<button class="lnk" data-a="tv" data-v="run"><span class="ic" style="background:var(--blush)">${ico('run', 24, 'var(--terra)')}</span><span style="flex:1"><span class="serif" style="display:block;font-weight:500;font-size:16px">Laufplan erstellen</span><span class="xs mut">zum Beispiel 5 km in 8 Wochen</span></span></button>`;
@@ -1217,7 +1281,7 @@ function trainHome() {
   ${banner ? `<div class="ok col" style="gap:8px"><span>Deine Einstellungen haben sich geändert. Soll Lumi den Plan neu erstellen? Deine eigenen Änderungen gehen dabei verloren.</span><div class="row"><button class="btn2" data-a="preset">Neu erstellen</button><button class="btn3" data-a="pkeep">Behalten</button></div></div>` : ''}
   ${todayCard()}${cyTrainHint()}${tripHint()}${weekCard()}
   <div class="grid2 rise" style="animation-delay:.1s"><button class="tile" data-a="tv" data-v="plan"><p class="sm mut">Mein Plan</p><p class="serif" style="font-size:17px;margin-top:2px">${esc(planDays().map(dayName).join(', '))}</p></button><button class="tile" data-a="tv" data-v="cardio"><p class="sm mut">Cardio-Tagebuch</p><p class="serif" style="font-size:17px;margin-top:2px">Eintragen</p></button></div>
-  ${runC}${recentCard()}</div>`;
+  ${runC}${fcTile()}${recentCard()}</div>`;
 }
 function pickView() {
   return `<div class="col"><div class="hd"><div class="row">${back()}<h1>Training wählen</h1></div></div>${planDays().map(d => `<button class="opt" data-a="tgo" data-v="${d}"><b>${esc(dayName(d))}</b><span>${esc(dayDesc(d))} · ${(T().plan.days[d] || []).length} Übungen</span></button>`).join('')}<button class="opt" data-a="tshort" data-v="${planDays()[0]}"><b>Kurz: 20 Minuten</b><span>3 Übungen aus ${esc(dayName(planDays()[0]))}</span></button></div>`;
@@ -1623,7 +1687,7 @@ Object.assign(H, {
 document.addEventListener('input', e => { if (e.target.dataset && e.target.dataset.imp && U.ip) { U.ip.txt = e.target.value; } });
 
 Object.assign(H, {
-  tv(v) { U.tv = v; U.err = ''; if (v === 'imp') U.ip = null; if (v === 'cardio') { U.cf = null; U.cfmsg = ''; } if (v === 'own') U.of = null; if (v === 'run') U.rf = null; if (v === 'add') U.q = ''; render(); scrollTo(0, 0); },
+  tv(v) { U.tv = v; U.err = ''; U.fcok = 0; if (v === 'imp') U.ip = null; if (v === 'cardio') { U.cf = null; U.cfmsg = ''; } if (v === 'own') U.of = null; if (v === 'run') U.rf = null; if (v === 'add') U.q = ''; render(); scrollTo(0, 0); },
   tgo(v) { if (T().cur) { U.tv = 'ses'; render(); return; } startSes(v, 0); },
   tshort(v) { if (T().cur) { U.tv = 'ses'; render(); return; } startSes(v, 1); },
   thome() { const t = dkey(); T().home = T().home === t ? '' : t; save(); render(); },
