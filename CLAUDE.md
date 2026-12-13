@@ -242,3 +242,5 @@ Neue Datei `tierheim/more3.js` (nach more2.js geladen). Nie gleiche globale Name
 - Nachtwache je Standort eigene Karten (`LMAPS`): Strand "Strandpromenade", "Hafen" (Wasser, nicht bebaubar), Stadt "Hinterhof-Gassen", "Stadtpark".
 - Hundeklappe im Hundezimmer (80 Taler, `G.flap`): Hunde gehen tagsüber von selbst in den Garten.
 - sw.js `lumi-v50`, more3.js in FILES.
+- Neustart 13.12.2026: Alle Spielstände wurden einmal gelöscht (Inline-Skript in tierheim/index.html, Merker localStorage `th-reset`="1"). Für einen weiteren Neustart den Wert hochzählen.
+- Versteckter Ruf `G.rep` (0 bis 100, je Standort, nicht angezeigt; Start Dorf 0, Stadt 15, Strand 40): bestimmt, wie viele Familien gleichzeitig warten (unter 20: 1, unter 45: 2, unter 75: 3, sonst 4, Strand +1) und den Abstand (20 bis 6 Min., Strand x0,6). Vermitteln +6. Familien gehen nach 20 bis 35 Min. Wartezeit (nur gezählt, solange das Spiel offen ist) wieder, Ruf -4. 40 Min. Spielzeit ohne Vermittlung: -2. Code in more2.js (`repV`, `repAdd`, `repTick`). Test q17.js.

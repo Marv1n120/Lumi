@@ -31,7 +31,18 @@ addEventListener('pagehide',()=>save());setInterval(()=>save(),15000);
 
 /* ---------- Weniger Familien auf einmal ---------- */
 if(G.v2==null){G.v2=1;if(!G.pl)G.req=G.req.slice(0,1);G.rqt=Date.now()+rnd(8,14)*60000;save()}
-const maxReq=()=>Math.min(4,1+Math.floor(lv(G.ans)/3)+(G.loc==='strand'?1:0));const rqGap=()=>(G.loc==='strand'?rnd(5,10):rnd(10,20))*60000;
+/* Versteckter Ruf G.rep (0 bis 100, je Standort): steigt beim Vermitteln, sinkt, wenn Familien unverrichteter Dinge gehen oder lange niemand vermittelt wird. Bestimmt, wie oft und wie viele Familien kommen. Nicht angezeigt. */
+const repV=()=>{if(G.rep==null)G.rep=20;return G.rep};
+function repAdd(d){G.rep=Math.max(0,Math.min(100,repV()+d))}
+const maxReq=()=>{const r=repV();return Math.min(4,(r<20?1:r<45?2:r<75?3:4)+(G.loc==='strand'?1:0))};
+const rqGap=()=>{const base=20-repV()*.14;return base*(G.loc==='strand'?.6:1)*(.75+Math.random()*.5)*60000};
+/* Wartezeit zählt nur, solange das Spiel offen ist */
+function repTick(dt){if(!G.pl||(G.intro!=null&&G.intro<3))return;let ch=0;
+G.req.forEach(q=>{if(q.wx==null)q.wx=(20+Math.random()*15)*60;q.w=(q.w||0)+dt});
+const gone=G.req.filter(q=>q.w>=q.wx);if(gone.length){G.req=G.req.filter(q=>q.w<q.wx);gone.forEach(()=>repAdd(-4));ch=1;if(typeof mkVis==='function')mkVis();if(scene==='hof'||scene==='werk')toast(gone.length>1?'Ein paar Familien haben zu lange gewartet und sind weitergezogen.':'Eine Familie hat zu lange gewartet und ist weitergezogen.')}
+if(G.an.some(a=>!a.kr||!a.kr.ch)){G.idl=(G.idl||0)+dt;if(G.idl>=40*60){G.idl=0;repAdd(-2);ch=1}}
+if(ch)save()}
+setInterval(()=>{if(!document.hidden)repTick(30)},30000);
 function reqTick(){if(!G.pl||(G.intro!=null&&G.intro<3))return;const now=Date.now();if(!G.rqt)G.rqt=now+rqGap();if(G.req.length<maxReq()&&now>=G.rqt){G.req.push(newReq());G.rqt=now+rqGap();mkVis();save();if(scene==='hof')toast('Eine Familie wartet am Tor und sucht ein Tier.')}}
 setInterval(reqTick,20000);setTimeout(reqTick,3000);
 const _board=DLG.board;DLG.board=()=>G.req.length?_board():`<h2>Pinnwand: Vermittlung</h2><p class="mut">Gerade sucht niemand ein Tier. Familien kommen immer wieder mal vorbei, die nächste ${G.req.length<maxReq()?'in etwa '+Math.max(1,Math.round((G.rqt-Date.now())/60000))+' Minuten':'sobald du bekannter bist'}.</p>`;
@@ -82,7 +93,7 @@ const ageAdd=(a,q)=>{const s=aStage(a);if(q&&q.age==='alt')return s==='senior'?-
 function canAdopt(a,q){if(a.kr)return{ok:0,why:KR[a.kr].ch?'Gnadenplatz, bleibt bei dir':'muss erst zum Tierarzt'};if(q.age==='jung'&&aStage(a)!=='jung')return{ok:0,why:'sie möchten ein Jungtier'};const need=Math.max(10,q.min+ageAdd(a,q));if(!a.tr.includes(q.tr))return{ok:0,why:'passt nicht'};if(a.trust<need)return{ok:0,why:`noch zu scheu (braucht ${need})`};return{ok:1,why:'passt'}}
 const _newReq=newReq;newReq=function(){const q=_newReq(),r=Math.random();if(r<.25){q.age='jung';q.txt=q.txt.replace(/\.$/,', am liebsten ein Jungtier.')}else if(r<.35){q.age='alt';q.txt=q.txt.replace(/\.$/,'. Gern auch ein älteres Tier.')}return q};
 DLG.req=i=>{const q=G.req[i];if(!q)return'';const c=resid(q.sp);return`<div class="dh"><img class="por hum" src="${humU(q)}" alt=""><div><h2>${esc(q.who)}</h2><p>„${esc(q.txt)}“</p></div></div><div class="mut">Gesucht: ${SPN[q.sp]}, ${q.tr}, Vertrauen ab ${q.min}${q.age==='jung'?', Jungtier':''}. Ältere Tiere brauchen mehr Vertrauen${q.age==='alt'?', hier aber nicht':''}. Belohnung ${q.t} Taler und ${q.a} Ansehen.</div><div class="alist">${c.length?c.map(a=>{const r=canAdopt(a,q);return`<div class="arow"><img src="${portraitA(a)}" alt=""><span><b>${esc(a.name)}</b> <span class="mut">${STN[aStage(a)]}</span><br>${tags(a.tr,q.tr)}<span class="mut">Vertrauen ${a.trust}, ${r.why}</span></span><button class="px grn" data-a="adopt" data-v="${i}:${a.id}"${r.ok?'':' disabled'}>Vermitteln</button></div>`}).join(''):`<p class="mut">Du hast gerade keine passenden Tiere.</p>`}</div>`};
-const _adopt9=H.adopt;H.adopt=v=>{const[i,id]=v.split(':').map(Number);const q=G.req[i],a=A(id);if(!a||!q||!canAdopt(a,q).ok)return;const n=G.req.length;_adopt9(v);if(G.req.length===n&&G.req[i]!==q){G.req.splice(i,1);if(!G.rqt||G.rqt<Date.now())G.rqt=Date.now()+rqGap();mkVis();save()}};
+const _adopt9=H.adopt;H.adopt=v=>{const[i,id]=v.split(':').map(Number);const q=G.req[i],a=A(id);if(!a||!q||!canAdopt(a,q).ok)return;const n=G.req.length;_adopt9(v);repAdd(6);G.idl=0;if(G.req.length===n&&G.req[i]!==q){G.req.splice(i,1);if(!G.rqt||G.rqt<Date.now())G.rqt=Date.now()+rqGap();mkVis();save()}};
 
 /* ---------- Tierfriedhof im Hinterhof ---------- */
 MAPS2.werk.w=600;RB.werk=null;

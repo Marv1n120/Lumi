@@ -16,14 +16,14 @@ const LOCD={dorf:{n:'Dorf',t:'Tierheim im Dorf',d:'Das kleine Tierheim deiner Ta
 strand:{n:'Strand',t:'Strandhaus',d:'Ein Tierheim direkt am Meer. Völlig überfüllt, dort wurde lange niemand vermittelt. Familien kommen hier aber oft vorbei.'},
 stadt:{n:'Stadt',t:'Stadttierheim',d:'Mitten in der Stadt. Viele kranke Tiere, der Tierarzt ist teurer und die Rechnungen höher. Hier musst du gut rechnen.'}};
 const LORD=['dorf','strand','stadt'];
-const LOCF=['an','req','built','cap','biz','deco','ans','stray','tdr','td','rqt','thn','grave','gs','clean','intro','flap','bt','qt'];
+const LOCF=['rep','idl','an','req','built','cap','biz','deco','ans','stray','tdr','td','rqt','thn','grave','gs','clean','intro','flap','bt','qt'];
 G.loc=G.loc||'dorf';G.locs=G.locs||{};G.locs.dorf=G.locs.dorf||{};G.locs.dorf.un=1;G.mail=G.mail||[];G.gs=G.gs||{ad:0,heal:0,wv:0,care:0,take:0};
 const locM=k=>G.locs[k]||(G.locs[k]={});
 function locStore(){const o=locM(G.loc);LOCF.forEach(f=>{o[f]=G[f]})}
 function locLoad(k){const o=locM(k);LOCF.forEach(f=>{G[f]=o[f]});G.loc=k}
 function mkAnimal(sp,sick){const cs=Object.keys(COATS[sp]).filter(c=>!COATS[sp][c].x),w={g:60,s:26,e:11,l:3};let tot=cs.reduce((s,c)=>s+w[COATS[sp][c].r],0),r=Math.random()*tot,c=cs[0];for(const q of cs){r-=w[COATS[sp][q].r];if(r<0){c=q;break}}
 const t1=pick(TRAITS),t2=pick(TRAITS.filter(t=>t!==t1));const a={id:G.aid++,sp,c,name:pick(NAMES[sp]),tr:[t1,t2],trust:Math.round(rnd(8,45)),col:Math.random()<.3?1:0,born:rollAge(sp)};if(sick)a.kr=pick(['floh','zahn','pfote','erk']);if(!G.seen.includes(sp+':'+c))G.seen.push(sp+':'+c);return a}
-function locInit(k){const o=locM(k);o.ans=0;o.biz={};o.deco=[];o.stray=null;o.tdr=null;o.td={};o.grave=[];o.gs={ad:0,heal:0,wv:0,care:0,take:0};o.clean=[];o.intro=9;o.flap=0;o.thn=LOCD[k].t;o.req=[];o.rqt=Date.now()+60000;o.bt=Date.now()+2*864e5;o.qt=Date.now()+5*60000;
+function locInit(k){const o=locM(k);o.ans=0;o.rep=k==='strand'?40:15;o.idl=0;o.biz={};o.deco=[];o.stray=null;o.tdr=null;o.td={};o.grave=[];o.gs={ad:0,heal:0,wv:0,care:0,take:0};o.clean=[];o.intro=9;o.flap=0;o.thn=LOCD[k].t;o.req=[];o.rqt=Date.now()+60000;o.bt=Date.now()+2*864e5;o.qt=Date.now()+5*60000;
 if(k==='strand'){o.built={cat:1,dog:1,rab:1,hed:0,owl:0,cg:0,dr:0,pond:0};o.cap={cat:3,dog:3,rab:2,hed:2,owl:2};o.an=[...Array(4)].map(()=>mkAnimal('cat')).concat([...Array(4)].map(()=>mkAnimal('dog')),[...Array(3)].map(()=>mkAnimal('rab')))}
 if(k==='stadt'){o.built={cat:1,dog:1,rab:0,hed:0,owl:0,cg:0,dr:0,pond:0};o.cap={cat:4,dog:3,rab:2,hed:2,owl:2};o.an=[...Array(4)].map((_,i)=>mkAnimal('cat',i<3)).concat([...Array(3)].map((_,i)=>mkAnimal('dog',i<2)))}}
 function applyLoc(){MAPS.length=0;MAPS.push(...LMAPS[G.loc]);MSEL=0;N=null;MAPS2.hof.n=thName();for(const k in ENT)delete ENT[k];G.an.forEach(ent);STRAY=null;mkStray();if(STRAY){STRAY.x=232;STRAY.arr=1}mkVis();VIS.forEach((v,i)=>{v.x=276+i*24;v.mv=0});HB=null;for(const k in RB)delete RB[k];hofBg();hud();goalPill();enter('hof')}
@@ -62,7 +62,7 @@ setInterval(()=>{goalCheck();goalPill()},5000);
 /* ---------- Echter Start ---------- */
 const CLEAN0=[{s:'hof',x:96,y:200,k:'laub'},{s:'hof',x:334,y:204,k:'muell'},{s:'hof',x:404,y:176,k:'kiste'},{s:'hof',x:62,y:238,k:'unkraut'},{s:'hof',x:150,y:172,k:'muell'},{s:'hof',x:304,y:240,k:'laub'},{s:'hof',x:430,y:226,k:'unkraut'},{s:'flur',x:150,y:130,k:'staub'},{s:'flur',x:320,y:140,k:'kiste'},{s:'cat',x:200,y:130,k:'staub'},{s:'dog',x:180,y:130,k:'muell'}];
 const CLEANN=CLEAN0.length;
-function newStart(){Object.assign(G,{taler:60,futter:20,herz:5,ans:0,box:1,aid:3,req:[],stray:null,intro:0,tut:'w',rqt:null,
+function newStart(){Object.assign(G,{taler:60,futter:20,herz:5,ans:0,rep:0,idl:0,box:1,aid:3,req:[],stray:null,intro:0,tut:'w',rqt:null,
 an:[{id:1,sp:'cat',c:'rot',name:'Rudi',tr:['verspielt','verfressen'],trust:35,col:1,born:Date.now()-4*YEAR},{id:2,sp:'dog',c:'misch',name:'Balu',tr:['mutig','verschmust'],trust:30,col:1,born:Date.now()-6*YEAR}],
 cap:{cat:2,dog:2,rab:2,hed:2,owl:2},built:{cat:1,dog:1,rab:0,hed:0,owl:0,cg:0,dr:0,pond:0},seen:['cat:rot','dog:misch'],
 clean:CLEAN0.map((c,i)=>({...c,id:i+1})),gs:{ad:0,heal:0,wv:0,care:0,take:0},bt:Date.now()+2*864e5,qt:Date.now()+20*60000})}
