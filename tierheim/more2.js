@@ -12,7 +12,7 @@ DLG.thname=first=>`<h2>${first?'Wie soll dein Tierheim heißen?':'Tierheim benen
 H.thnok=()=>{const v=(($('#thn')||{}).value||'').trim().slice(0,13);if(!v){D.msg='Gib einen Namen ein.';return renderD()}G.thn=v;save();HB=null;hofBg();hud();closeD();toast(`Willkommen im ${v}.`)};
 H.thname=()=>openD('thname',0);
 const _psave3=H.psave;H.psave=()=>{const first=!G.pl;_psave3();if(first&&G.pl&&!G.thn&&!D)openD('thname',1)};
-const _menu9=DLG.menu;DLG.menu=v=>{const h=_menu9(v);return h.replace('<button class="px" data-a="env">','<button class="px" data-a="thname">Tierheim benennen</button><button class="px" data-a="vet">Tierarzt</button><button class="px" data-a="env">')};
+const _menu9=DLG.menu;DLG.menu=v=>{const er=JSON.parse(localStorage.getItem('th-err')||'[]');const h=_menu9(v)+(er.length?`<details class="mut" style="margin-top:8px"><summary>Fehlerbericht (Bildschirmfoto für Claude)</summary><p style="font-size:12px;word-break:break-all">${er.map(x=>esc(x.t+': '+x.m)).join('<br>')}</p><button class="px alt sm" data-a="errx">Leeren</button></details>`:'');return h.replace('<button class="px" data-a="env">','<button class="px" data-a="thname">Tierheim benennen</button><button class="px" data-a="vet">Tierarzt</button><button class="px" data-a="env">')};
 
 /* ---------- Zoom ---------- */
 const ZS=[.5,.75,1,1.25,1.5];let ZM=Number(localStorage.getItem('th-zoom'))||1;if(!ZS.includes(ZM))ZM=1;
@@ -106,3 +106,11 @@ H.gflow=v=>{const g=G.grave[Number(v)];if(!g)return;g.fl=new Date().toDateString
 /* ---------- Stil ---------- */
 (()=>{const st=document.createElement('style');st.textContent='#zm{position:absolute;right:calc(env(safe-area-inset-right) + 8px);bottom:calc(env(safe-area-inset-bottom) + 8px);z-index:4;display:flex;gap:6px}#zm[hidden]{display:none}#zm .px{min-width:40px;font-size:20px;line-height:1;padding:6px 0}.krk{color:#a8432e}';document.head.appendChild(st)})();
 zmBar();hud();hofBg();
+
+H.errx=()=>{localStorage.removeItem('th-err');renderD()};
+
+/* ---------- Zeichenfläche heilen: iOS gibt sie nach dem Wechsel in andere Apps manchmal leer zurück ---------- */
+function cvsFix(){try{cvs.width=1;cvs.height=1;layout();if(scene!=='td')labels();RB.werk=null;if(scene==='werk')werkBg()}catch(e){logErr(e)}}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(cvsFix,60)});addEventListener('pageshow',e=>{if(e.persisted)cvsFix()});
+cvs.addEventListener('contextrestored',cvsFix);
+setInterval(()=>{if(document.hidden)return;try{const d=X.getImageData(Math.floor(cvs.width/2),Math.floor(cvs.height/2),1,1).data;if(d[3]===0){logErr('Bild leer, neu aufgebaut');cvsFix()}}catch(e){}},2000);

@@ -4892,7 +4892,7 @@ function thOpen() {
   w.innerHTML = '<iframe src="tierheim/index.html" title="Tierheim" allow="fullscreen"></iframe>';
   document.body.appendChild(w); document.body.classList.add('thon');
 }
-function thClose() { const w = $('#thw'); if (w) w.remove(); document.body.classList.remove('thon'); render(); }
+function thClose() { const w = $('#thw'); if (w) { const f = w.querySelector('iframe'); if (f) f.src = 'about:blank'; w.remove(); } document.body.classList.remove('thon'); render(); }
 window.addEventListener('message', e => { if (e.origin === location.origin && e.data && e.data.lumi === 'th-close') thClose(); });
 function thRow() {
   if (!gOn()) return '';

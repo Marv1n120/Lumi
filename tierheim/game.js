@@ -204,8 +204,10 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='rn')H.rensave();if(e.key==='Enter'&&e.target.id==='sn')H.take();if(e.key==='Escape'&&D)closeD()});
 document.addEventListener('input',e=>{if(e.target.id==='sn'&&D)D.nm=e.target.value;if(e.target.id==='pn'&&D&&D.L)D.L.name=e.target.value});
 let last=performance.now(),DT=1/60;
-function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;DT=dt;
-if(scene==='td'){X.setTransform(1,0,0,1,0,0);tdLoop(dt,now)}else{updAnimals(dt);hofUpd(dt);updPlayer(dt);camUpd(dt);draw(now,dt)}requestAnimationFrame(loop)}
+function loop(now){requestAnimationFrame(loop);const dt=Math.min(.05,(now-last)/1000);last=now;DT=dt;
+try{X.setTransform(1,0,0,1,0,0);X.globalAlpha=1;X.globalCompositeOperation='source-over';if(scene==='td'){tdLoop(dt,now)}else{updAnimals(dt);hofUpd(dt);updPlayer(dt);camUpd(dt);draw(now,dt)}}catch(e){logErr(e)}}
+function logErr(e){try{const L=JSON.parse(localStorage.getItem('th-err')||'[]'),m=String(e&&e.message||e)+' | '+String(e&&e.stack||'').split('\n').slice(0,3).join(' < ')+' | '+scene;if(!L.length||L[L.length-1].m!==m){L.push({m,t:new Date().toLocaleString('de-DE')});localStorage.setItem('th-err',JSON.stringify(L.slice(-6)))}}catch(x){}}
+window.addEventListener('error',e=>logErr(e.error||e.message));
 
 /* ---------- Licht, Wetter, Teich ---------- */
 const OV=cv(480,320),OX=OV.getContext('2d');const SPT=[];
