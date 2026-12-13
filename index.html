@@ -738,12 +738,12 @@ function legalView() {
    ${h('Kurz gesagt')}${P('Lumi speichert deine Daten zuerst auf deinem Gerät. Mit Konto werden sie in deinen eigenen, geschützten Speicher in Frankfurt abgeglichen, damit sie auf deinen Geräten gleich sind. Keine Werbung, kein Tracking, kein Verkauf von Daten.')}
    ${h('1. Verantwortlich')}${P(who)}
    ${h('2. Gesundheitsdaten und Einwilligung')}${P('Gewicht, Größe, Essen, Training, Schlaf, Schritte, Zyklus und deine Antworten in der Hautanalyse sind Gesundheitsdaten. Die Hautanalyse rechnet nur auf deinem Gerät. Fotos vom Gesicht sind freiwillig: Sie werden mit einem Gesichtsmodell (Google MediaPipe, läuft auf dem Gerät) ausgewertet, nicht hochgeladen und nicht gespeichert. Gespeichert werden nur die Messwerte (zum Beispiel Anzahl roter Stellen).')}${P('Gewicht, Größe, Essen, Training, Schlaf, Schritte und Zyklus sind Gesundheitsdaten. Lumi speichert sie nur mit deiner Einwilligung (Art. 9 Abs. 2 lit. a und Art. 6 Abs. 1 lit. a DSGVO), die du beim Einrichten gibst. Du kannst sie jederzeit widerrufen, indem du deine Daten löschst.')}
-   ${h('3. Speicherung auf deinem Gerät')}${P('Alles liegt im Speicher des Browsers auf deinem Gerät (IndexedDB). Fotos vom Barcode werden nur auf dem Gerät ausgewertet und nicht gespeichert.')}
+   ${h('3. Speicherung auf deinem Gerät')}${P('Alles liegt im Speicher des Browsers auf deinem Gerät (IndexedDB). Fotos vom Barcode und von Etiketten (Supplements, Pflegeprodukte) werden nur auf dem Gerät ausgewertet und nicht gespeichert.')}
    ${h('4. Aufruf der App')}${P('Lumi wird über GitHub Pages (GitHub Inc., USA) ausgeliefert. Beim Aufruf verarbeitet GitHub technisch nötige Daten wie deine IP-Adresse, um die Seite auszuliefern und vor Missbrauch zu schützen (Art. 6 Abs. 1 lit. f DSGVO).')}
    ${h('5. Konto und Abgleich')}${P('Mit Konto nutzt Lumi Supabase (Supabase Inc., USA) mit Servern in Frankfurt am Main. Gespeichert werden deine E-Mail-Adresse, dein Passwort (nur als verschlüsselter Hash) und deine Lumi-Daten. Nur du kannst sie lesen. Mit Supabase besteht ein Vertrag zur Auftragsverarbeitung, für mögliche Zugriffe aus den USA gelten Standardvertragsklauseln. Die Daten bleiben, bis du dein Konto löschst.')}
    ${h('6. Gemeinsames Konto mit armoire')}${P('Dasselbe Konto gilt für die App armoire. Nutzt du beide, liest armoire aus Lumi nur, an welchen Tagen Training geplant ist und ob die Periode gerade da oder nah ist, um passende Outfits vorzuschlagen. Lumi liest aus armoire nur Ziel und Datum deiner Reise. Beides bleibt in deinem Konto.')}
    ${h('7. Apple Health')}${P('Lumi liest Health nicht selbst. Ein Kurzbefehl, den du baust, gibt Schritte, aktive Kalorien, Strecke, Gewicht und Schlaf weiter: per Zwischenablage oder, mit Konto, direkt an deinen Speicher. Dafür gibt es einen persönlichen Schlüssel, gespeichert wird nur ein Prüfwert davon. Er kann nur Werte schreiben, nichts lesen.')}
-   ${h('8. Lebensmittel und Pflegeprodukte')}${P('Beim Barcode-Scannen und bei der Online-Suche schickt Lumi nur die Nummer oder das Suchwort an die freien Datenbanken Open Food Facts und Open Beauty Facts (Open Food Facts, Frankreich). Persönliche Daten werden dabei nicht übertragen.')}
+   ${h('8. Lebensmittel und Pflegeprodukte')}${P('Beim Barcode-Scannen und bei der Online-Suche schickt Lumi nur die Nummer oder das Suchwort (auch einen vom Etikett gelesenen Produktnamen) an die freien Datenbanken Open Food Facts und Open Beauty Facts (Open Food Facts, Frankreich). Persönliche Daten werden dabei nicht übertragen.')}
    ${h('9. Deine Rechte')}${P('Du hast das Recht auf Auskunft, Berichtigung, Löschung, Einschränkung, Datenübertragbarkeit und Widerspruch. Deine Daten bekommst du unter Einstellungen › Meine Daten › Herunterladen. Löschen: auf dem Gerät unter Meine Daten, das Konto in armoire unter Konto › Konto löschen (löscht auch die Lumi-Daten in der Cloud). Du kannst dich bei einer Datenschutz-Aufsichtsbehörde beschweren, zum Beispiel bei der Landesbeauftragten für den Datenschutz Niedersachsen.')}
    ${h('Impressum')}${P(who)}
    <p class="xs mut" style="margin:0">Stand: Dezember 2026</p>
@@ -3225,13 +3225,14 @@ function supKnow(su, txt) {
   if (!su.rh) su.rh = K[6];
   if (!su.mi || !Object.keys(su.mi).length) su.mi = clone(K[9]);
 }
-let OCRW = null;
-function ocrW() {
-  if (!OCRW) OCRW = (async () => {
+let OCRWS = {};
+function ocrW(lang = 'deu') {
+  let OCRW = OCRWS[lang];
+  if (!OCRW) OCRW = OCRWS[lang] = (async () => {
     if (!window.Tesseract) await new Promise((res, rej) => { const sc = document.createElement('script'); sc.src = 'vendor/ocr/tesseract.min.js'; sc.onload = res; sc.onerror = rej; document.head.appendChild(sc); });
     const base = new URL('vendor/ocr/', location.href).href;
-    return Tesseract.createWorker('deu', 1, { workerPath: base + 'worker.min.js', corePath: base + 'tesseract-core-lstm.wasm.js', langPath: base.replace(/\/$/, ''), gzip: false, workerBlobURL: false, cacheMethod: 'none' });
-  })().catch(e => { OCRW = null; throw e; });
+    return Tesseract.createWorker(lang, 1, { workerPath: base + 'worker.min.js', corePath: base + 'tesseract-core-lstm.wasm.js', langPath: base.replace(/\/$/, ''), gzip: false, workerBlobURL: false, cacheMethod: 'none' });
+  })().catch(e => { delete OCRWS[lang]; throw e; });
   return OCRW;
 }
 // Etikett-Text auswerten: Name, Marke, Form, Menge, Rhythmus, Inhalt
@@ -3277,7 +3278,7 @@ function supFromText(t) {
   return su;
 }
 async function supOcr(file) {
-  U.ocr = OCRW ? 'Lumi liest das Etikett …' : 'Lumi liest das Etikett … Beim ersten Mal wird die Texterkennung geladen (etwa 6 MB), danach geht es auch ohne Internet.'; U.err = ''; render();
+  U.ocr = OCRWS.deu ? 'Lumi liest das Etikett …' : 'Lumi liest das Etikett … Beim ersten Mal wird die Texterkennung geladen (etwa 6 MB), danach geht es auch ohne Internet.'; U.err = ''; render();
   try {
     const bmp = await createImageBitmap(file, { imageOrientation: 'from-image' }), k = Math.min(1, 1800 / Math.max(bmp.width, bmp.height)), c = document.createElement('canvas');
     c.width = Math.round(bmp.width * k); c.height = Math.round(bmp.height * k); c.getContext('2d').drawImage(bmp, 0, 0, c.width, c.height);
@@ -3366,7 +3367,7 @@ function rateBox(p) {
    <p class="xs mut" style="margin:0">Lumi prüft auf bekannte Reizstoffe, Allergene und Mikroplastik. Ob ein Produkt bei dir wirkt, sagt das nicht. Bei empfindlicher Haut oder Allergien zählen Duftstoffe stärker.</p></div>`;
 }
 
-const actsOf = p => ACTV.filter(([, , re]) => re.test(p.inci || '')).map(a => a[0]).concat(p.type === 'spf' ? ['uv'] : []).filter((v, i, a) => a.indexOf(v) === i);
+const actsOf = p => ACTV.filter(([, , re]) => re.test((p.inci || '') + ' ' + (p.kw || ''))).map(a => a[0]).concat(p.type === 'spf' ? ['uv'] : []).filter((v, i, a) => a.indexOf(v) === i);
 function skGuessType(n, cats) {
   const s = nrm((n || '') + ' ' + (cats || []).join(' '));
   return /shampoo/.test(s) ? 'shampoo' : /spuelung|conditioner|haarkur|hair mask|haarmaske/.test(s) ? 'spuel' : /dusch|shower|body wash|bath/.test(s) ? 'dusch' : /body ?lotion|body ?milk|koerper|body butter/.test(s) ? 'body' : /hand ?cream|handcreme/.test(s) ? 'hand' : /deo|antitranspirant|antiperspirant/.test(s) ? 'deo' : /spf|sonnen|sun|lsf|uv/.test(s) ? 'spf' : /reinig|cleans|wasch|gel nettoyant|mizell|micellar|foam|schaum/.test(s) ? 'rein' : /toner|tonic|gesichtswasser|essence/.test(s) ? 'toner' : /serum|ampull|booster/.test(s) ? 'serum' : /auge|eye/.test(s) ? 'auge' : /peel|exfol|scrub/.test(s) ? 'peel' : /maske|mask/.test(s) ? 'maske' : /oel|oil/.test(s) ? 'oel' : /lip/.test(s) ? 'lippe' : /pickel|spot|blemish|unrein/.test(s) ? 'spot' : /creme|cream|lotion|fluid|moistur|gel/.test(s) ? 'creme' : 'sonst';
@@ -3394,7 +3395,7 @@ function skHints() {
   if (a.has('vitc') && a.has('ret')) h.push('Vitamin C morgens und Retinol abends passt besser zusammen.');
   return h;
 }
-const SKDEF = { n: '', b: '', type: 'creme', am: 1, pm: 1, open: '', pao: 0, inci: '', note: '', code: '' };
+const SKDEF = { n: '', b: '', type: 'creme', am: 1, pm: 1, open: '', pao: 0, inci: '', note: '', code: '', info: '', kw: '' };
 function skinView() {
   const v = U.sv || '';
   if (v === 'scan') return scanView('add', 'sv');
@@ -3839,10 +3840,113 @@ Object.assign(H, {
 });
 document.addEventListener('input', e => { if (e.target.id === 'skatx' && U.ska) { U.ska.txt = e.target.value; const b = $('#skakw'); if (b) b.innerHTML = skKw(U.ska.txt).map(k => `<span>${esc(SKKW.find(x => x[0] === k)[2])}</span>`).join(''); } });
 
+/* ---------- Haut: Produkt vom Foto (Texterkennung auf dem Gerät) ---------- */
+const SKBR = [['The Ordinary', /the\s*ordinary|\bdeciem\b/i], ['CeraVe', /cera\s*ve\b/i], ['La Roche-Posay', /roche[\s-]*posay/i], ["Paula's Choice", /paula.?s\s*choice/i], ['Bioderma', /bioderma/i], ['Avène', /av[eè]ne\b/i], ['Eucerin', /eucerin/i], ['Vichy', /\bvichy\b/i], ['Balea', /\bbalea\b/i], ['Nivea', /\bnivea\b/i], ['Garnier', /garnier/i], ["L'Oréal", /l.?or[eé]al/i], ['The Inkey List', /inkey\s*list/i], ['Neutrogena', /neutrogena/i], ['COSRX', /cos\s*rx/i], ['Beauty of Joseon', /beauty\s*of\s*joseon/i], ['Isntree', /isntree/i], ['SKIN1004', /skin\s*1004/i], ['Anua', /\banua\b/i], ['Round Lab', /round\s*lab/i], ['Torriden', /torriden/i], ['Medicube', /medicube/i], ['Some By Mi', /some\s*by\s*mi/i], ['Purito', /purito/i], ["Kiehl's", /kiehl/i], ['Clinique', /clinique/i], ['Drunk Elephant', /drunk\s*elephant/i], ['Sebamed', /sebamed/i], ['Isana', /\bisana\b/i], ['Alverde', /alverde/i], ['Revolution', /revolution\s*(skin)?/i], ['Bepanthen', /bepanthen/i], ['Dr. Jart+', /dr\.?\s*jart/i], ['Laneige', /laneige/i], ['Byoma', /byoma/i], ['Naturium', /naturium/i], ['Glow Recipe', /glow\s*recipe/i]];
+// Bekannte Produkte (vor allem The Ordinary, deren kleine Flaschen keinen Barcode haben): [Muster, Name (# = Prozent aus dem Text), Art, morgens, abends, Wirkstoffe, Was es kann, Marke]
+const SKKN = [
+  [/niacinamid\w*\s*10|niacinamid\w*.{0,25}zinc/i, 'Niacinamide 10% + Zinc 1%', 'serum', 1, 1, 'niacinamide, zinc pca', 'Serum mit Niacinamid und Zink: gegen Pickel, glänzende Haut und sichtbare Poren, stärkt die Hautbarriere. Morgens und abends vor der Creme. Nicht zur selben Zeit wie ein Serum mit reinem Vitamin C (Ascorbinsäure).', 'The Ordinary'],
+  [/hyalur\w*\s*(acid)?\s*2\s*%?\s*\+?\s*b\s*5/i, 'Hyaluronic Acid 2% + B5', 'serum', 1, 1, 'sodium hyaluronate, panthenol', 'Feuchtigkeitsserum mit Hyaluron und Panthenol (Vitamin B5): polstert auf und beruhigt. Auf die leicht feuchte Haut, danach Creme. Für alle Hauttypen.', 'The Ordinary'],
+  [/glycolic\s*acid\s*7/i, 'Glycolic Acid 7% Exfoliating Toner', 'toner', 0, 1, 'glycolic acid', 'Peeling-Toner mit Glykolsäure (AHA): löst abgestorbene Hautschüppchen, macht die Haut glatter und ebenmäßiger. Abends mit einem Wattepad, anfangs 2- bis 3-mal pro Woche. Macht sonnenempfindlicher: morgens Sonnenschutz.', 'The Ordinary'],
+  [/aha\s*30.{0,12}bha\s*2|peeling\s*solution/i, 'AHA 30% + BHA 2% Peeling Solution', 'peel', 0, 1, 'glycolic acid, lactic acid, salicylic acid', 'Starkes Peeling mit Frucht- und Salicylsäure als Maske: höchstens 2-mal pro Woche, höchstens 10 Minuten, dann gründlich abwaschen. Nicht auf gereizter oder empfindlicher Haut. Danach täglich Sonnenschutz.', 'The Ordinary'],
+  [/salicyl\w*\s*acid\s*2\s*%?\s*(anhydrous\s*)?solution/i, 'Salicylic Acid 2% Solution', 'serum', 0, 1, 'salicylic acid', 'Salicylsäure (BHA) wirkt in den Poren: gegen Mitesser und Pickel. Abends dünn auftragen, anfangs jeden zweiten Tag. Macht sonnenempfindlicher.', 'The Ordinary'],
+  [/lactic\s*acid\s*(5|10)\s*%?\s*\+?\s*ha/i, 'Lactic Acid #% + HA', 'serum', 0, 1, 'lactic acid, sodium hyaluronate', 'Sanftes Peeling-Serum mit Milchsäure (AHA): glättet und spendet zugleich Feuchtigkeit. Abends, anfangs 2- bis 3-mal pro Woche. Morgens Sonnenschutz.', 'The Ordinary'],
+  [/retinol\s*(0[.,]2|0[.,]5|1)\s*%?\s*(in\s*)?squal/i, 'Retinol #% in Squalane', 'serum', 0, 1, 'retinol, squalane', 'Retinol gegen Fältchen, Pickel und unebene Haut. Nur abends, langsam anfangen (2-mal pro Woche) und nicht am selben Abend wie ein Säure-Peeling. Morgens Sonnenschutz. Nicht in Schwangerschaft und Stillzeit.', 'The Ordinary'],
+  [/granactive\s*retinoid\s*(2|5)|retinal\s*0[.,]2/i, 'Granactive Retinoid #% Emulsion', 'serum', 0, 1, 'hydroxypinacolone retinoate, retinoid', 'Sanftes Retinoid gegen Fältchen und Pickel, meist besser verträglich als Retinol. Nur abends, langsam steigern, morgens Sonnenschutz. Nicht in Schwangerschaft und Stillzeit.', 'The Ordinary'],
+  [/azela\w*\s*acid/i, 'Azelaic Acid Suspension 10%', 'serum', 1, 1, 'azelaic acid', 'Azelainsäure: gegen Pickel, Rötungen und dunkle Flecken, auch bei empfindlicher Haut meist gut verträglich. Morgens und/oder abends dünn auftragen.', 'The Ordinary'],
+  [/caffeine\s*(solution|5)/i, 'Caffeine Solution 5% + EGCG', 'auge', 1, 1, 'caffeine', 'Augenserum mit Koffein und Grüntee-Extrakt: gegen Schwellungen und Schatten unter den Augen. Morgens und abends sanft einklopfen.', 'The Ordinary'],
+  [/natural\s*moistur\w*\s*factor/i, 'Natural Moisturizing Factors + HA', 'creme', 1, 1, 'sodium hyaluronate', 'Leichte Feuchtigkeitscreme mit hauteigenen Feuchthaltefaktoren und Hyaluron, für jeden Hauttyp. Morgens und abends als letzter Pflegeschritt (morgens vor dem Sonnenschutz).', 'The Ordinary'],
+  [/alpha\s*arbutin/i, 'Alpha Arbutin 2% + HA', 'serum', 1, 1, 'alpha-arbutin, sodium hyaluronate', 'Alpha-Arbutin gegen Pigmentflecken und Pickelmale. Morgens und abends. Wirkt nur zusammen mit täglichem Sonnenschutz.', 'The Ordinary'],
+  [/multi[\s-]*peptide/i, 'Multi-Peptide + HA Serum', 'serum', 1, 1, 'peptide, sodium hyaluronate', 'Peptid-Serum für festere Haut und gegen erste Fältchen, dazu Feuchtigkeit. Morgens und abends.', 'The Ordinary'],
+  [/squalane\s*cleanser/i, 'Squalane Cleanser', 'rein', 1, 1, 'squalane', 'Milder Reinigungsbalsam mit Squalan, löst auch Make-up und Sonnenschutz. Auf die trockene Haut einmassieren, dann mit warmem Wasser abwaschen.', 'The Ordinary'],
+  [/glucoside\s*foaming/i, 'Glucoside Foaming Cleanser', 'rein', 1, 1, 'coco-glucoside', 'Milder Schaumreiniger mit sanften Tensiden, für morgens und abends.', 'The Ordinary'],
+  [/plant[\s-]*derived\s*squalane|100\s*%\s*plant/i, '100% Plant-Derived Squalane', 'oel', 1, 1, 'squalane', 'Reines Squalan-Öl: pflegt und schützt vor Austrocknung, ohne zu fetten. Ein paar Tropfen als letzter Schritt oder in die Creme mischen.', 'The Ordinary'],
+  [/ascorbyl\s*glucoside/i, 'Ascorbyl Glucoside Solution 12%', 'serum', 1, 0, 'ascorbyl glucoside', 'Vitamin-C-Serum für frischere, ebenmäßigere Haut und gegen Flecken. Am besten morgens, danach Sonnenschutz.', 'The Ordinary'],
+  [/vitamin\s*c\s*suspension/i, 'Vitamin C Suspension 23% + HA Spheres 2%', 'serum', 1, 0, 'ascorbic acid', 'Kräftiges Vitamin-C-Serum (reine Ascorbinsäure) gegen Flecken und fahle Haut, kann anfangs kribbeln. Morgens, danach Sonnenschutz. Nicht zur selben Zeit wie Niacinamid oder Säure-Peelings.', 'The Ordinary'],
+  [/mineral\s*uv\s*filter/i, 'Mineral UV Filters SPF 30', 'spf', 1, 0, 'zinc oxide, titanium dioxide', 'Mineralischer Sonnenschutz LSF 30: als letzter Schritt am Morgen großzügig auftragen und tagsüber erneuern.', 'The Ordinary'],
+  [/saccharomyces\s*ferment|milky\s*toner/i, 'Saccharomyces Ferment 30% Milky Toner', 'toner', 1, 1, '', 'Sanfter Toner mit Ferment: spendet Feuchtigkeit und macht die Haut ebenmäßiger. Nach der Reinigung.', 'The Ordinary'],
+  [/soothing\s*&?\s*(and\s*)?barrier/i, 'Soothing & Barrier Support Serum', 'serum', 1, 1, '', 'Beruhigt gerötete, gereizte Haut und stärkt die Hautbarriere. Morgens und abends.', 'The Ordinary'],
+  [/multi[\s-]*active\s*delivery/i, 'Multi-Active Delivery Essence', 'toner', 1, 1, '', 'Essenz direkt nach der Reinigung: macht die Haut aufnahmefähiger für die folgenden Produkte.', 'The Ordinary']
+];
+// Wirkstoffe allgemein: was sie können
+const SKAI = [[/retin(ol|al|oid)|tretinoin|adapalen/i, 'Retinoid: gegen Fältchen und Pickel. Nur abends, langsam steigern, morgens Sonnenschutz.'], [/ascorbi|ascorbyl|vitamin\s*c\b/i, 'Vitamin C: für frischere, ebenmäßigere Haut, am besten morgens.'], [/glycolic|lactic\s*acid|mandelic/i, 'Fruchtsäure (AHA): peelt sanft und glättet. Abends, anfangs selten, morgens Sonnenschutz.'], [/salicyl/i, 'Salicylsäure (BHA): wirkt in den Poren gegen Mitesser und Pickel.'], [/benzoyl\s*peroxide/i, 'Benzoylperoxid: gegen entzündete Pickel, kann austrocknen und Stoffe bleichen.'], [/niacinamid/i, 'Niacinamid: stärkt die Hautbarriere, gegen Pickel und Rötungen.'], [/azela/i, 'Azelainsäure: gegen Pickel, Rötungen und Flecken.'], [/tranexam/i, 'Tranexamsäure: gegen dunkle Flecken.'], [/arbutin/i, 'Arbutin: gegen Pigmentflecken.'], [/peptide/i, 'Peptide: für festere Haut.'], [/hyalur/i, 'Hyaluron: spendet Feuchtigkeit.'], [/ceramide/i, 'Ceramide: stärken die Hautbarriere.'], [/panthenol|\bb\s*5\b/i, 'Panthenol: beruhigt.'], [/centella|\bcica\b|madecass/i, 'Centella (Cica): beruhigt gereizte Haut.'], [/caffeine/i, 'Koffein: gegen Schwellungen.'], [/\burea\b/i, 'Urea: bindet Feuchtigkeit, gut bei trockener Haut.'], [/squalan/i, 'Squalan: pflegt, ohne zu fetten.'], [/\bspf\b|\blsf\b|sunscreen|sonnenschutz/i, 'Sonnenschutz: morgens als letzter Schritt, tagsüber erneuern.']];
+function ocrLines(data) { // Zeilen mit Schrifthöhe, um den Produktnamen (größte Schrift) zu finden
+  const L = [];
+  for (const b of (data && data.blocks) || []) for (const p of b.paragraphs || []) for (const l of p.lines || []) { const t = (l.text || '').trim(); if (t) L.push({ t, h: l.bbox ? l.bbox.y1 - l.bbox.y0 : 0, y: l.bbox ? l.bbox.y0 : L.length }); }
+  if (!L.length) String((data && data.text) || '').split('\n').forEach((t, i) => { t = t.trim(); if (t) L.push({ t, h: 0, y: i }); });
+  return L;
+}
+const skClean = t => String(t || '').replace(/[|]/g, 'l').replace(/[‘’`´]/g, "'").replace(/\s+/g, ' ').trim();
+function skInciOf(T) {
+  const m = T.match(/(?:ingredients?|ingr[eé]dients|inhaltsstoffe|bestandteile|\binci\b)\s*[:.]?\s*([\s\S]+)/i); if (!m) return '';
+  let s = m[1].replace(/\s*\n\s*/g, ' ').replace(/\s+/g, ' ');
+  const cut = s.search(/\b(made in|hergestellt|how to use|anwendung|directions|warnings?|warnhinweis|achtung|caution|avoid|batch|lot\b|exp\b|www\.|deciem|\d+\s?ml\b|\d+\s?fl\.?\s?oz)/i);
+  if (cut > 20) s = s.slice(0, cut);
+  s = s.replace(/[.;\s]+$/, '').trim().slice(0, 1500);
+  return (s.match(/,/g) || []).length >= 2 ? s : '';
+}
+function skFromText(text, lines) {
+  const T = skClean(text).length ? String(text).replace(/[|]/g, 'l') : '', flat = skClean(T), L = (lines || []).map(l => Object.assign({}, l, { t: skClean(l.t) })).filter(l => l.t);
+  const br = SKBR.find(([, re]) => re.test(flat)), kn = SKKN.find(([re]) => re.test(flat));
+  let n = '';
+  if (kn) { const m = flat.match(kn[0]), pc = m && m.slice(1).find(x => x && /^\d/.test(x)); n = kn[1].replace('#', pc ? pc.replace(',', '.') : (kn[1].match(/^\D*(\d)/) || [, ''])[1]); n = n.replace('#', ''); }
+  else { // größte Schrift, ohne Marke, Mengen- und Codezeilen
+    const ok = l => l.t.replace(/[^a-zäöüß]/gi, '').length >= 3 && !(br && br[1].test(l.t) && l.t.replace(br[1], '').replace(/[^a-z]/gi, '').length < 3) && !/^\s*(\d+\s?(ml|g|fl)|ingredients|inhaltsstoffe|made in|www\.)/i.test(l.t) && !/,.*,.*,/.test(l.t);
+    const C = L.filter(ok).sort((a, b) => b.h - a.h || a.y - b.y);
+    if (C.length) { const top = C[0], nx = C.find(l => l !== top && l.h >= top.h * 0.75 && Math.abs(l.y - top.y) <= top.h * 2.6); n = (nx ? [top, nx].sort((a, b) => a.y - b.y).map(l => l.t).join(' ') : top.t); }
+    n = n.replace(/[^\wäöüßÄÖÜ%+&.,'\- ]/g, '').replace(/\s+/g, ' ').trim().slice(0, 60);
+    if (n === n.toUpperCase() && /[A-Z]{4}/.test(n)) n = n.toLowerCase().replace(/(^|\s|-)(\S)/g, (a, b, c) => b + c.toUpperCase());
+  }
+  const inci = skInciOf(T), kw = kn ? kn[5] : '';
+  const type = kn ? kn[2] : skGuessType(n + ' ' + flat), tt = SKTN[type] || SKTN.sonst;
+  const p = Object.assign(clone(SKDEF), { n, b: br ? br[0] : kn ? kn[7] : '', type, am: kn ? kn[3] : tt[3], pm: kn ? kn[4] : tt[4], inci, kw });
+  const all = inci + ' ' + kw + ' ' + flat;
+  if (!kn && !SKBODY.includes(type) && /retin(ol|al|oid)|glycolic|lactic\s*acid|salicyl|mandelic/i.test(n + ' ' + kw)) { p.am = 0; p.pm = 1; }
+  const pao = flat.match(/\b(3|6|9|12|18|24|36)\s?M\b/); if (pao) p.pao = +pao[1];
+  p.info = kn ? kn[6] : [...new Set(SKAI.filter(([re]) => re.test(n + ' ' + all)).map(x => x[1]))].slice(0, 4).join(' ');
+  p.ocr = flat.slice(0, 2000);
+  return p;
+}
+// Inhaltsstoffe aus Open Beauty Facts ergänzen, wenn das Etikett sie nicht hergibt
+async function skEnrich(p) {
+  if (p.inci || !p.n || !navigator.onLine) return;
+  const tok = s => nrm(s).split(/[^a-z0-9]+/).filter(w => w.length > 1), want = tok(p.n), num = want.filter(w => /\d/.test(w));
+  try {
+    const r = await Promise.race([offFind((p.b ? p.b + ' ' : '') + p.n, 'skin'), new Promise((_, no) => setTimeout(() => no(new Error('t')), 7000))]);
+    let best = null, bs = 0;
+    for (const x of r) { const q = obfParse(x); if (!q || !q.n || !q.inci) continue; const have = tok(q.n + ' ' + q.b); if (num.some(w => !have.includes(w))) continue; const sc = want.filter(w => have.includes(w)).length / want.length; if (sc > bs) { bs = sc; best = q; } }
+    if (best && bs >= 0.6) { p.inci = best.inci; if (!p.pao && best.pao) p.pao = best.pao; if (best.code) p.code = best.code; p.web = 1; }
+  } catch (e) { }
+}
+async function ocrImg(file, lang) {
+  const bmp = await createImageBitmap(file, { imageOrientation: 'from-image' }), k = Math.min(1, 2000 / Math.max(bmp.width, bmp.height)), c = document.createElement('canvas');
+  c.width = Math.round(bmp.width * k); c.height = Math.round(bmp.height * k); c.getContext('2d').drawImage(bmp, 0, 0, c.width, c.height);
+  const w = await ocrW(lang), { data } = await w.recognize(c, {}, { text: true, blocks: true });
+  return data || {};
+}
+async function skOcr(file, only) { // only = nur Inhaltsstoffe ins offene Produkt
+  U.skocr = OCRWS['eng+deu'] ? 'Lumi liest das Etikett …' : 'Lumi liest das Etikett … Beim ersten Mal wird die Texterkennung geladen (etwa 10 MB), danach geht es auch ohne Internet.'; U.skerr = ''; U.err = ''; render();
+  try {
+    const data = await ocrImg(file, 'eng+deu'), t = String(data.text || '').trim();
+    if (t.replace(/\W/g, '').length < 5) { U.skocr = ''; const m = 'Lumi konnte auf dem Foto keinen Text lesen. Fotografiere das Etikett gerade, nah und bei gutem Licht. Bei runden Flaschen hilft es, die Flasche so zu drehen, dass der Name mittig ist.'; only ? (U.err = m) : (U.skerr = m); render(); return; }
+    if (only) { const inci = skInciOf(t) || ((t.match(/,/g) || []).length >= 3 ? skClean(t) : ''); U.skocr = ''; if (inci) { U.sp.inci = inci; U.skmsg = 'Inhaltsstoffe gelesen. Lies sie kurz gegen, die Schrift auf Etiketten ist oft winzig.'; } else U.err = 'Auf dem Foto habe ich keine Inhaltsstoff-Liste gefunden. Fotografiere die Stelle mit „Ingredients“ ganz nah.'; render(); return; }
+    const p = skFromText(t, ocrLines(data));
+    if (!p.inci) { U.skocr = 'Lumi sucht die Inhaltsstoffe …'; render(); await skEnrich(p); }
+    U.skocr = '';
+    const have = SKF().prod.find(x => !x.gone && p.n && nrm(x.n) === nrm(p.n));
+    U.sp = Object.assign({ id: uid() }, p);
+    U.skmsg = have ? 'Dieses Produkt hast du schon im Regal. Du kannst es trotzdem noch einmal speichern.' : !p.n ? 'Text gelesen, aber keinen Namen erkannt. Trag ihn ein und prüfe die Angaben.' : `Erkannt${p.b ? ': ' + p.b : ''}. ${p.web ? 'Inhaltsstoffe aus Open Beauty Facts ergänzt. ' : p.inci ? '' : 'Inhaltsstoffe stehen nicht auf dem Foto, die kannst du mit einem zweiten Foto ergänzen. '}Prüfe kurz die Angaben und speichere.`;
+    U.sv = 'edit'; render(); scrollTo(0, 0);
+  } catch (e) { console.warn(e); U.skocr = ''; const m = 'Die Texterkennung ließ sich nicht laden. Beim ersten Mal braucht Lumi dafür Internet.'; only ? (U.err = m) : (U.skerr = m); render(); }
+}
+document.addEventListener('change', e => { if ((e.target.id === 'skimg' || e.target.id === 'skimg2') && e.target.files[0]) skOcr(e.target.files[0], e.target.id === 'skimg2'); });
+
 function skAddView() {
   const r = U.skr;
   return `<div class="col"><div class="hd"><div class="row"><button class="ib" data-a="sv" data-v="" aria-label="Zurück">${ico('back', 20)}</button><h1 style="font-size:26px">Produkt hinzufügen</h1></div></div>
-  <button class="btn" data-a="skscan">Barcode scannen</button>
+  <label class="btn lbtn">Foto vom Produkt<input type="file" id="skimg" accept="image/*" capture="environment" hidden></label>
+  <p class="xs mut" style="margin:-4px 2px 0">Für Produkte ohne Barcode, zum Beispiel die kleinen Flaschen von The Ordinary: Fotografiere die Seite mit dem Namen. Lumi liest das Etikett auf deinem Handy, das Foto wird nicht gespeichert.</p>
+  ${U.skocr ? `<div class="ok">${esc(U.skocr)}</div>` : ''}
+  <button class="btn2" data-a="skscan">Barcode scannen</button>
   <div class="row"><input class="in" id="skq" placeholder="Name suchen, z. B. Cerave" value="${esc(U.skq || '')}" autocomplete="off" data-enter="skfind" enterkeyhint="search"><button class="btn2" data-a="skfind" style="flex:none" ${U.skbusy ? 'disabled' : ''}>${U.skbusy ? '…' : 'Suchen'}</button></div>
   ${U.skerr ? `<div class="err">${esc(U.skerr)}</div>` : ''}
   ${r ? `<div class="card col" style="gap:2px"><p class="xs mut" style="margin:0">Aus Open Beauty Facts</p>${r.length ? r.map((p, i) => `<button class="lrow lb" data-a="skpick" data-v="${i}"><span style="flex:1;min-width:0"><b>${esc(p.n)}</b><span class="xs mut">${esc(p.b || '')}</span></span>${ico('plus', 18, 'var(--sageD)')}</button>`).join('') : '<p class="sm mut" style="margin:0">Nichts gefunden. Trag das Produkt einfach selbst ein.</p>'}</div>` : ''}
@@ -3859,7 +3963,11 @@ function skEditView() {
   ${SKBODY.includes(p.type) ? '' : `<p class="sm mut" style="margin:0">In der Routine</p><div class="chips"><button class="chip ${p.am ? 'on' : ''}" data-a="skwhen" data-v="am" aria-pressed="${!!p.am}">Morgens</button><button class="chip ${p.pm ? 'on' : ''}" data-a="skwhen" data-v="pm" aria-pressed="${!!p.pm}">Abends</button></div>`}
   <div class="grid2">${fld('open', 'Geöffnet am', '', 'date')}<label class="f">Haltbar nach Öffnen<select class="in" data-skp="pao"><option value="0">unbekannt</option>${[3, 6, 9, 12, 18, 24, 36].map(m => `<option value="${m}" ${+p.pao === m ? 'selected' : ''}>${m} Monate</option>`).join('')}</select></label></div>
   ${l != null ? `<p class="xs ${l < 0 ? '' : 'mut'}" style="margin:0;${l < 0 ? 'color:var(--terra)' : ''}">${l < 0 ? `Seit ${-l} Tagen abgelaufen.` : `Noch ${l} Tage haltbar.`}</p>` : '<p class="xs mut" style="margin:0">Das Döschen-Symbol auf der Packung (zum Beispiel „12M“) sagt, wie lange es nach dem Öffnen hält.</p>'}
+  <label class="f">Was es kann (optional)<textarea class="in ta" data-skp="info" style="min-height:80px" placeholder="zum Beispiel gegen Pickel, nur abends">${esc(p.info || '')}</textarea></label>
   <label class="f">Inhaltsstoffe (optional)<textarea class="in ta" data-skp="inci" style="min-height:110px" placeholder="Steht auf der Packung unter „Ingredients“">${esc(p.inci)}</textarea></label>
+  <label class="btn3 lbtn xs" style="align-self:flex-start;padding:2px 0">Inhaltsstoffe vom Foto lesen<input type="file" id="skimg2" accept="image/*" capture="environment" hidden></label>
+  ${U.skocr && U.sv === 'edit' ? `<div class="ok">${esc(U.skocr)}</div>` : ''}
+  ${p.ocr ? `<details class="xs mut"><summary>Vom Etikett gelesen</summary><p style="margin:4px 0 0;white-space:pre-wrap">${esc(p.ocr)}</p></details>` : ''}
   ${acts.length ? `<div class="tags">${acts.map(a => `<span>${ACTN[a]}</span>`).join('')}</div>` : ''}
   <div id="skrate">${rateBox(p)}</div>
   ${fld('note', 'Notiz (optional)', 'zum Beispiel nur 2-mal pro Woche')}
@@ -3901,7 +4009,7 @@ Object.assign(H, {
   skwhen(t) { U.sp[t] = U.sp[t] ? 0 : 1; render(); },
   sksave() {
     const p = U.sp; if (!p.n.trim()) { U.err = 'Bitte einen Namen eintragen.'; render(); return; }
-    p.n = p.n.trim(); p.b = (p.b || '').trim(); p.pao = +p.pao || 0;
+    p.n = p.n.trim(); p.b = (p.b || '').trim(); p.pao = +p.pao || 0; p.info = (p.info || '').trim().slice(0, 600); delete p.ocr; delete p.web;
     const a = SKF().prod, i = a.findIndex(x => x.id === p.id);
     i >= 0 ? (a[i] = p) : a.push(p);
     U.sp = null; U.sv = ''; U.err = ''; save(); render(); scrollTo(0, 0);
