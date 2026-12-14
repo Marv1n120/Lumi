@@ -2356,7 +2356,7 @@ const FDMARKT = [
 ];
 for (const r of FDRAW.concat(FDMORE, FDMARKT)) {
   const [id, n, c, k, p, ch, f, pc, al, pr, syn, fl] = r, pp = (pc || '').split(' ');
-  FD[id] = { id, n, c, per: { k, p, c: ch, f }, pg: pp[0] ? +pp[0] : 0, pl: pp[1] || '', al: al ? al.split(' ') : [], pr: pr || 0, s: nrm(n + ' ' + (syn || '')), ml: /\bml\b/.test(fl || ''), t: /\bt\b/.test(fl || '') || c === 'fle' || c === 'fis' };
+  FD[id] = { id, n, c, per: { k, p, c: ch, f }, pg: pp[0] ? +pp[0] : 0, pl: pp[1] || '', al: al ? al.split(' ') : [], pr: pr || 0, s: nrm(n + ' ' + (syn || '')), ml: /\bml\b/.test(fl || ''), t: /\bt\b/.test(fl || '') || c === 'fle' || c === 'fis' || /\b(mi|ei|fi|kr)\b/.test(al || '') };
 }
 // roh / gekocht: Paare über _r / _g
 const FPAIR = id => { const m = id.match(/^(.*)_([rg])$/); return m && FD[m[1] + '_' + (m[2] === 'r' ? 'g' : 'r')] ? m[1] + '_' + (m[2] === 'r' ? 'g' : 'r') : ''; };
@@ -2664,7 +2664,7 @@ function diaryView() {
      ${es.length > 1 ? `<button class="btn3 xs" data-a="fmealnew" data-v="${m}" style="text-align:left;padding:6px 0">Als eigene Mahlzeit speichern</button>` : ''}</div>` : ''}</div>`;
   }).join('') + `</div>`;
   const copy = !food.length ? (() => { const ks = Object.keys(S.days).filter(x => x !== k && x <= dkey() && (S.days[x].food || []).length).sort().reverse().slice(0, 4); return ks.length ? `<div class="card col" style="gap:8px"><p class="sm" style="margin:0">Einen Tag übernehmen?</p><div class="chips">${ks.map(x => `<button class="chip sm2" data-a="fcopy" data-v="${x}">${dlabel(x)} · ${de(tot(S.days[x]).k)} kcal</button>`).join('')}</div></div>` : ''; })() : '';
-  return `${nav}${U.msg ? `<div class="ok">${esc(U.msg)}</div>` : ''}${ringCard(t, goal, burn, c)}<button class="btn2 vbtn" data-a="fvoice">${ico('mic', 20)}Sagen, was du isst</button>${meals}${fTip(t, goal, c, k)}${copy}${supCard(k)}${snackCard(k)}${microCard(k)}${fWeekCard(k, c)}
+  return `${nav}${U.msg ? `<div class="ok">${esc(U.msg)}</div>` : ''}${ringCard(t, goal, burn, c)}<button class="btn2 vbtn" data-a="fvoice">${ico('mic', 20)}Sagen, was du isst</button>${meals}${fTip(t, goal, c, k)}${restCard(k, t, goal, c)}${copy}${supCard(k)}${snackCard(k)}${microCard(k)}${fWeekCard(k, c)}
    ${SUF().length ? '' : '<button class="btn3" data-a="fv" data-v="sup" style="text-align:left">Nahrungsergänzung eintragen</button>'}<button class="btn3" data-a="fv" data-v="set" style="text-align:left">Allergien und Vorlieben</button>`;
 }
 function fWeekCard(k, c) {
@@ -3009,7 +3009,8 @@ function foodSetCard() {
    ${F.no.length ? `<div class="chips">${F.no.map((w, i) => `<button class="chip sm2" data-a="fnox" data-v="${i}" aria-label="${esc(w)} entfernen">${esc(w)} ×</button>`).join('')}</div>` : ''}
    <div class="row"><input class="in" id="fnoin" placeholder="zum Beispiel Pilze" autocomplete="off" data-enter="fno"><button class="btn2" data-a="fno" style="flex:none">Dazu</button></div>
    <p class="xs mut" style="margin:0">Rezepte mit diesen Zutaten blendet Lumi aus, bei Lebensmitteln und gescannten Produkten erscheint ein Hinweis.</p>
-   <div class="set"><span>Kleine Tipps beim Essen</span><button class="sw ${F.tips ? 'on' : ''}" data-a="ftip" role="switch" aria-checked="${!!F.tips}" aria-label="Tipps an oder aus"><i></i></button></div></div>`;
+   <div class="set"><span>Kleine Tipps beim Essen</span><button class="sw ${F.tips ? 'on' : ''}" data-a="ftip" role="switch" aria-checked="${!!F.tips}" aria-label="Tipps an oder aus"><i></i></button></div>
+   <div class="set"><span>Vorschlag für den Rest des Tages</span><button class="sw ${F.rest !== 0 ? 'on' : ''}" data-a="frest" role="switch" aria-checked="${F.rest !== 0}" aria-label="Vorschlag an oder aus"><i></i></button></div></div>`;
 }
 
 /* ---------- Essen: Bedienung ---------- */
@@ -3095,6 +3096,7 @@ Object.assign(H, {
   fno() { const el = $('#fnoin'), t = (el?.value || '').trim(); if (!t) return; for (const w of t.split(/[,;]/).map(s => s.trim()).filter(Boolean)) if (!FDF().no.includes(w)) FDF().no.push(w); save(); render(); setTimeout(() => $('#fnoin')?.focus(), 0); },
   fnox(i) { FDF().no.splice(+i, 1); save(); render(); },
   ftip() { FDF().tips = FDF().tips ? 0 : 1; save(); render(); },
+  frest() { FDF().rest = FDF().rest === 0 ? 1 : 0; save(); render(); },
   miw(v) { U.miw = +v; render(); },
   snkadd() { const e = U.snk; if (!e) return; const d = day(); d.food = d.food || []; const it = Object.assign(refOnly(e), { id: uid(), q: e.q, u: e.u, m: 's' }); d.food.push(it); addRec(it); save(); render(); }
 });
@@ -3433,7 +3435,70 @@ const MIMORE = [
 ["quiche",[2,0.4,0.4,15,120,100,15,150,0.8,0.8,4,0.1,0,1]],
 ["lasagne_r","lasagne_f"],
 ["nudelsalat",[3,0.1,0.1,8,20,15,15,100,0.6,0.4,1,0.4,0,1.2]],
-["fertigsal",[5,0,0,50,150,25,12,250,0.7,0.3,1,0.1,0,1.8]]
+["fertigsal",[5,0,0,50,150,25,12,250,0.7,0.3,1,0.1,0,1.8]],
+// Fastfood und TK-Pfannen: Vitamine und Mineralstoffe vom ähnlichsten Gericht
+["ff_bigmac", "burger"],
+["ff_mchamb", "burger"],
+["ff_mccheese", "burger"],
+["ff_mcdcheese", "burger"],
+["ff_royalts", "burger"],
+["ff_bigtasty", "burger"],
+["ff_mcchicken", "chburger"],
+["ff_mcplant", "burger"],
+["ff_filetfish", "fischbr"],
+["ff_mcnugg", "nuggets"],
+["ff_mcpommes", "pommes"],
+["ff_mcflurry", "eis"],
+["ff_mcapfel", "muffin"],
+["ff_mcmuffin", "burger"],
+["ff_mcshake", "eis"],
+["ff_whopper", "burger"],
+["ff_whopjr", "burger"],
+["ff_bkcheese", "burger"],
+["ff_bigking", "burger"],
+["ff_longch", "chburger"],
+["ff_pbwhop", "burger"],
+["ff_bknugg", "nuggets"],
+["ff_chilich", "nuggets"],
+["ff_bkpommes", "pommes"],
+["ff_onion", "pommes"],
+["ff_kfcorig", "nuggets"],
+["ff_kfcwing", "nuggets"],
+["ff_kfcstrip", "nuggets"],
+["ff_zinger", "chburger"],
+["ff_twister", "burrito"],
+["ff_popcorn", "nuggets"],
+["ff_kfcpommes", "pommes"],
+["ff_coleslaw", "fertigsal"],
+["ff_subter", "schinkbr"],
+["ff_subbmt", "schinkbr"],
+["ff_subcook", "muffin"],
+["tk_fr_paella", "gebrreis"],
+["tk_fr_hcurry", "curry_ind"],
+["tk_fr_bami", "gebrnud"],
+["tk_fr_nasi", "gebrreis"],
+["tk_fr_tagl", "carbonara"],
+["tk_fr_frik", "curry_ind"],
+["tk_fr_chili", "bolo_r"],
+["tk_fr_butter", "curry_ind"],
+["tk_fr_bolo", "bolo_r"],
+["tk_fr_thai", "curry_ind"],
+["tk_fr_gemm", "kaisergem"],
+["tk_ig_tosc", "kaisergem"],
+["tk_e_bami", "gebrnud"],
+["tk_e_nasi", "gebrreis"],
+["tk_e_asia", "gebrnud"],
+["tk_e_asiagem", "gebrnud"],
+["tk_e_gyros", "gyrosteller"],
+["tk_e_hcurry", "curry_ind"],
+["tk_e_chili", "bolo_r"],
+["tk_e_bolo", "bolo_r"],
+["tk_e_paella", "gebrreis"],
+["tk_e_bauern", "bratkart"],
+["tk_e_gnocchi", "gnocchi"],
+["tk_e_tortel", "tortellini"],
+["tk_e_gemit", "kaisergem"],
+["tk_e_kaiser", "kaiserschm"],
 ];
 for (const [id, v] of MIMORE) if (FD[id]) FD[id].mi = Array.isArray(v) ? Object.fromEntries(MICK.map((k, i) => [k, v[i]])) : { ...(FD[v] && FD[v].mi) };
 function micGoal() {
@@ -3465,6 +3530,84 @@ function weekMi(k) {
   for (const x of ks) { const m = dayMi(S.days[x]).o; for (const n of MICK) o[n] += m[n] / ks.length; }
   return { o, n: ks.length };
 }
+// Vorschlag für den Rest des Tages: offene Kalorien, Eiweiß und Kohlenhydrate mit Hauptmahlzeit(en) und Snack decken (Fett nur als Obergrenze)
+const RSN = [['skyr', [1], 'stk'], ['skyr', [250], 'g'], ['quark', [1], 'stk'], ['huette', [1], 'stk'], ['ppudding', [1], 'stk'], ['priegel', [1], 'stk'], ['pshake', [1], 'stk'], ['joghurt15', [1], 'stk'], ['banane', [1], 'stk'], ['mandeln', [25], 'g'], ['vkbrot', [2], 'stk'], ['reiswaffel', [3], 'stk']];
+function restSlots(k, d) {
+  const h = new Date().getHours(), has = m => ((d && d.food) || []).some(e => e.m === m), late = { f: 11, l: 15, d: 22 };
+  const main = ['f', 'l', 'd'].filter(m => !has(m) && h < late[m]);
+  return { main: main.slice(-2), snack: h < 23 };
+}
+function restCands(slot) {
+  const F = FDF(), out = [];
+  for (const p of F.prep.filter(p => p.left > 0)) { const ref = { key: 'prep:' + p.id, n: p.n, per: p.per, por: 1, al: p.al || [], t: p.t, mt: p.mt, rid: p.rid, src: { t: 'prep', id: p.id } }; if (!conf(ref).length && (!RCI[p.rid] || RCI[p.rid].m.includes(slot))) out.push({ ref, qs: [1, 2].filter(q => q <= p.left), pr: 1 }); }
+  for (const r of RC) if (r.m.includes(slot) && !rcConf(r).length) out.push({ ref: rcRef(r), qs: slot === 's' ? [1, 2] : [1, 1.5, 2] });
+  if (slot !== 's') F.meals.forEach((x, i) => { const v = { k: 0, p: 0, c: 0, f: 0 }; for (const e of x.items) { const w = eV(e); for (const n in v) v[n] += w[n]; } if (x.items.some(e => conf(e).length)) return; out.push({ meal: i, ref: { n: x.n, v }, qs: [1] }); });
+  return out;
+}
+const restV = (c, q) => { if (c.meal != null) return c.ref.v; const v = c.ref.per; return { k: v.k * q, p: v.p * q, c: v.c * q, f: v.f * q }; };
+function restSnacks() {
+  const out = [];
+  for (const [id, qs, u] of RSN) { const r = fdRef(id); if (!r || conf(r).length) continue; if (u === 'stk' && !r.pg) continue; for (const q of u === 'stk' && qs[0] === 1 ? [1, 2] : qs) { const e = Object.assign({}, r, { q, u }); out.push({ ref: r, q, u, v: eV(e) }); } }
+  for (const c of restCands('s')) for (const q of c.qs) out.push({ ref: c.ref, q, u: 'por', v: restV(c, q), rc: 1 });
+  return out;
+}
+function restCost(rem, v, fmax) {
+  const dk = (v.k - rem.k) / Math.max(60, rem.k * 0.06), dp = Math.max(0, rem.p - v.p) / 4 + Math.max(0, v.p - rem.p - 35) / 12;
+  const dc = rem.c > 15 ? (v.c - rem.c) / Math.max(25, rem.c * 0.25) : Math.max(0, v.c - 30) / 30, df = Math.max(0, v.f - fmax) / 8;
+  return dk * dk + dp * dp + 0.5 * dc * dc + df * df;
+}
+function restPlan(k, rem, fmax) {
+  const d = S.days[k] || {}, sl = restSlots(k, d), sn = [null].concat(sl.snack ? restSnacks() : []), res = [];
+  const add = (v, w) => { const o = { k: v.k + w.k, p: v.p + w.p, c: v.c + w.c, f: v.f + w.f }; return o; }, Z = { k: 0, p: 0, c: 0, f: 0 };
+  if (!sl.main.length || rem.k < 600) for (const s of sn) if (s) res.push({ it: [{ m: 's', s }], v: s.v, cost: restCost(rem, s.v, fmax) });
+  if (sl.main.length) {
+    // erste offene Hauptmahlzeit bekommt ihren Anteil, die letzte (mit Snack) den Rest
+    const share = sl.main.length === 2 ? 0.45 : 1;
+    let pre = { it: [], v: Z };
+    if (share < 1) {
+      const m0 = sl.main[0], r0 = { k: rem.k * share, p: rem.p * share, c: rem.c * share }; let best = null;
+      for (const c of restCands(m0)) for (const q of c.qs) { const v = restV(c, q), cs = restCost(r0, v, fmax * share); if (!best || cs < best.cs) best = { cs, it: { m: m0, c, q }, v }; }
+      if (best) pre = { it: [best.it], v: best.v };
+    }
+    const m1 = sl.main[sl.main.length - 1];
+    for (const c of restCands(m1)) for (const q of c.qs) { const v0 = add(pre.v, restV(c, q)); for (const s of sn) { const v = s ? add(v0, s.v) : v0; res.push({ it: pre.it.concat([{ m: m1, c, q }], s ? [{ m: 's', s }] : []), v, cost: restCost(rem, v, fmax) + (s ? 0.05 : 0) + (s && s.q > 1 ? 0.05 : 0) - (c.pr ? 0.15 : 0) }); } }
+  }
+  res.sort((a, b) => a.cost - b.cost);
+  const seen = new Set(), top = [];
+  for (const r of res) { const key = r.it.filter(x => x.c).map(x => x.c.ref.n).join('|') || r.it.map(x => x.s.ref.n).join('|'); if (seen.has(key)) continue; seen.add(key); top.push(r); if (top.length >= 4) break; }
+  return { sl, top };
+}
+function restItTxt(x) {
+  if (x.c) return x.c.meal != null ? x.c.ref.n : `${fmtW(x.q)} Portion${x.q === 1 ? '' : 'en'} ${x.c.ref.n}`;
+  const s = x.s; return s.rc ? `${fmtW(s.q)} Portion${s.q === 1 ? '' : 'en'} ${s.ref.n}` : `${amtTxt(Object.assign({}, s.ref, { q: s.q, u: s.u }))} ${s.ref.n}`;
+}
+function restCard(k, t, goal, c) {
+  if (k !== dkey() || FDF().rest === 0) return '';
+  const rem = { k: goal - t.k, p: c.prot - t.p, c: c.carb - t.c }, fmax = c.fat - t.f + 15;
+  if (rem.k < 250) return '';
+  const P = restPlan(k, rem, fmax); if (!P.top.length) return '';
+  U.rest = P.top; const i = (U.rpi || 0) % P.top.length, r = P.top[i], v = r.v;
+  const ok = Math.abs(v.k - rem.k) <= Math.max(150, rem.k * 0.1) && v.p >= rem.p - 10;
+  const open = P.sl.main.map(m => MEALN[m]).concat(P.sl.snack ? ['Snack'] : []);
+  return `<div class="card col rest" style="gap:8px"><div class="hd"><h2 style="font-size:18px">Vorschlag für den Rest des Tages</h2></div>
+   <p class="sm" style="margin:0">Noch offen: <b>${de(Math.round(rem.k))} kcal</b> · ${de(Math.max(0, Math.round(rem.p)))} g Eiweiß · ${de(Math.max(0, Math.round(rem.c)))} g Kohlenhydrate. Übrig: ${esc(open.length > 1 ? open.slice(0, -1).join(', ') + ' und ' + open[open.length - 1] : open[0] || 'nur noch ein Snack')}.</p>
+   <div class="col" style="gap:4px">${r.it.map(x => { const w = x.c ? restV(x.c, x.q) : x.s.v; return `<div class="lrow"><span style="flex:1;min-width:0"><span class="xs mut" style="display:block">${MEALN[x.m]}</span><b>${esc(restItTxt(x))}</b></span><span class="xs mut" style="text-align:right">${de(Math.round(w.k))} kcal<br>${de(Math.round(w.p))} g Eiweiß</span></div>`; }).join('')}</div>
+   <p class="xs mut" style="margin:0">Zusammen ${de(Math.round(v.k))} kcal · ${de(Math.round(v.p))} g Eiweiß · ${de(Math.round(v.c))} g Kohlenhydrate · ${de(Math.round(v.f))} g Fett${ok ? '' : '. Ganz genau passt es heute nicht, das ist die beste Mischung aus deinen Rezepten.'}</p>
+   <div class="row" style="gap:8px"><button class="btn" data-a="restadd" data-v="${i}" style="flex:1">Eintragen</button>${P.top.length > 1 ? `<button class="btn2" data-a="restnx" style="flex:1">Andere Idee</button>` : ''}</div></div>`;
+}
+Object.assign(H, {
+  restnx() { U.rpi = (U.rpi || 0) + 1; render(); },
+  restadd(v) {
+    const r = (U.rest || [])[+v]; if (!r) return; const d = day(dkey()); d.food = d.food || []; const MO = U.mo || (U.mo = {});
+    for (const x of r.it) {
+      if (x.c && x.c.meal != null) { for (const e of FDF().meals[x.c.meal].items) d.food.push(Object.assign(clone(e), { id: uid(), m: x.m })); }
+      else { const ref = x.c ? x.c.ref : x.s.ref, q = x.c ? x.q : x.s.q, u = x.c ? 'por' : x.s.u, it = Object.assign(refOnly(ref), { id: uid(), q, u, m: x.m }); d.food.push(it); addRec(it);
+        if (ref.src && ref.src.t === 'prep') { const p = FDF().prep.find(y => y.id === ref.src.id); if (p) p.left = Math.max(0, p.left - q); } }
+      MO[x.m] = 1;
+    }
+    U.rpi = 0; U.msg = 'Vorschlag eingetragen. Du kannst jeden Eintrag noch ändern.'; save(); render(); scrollTo(0, 0);
+  },
+});
 // Snack-Vorschläge, die Lücken füllen
 const SNK = [['kiwi', 1, 'stk'], ['orange', 1, 'stk'], ['banane', 1, 'stk'], ['apfel', 1, 'stk'], ['paprika', 1, 'stk'], ['karotte', 2, 'stk'], ['heidelbeeren', 125, 'g'], ['erdbeeren', 150, 'g'], ['mandeln', 25, 'g'], ['walnuss', 25, 'g'], ['kuerbiskerne', 25, 'g'], ['skyr', 150, 'g'], ['joghurt15', 150, 'g'], ['huette', 150, 'g'], ['edamame', 100, 'g'], ['datteln', 3, 'stk'], ['mandarine', 2, 'stk'], ['avocado', 0.5, 'stk'], ['gouda', 1, 'stk'], ['milch15', 1, 'stk']];
 function snackFor(gap, n = 1) {
