@@ -355,7 +355,7 @@ const DEF = {
   hk: {},
   cy: { on: null, days: {}, len: null },
   tr: { opt: { warm: 1, stretch: 1, rest: 1, cardio: 1, wake: 0 }, wd: null, dur: 45, equip: [], inj: [], ban: [], pref: {}, own: [], links: {}, plan: null, cur: null, home: '', low: '', run: null, base: {}, fc: [], fcUse: 1 },
-  fd: { diet: '', al: [], no: [], tips: 1, budget: 0, fav: [], rec: [], meals: [], prod: {}, list: [], spent: {}, prep: [], rfav: [], sup: [] },
+  fd: { diet: '', al: [], no: [], tips: 1, budget: 0, fav: [], rec: [], meals: [], prod: {}, list: [], spent: {}, prep: [], rfav: [], sup: [], home: [], krz: [] },
   sk: { prod: [], list: [] },
   days: {}
 };
@@ -812,6 +812,7 @@ function legalView() {
    ${h('7. Apple Health')}${P('Lumi liest Health nicht selbst. Ein Kurzbefehl, den du baust, gibt Schritte, aktive Kalorien, Strecke, Gewicht und Schlaf weiter: per Zwischenablage oder, mit Konto, direkt an deinen Speicher. Dafür gibt es einen persönlichen Schlüssel, gespeichert wird nur ein Prüfwert davon. Er kann nur Werte schreiben, nichts lesen.')}
    ${h('8. Lebensmittel und Pflegeprodukte')}${P('Beim Barcode-Scannen und bei der Online-Suche schickt Lumi nur die Nummer oder das Suchwort (auch einen vom Etikett gelesenen Produktnamen) an die freien Datenbanken Open Food Facts und Open Beauty Facts (Open Food Facts, Frankreich). Persönliche Daten werden dabei nicht übertragen.')}
    ${h('8b. Form-Check')}${P('Der Form-Check ist freiwillig und läuft nicht in Lumi, sondern auf einer Seite bei Claude (Anthropic) über dein eigenes Claude-Konto. Dort machst du Fotos von deinem Oberkörper, Claude wertet sie aus. Für diese Verarbeitung gelten die Bedingungen von Anthropic. Lumi bekommt keine Fotos, sondern nur den Ergebnis-Code, den du selbst einfügst (Einschätzung der Muskelgruppen, grobe Körperfett-Spanne, Tipps). Er wird wie deine übrigen Trainingsdaten gespeichert und lässt sich unter Training › Form-Check löschen.')}
+   ${h('8c. Lumi Küche')}${P('Neue Rezepte aus deinen Zutaten erfindet Claude auf einer eigenen Seite bei Claude (Anthropic) über dein eigenes Claude-Konto, nur wenn du sie öffnest. Dorthin gehen nur die Zutaten, die du in Lumi kopierst, deine offenen Kalorien und Nährwerte für heute und, falls eingestellt, Ernährungsform, Allergien und Abneigungen. Für diese Verarbeitung gelten die Bedingungen von Anthropic. Das Rezept kommt nur als Code zurück, den du selbst einfügst. Deine Zutatenliste und übernommene Rezepte werden wie deine übrigen Essensdaten gespeichert und lassen sich unter Essen › Was hast du zu Hause? löschen.')}
    ${h('8a. Spracheingabe beim Essen')}${P('Wenn du beim Essen auf das Mikrofon tippst, nutzt Lumi die Spracherkennung deines Browsers bzw. Geräts. Bei Apple kann die Aufnahme dafür an Apple (Diktierfunktion) gehen, bei Chrome an Google. Lumi selbst bekommt nur den erkannten Text, speichert keine Aufnahme und schickt nichts an eigene Server. Ohne Mikrofon kannst du den Text auch tippen.')}
    ${h('9. Deine Rechte')}${P('Du hast das Recht auf Auskunft, Berichtigung, Löschung, Einschränkung, Datenübertragbarkeit und Widerspruch. Deine Daten bekommst du unter Einstellungen › Meine Daten › Herunterladen. Löschen: auf dem Gerät unter Meine Daten, das Konto in armoire unter Konto › Konto löschen (löscht auch die Lumi-Daten in der Cloud). Du kannst dich bei einer Datenschutz-Aufsichtsbehörde beschweren, zum Beispiel bei der Landesbeauftragten für den Datenschutz Niedersachsen.')}
    ${h('Impressum')}${P(who)}
@@ -2619,6 +2620,8 @@ function foodView() {
   if (v === 'voice') return voiceView();
   if (v === 'meal' && U.ml) return mealView();
   if (v === 'r' && RCI[U.rid]) return rcView();
+  if (v === 'zh') return zhView();
+  if (v === 'zk') return zkView();
   if (v === 'sup') return supView();
   if (v === 'supe' && U.su) return supEditView();
   if (v === 'set') return `<div class="col"><div class="hd"><div class="row"><button class="ib" data-a="fv" data-v="" aria-label="Zurück">${ico('back', 20)}</button><h1 style="font-size:26px">Allergien und Vorlieben</h1></div></div>${foodSetCard()}</div>`;
@@ -2940,7 +2943,7 @@ function rcList() {
   else { const sc = list.map(a => rcScore(a.x)), lo = Math.min(...sc), hi = Math.max(...sc); list.forEach((a, i) => { a.sc = (hi > lo ? (sc[i] - lo) / (hi - lo) : 0) + 0.7 * rcMiScore(a.r); }); }
   list.sort((a, b) => b.sc - a.sc);
   const preps = F.prep.filter(p => p.left > 0);
-  return `${preps.length ? `<div class="card col" style="gap:2px"><h2 style="font-size:18px">Im Vorrat</h2>${preps.map(p => `<div class="lrow"><span style="flex:1;min-width:0"><b>${esc(p.n)}</b><span class="xs mut">noch ${p.left} Portion${p.left > 1 ? 'en' : ''} · gekocht ${dlabel(p.d)}${(Date.now() - Date.parse(p.d + 'T12:00')) / 864e5 >= 4 ? ' · bald aufessen' : ''}</span></span><button class="xb" data-a="prepdel" data-v="${p.id}" aria-label="Aus dem Vorrat entfernen">${ico('x', 16)}</button></div>`).join('')}</div>` : ''}
+  return `<button class="lnk" data-a="fv" data-v="zh"><span style="flex:1;text-align:left"><b class="serif" style="display:block;font-size:17px">Was hast du zu Hause?</b><span class="xs mut">Zutaten antippen, passende Rezepte sehen oder mit Claude neue erfinden${(F.krz || []).length ? ` · ${F.krz.length} von Claude` : ''}</span></span>${ico('plus', 18, 'var(--sageD)')}</button>${preps.length ? `<div class="card col" style="gap:2px"><h2 style="font-size:18px">Im Vorrat</h2>${preps.map(p => `<div class="lrow"><span style="flex:1;min-width:0"><b>${esc(p.n)}</b><span class="xs mut">noch ${p.left} Portion${p.left > 1 ? 'en' : ''} · gekocht ${dlabel(p.d)}${(Date.now() - Date.parse(p.d + 'T12:00')) / 864e5 >= 4 ? ' · bald aufessen' : ''}</span></span><button class="xb" data-a="prepdel" data-v="${p.id}" aria-label="Aus dem Vorrat entfernen">${ico('x', 16)}</button></div>`).join('')}</div>` : ''}
   <div class="seg">${[['', 'Alles'], ['veg', 'Vegetarisch'], ['vegan', 'Vegan']].map(([k, l]) => `<button data-a="fdiet" data-v="${k}" class="${F.diet === k ? 'on' : ''}" aria-pressed="${F.diet === k}">${l}</button>`).join('')}</div>
   <div class="chips">${[['', 'Alle'], ['f', 'Frühstück'], ['l', 'Mittag und Abend'], ['s', 'Snacks']].map(([k, l]) => `<button class="chip sm2 ${f === k ? 'on' : ''}" data-a="rfil" data-v="${k}">${l}</button>`).join('')}</div>
   <div class="chips">${[['gap', 'Passt zu heute'], ['prep', 'Meal Prep'], ['fast', 'Bis 20 Minuten'], ['cheap', 'Günstig'], ['fav', 'Gemerkt']].map(([k, l]) => `<button class="chip sm2 ${o[k] ? 'on' : ''}" data-a="ropt" data-v="${k}" aria-pressed="${!!o[k]}">${l}</button>`).join('')}</div>
@@ -3541,6 +3544,7 @@ function restCands(slot) {
   const F = FDF(), out = [];
   for (const p of F.prep.filter(p => p.left > 0)) { const ref = { key: 'prep:' + p.id, n: p.n, per: p.per, por: 1, al: p.al || [], t: p.t, mt: p.mt, rid: p.rid, src: { t: 'prep', id: p.id } }; if (!conf(ref).length && (!RCI[p.rid] || RCI[p.rid].m.includes(slot))) out.push({ ref, qs: [1, 2].filter(q => q <= p.left), pr: 1 }); }
   for (const r of RC) if (r.m.includes(slot) && !rcConf(r).length) out.push({ ref: rcRef(r), qs: slot === 's' ? [1, 2] : [1, 1.5, 2] });
+  for (const x of F.krz || []) { const ref = krRef(x); if (x.m.includes(slot) && !conf(ref).length) out.push({ ref, qs: slot === 's' ? [1] : [1, 1.5, 2] }); }
   if (slot !== 's') F.meals.forEach((x, i) => { const v = { k: 0, p: 0, c: 0, f: 0 }; for (const e of x.items) { const w = eV(e); for (const n in v) v[n] += w[n]; } if (x.items.some(e => conf(e).length)) return; out.push({ meal: i, ref: { n: x.n, v }, qs: [1] }); });
   return out;
 }
@@ -3593,7 +3597,8 @@ function restCard(k, t, goal, c) {
    <p class="sm" style="margin:0">Noch offen: <b>${de(Math.round(rem.k))} kcal</b> · ${de(Math.max(0, Math.round(rem.p)))} g Eiweiß · ${de(Math.max(0, Math.round(rem.c)))} g Kohlenhydrate. Übrig: ${esc(open.length > 1 ? open.slice(0, -1).join(', ') + ' und ' + open[open.length - 1] : open[0] || 'nur noch ein Snack')}.</p>
    <div class="col" style="gap:4px">${r.it.map(x => { const w = x.c ? restV(x.c, x.q) : x.s.v; return `<div class="lrow"><span style="flex:1;min-width:0"><span class="xs mut" style="display:block">${MEALN[x.m]}</span><b>${esc(restItTxt(x))}</b></span><span class="xs mut" style="text-align:right">${de(Math.round(w.k))} kcal<br>${de(Math.round(w.p))} g Eiweiß</span></div>`; }).join('')}</div>
    <p class="xs mut" style="margin:0">Zusammen ${de(Math.round(v.k))} kcal · ${de(Math.round(v.p))} g Eiweiß · ${de(Math.round(v.c))} g Kohlenhydrate · ${de(Math.round(v.f))} g Fett${ok ? '' : '. Ganz genau passt es heute nicht, das ist die beste Mischung aus deinen Rezepten.'}</p>
-   <div class="row" style="gap:8px"><button class="btn" data-a="restadd" data-v="${i}" style="flex:1">Eintragen</button>${P.top.length > 1 ? `<button class="btn2" data-a="restnx" style="flex:1">Andere Idee</button>` : ''}</div></div>`;
+   <div class="row" style="gap:8px"><button class="btn" data-a="restadd" data-v="${i}" style="flex:1">Eintragen</button>${P.top.length > 1 ? `<button class="btn2" data-a="restnx" style="flex:1">Andere Idee</button>` : ''}</div>
+   <button class="btn3" data-a="fv" data-v="zh" style="text-align:left">Ich habe noch was zu Hause: Rezepte daraus</button></div>`;
 }
 Object.assign(H, {
   restnx() { U.rpi = (U.rpi || 0) + 1; render(); },
@@ -3608,6 +3613,112 @@ Object.assign(H, {
     U.rpi = 0; U.msg = 'Vorschlag eingetragen. Du kannst jeden Eintrag noch ändern.'; save(); render(); scrollTo(0, 0);
   },
 });
+/* ---------- Zu Hause: Zutaten merken, passende Rezepte, neue Ideen mit Claude ---------- */
+const ZHURL = 'https://claude.ai/artifact/HF1Wp819BB5xFzZNsatDDT';
+const ZHQ = ['ei', 'haehnchen_r', 'rhack', 'thunfisch', 'reis_r', 'nudeln_r', 'kartoffel_r', 'hafer', 'vkbrot', 'wrap', 'quark', 'skyr', 'feta', 'gouda', 'tofu', 'kidney', 'linsen_g', 'tomate', 'paprika', 'zwiebel', 'brokkoli', 'zucchini', 'spinat', 'gtomaten', 'banane', 'apfel', 'tkgemuese', 'tkbeeren'];
+const zhK = id => String(id).replace(/_(r|g)$/, '');
+const zhBasic = id => FD[id] && FD[id].c === 'gew';
+const zhName = id => FD[id] ? FD[id].n.replace(/ \((roh|gekocht|Dose, abgetropft|TK)\)/, '') : id;
+function zhMatch(r) {
+  const H0 = new Set((FDF().home || []).map(zhK)), need = [...new Set(r.ing.map(([id]) => id).filter(id => FD[id] && !zhBasic(id)))];
+  const have = need.filter(id => H0.has(zhK(id))), miss = need.filter(id => !H0.has(zhK(id)));
+  return { have, miss, f: need.length ? have.length / need.length : 0 };
+}
+// offene Werte von heute (null, wenn nichts Nennenswertes offen ist)
+function zhRem() {
+  const c = calc(); if (!c || profErr()) return null; const d = S.days[dkey()] || {}, t = tot(d), goal = c.kcal + burnOf(d);
+  const r = { k: goal - t.k, p: c.prot - t.p, c: c.carb - t.c, f: c.fat - t.f }; return r.k >= 250 ? r : null;
+}
+function zhSlot() { const sl = restSlots(dkey(), S.days[dkey()] || {}); return sl.main.length ? sl.main[sl.main.length - 1] : 's'; }
+function zhQ(per, rem, slot) {
+  if (!rem || slot === 's') return 1;
+  return Math.max(1, Math.min(2, Math.round(rem.k * 0.85 / Math.max(1, per.k) * 2) / 2));
+}
+function zhList() {
+  const out = [];
+  for (const r of RC) { if (rcConf(r).length) continue; const m = zhMatch(r); if (!m.have.length || (m.miss.length > 2 && m.f < 0.5)) continue; out.push({ r, m }); }
+  return out.sort((a, b) => a.m.miss.length - b.m.miss.length || b.m.f - a.m.f).slice(0, 8);
+}
+function zhView() {
+  const F = FDF(), home = F.home || [], q = (U.zq || '').trim(), rem = zhRem(), slot = zhSlot();
+  const res = q ? fSearch(q).filter(r => r.src && r.src.t === 'db' && !home.includes(r.src.id)).slice(0, 8) : [];
+  const quick = ZHQ.filter(id => FD[id] && !home.includes(id));
+  const L = zhList();
+  const recs = L.map(({ r, m }) => {
+    const x = rcPer(r), qq = zhQ(x.per, rem, r.m.includes(slot) ? slot : 's');
+    return `<div class="lrow" style="align-items:flex-start;gap:10px"><span style="flex:1;min-width:0"><b>${esc(r.n)}</b>
+     <span class="xs" style="display:block;color:${m.miss.length ? 'var(--furD)' : 'var(--sageD)'}">${m.miss.length ? 'Fehlt noch: ' + esc(m.miss.map(zhName).join(', ')) : 'Hast du alles da'}</span>
+     <span class="xs mut" style="display:block">${fmtW(qq)} Portion${qq === 1 ? '' : 'en'}: ${de(Math.round(x.per.k * qq))} kcal · ${de(Math.round(x.per.p * qq))} g Eiweiß · ${de(Math.round(x.per.c * qq))} g Kohlenhydrate · ${r.min} Min.</span></span>
+     <span class="col" style="gap:6px;flex:none"><button class="btn2 sm2" data-a="ropen" data-v="${r.id}" style="min-height:36px">Ansehen</button><button class="btn sm2" data-a="zhe" data-v="r|${r.id}|${qq}" style="min-height:36px">Eintragen</button></span></div>`;
+  }).join('');
+  const kr = (F.krz || []).map((x, i) => `<div class="lrow" style="align-items:flex-start;gap:10px"><span style="flex:1;min-width:0"><b>${esc(x.n)}</b><span class="xs mut" style="display:block">${de(x.per.k)} kcal · ${de(Math.round(x.per.p))} g Eiweiß pro Portion${x.min ? ' · ' + x.min + ' Min.' : ''}</span></span><button class="btn2 sm2" data-a="zkv" data-v="${i}" style="min-height:36px;flex:none">Ansehen</button><button class="btn sm2" data-a="zhe" data-v="k|${i}|1" style="min-height:36px;flex:none">Eintragen</button></div>`).join('');
+  return `<div class="col"><div class="hd"><div class="row"><button class="ib" data-a="fv" data-v="" aria-label="Zurück">${ico('back', 20)}</button><h1 style="font-size:26px">Was hast du zu Hause?</h1></div></div>
+  ${U.msg ? `<div class="ok">${esc(U.msg)}</div>` : ''}
+  ${rem ? `<p class="sm" style="margin:0">Heute noch offen: <b>${de(Math.round(rem.k))} kcal</b> · ${de(Math.max(0, Math.round(rem.p)))} g Eiweiß · ${de(Math.max(0, Math.round(rem.c)))} g Kohlenhydrate. Die Portionen unten sind darauf abgestimmt.</p>` : ''}
+  <div class="card col" style="gap:8px"><input class="in" data-zq="1" placeholder="Zutat suchen, zum Beispiel Eier" value="${esc(U.zq || '')}" autocomplete="off" enterkeyhint="search">
+   <div id="zhres" class="chips">${zhRes(res)}</div>
+   ${home.length ? `<p class="xs mut" style="margin:0">Hast du da (${home.length}), antippen zum Entfernen:</p><div class="chips">${home.map(id => `<button class="chip sm2 on" data-a="zhd" data-v="${id}" aria-label="${esc(zhName(id))} entfernen">${esc(zhName(id))} ×</button>`).join('')}</div><button class="btn3 xs" data-a="zhx" style="text-align:left;padding:4px 0">Alle entfernen</button>` : '<p class="xs mut" style="margin:0">Tippe an, was du da hast. Öl, Salz und Gewürze setzt Lumi voraus.</p>'}
+   ${quick.length ? `<p class="xs mut" style="margin:0">Oft im Haus:</p><div class="chips">${quick.map(id => `<button class="chip sm2" data-a="zha" data-v="${id}">+ ${esc(zhName(id))}</button>`).join('')}</div>` : ''}</div>
+  ${home.length ? `<div class="card col" style="gap:6px"><h2 style="font-size:18px">Daraus kannst du machen</h2>${recs || '<p class="sm mut" style="margin:0">Mit diesen Zutaten passt noch kein Rezept aus Lumi. Probier die Ideen von Claude unten.</p>'}</div>` : ''}
+  <div class="card col" style="gap:8px"><h2 style="font-size:18px">Neue Ideen mit Claude</h2>
+   <p class="sm" style="margin:0">Claude erfindet Rezepte nur aus deinen Zutaten${rem ? ', passend zu deinen offenen Kalorien und deinem Eiweiß' : ''}. Das läuft über dein eigenes Claude-Konto, Lumi kostet das nichts.</p>
+   <ol class="sm" style="margin:0;padding-left:20px"><li>„Claude öffnen“ tippen. Deine Zutaten sind dann kopiert.</li><li>Dort einfügen und Rezepte erstellen lassen.</li><li>Beim Lieblingsrezept „Code kopieren“, hier einfügen.</li></ol>
+   <button class="btn" data-a="zhki" ${home.length ? '' : 'disabled'}>Zutaten kopieren und Claude öffnen</button>
+   <textarea class="in ta" data-zc="1" placeholder="LUMI-RZ1. …" aria-label="Rezept-Code von Claude" style="min-height:60px">${esc(U.zc || '')}</textarea>
+   ${navigator.clipboard && navigator.clipboard.readText ? '<button class="btn2" data-a="zhpaste">Aus der Zwischenablage einfügen</button>' : ''}<button class="btn2" data-a="zhimp">Rezept übernehmen</button>${U.err ? `<div class="err">${esc(U.err)}</div>` : ''}</div>
+  ${kr ? `<div class="card col" style="gap:6px"><h2 style="font-size:18px">Deine Rezepte von Claude</h2>${kr}</div>` : ''}</div>`;
+}
+function zhRes(res) { return res.map(r => `<button class="chip sm2" data-a="zha" data-v="${r.src.id}">+ ${esc(zhName(r.src.id))}</button>`).join('') || (U.zq ? '<span class="xs mut">Nichts gefunden.</span>' : ''); }
+// Code für die Claude-Seite: Zutaten, offene Werte, Ernährung
+function zhCode() {
+  const F = FDF(), rem = zhRem(), o = { v: 1, z: (F.home || []).map(zhName), m: MEALN[zhSlot()], diet: F.diet || '', al: (F.al || []).map(a => ALGN[a]), no: F.no || [] };
+  if (rem) o.rem = { k: Math.round(rem.k), p: Math.max(0, Math.round(rem.p)), c: Math.max(0, Math.round(rem.c)), f: Math.max(0, Math.round(rem.f)) };
+  const b = new TextEncoder().encode(JSON.stringify(o)); let s = ''; b.forEach(x => s += String.fromCharCode(x));
+  return 'LUMI-ZH1.' + btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+}
+function rzDec(t) {
+  const m = String(t || '').match(/LUMI-RZ1\.([A-Za-z0-9_-]+)/); if (!m) return null;
+  try {
+    const b = atob(m[1].replace(/-/g, '+').replace(/_/g, '/')), o = JSON.parse(new TextDecoder().decode(Uint8Array.from(b, c => c.charCodeAt(0))));
+    const str = (x, n) => String(x == null ? '' : x).slice(0, n), nm = (x, hi) => { const v = Number(x); return v >= 0 && v <= hi ? Math.round(v * 10) / 10 : null; };
+    if (!o || o.v !== 1 || !o.n) return null;
+    const per = { k: nm(o.k, 3000), p: nm(o.p, 300), c: nm(o.c, 500), f: nm(o.f, 300) }; if (Object.values(per).some(v => v == null)) return null;
+    per.k = Math.round(per.k);
+    const al = (Array.isArray(o.al) ? o.al : []).filter(a => ALGN[a]);
+    return { id: uid(), n: str(o.n, 80), m: /^[flds]{1,4}$/.test(o.m || '') ? o.m : 'ld', min: Math.round(nm(o.min, 300) || 0), per, al, t: o.t ? 1 : 0, mt: o.mt ? 1 : 0,
+      ing: (Array.isArray(o.ing) ? o.ing : []).slice(0, 20).map(x => str(x, 80)), steps: (Array.isArray(o.st) ? o.st : []).slice(0, 12).map(x => str(x, 300)), d: dkey() };
+  } catch (e) { return null; }
+}
+function zkView() {
+  const x = (FDF().krz || [])[U.zk]; if (!x) { U.fv = 'zh'; return zhView(); }
+  return `<div class="col"><div class="hd"><div class="row" style="min-width:0"><button class="ib" data-a="fv" data-v="zh" aria-label="Zurück">${ico('back', 20)}</button><h1 style="font-size:24px;line-height:1.2">${esc(x.n)}</h1></div></div>
+  <p class="sm mut" style="margin:-6px 0 0">Von Claude${x.min ? ' · ' + x.min + ' Minuten' : ''}</p>
+  <div class="card col"><p class="xs mut" style="margin:0">Pro Portion (geschätzt)</p><div class="sumg"><div><b>${de(x.per.k)}</b><span class="xs mut">kcal</span></div><div><b>${de(Math.round(x.per.p))} g</b><span class="xs mut">Eiweiß</span></div><div><b>${de(Math.round(x.per.c))} g</b><span class="xs mut">Kohlenhydrate</span></div><div><b>${de(Math.round(x.per.f))} g</b><span class="xs mut">Fett</span></div></div></div>
+  ${x.ing.length ? `<div class="card col" style="gap:4px"><h2 style="font-size:18px">Zutaten</h2>${x.ing.map(s => `<div class="lrow"><span>${esc(s)}</span></div>`).join('')}</div>` : ''}
+  ${x.steps.length ? `<div class="card col" style="gap:6px"><h2 style="font-size:18px">So geht’s</h2><ol class="steps">${x.steps.map(s => `<li>${esc(s)}</li>`).join('')}</ol></div>` : ''}
+  ${U.msg ? `<div class="ok">${esc(U.msg)}</div>` : ''}
+  <p class="sm mut" style="margin:4px 0 0">1 Portion heute eintragen</p><div class="chips">${MEALS.map(([m, l]) => `<button class="chip sm2" data-a="zke" data-v="${m}">${l}</button>`).join('')}</div>
+  <button class="btn3" data-a="zkdel" style="text-align:left">Rezept löschen</button></div>`;
+}
+const krRef = x => ({ key: 'k:' + x.id, n: x.n, per: x.per, por: 1, al: x.al, t: x.t, mt: x.mt, src: { t: 'k', id: x.id } });
+function zhEat(ref, q, m) { const d = day(dkey()); d.food = d.food || []; const it = Object.assign(refOnly(ref), { id: uid(), q, u: 'por', m }); d.food.push(it); addRec(it); (U.mo || (U.mo = {}))[m] = 1; save(); }
+Object.assign(H, {
+  zha(id) { const F = FDF(); F.home = F.home || []; if (FD[id] && !F.home.includes(id)) F.home.push(id); U.zq = ''; U.msg = ''; save(); render(); const i = $('[data-zq]'); if (i && U.zqf) i.focus(); },
+  zhd(id) { const F = FDF(); F.home = (F.home || []).filter(x => x !== id); U.msg = ''; save(); render(); },
+  zhx() { FDF().home = []; U.msg = ''; save(); render(); },
+  zhe(v) { const [t, a, q] = v.split('|'), slot = zhSlot(); let ref, m = slot;
+    if (t === 'r') { const r = RCI[a]; if (!r) return; ref = rcRef(r); if (!r.m.includes(slot)) m = r.m.includes('s') ? 's' : r.m.includes('d') ? 'd' : r.m[0]; }
+    else { const x = (FDF().krz || [])[+a]; if (!x) return; ref = krRef(x); }
+    zhEat(ref, +q || 1, m); U.msg = `${fmtW(+q || 1)} Portion${+q === 1 ? '' : 'en'} ${ref.n} als ${MEALN[m]} eingetragen.`; render(); scrollTo(0, 0); },
+  zhki() { const c = zhCode(); try { navigator.clipboard && navigator.clipboard.writeText(c); } catch (e) {} const w = window.open(ZHURL, '_blank', 'noopener'); U.msg = 'Zutaten sind kopiert. Auf der Claude-Seite lange ins Feld tippen und „Einsetzen“.'; if (!w) location.href = ZHURL; else render(); },
+  async zhpaste() { try { const t = await navigator.clipboard.readText(); if (t) { U.zc = t; U.err = ''; render(); } } catch (e) { U.err = 'Einfügen ging nicht. Tippe lange in das Feld und wähle „Einsetzen“.'; render(); } },
+  zhimp() { const x = rzDec(U.zc); if (!x) { U.err = 'Der Code passt nicht. Kopiere ihn auf der Claude-Seite mit „Code kopieren“ noch einmal.'; U.msg = ''; render(); return; }
+    const F = FDF(); F.krz = [x].concat((F.krz || []).filter(y => y.n !== x.n)).slice(0, 30); U.zc = ''; U.err = ''; U.msg = `„${x.n}“ ist jetzt bei deinen Rezepten von Claude.`; save(); render(); },
+  zkv(i) { U.zk = +i; U.msg = ''; U.fv = 'zk'; render(); scrollTo(0, 0); },
+  zke(m) { const x = (FDF().krz || [])[U.zk]; if (!x) return; zhEat(krRef(x), 1, m); U.msg = `1 Portion als ${MEALN[m]} eingetragen.`; render(); },
+  zkdel() { const F = FDF(); F.krz = (F.krz || []).filter((_, i) => i !== U.zk); U.fv = 'zh'; U.msg = ''; save(); render(); },
+});
+document.addEventListener('input', e => { const ds = e.target.dataset || {}; if (ds.zq) { U.zq = e.target.value; U.zqf = 1; const n = $('#zhres'); if (n) n.innerHTML = zhRes(fSearch(U.zq.trim()).filter(r => r.src && r.src.t === 'db' && !(FDF().home || []).includes(r.src.id)).slice(0, 8)); } else if (ds.zc) U.zc = e.target.value; });
 // Snack-Vorschläge, die Lücken füllen
 const SNK = [['kiwi', 1, 'stk'], ['orange', 1, 'stk'], ['banane', 1, 'stk'], ['apfel', 1, 'stk'], ['paprika', 1, 'stk'], ['karotte', 2, 'stk'], ['heidelbeeren', 125, 'g'], ['erdbeeren', 150, 'g'], ['mandeln', 25, 'g'], ['walnuss', 25, 'g'], ['kuerbiskerne', 25, 'g'], ['skyr', 150, 'g'], ['joghurt15', 150, 'g'], ['huette', 150, 'g'], ['edamame', 100, 'g'], ['datteln', 3, 'stk'], ['mandarine', 2, 'stk'], ['avocado', 0.5, 'stk'], ['gouda', 1, 'stk'], ['milch15', 1, 'stk']];
 function snackFor(gap, n = 1) {
