@@ -264,7 +264,14 @@ html[data-look=data] nav button.on{background:var(--sageL)}
 @keyframes gpop{0%{opacity:0;transform:scale(.2)}100%{opacity:1;transform:scale(1)}}
 .gtag{font-weight:800;font-size:13px;letter-spacing:.18em;padding:5px 14px;border-radius:99px;color:#fff;margin-bottom:6px}
 .gnm{font:600 24px Fraunces,serif;margin-top:6px}.gov .btn2{background:#fff}
-.gov.ag .gbx2,.gov.ag .gfl{display:none}.gov.ag .gres,.gov.ag .gray,.gov.ag .gcf,.gov.ag .gsp{animation-delay:0s!important}
+.gov.ag .gbx2,.gov.ag .gfl,.gov.qk .gbx2{display:none}.gov.ag .gres,.gov.ag .gray,.gov.ag .gcf,.gov.ag .gsp{animation-delay:0s!important}
+.gov.qk .gres,.gov.qk .gray,.gov.qk .gfl{animation-delay:.05s!important}.gov.qk .gcf,.gov.qk .gsp{animation-delay:.15s!important}
+/* Türchen klappt auf: Klappe dreht sich nach links weg, dahinter die neue Sache */
+.adr.opn{perspective:300px;overflow:visible;z-index:2;animation:adg 1.7s ease-out}.adr.opn svg{animation:adin .9s .25s cubic-bezier(.2,1.6,.4,1) both}
+.adfl{position:absolute;inset:-2.5px;border-radius:14px;display:flex;align-items:center;justify-content:center;font:600 26px Fraunces,serif;font-style:normal;color:#FFF6E4;transform-origin:0 50%;backface-visibility:hidden;animation:adop .75s .1s cubic-bezier(.5,0,.3,1) forwards;box-shadow:2px 2px 8px rgba(0,0,0,.25)}
+.adfl.c0{background:#B8423E}.adfl.c1{background:#3F7A55}.adfl.c2{background:#C99A3E}.adfl.c3{background:#2E4E7A}.adfl.d24{background:linear-gradient(145deg,#F6D776,#C08A12);color:#5A3A08}
+@keyframes adop{0%{transform:rotateY(0)}100%{transform:rotateY(-112deg);opacity:.0}}@keyframes adin{from{transform:scale(.3);opacity:0}}
+@keyframes adg{30%,85%{box-shadow:0 0 0 3px #F6D776,0 0 26px rgba(246,215,118,.95);transform:scale(1.12)}}
 .gfl{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none;animation:gfla .7s 1.5s ease-out}@keyframes gfla{0%{opacity:1}100%{opacity:0}}
 .shine{background:linear-gradient(90deg,#C08A12,#FFF1B8,#C08A12);background-size:200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent!important;animation:gglm 1.6s linear infinite}@keyframes gglm{to{background-position:-200% 0}}
 .gcf{position:absolute;top:-16px;width:8px;height:14px;border-radius:2px;opacity:0;animation-name:gfall;animation-timing-function:linear;animation-fill-mode:forwards}@keyframes gfall{0%{opacity:1}100%{opacity:1;transform:translateY(110vh) rotate(720deg)}}
@@ -4843,6 +4850,7 @@ function gDraw(t) {
 /* ---------- Adventskalender: 24 Türchen vom 1. bis 24.12., nachholen bis 31.12. ----------
    Türchen 1 bis 23: Gewöhnlich 60 %, Selten 30 %, Episch 10 % aus allen Sachen, Neues bevorzugt, Winter-Sachen zu 70 %.
    Türchen 24: Legendär (zuerst die Schlittenfahrt). Zustand S.g.adv = { y: Jahr, o: { Nummer: { id, r, dup } } } */
+let ADVT = 0; const ADVMS = 1700;
 const ADVODDS = [['g', 60], ['s', 30], ['e', 10]];
 const ADVORD = [7, 15, 1, 20, 11, 4, 18, 9, 23, 2, 13, 6, 22, 16, 10, 3, 19, 8, 12, 21, 5, 14, 17, 24];
 const advNow = (k = dkey()) => { if (window.__noAdv) return 0; const m = +k.slice(5, 7), d = +k.slice(8, 10); return m === 12 ? Math.min(d, 24) : 0; };
@@ -4870,7 +4878,7 @@ function advView() {
     <h2>Adventskalender</h2><p class="sm">${d > 24 ? 'Frohe Weihnachten! Offene Türchen kannst du noch bis Silvester öffnen.' : d === 24 ? 'Heute ist Heiligabend: Hinter Türchen 24 wartet etwas Legendäres.' : wait ? (wait === 1 ? 'Ein Türchen wartet auf dich.' : `${wait} Türchen warten auf dich. Verpasste kannst du nachholen.`) : 'Für heute ist alles offen. Morgen wartet das nächste Türchen.'}</p>${d < 24 ? '\n    <p class="xs" style="opacity:.85">Hinter Türchen 24 wartet etwas Legendäres.</p>' : ''}</div>`;
   const doors = ADVORD.map((i, j) => {
     const o = A.o[i], lk = i > n;
-    if (o) { const it = GIT[o.id]; return `<button class="adr op r${o.r}${i === 24 ? ' d24' : ''}" data-a="advshow" data-v="${i}" aria-label="Türchen ${i}: ${esc(it[0])}"><span class="n">${i}</span>${catSVG('sit', 64, { [it[2]]: o.id }).replace(' data-a="gcat"', '')}</button>`; }
+    if (o) { const it = GIT[o.id], fl = U.advJ && U.advJ.n === i; return `<button class="adr op r${o.r}${i === 24 ? ' d24' : ''}${fl ? ' opn' : ''}" data-a="advshow" data-v="${i}" aria-label="Türchen ${i}: ${esc(it[0])}"><span class="n">${i}</span>${catSVG('sit', 64, { [it[2]]: o.id }).replace(' data-a="gcat"', '')}${fl ? `<i class="adfl c${j % 4}${i === 24 ? ' d24' : ''}">${i}</i>` : ''}</button>`; }
     return `<button class="adr c${j % 4}${lk ? ' lk' : i === n ? ' now' : ' ms'}${i === 24 ? ' d24' : ''}" data-a="advo" data-v="${i}" ${lk ? `disabled aria-label="Türchen ${i}, ab dem ${i}. Dezember"` : `aria-label="Türchen ${i} öffnen"`}>${i}</button>`;
   }).join('');
   const got = Object.values(A.o).filter(o => !o.dup).length, win = Object.keys(GIT).filter(id => GIT[id][3] === 'winter'), wown = win.filter(id => S.g.own.includes(id)).length;
@@ -4960,13 +4968,13 @@ function gamView() {
 }
 // Ziehung: Box wackelt, dann Lichtstrahlen in der Farbe der Seltenheit
 function gReveal() {
-  const { id, r, dup, t, n, again } = U.gres, it = GIT[id];
+  const { id, r, dup, t, n, again, qk } = U.gres, it = GIT[id];
   const fx = r === 'l' ? Array.from({ length: 70 }, (_, i) => `<i class="gcf" style="left:${(i * 37) % 100}%;background:${['#FFD95A', '#FFF1B8', '#C08A12', '#F7B6C8', '#B57CF5'][i % 5]};animation-duration:${1.8 + (i % 7) * .3}s;animation-delay:${1.6 + (i % 10) * .06}s"></i>`).join('')
     : Array.from({ length: r === 'e' ? 26 : r === 's' ? 16 : 0 }, (_, i) => `<i class="gsp ${r}" style="left:${(i * 41) % 100}%;top:${(i * 29) % 100}%;animation-delay:${1.6 + (i % 8) * .12}s"></i>`).join('');
-  return `<div class="gov ${r}${again ? ' ag' : ''}" role="dialog" aria-label="Box geöffnet"><div class="gray ${r}"></div><div class="gbx2">${t === 'a' ? advDoor(170) : gBoxSVG(t, 170)}</div>${fx}<div class="gres">${t === 'a' ? `<p class="sm" style="margin:0 0 8px;opacity:.85">${n === 24 ? 'Frohe Weihnachten!' : 'Türchen ' + n}</p>` : ''}<span class="gtag" style="background:${GR[r][1]}">${GR[r][0].toUpperCase()}</span>${catSVG('sit', 190, { [it[2]]: id })}<div class="gnm${r === 'l' ? ' shine' : ''}">${esc(it[0])}</div>${dup ? `<p class="sm" style="margin:6px 0 0;opacity:.85">Schon da: +${dup} Pfötchen</p>` : ''}<div class="row" style="gap:8px;margin-top:16px">${dup ? '' : `<button class="btn" data-a="gwearx" data-v="${id}">Anziehen</button>`}<button class="btn2" data-a="gresx">Weiter</button></div></div><div class="gfl"></div></div>`;
+  return `<div class="gov ${r}${again ? ' ag' : ''}${qk ? ' qk' : ''}" role="dialog" aria-label="Box geöffnet"><div class="gray ${r}"></div><div class="gbx2">${t === 'a' ? advDoor(170) : gBoxSVG(t, 170)}</div>${fx}<div class="gres">${t === 'a' ? `<p class="sm" style="margin:0 0 8px;opacity:.85">${n === 24 ? 'Frohe Weihnachten!' : 'Türchen ' + n}</p>` : ''}<span class="gtag" style="background:${GR[r][1]}">${GR[r][0].toUpperCase()}</span>${catSVG('sit', 190, { [it[2]]: id })}<div class="gnm${r === 'l' ? ' shine' : ''}">${esc(it[0])}</div>${dup ? `<p class="sm" style="margin:6px 0 0;opacity:.85">Schon da: +${dup} Pfötchen</p>` : ''}<div class="row" style="gap:8px;margin-top:16px">${dup ? '' : `<button class="btn" data-a="gwearx" data-v="${id}">Anziehen</button>`}<button class="btn2" data-a="gresx">Weiter</button></div></div><div class="gfl"></div></div>`;
 }
 const GH = {
-  gam(v) { if (!gOn()) return; U.tab = 'gam'; U.gs = v || 'kl'; U.gres = null; render(); scrollTo(0, 0); },
+  gam(v) { if (!gOn()) return; U.tab = 'gam'; U.gs = v || 'kl'; U.gres = null; U.advJ = null; clearTimeout(ADVT); render(); scrollTo(0, 0); },
   gcat() { if (!gOn() || U.tab === 'gam' && U.gs === 'kl') return; H.gam('kl'); },
   gsl(v) { U.gsl = v; render(); },
   gwear(v) { const W = S.g.wear; if (v[0] === '-') delete W[v.slice(1)]; else { const sl = GIT[v][2]; if (W[sl] === v) delete W[sl]; else W[sl] = v; } save(); render(); },
@@ -4975,8 +4983,11 @@ const GH = {
   gopen(id) { const b = S.g.box.find(x => x.id === id && !x.o); if (!b) return; b.o = 1; const res = gDraw(b.t); U.gres = Object.assign(res, { t: b.t }); GLAST = ''; save(); render(); },
   gwearx(id) { S.g.wear[GIT[id][2]] = id; U.gres = null; U.gs = 'kl'; U.gsl = GIT[id][2]; save(); render(); scrollTo(0, 0); },
   gresx() { U.gres = null; render(); },
-  advo(v) { const n = +v; if (!advOn() || n < 1 || n > advNow()) return; const A = advSt(); if (A.o[n]) return; const res = advDraw(n); if (res.dup) S.g.bc += res.dup; A.o[n] = { id: res.id, r: res.r, dup: res.dup || 0 }; U.gres = Object.assign({}, res, { t: 'a', n }); GLAST = ''; save(); render(); },
-  advshow(v) { const o = advSt().o[+v]; if (!o) return; U.gres = { id: o.id, r: o.r, t: 'a', n: +v, again: 1 }; render(); },
+  advo(v) { const n = +v; if (!advOn() || n < 1 || n > advNow()) return; const A = advSt(); if (A.o[n]) return; const res = advDraw(n); if (res.dup) S.g.bc += res.dup; A.o[n] = { id: res.id, r: res.r, dup: res.dup || 0 }; GLAST = ''; save();
+    // erst klappt das Türchen im Kalender auf und zeigt kurz die Sache, dann die große Anzeige
+    clearTimeout(ADVT); U.advJ = { n }; U.gres = null; render();
+    ADVT = setTimeout(() => { if (!U.advJ || U.advJ.n !== n) return; U.advJ = null; if (U.tab === 'gam' && U.gs === 'adv') { U.gres = Object.assign({}, res, { t: 'a', n, qk: 1 }); render(); } }, ADVMS); },
+  advshow(v) { const o = advSt().o[+v]; if (!o) return; const nw = U.advJ && U.advJ.n === +v; clearTimeout(ADVT); U.advJ = null; U.gres = { id: o.id, r: o.r, t: 'a', n: +v, dup: nw ? o.dup : 0, again: nw ? 0 : 1, qk: nw ? 1 : 0 }; render(); },
 };
 Object.assign(H, GH);
 // ---------- Austausch mit armoire (gleiches Konto) ----------
