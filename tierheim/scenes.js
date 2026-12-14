@@ -55,7 +55,7 @@ else if(s==='flur'){o([FDOOR.cat-13,12,FDOOR.cat+13,48],[FDOOR.cat,58],`Katzen $
  o([6,46,44,98],[52,84],'Kleiderschrank',[25,58],'wardrobe','');o([180,160,220,176],[200,166],'Zum Hof',[200,168],'enter','hof')}
 else{o([RW/2-20,160,RW/2+20,176],[RW/2,166],'Zum Flur',[RW/2,168],'enter','flur');
  if(s==='cat'||s==='dog')o([RW/2-40,10,RW/2+40,40],[RW/2,60],null,null,'room',s);
- if(s==='buero'){o([14,6,78,42],[46,60],'Pinnwand',[46,30],'board','');o([260,48,350,114],[252,118],'Vorrat',[304,58],'store','');o([140,70,196,104],[168,112],null,null,'album','')}}
+ if(s==='buero'){o([14,6,78,42],[46,60],'Pinnwand',[46,30],'board','');o([260,48,350,114],[252,118],'Vorrat',[304,58],'store','');o([140,70,196,104],[168,112],'Laptop',[168,68],'laptop','')}}
 return O}
 function spawnFor(to,from){if(to==='hof')return[240,138];if(to==='flur'){if(from==='hof')return[200,158];return[FDOOR[from]||200,60]}return[RW/2,156]}
 

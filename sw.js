@@ -1,11 +1,11 @@
 /* Lumi Service Worker: App offline nutzbar. Bei jeder Veröffentlichung VERSION hochzählen. */
-const VERSION = 'lumi-v62';
+const VERSION = 'lumi-v63';
 const MODEL = 'lumi-modell-1'; // Gesichtsmodell und Texterkennung (vendor/mediapipe, vendor/ocr): eigener Speicher, bleibt beim Versionswechsel
 const FILES = ['./', 'index.html', 'config.js', 'manifest.json', 'vendor/supabase.js', 'vendor/barcode/ponyfill.js', 'vendor/barcode/zxing_reader.wasm', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png',
   'fonts/fraunces-latin-500-normal.woff2', 'fonts/fraunces-latin-600-normal.woff2',
   'fonts/dm-sans-latin-400-normal.woff2', 'fonts/dm-sans-latin-500-normal.woff2', 'fonts/dm-sans-latin-700-normal.woff2',
   'fonts/pixelify-sans-latin-400-normal.woff2', 'fonts/pixelify-sans-latin-600-normal.woff2',
-  'tierheim/index.html', 'tierheim/art.js', 'tierheim/art2.js', 'tierheim/world.js', 'tierheim/scenes.js', 'tierheim/game.js', 'tierheim/td.js', 'tierheim/more.js', 'tierheim/more2.js', 'tierheim/more3.js', 'tierheim/more4.js', 'tierheim/more5.js', 'tierheim/more6.js'];
+  'tierheim/index.html', 'tierheim/art.js', 'tierheim/art2.js', 'tierheim/world.js', 'tierheim/scenes.js', 'tierheim/game.js', 'tierheim/td.js', 'tierheim/more.js', 'tierheim/more2.js', 'tierheim/more3.js', 'tierheim/more4.js', 'tierheim/more5.js', 'tierheim/more6.js', 'tierheim/more7.js'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(VERSION).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));

@@ -34,8 +34,8 @@ if(G.v2==null){G.v2=1;if(!G.pl)G.req=G.req.slice(0,1);G.rqt=Date.now()+rnd(8,14)
 /* Versteckter Ruf G.rep (0 bis 100, je Standort): steigt beim Vermitteln, sinkt, wenn Familien unverrichteter Dinge gehen oder lange niemand vermittelt wird. Bestimmt, wie oft und wie viele Familien kommen. Nicht angezeigt. */
 const repV=()=>{if(G.rep==null)G.rep=20;return G.rep};
 function repAdd(d){G.rep=Math.max(0,Math.min(100,repV()+d))}
-const maxReq=()=>{const r=repV();return Math.min(4,(r<20?1:r<45?2:r<75?3:4)+(G.loc==='strand'?1:0))};
-const rqGap=()=>{const base=20-repV()*.14;return base*(G.loc==='strand'?.6:1)*(.75+Math.random()*.5)*60000};
+const maxReq=()=>{const r=repV();return Math.min(4,(r<20?1:r<45?2:r<75?3:4)+(G.loc==='strand'?1:0))+(window.adX?adX():0)};
+const rqGap=()=>{const base=20-repV()*.14;return base*(G.loc==='strand'?.6:1)*(.75+Math.random()*.5)*60000*(window.adG?adG():1)};
 /* Wartezeit zählt nur, solange das Spiel offen ist */
 function repTick(dt){if(!G.pl||(G.intro!=null&&G.intro<3))return;let ch=0;
 G.req.forEach(q=>{if(q.wx==null)q.wx=(20+Math.random()*15)*60;q.w=(q.w||0)+dt});
