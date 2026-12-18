@@ -302,7 +302,7 @@ Test scratchpad/restt.js, restt2.js.
 
 ## Tierheim: schneller Anfang, Dorf, immer was zu tun (18.12.2026)
 - Fehler behoben: `a.cd` (Doppeltipp-Schutz) speicherte `performance.now()` im Spielstand; nach Neustart hieß es tagelang "braucht eine kleine Pause". Jetzt beim Laden gelöscht und unplausible Werte verworfen (more8.js).
-- Schnellerer Anfang: Pflege-Pausen 30/10/20 Min. (`CDM`), Vertrauen +1 je 30 Min. Abwesenheit (max. 10, `G.seen8`), frühe Familien brauchen 15 bis 30 Vertrauen und passen oft zu eigenen Tieren, mind. 2 Familien (`maxReq` in more2.js).
+- Schnellerer Anfang: Pflege-Pausen 30/10/20 Min. (`CDM`), Vertrauen sinkt ohne Pflege: 12 Std. Schonfrist, dann alle 6 Std. -1, nicht unter 5 (`trDecay`, `lastC`, `a.lc`, `a.dc`), Hinweis "vermisst dich" im Tier-Dialog, frühe Familien brauchen 15 bis 30 Vertrauen und passen oft zu eigenen Tieren, mind. 2 Familien (`maxReq` in more2.js).
 - Saison-Sammelsachen liegen wirklich im Hof (`G.evf`, alle 2 Min. bis 5). Hofarbeit (Laub/Schnee/Müll, `G.chr`, Taler). Kuchenstand mit Spendendose (`G.kst`, `KREZ`). Besuch von Organisationen am Tor (`G.org`, `ORG`, `ORGL`), Auftrag landet als Post-Quest (`m.org`), Spenden auch Accessoire/Sammelsachen.
 - Frauen sehen aus wie Frauen: `human` mit `fem` (lange Haare, Kleid), Namen über `lkFor`.
 - Ortsmitte `scene='ort'` (more9.js, Ausgang rechts im Hof): Tierarzt (Behandeln, Vorsorge), Pfotenladen (Leckerli, Ball, Bürste, Tages-Accessoires; am Tier benutzbar), Bäckerei-Aushilfe, Gärtnerei (= Deko-Laden), zwei Märkte mit Tagesangeboten, Brunnen (1x/Tag), Nachbarschafts-Jobs (`G.nj9`), Leute laufen herum, Fest-Schmuck je Jahreszeit. Neue Deko für draußen. Tests th3/q28.js, q29.js.

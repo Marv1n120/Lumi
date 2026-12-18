@@ -10,10 +10,12 @@ const W8={ruhig:'ein ruhiges Tier für unsere kleine Wohnung',verspielt:'jemande
 function earlyMin(q){const L=lv(G.ans);if(L<3){q.min=Math.min(q.min,15+5*Math.floor(Math.random()*4))}else if(L<5)q.min=Math.min(q.min,40)}
 const _newReq8=newReq;newReq=function(){const q=_newReq8();if(lv(G.ans)<5&&q.sp!=='rep'&&Math.random()<.7){const c=G.an.filter(a=>G.built[a.sp]&&!a.kr&&a.tr.some(t=>t!=='ängstlich'));if(c.length){const a=pick(c);const tr=pick(a.tr.filter(t=>t!=='ängstlich'));q.sp=a.sp;q.tr=tr;q.txt=`Wir suchen ${W8[tr]}.`;delete q.age}}earlyMin(q);return q};
 if(lv(G.ans)<3)G.req.forEach(q=>{if(q.min>30)q.min=30});
-// Vertrauen wächst ein wenig, während die App zu ist (je 30 Min. +1, höchstens +10)
-(()=>{const now=Date.now(),l=G.seen8;G.seen8=now;if(!l||!G.pl)return;const k=Math.min(10,Math.floor((now-l)/18e5));if(k<1)return;let s=0;G.an.forEach(a=>{const o=a.trust;a.trust=Math.min(100,a.trust+k);s+=a.trust-o});save();if(s)setTimeout(()=>toast(`Während du weg warst, haben sich deine Tiere eingelebt: Vertrauen +${k}.`),2500)})();
-setInterval(()=>{G.seen8=Date.now();save()},60000);
-addEventListener('pagehide',()=>{G.seen8=Date.now();save()});
+// Vertrauen sinkt, wenn man sich lange nicht um ein Tier kümmert: 12 Std. Schonfrist, danach alle 6 Std. -1 (nicht unter 5)
+const TDG=12*36e5,TDS=6*36e5;
+const lastC=a=>Math.max(a.lc||0,...Object.values(a.cw||{}).map(Number).filter(n=>n>0));
+function trDecay(quiet){if(!G.pl)return;const now=Date.now(),L=[];G.an.forEach(a=>{if(!a.lc&&!lastC(a))a.lc=now;const st=Math.max(lastC(a)+TDG,a.dc||0);if(now<st+TDS)return;const n=Math.floor((now-st)/TDS);a.dc=st+n*TDS;const o=a.trust;a.trust=Math.max(Math.min(o,5),o-n);if(a.trust<o)L.push(`${a.name} -${o-a.trust}`)});save();if(L.length&&!quiet)setTimeout(()=>toast(`Deine Tiere haben dich vermisst. Vertrauen: ${L.join(', ')}. Kümmer dich wieder um sie.`),2500)}
+setTimeout(()=>trDecay(),1500);setInterval(()=>trDecay(),10*60000);
+const _dA8=DLG.animal;DLG.animal=id=>{const h=_dA8(id),a=A(id);if(!a||!h)return h;const since=Date.now()-lastC(a);return since>TDG?h.replace(/(<div class="mut">Vertrauen [^<]*<\/div>)/,`$1<p class="msg">${esc(a.name)} vermisst dich. Ohne Pflege sinkt das Vertrauen langsam.</p>`):h};
 
 /* ---------- Saison-Sammelsachen (Schneeflocken, Kürbisse …) liegen wirklich im Hof ---------- */
 evShown=1;let ev8=0;
