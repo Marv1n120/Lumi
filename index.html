@@ -247,7 +247,8 @@ html[data-look=data] nav button.on{background:var(--sageL)}
 .gch .bar{height:8px;border-radius:99px;margin:6px 0 3px;overflow:hidden}.gch .bar i{display:block;height:100%;border-radius:99px}.gch.ok b{color:var(--sageD)}
 .gtd{display:flex;align-items:center;gap:10px;font-size:14px}.gtd>span:first-child{width:22px;height:22px;border-radius:50%;background:#ECEDEA;display:flex;align-items:center;justify-content:center}.gtd.ok>span:first-child{background:var(--sage)}.gtd b{color:var(--mut)}.gtd.ok b{color:var(--sageD)}
 .gpaw{display:flex;gap:5px}.gpaw span{flex:1;height:34px;border-radius:11px;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;background:#ECEDEA;color:#9AA096}
-.gpaw .pc{background:var(--sageL);color:var(--sageD)}.gpaw .pj{background:#F6E7C3;color:#8A6A12}.gpaw .px{background:#F6DCD5;color:#9A4A3A}.gpaw .pf{background:none;border:1.5px dashed #DAD6CC}
+.gpaw .pc{background:var(--sageL);color:var(--sageD)}.gpaw .pj{background:#F6E7C3;color:#8A6A12}.gpaw .px{background:#F6DCD5;color:#9A4A3A}.gpaw .pf{background:none;border:1.5px dashed #DAD6CC}.gpaw .pk{background:var(--blush);color:var(--terra)}
+.cyc.k{background:var(--sageD);color:#fff;font-weight:700}
 .gbgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:14px 6px;text-align:center}.gbd{display:flex;flex-direction:column;align-items:center}.gbd b{font-size:12px;margin-top:6px;line-height:1.25}.gbd span{font-size:10.5px;color:var(--mut);line-height:1.3}
 .gwave{animation:gwv 1.2s ease-in-out infinite;transform-origin:80px 86px}@keyframes gwv{50%{transform:rotate(-14deg)}}
 .aur{animation:gau 6s ease-in-out infinite alternate}@keyframes gau{to{transform:translateX(-12px) scaleY(1.15)}}
@@ -701,6 +702,7 @@ function view() {
   if (U.tab === 'skin') return skinView();
   if (U.tab === 'hk') return hkView();
   if (U.tab === 'cy') return cyView();
+  if (U.tab === 'ill') return illView();
   return homeView();
 }
 
@@ -731,7 +733,7 @@ function homeView() {
   return `<div class="col">
   <div class="hd"><div><p class="sm mut" style="margin:0">${esc(date)}</p><h1>${hello}${S.prof.name ? ' ' + esc(S.prof.name) : ''}</h1></div>
   <button class="ib" data-a="tab" data-v="set" aria-label="Einstellungen">${ico('gear', 22)}</button></div>
-  <div class="hero rise">${cat('sit', 100)}<div><p class="serif" style="font-size:19px;line-height:1.2">${eaten ? `Noch ${de(rest)} kcal heute.` : `Dein Ziel heute: ${de(goal)} kcal.`}</p>${burn ? `<p class="xs" style="margin:3px 0 0;color:#3F5443">inklusive etwa ${de(burn)} kcal Training</p>` : ''}${isData() ? '' : `<p class="sm" style="margin-top:5px;color:#3F5443">${esc(tip())}</p>`}</div></div>
+  ${illHome()}<div class="hero rise">${cat(illT() ? 'sleep' : 'sit', 100)}<div><p class="serif" style="font-size:19px;line-height:1.2">${eaten ? `Noch ${de(rest)} kcal heute.` : `Dein Ziel heute: ${de(goal)} kcal.`}</p>${burn ? `<p class="xs" style="margin:3px 0 0;color:#3F5443">inklusive etwa ${de(burn)} kcal Training</p>` : ''}${isData() ? '' : `<p class="sm" style="margin-top:5px;color:#3F5443">${esc(tip())}</p>`}</div></div>
   <button class="card row rise tapc" data-a="tab" data-v="food" aria-label="Essen öffnen" style="gap:14px;animation-delay:.05s">
    <svg class="rsvg" viewBox="0 0 120 120" role="img" aria-label="${eaten} von ${goal} kcal" style="flex:none">
     <circle cx="60" cy="60" r="48" fill="none" stroke="#E6ECE2" stroke-width="12"/>
@@ -750,7 +752,7 @@ function homeView() {
     <div class="wb">${ml ? '<button class="minus" data-a="water" data-v="-100" aria-label="100 ml weniger">−</button>' : ''}<button class="plus" data-a="water" data-v="100" aria-label="100 ml Wasser eintragen">+ 100 ml</button></div></div>
   </div>
   <button class="lnk rise" data-a="tab" data-v="train" style="animation-delay:.15s"><span class="ic">${ico('train', 26, 'var(--sageD)')}</span><span style="flex:1"><span class="xs mut" style="display:block">${esc(tSub)}</span><span class="serif" style="display:block;font-weight:500;font-size:17px">${esc(tTitle)}</span></span><span class="sm" style="font-weight:700;color:var(--sageD)">${S.tr.cur ? 'Weiter' : tp.t === 'kraft' && !tdone ? 'Starten' : 'Ansehen'}</span></button>
-  ${hkSleepLine(dkey())}${cyHomeLine()}
+  ${hkSleepLine(dkey())}${cyHomeLine()}${illLine()}
   ${(() => { const a = supAct().filter(s => supDue(s, dkey()) || supTk(d, s.id)); if (!a.length) return ''; const n = a.filter(s => supTk(d, s.id)).length; return `<button class="lnk rise" data-a="hsup" style="animation-delay:.2s"><span class="ic">${ico('pill', 24, 'var(--sageD)')}</span><span style="flex:1"><span class="xs mut" style="display:block">Pillenbox</span><span class="serif" style="display:block;font-size:18px">${n === a.length ? 'Alles genommen' : `${n} von ${a.length} genommen`}</span></span></button>`; })()}
   ${U.cheer && ml >= c.water ? `<div class="ok row">${cat('cheer', 56)}<span>Wasserziel geschafft.</span></div>` : ''}
  </div>`;
@@ -840,6 +842,7 @@ function setSecs() {
     ['cy', 'Zyklus', cyOn() ? 'An' : 'Aus', () => `<div class="card col">
      <div class="set"><span>Zyklus anzeigen<br><span class="xs mut">Periode selbst eintragen, Vorhersage und Hinweise für Training und Essen</span></span><button class="sw ${cyOn() ? 'on' : ''}" data-a="cyon" role="switch" aria-checked="${cyOn()}" aria-label="Zyklus an oder aus"><i></i></button></div>
      ${cyOn() ? '<button class="btn2" data-a="cygo" style="width:100%">Zum Kalender</button>' : ''}</div>`],
+    ['ill', 'Krankheitstage', illT() ? 'Heute krank' : '', () => `<div class="card col"><p class="sm mut" style="margin:0">Trag ein, wenn du krank bist oder warst, auch nachträglich. Lumi pausiert dann das Training, passt Essen und Wasser an und hält deine Pfotenspur.</p><button class="btn2" data-a="illgo">Krankheitstage eintragen</button></div>`],
     ['hk', 'Apple Health', hkOn() ? 'Verbunden' : 'Nicht verbunden', () => `<div class="card col"><p class="sm mut" style="margin:0">Schritte, aktive Kalorien, Strecke, Gewicht und Schlaf über einen Kurzbefehl übernehmen.</p><button class="btn2" data-a="hkgo">${hkOn() ? 'Anleitung und Einstellungen' : 'Verbinden'}</button></div>`],
     ['konto', 'Konto', CL.st === 'in' ? esc(CL.email) : CL.st === 'off' ? 'Nur dieses Gerät' : 'Nicht angemeldet', () => acctCard()],
     ['daten', 'Meine Daten', 'Herunterladen oder löschen', () => `<div class="card col">
@@ -4911,6 +4914,7 @@ function wrStats(mon) {
   let pw = [];
   try { pw = week(new Date(mon + 'T12:00')); } catch (e) {}
   ks.forEach((k, i) => {
+    if (illOn(k)) { r.ill = (r.ill || 0) + 1; return; }
     const d = S.days[k] || {}, t = tot(d), gl = c.kcal + burnOf(d);
     if (t.k) {
       r.fd++; r.sp += t.p; r.bal += t.k - gl;
@@ -4924,7 +4928,7 @@ function wrStats(mon) {
   });
   const avg = a => a.length ? a.reduce((x, y) => x + y, 0) / a.length : null;
   r.ap = r.fd ? r.sp / r.fd : null; r.per = r.fd ? r.bal / r.fd : null; r.ast = avg(r.st); r.asl = avg(r.sl);
-  r.dkg = r.kgs.length >= 2 ? r.kgs[r.kgs.length - 1] - r.kgs[0] : null; r.pdone = Math.min(r.ses, r.plan); r.n = ks.length; r.c = c;
+  r.dkg = r.kgs.length >= 2 ? r.kgs[r.kgs.length - 1] - r.kgs[0] : null; r.pdone = Math.min(r.ses, r.plan); r.n = ks.length - (r.ill || 0); r.c = c;
   return r;
 }
 // Jede Zeile: [gut?, Text hart, Text weich, Tipp hart, Tipp weich]. gut = 1, schlecht = -1, neutral = 0 (nicht gezeigt).
@@ -4988,7 +4992,7 @@ function wrView() {
   const good = L.filter(x => x[0] > 0), bad = L.filter(x => x[0] < 0);
   const li = (a, i) => a.map(x => `<li>${esc(x[i].replace(/\.\.$/, '.'))}</li>`).join('');
   const nav = `<div class="row" style="gap:8px"><button class="btn3" data-a="wrnav" data-v="1">Woche davor</button>${off ? '<button class="btn3" data-a="wrnav" data-v="-1">Woche danach</button>' : ''}</div>`;
-  const head = `<div class="hd"><div class="row"><button class="ib" data-a="wrx" aria-label="Zurück">${ico('back', 20)}</button><div><h1 style="font-size:26px">Wochenrückblick</h1><p class="xs mut" style="margin:0">${fmt(mon)} bis ${fmt(end)}${r.n < 7 ? ' · bis heute' : ''}</p></div></div></div>`;
+  const head = `<div class="hd"><div class="row"><button class="ib" data-a="wrx" aria-label="Zurück">${ico('back', 20)}</button><div><h1 style="font-size:26px">Wochenrückblick</h1><p class="xs mut" style="margin:0">${fmt(mon)} bis ${fmt(end)}${r.n + (r.ill || 0) < 7 ? ' · bis heute' : ''}${r.ill ? ` · ${r.ill} ${r.ill === 1 ? 'Tag' : 'Tage'} krank, zählt nicht mit` : ''}</p></div></div></div>`;
   if (!r.fd && !r.ses) return `<div class="col">${head}<div class="card"><p class="sm" style="margin:0">${hard ? 'Keine Daten in dieser Woche.' : 'In dieser Woche hast du noch nichts eingetragen.'}</p></div>${nav}</div>`;
   if (hard) {
     const v = (a, b, f) => a == null ? '–' : f(a) + (b != null ? `<small>Vorwoche ${f(b)}</small>` : '');
@@ -5131,10 +5135,11 @@ function gSync() {
   while (G.last < shiftK(today, -1) && n++ < 400) {
     const k = shiftK(G.last, 1), i = gDay(k); let c = i.coins;
     if (i.logged) { G.st++; G.ds[k] = 'c'; if (G.st % 30 === 0) gAddBox('m:' + k, 'g'); }
+    else if (illOn(k)) G.ds[k] = 'k';
     else if (G.jw !== wkOf(k)) { G.jw = wkOf(k); G.ds[k] = 'j'; }
     else { G.st = 0; G.ds[k] = 'x'; }
     // volle Woche Pfotenspur (Joker zählt mit): Sonntag
-    if (wdi(new Date(k + 'T12:00')) === 6) { const w = Array.from({ length: 7 }, (_, j) => shiftK(wkOf(k), j)); if (w.every(x => x >= G.start && (G.ds[x] === 'c' || G.ds[x] === 'j'))) { c += 20; gAddBox('w:' + k, 'n'); } }
+    if (wdi(new Date(k + 'T12:00')) === 6) { const w = Array.from({ length: 7 }, (_, j) => shiftK(wkOf(k), j)); if (w.every(x => x >= G.start && (G.ds[x] === 'c' || G.ds[x] === 'j' || G.ds[x] === 'k'))) { c += 20; gAddBox('w:' + k, 'n'); } }
     G.best = Math.max(G.best, G.st); G.d[k] = c; G.last = k; ch = true;
   }
   // Aufgaben dieser und letzter Woche auszahlen
@@ -5236,7 +5241,7 @@ function gamRow() {
 }
 function gWeek() {
   const G = S.g, mon = wkOf(dkey()), t = gToday();
-  return `<div class="gpaw">${['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So'].map((n, i) => { const k = shiftK(mon, i), st = k === dkey() ? (t.logged ? 'c' : 'o') : k > dkey() || k < G.start ? 'f' : G.ds[k] || 'o'; return `<span class="p${st}" title="${n}">${st === 'j' ? 'Joker' : n}</span>`; }).join('')}</div>`;
+  return `<div class="gpaw">${['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So'].map((n, i) => { const k = shiftK(mon, i), st = k === dkey() ? (t.logged ? 'c' : illT() ? 'k' : 'o') : k > dkey() || k < G.start ? 'f' : G.ds[k] || 'o'; return `<span class="p${st}" title="${n}">${st === 'j' ? 'Joker' : st === 'k' ? 'krank' : n}</span>`; }).join('')}</div>`;
 }
 function gItemCard(id, on) {
   const [n, r, slot] = GIT[id], has = S.g.own.includes(id);
@@ -5768,6 +5773,144 @@ document.addEventListener('visibilitychange', () => {
   if (S.tr.cur) wake(true);
   if (window.__swr) window.__swr.update().catch(() => {});
   if (U.tab === 'start' && S.onb) render();
+});
+
+/* ========== Krank ========== */
+// Pro Tag S.days[k].ill = { s: [Beschwerden] }. Lumi pausiert Training, setzt das Kalorienziel nicht unter Erhalt,
+// erinnert ans Trinken, die Pfotenspur reißt nicht, der Wochenrückblick zählt die Tage nicht mit, danach leichter wieder einsteigen.
+const ILS = [['erk', 'Erkältung'], ['fie', 'Fieber'], ['mag', 'Magen-Darm'], ['kopf', 'Kopfschmerzen'], ['sonst', 'Anderes']];
+const illOf = k => (S.days[k] || {}).ill || null;
+const illOn = k => !!illOf(k);
+const illT = () => illOn(dkey());
+const illHas = (k, s) => ((illOf(k) || {}).s || []).includes(s);
+function illFix(k) {
+  // Pfotenspur für schon abgeschlossene Tage nachziehen (nachgetragene Krankheitstage)
+  try {
+    const G = S.g; if (!G || !G.ds || !G.start || k > G.last || k < G.start) return;
+    if (illOn(k) && G.ds[k] === 'x') G.ds[k] = 'k';
+    else if (!illOn(k) && G.ds[k] === 'k') G.ds[k] = gDay(k).logged ? 'c' : 'x';
+    let st = 0, best = G.best || 0;
+    for (let x = G.start, n = 0; x <= G.last && n < 2000; x = shiftK(x, 1), n++) { const v = G.ds[x]; if (v === 'c') st++; else if (v === 'x') st = 0; best = Math.max(best, st); }
+    G.st = st; G.best = best;
+  } catch (e) { console.error(e); }
+}
+function illSet(k, on, s) {
+  const d = S.days[k] || (S.days[k] = { ml: 0 });
+  if (on) d.ill = { s: s || (d.ill && d.ill.s) || [] }; else delete d.ill;
+  illFix(k);
+}
+// Wieder gesund: erste Einheiten leichter. Länge der letzten Krankheit (bis 14 Tage zurück) bestimmt, wie viele.
+function illBack() {
+  const t = dkey(); if (illT()) return null;
+  let end = null;
+  for (let i = 1; i <= 14; i++) { const k = shiftK(t, -i); if (illOn(k)) { end = k; break; } }
+  if (!end) return null;
+  let len = 0; for (let k = end; illOn(k) && len < 60; k = shiftK(k, -1)) len++;
+  const need = len <= 2 ? 1 : len <= 6 ? 2 : 3;
+  let done = 0; for (let k = shiftK(end, 1); k < t; k = shiftK(k, 1)) { const d = S.days[k] || {}; done += (d.tr || []).length + (d.cardio || []).length; }
+  const cur = S.days[t] || {}; const today = (cur.tr || []).length + (cur.cardio || []).length;
+  if (done >= need) return null;
+  return { len, need, done, left: need - done, today };
+}
+function illTip() {
+  const t = dkey();
+  if (illHas(t, 'mag')) return 'Bei Magen-Darm: viel trinken, auch Tee oder Brühe. Leichtes wie Zwieback, Banane, Reis oder Haferflocken. Iss nur, worauf du Lust hast, das Ziel ist heute egal.';
+  if (illHas(t, 'fie')) return 'Mit Fieber braucht dein Körper mehr Flüssigkeit. Trink regelmäßig, auch wenn du keinen Durst hast. Suppe und Obst tun gut.';
+  if (illHas(t, 'erk')) return 'Bei einer Erkältung helfen warme Getränke, Suppe und Obst. Lumi setzt dein Ziel heute nicht unter deinen Bedarf, Abnehmen hat Pause.';
+  return 'Heute geht es ums Gesundwerden. Lumi setzt dein Ziel nicht unter deinen Bedarf. Trink genug und iss, was dir guttut.';
+}
+// Ziel anpassen: nur heute, nur das eigene Profil
+const _calcI = calc;
+calc = function (p = S.prof) {
+  const r = _calcI(p);
+  if (!r || p !== S.prof || !illT()) return r;
+  const o = Object.assign({}, r), t = dkey();
+  if (p.goal === 'lose') o.kcal = Math.max(o.kcal, r.tdee);
+  o.fat = Math.round(o.kcal * 0.28 / 9); o.carb = Math.max(0, Math.round((o.kcal - o.prot * 4 - o.fat * 9) / 4));
+  o.water = r.water + (illHas(t, 'fie') || illHas(t, 'mag') ? 500 : 250);
+  o.ill = 1;
+  return o;
+};
+const _fTipI = fTip;
+fTip = function (t, goal, c, k) {
+  if (k === dkey() && illT() && FDF().tips) return `<p class="xs mut" style="margin:-4px 4px 0">${esc(illTip())}</p>`;
+  return _fTipI(t, goal, c, k);
+};
+const _restCardI = restCard;
+restCard = function (k, t, goal, c) { if (k === dkey() && illT()) return ''; return _restCardI(k, t, goal, c); };
+// Training
+const _startSesI = startSes;
+startSes = function (dk, short) {
+  if (illT() || illBack()) T().low = dkey();
+  return _startSesI(dk, short);
+};
+const _todayCardI = todayCard;
+todayCard = function () {
+  if (T().cur) return _todayCardI();
+  if (illT()) {
+    const t = dkey(), f = illHas(t, 'fie');
+    return `<div class="hero rise" style="align-items:flex-start;background:var(--blush)">${cat('sleep', 84)}<div class="col" style="gap:8px;flex:1"><p class="xs" style="margin:0;color:#3F5443">Heute · krank</p><p class="serif" style="font-size:20px;line-height:1.2">Training pausiert</p>
+     <p class="xs" style="margin:0;color:#3F5443">${f ? 'Mit Fieber bitte gar keinen Sport, auch nicht leicht. Das belastet das Herz.' : 'Ruh dich aus. Ein kurzer Spaziergang ist okay, wenn du dich danach fühlst. Deine Fortschritte gehen nicht verloren.'}</p>
+     <button class="btn" data-a="illt" data-v="${t}">Ich bin wieder gesund</button><button class="btn3" data-a="illgo" style="text-align:left">Krankheitstage ansehen</button></div></div>`;
+  }
+  const b = illBack();
+  const h = _todayCardI();
+  if (!b) return h;
+  return `<div class="info rise">Willkommen zurück. Nach ${b.len} ${b.len === 1 ? 'Tag' : 'Tagen'} krank ${b.left === 1 ? 'plant Lumi die nächste Einheit' : `plant Lumi die nächsten ${b.left} Einheiten`} leichter: weniger Sätze, kein Steigern der Gewichte. Hör auf deinen Körper.</div>${h}`;
+};
+// Startseite
+function illHome() {
+  const t = dkey(), y = shiftK(t, -1);
+  if (illT()) {
+    const s = (illOf(t).s || []).map(x => (ILS.find(z => z[0] === x) || [])[1]).filter(Boolean);
+    return `<div class="hero rise" style="align-items:flex-start;background:var(--blush)">${cat('sleep', 84)}<div class="col" style="gap:6px;flex:1"><p class="serif" style="font-size:20px;line-height:1.2">Gute Besserung${S.prof.name ? ', ' + esc(S.prof.name) : ''}</p>
+     <p class="xs" style="margin:0;color:#3F5443">${s.length ? esc(s.join(', ')) + '. ' : ''}Training ist pausiert, dein Kalorienziel liegt heute nicht unter deinem Bedarf und du solltest mehr trinken. Die Pfotenspur reißt nicht.</p>
+     <div class="row" style="gap:8px;flex-wrap:wrap"><button class="btn2" data-a="illgo">Ändern</button><button class="btn3" data-a="illt" data-v="${t}">Wieder gesund</button></div></div></div>`;
+  }
+  if (illOn(y) && !(S.days[t] || {}).well && localStorage.getItem('lumi-illq') !== t) {
+    return `<div class="card col rise" style="gap:8px"><p class="serif" style="font-size:18px;margin:0">Bist du noch krank?</p><p class="xs mut" style="margin:0">Gestern hast du dich krank eingetragen.</p>
+     <div class="row" style="gap:8px"><button class="btn" data-a="illyes" style="flex:1">Ja, noch krank</button><button class="btn2" data-a="illno" style="flex:1">Wieder gesund</button></div></div>`;
+  }
+  return '';
+}
+function illLine() {
+  if (illT()) return '';
+  return `<button class="btn3 rise" data-a="illgo" style="align-self:flex-start;animation-delay:.2s">Krank? Hier eintragen</button>`;
+}
+function illView() {
+  const t = dkey(), sel = U.illd || t, on = illOn(sel), b = illBack();
+  const cells = [];
+  const first = shiftK(t, -27), lead = wdi(new Date(first + 'T12:00'));
+  for (let i = 0; i < lead; i++) cells.push('<span></span>');
+  for (let i = 0; i < 28; i++) {
+    const k = shiftK(first, i), d = +k.slice(8);
+    cells.push(`<button class="cyc ${illOn(k) ? 'k' : ''} ${k === t ? 't' : ''} ${k === sel ? 'sel' : ''}" data-a="illd" data-v="${k}" aria-pressed="${illOn(k)}" aria-label="${esc(dlabel(k))}${illOn(k) ? ', krank' : ''}">${d}</button>`);
+  }
+  let n = 0; for (let i = 0; i < 28; i++) if (illOn(shiftK(t, -i))) n++;
+  const sy = on ? `<p class="sm mut" style="margin:0">Was hast du? (optional)</p><div class="chips">${ILS.map(([k, l]) => `<button class="chip sm2 ${illHas(sel, k) ? 'on' : ''}" data-a="ills" data-v="${k}" aria-pressed="${illHas(sel, k)}">${l}</button>`).join('')}</div>` : '';
+  return `<div class="col"><div class="hd"><div class="row"><button class="ib" data-a="tab" data-v="${U.illback || 'start'}" aria-label="Zurück">${ico('back', 20)}</button><h1 style="font-size:26px">Krankheitstage</h1></div></div>
+  <div class="hero rise" style="background:var(--blush);align-items:flex-start">${cat(illT() ? 'sleep' : 'sit', 80)}<div class="col" style="gap:6px;flex:1">
+   <p class="serif" style="font-size:20px;margin:0">${illT() ? 'Heute krank' : b ? 'Wieder gesund' : 'Heute gesund'}</p>
+   <p class="xs" style="margin:0;color:#3F5443">${illT() ? 'Gute Besserung. Lumi nimmt heute Rücksicht.' : b ? `Die nächste${b.left > 1 ? 'n ' + b.left : ''} Einheit${b.left > 1 ? 'en' : ''} plant Lumi leichter.` : 'Warst du krank? Tippe unten auf die Tage, um sie nachzutragen.'}</p>
+   <button class="btn" data-a="illt" data-v="${t}">${illT() ? 'Heute wieder gesund' : 'Heute bin ich krank'}</button></div></div>
+  <div class="card col" style="gap:8px"><div class="hd"><h2 style="font-size:18px">Letzte 4 Wochen</h2><span class="xs mut">${n ? n + (n === 1 ? ' Tag' : ' Tage') + ' krank' : ''}</span></div>
+   <div class="cyg">${WDN.map(w => `<span class="xs mut">${w}</span>`).join('')}${cells.join('')}</div>
+   <p class="xs mut" style="margin:0">Tippe auf einen Tag, um ihn als krank einzutragen. Nochmal tippen entfernt ihn wieder.</p>
+   ${sel !== t || on ? `<div class="col" style="gap:8px;border-top:1px solid #ECEDEA;padding-top:10px"><b>${esc(dlabel(sel))}${on ? ' · krank' : ''}</b>${sy}</div>` : ''}</div>
+  <div class="card col" style="gap:6px"><h2 style="font-size:18px">Was Lumi dann macht</h2><ul class="todo">
+   <li>Training pausiert. Danach sind die ersten Einheiten leichter, je nach Dauer der Krankheit eine bis drei.</li>
+   <li>Dein Kalorienziel liegt nicht unter deinem Bedarf. Abnehmen hat Pause.</li>
+   <li>Mehr Wasser als Ziel, bei Fieber oder Magen-Darm noch etwas mehr.</li>
+   <li>Die Pfotenspur reißt nicht, und der Wochenrückblick zählt die Tage nicht mit.</li></ul></div>
+  <p class="xs mut" style="margin:0">Lumi ersetzt keinen Arzt. Bei hohem Fieber, Atemnot, starken Schmerzen oder wenn es nach ein paar Tagen nicht besser wird, lass dich ärztlich untersuchen.</p></div>`;
+}
+Object.assign(H, {
+  illgo() { U.illback = U.tab === 'ill' ? 'start' : U.tab; U.tab = 'ill'; U.illd = dkey(); render(); scrollTo(0, 0); },
+  illt(k) { k = k || dkey(); const on = !illOn(k); illSet(k, on); if (!on && k === dkey()) { localStorage.setItem('lumi-illq', k); } U.illd = k; save(); render(); },
+  illd(k) { if (k > dkey()) return; if (U.illd === k || !illOn(k)) illSet(k, !illOn(k)); U.illd = k; save(); render(); },
+  ills(s) { const k = U.illd || dkey(); if (!illOn(k)) return; const d = illOf(k), a = d.s || (d.s = []); const i = a.indexOf(s); if (i >= 0) a.splice(i, 1); else a.push(s); save(); render(); },
+  illyes() { const t = dkey(); illSet(t, true, ((illOf(shiftK(t, -1)) || {}).s || []).slice()); save(); render(); },
+  illno() { localStorage.setItem('lumi-illq', dkey()); render(); }
 });
 
 /* ========== Start ========== */
