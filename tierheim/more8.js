@@ -105,3 +105,24 @@ return DKC[id]=c};
 ORG.push({k:'chore',n:6,from:'Ortsverschönerung',who:'Herr Brandt',sub:'Sauberer Hof',t:'Wir küren den schönsten Hof im Ort. Räum 6 Mal im Hof auf (Laub, Schnee, Müll), dann gibt es einen Zuschuss.',rew:{taler:45,ans:15}},
 {k:'cake',n:1,from:'Landfrauen',who:'Frau Hinrichs',sub:'Kuchenbasar',t:'Wir unterstützen deinen Kuchenstand. Verkauf einmal Kuchen am Tor, dann legen wir eine Spende dazu.',rew:{taler:60,futter:20}});
 ORGL.push({hair:'#5a3a22',skin:'#e8b890',shirt:'#3a5a8a',pants:'#4a4a4a'},{hair:'#c9c9c9',skin:'#f0c8a0',shirt:'#c8462c',pants:'#3a3a50',old:1,fem:1,dress:'#a8693a'});
+
+/* ---------- Oberer Rand: Geld groß, Stufe gut sichtbar, Knöpfe rechts kleiner ---------- */
+(()=>{const st=document.createElement('style');st.textContent=`
+.chip{font-size:17px!important;padding:2px 8px 2px 4px!important;gap:5px!important;background:rgba(251,241,217,.97)!important}
+.chip img{width:20px!important;height:20px!important}
+#res{gap:5px!important}
+.lvl{width:auto!important;min-width:170px;flex-direction:column;align-items:stretch!important;gap:2px!important;background:rgba(42,29,21,.86);border:2px solid var(--gold);padding:3px 8px 4px;text-shadow:none!important;color:#fbefd2!important;pointer-events:auto}
+#lvt{font-size:13px;line-height:1.2}#lvt b{font-size:17px;color:#f6d27a;margin-right:4px}
+.lvl .bar{height:7px!important;flex:none!important}
+#lvn{font-size:11px;color:#e8d6b0}
+#hb{gap:4px!important}
+#hb button{font-size:11px!important;min-height:26px!important;padding:2px 6px!important;font-weight:600}
+@media (max-width:700px){#hb button{font-size:10px!important;padding:2px 5px!important}.chip{font-size:15px!important}.chip img{width:17px!important;height:17px!important}}`;document.head.appendChild(st)})();
+const _hud8=hud;hud=function(){_hud8();const e=$('#lvt');if(!e)return;const L=lv(G.ans),b=lvB(L+1);e.innerHTML=`<b>Stufe ${L}</b>${esc(thName())}${G.pr?` · ${G.pr} ${G.pr===1?'Stern':'Sterne'}`:''}`;let n=$('#lvn');if(!n){n=document.createElement('span');n.id='lvn';e.parentNode.appendChild(n)}n.textContent=`noch ${Math.max(0,b-G.ans)} Ansehen bis Stufe ${L+1}`};
+try{hud()}catch(e){}
+
+/* ---------- Post: Dankeskarte nennt das Tier, das wirklich vermittelt wurde ---------- */
+const _adopt8=H.adopt;H.adopt=v=>{const[i,id]=String(v).split(':').map(Number);const a=A(id);const n=G.an.length;_adopt8(v);if(a&&G.an.length<n){G.lad={sp:a.sp,name:a.name};save()}};
+const SPA={cat:'Unsere Katze',dog:'Unser Hund',rab:'Unser Hase',hed:'Unser Igel',owl:'Unsere Eule',rep:'Unser Reptil'};
+const _letter8=letter;letter=function(m){if(m&&m.from==='Familie Berger'&&m.qk==='ad'){const l=G.lad;m.txt=l?`${SPA[l.sp]||'Unser Tier'} ${l.name} aus deinem Tierheim ist so glücklich! Wir möchten spenden, wenn du noch ein Tier vermittelst.`:'Unsere Nachbarn haben ein Tier aus deinem Tierheim und sind so glücklich! Wir möchten spenden, wenn du ein Tier vermittelst.'}return _letter8(m)};
+G.mail.forEach(m=>{if(m.from==='Familie Berger'&&m.qk==='ad'&&!m.done)m.txt=G.lad?`${SPA[G.lad.sp]} ${G.lad.name} aus deinem Tierheim ist so glücklich! Wir möchten spenden, wenn du noch ein Tier vermittelst.`:'Ein Tier aus deinem Tierheim ist so glücklich bei uns! Wir möchten spenden, wenn du noch ein Tier vermittelst.'});
