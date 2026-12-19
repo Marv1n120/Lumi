@@ -88,6 +88,18 @@ const SHOT = '/tmp/claude-0/s/934083108126/scratchpad/lumi/';
     await pg.evaluate(() => { S.days = {}; illSet('2026-12-16', true, ['mag']); localStorage.removeItem('lumi-illq'); U.tab = 'start'; render(); });
     await pg.click('[data-a=illyes]');
     ok(await pg.evaluate(() => illT() && illHas(dkey(), 'mag')), `${w}: "Ja, noch krank" übernimmt Magen-Darm`);
+    // Gute-Besserung-Geschenk: 20 Pfötchen, einmal pro Woche, kein An-und-Aus-Sammeln
+    const gg = await pg.evaluate(() => {
+      S.set.look = 'soft'; S.days = {}; S.g = Object.assign(clone(GDEF), { start: '2026-12-01', last: '2026-12-16' });
+      const c0 = gCoins(); illSet(dkey(), true); const c1 = gCoins();
+      illSet(dkey(), false); const c2 = gCoins(); illSet(dkey(), true); const c3 = gCoins();
+      illSet('2026-12-16', true); const c4 = gCoins();
+      illSet('2026-12-01', true); const c5 = gCoins();
+      return [c0, c1, c2, c3, c4, c5];
+    });
+    ok(gg[1] - gg[0] === 20 && gg[2] === gg[0] && gg[3] - gg[0] === 20 && gg[4] === gg[3] && gg[5] === gg[3], `${w}: Geschenk 20 Pfötchen ${gg.join(',')}`);
+    await pg.evaluate(() => { U.tab = 'start'; render(); });
+    ok(/Gute-Besserung-Geschenk: 20 Pfötchen/.test(await pg.locator('#app').innerText()), `${w}: Geschenk auf der Startseite`);
     // Einstellungen
     await pg.evaluate(() => { U.tab = 'set'; render(); });
     t = await pg.locator('#app').innerText();
