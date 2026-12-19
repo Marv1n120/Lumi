@@ -5314,13 +5314,13 @@ const GH = {
 };
 Object.assign(H, GH);
 // ---------- Austausch mit armoire (gleiches Konto) ----------
-// Lumi legt für armoire eine kleine Übersicht der nächsten 7 Tage ab: Training und Zyklus (nur, ob die Periode da oder nah ist).
+// Lumi legt für armoire und Lune eine kleine Übersicht der nächsten 35 Tage ab: Training und Zyklus (nur, ob die Periode da oder nah ist).
 function lumiShare() {
   if (!S.onb) return null;
   const out = {};
   try {
     ensurePlan();
-    for (let i = 0; i < 7; i++) {
+    for (let i = 0; i < 35; i++) {
       const dt = new Date(); dt.setHours(12, 0, 0, 0); dt.setDate(dt.getDate() + i);
       const k = dkey(dt), p = week(dt)[wdi(dt)] || {}, o = {};
       if (p.t === 'kraft') { o.t = 'kraft'; o.n = dayName(p.d); }
