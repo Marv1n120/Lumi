@@ -247,7 +247,8 @@ html[data-look=data] nav button.on{background:var(--sageL)}
 .gch .bar{height:8px;border-radius:99px;margin:6px 0 3px;overflow:hidden}.gch .bar i{display:block;height:100%;border-radius:99px}.gch.ok b{color:var(--sageD)}
 .gtd{display:flex;align-items:center;gap:10px;font-size:14px}.gtd>span:first-child{width:22px;height:22px;border-radius:50%;background:#ECEDEA;display:flex;align-items:center;justify-content:center}.gtd.ok>span:first-child{background:var(--sage)}.gtd b{color:var(--mut)}.gtd.ok b{color:var(--sageD)}
 .gpaw{display:flex;gap:5px}.gpaw span{flex:1;height:34px;border-radius:11px;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;background:#ECEDEA;color:#9AA096}
-.gpaw .pc{background:var(--sageL);color:var(--sageD)}.gpaw .pj{background:#F6E7C3;color:#8A6A12}.gpaw .px{background:#F6DCD5;color:#9A4A3A}.gpaw .pf{background:none;border:1.5px dashed #DAD6CC}.gpaw .pk{background:var(--blush);color:var(--terra)}
+.gpaw .pc{background:var(--sageL);color:var(--sageD)}.gpaw .pj{background:#F6E7C3;color:#8A6A12}.gpaw .px{background:#F6DCD5;color:#9A4A3A}.gpaw .pf{background:none;border:1.5px dashed #DAD6CC}a.chip{color:inherit;text-decoration:none;display:inline-flex;align-items:center}
+.gpaw .pk{background:var(--blush);color:var(--terra)}
 .cyc.k{background:var(--sageD);color:#fff;font-weight:700}
 .gbgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:14px 6px;text-align:center}.gbd{display:flex;flex-direction:column;align-items:center}.gbd b{font-size:12px;margin-top:6px;line-height:1.25}.gbd span{font-size:10.5px;color:var(--mut);line-height:1.3}
 .gwave{animation:gwv 1.2s ease-in-out infinite;transform-origin:80px 86px}@keyframes gwv{50%{transform:rotate(-14deg)}}
@@ -816,6 +817,7 @@ function legalView() {
    ${h('8b. Form-Check')}${P('Der Form-Check ist freiwillig und läuft nicht in Lumi, sondern auf einer Seite bei Claude (Anthropic) über dein eigenes Claude-Konto. Dort machst du Fotos von deinem Oberkörper, Claude wertet sie aus. Für diese Verarbeitung gelten die Bedingungen von Anthropic. Lumi bekommt keine Fotos, sondern nur den Ergebnis-Code, den du selbst einfügst (Einschätzung der Muskelgruppen, grobe Körperfett-Spanne, Tipps). Er wird wie deine übrigen Trainingsdaten gespeichert und lässt sich unter Training › Form-Check löschen.')}
    ${h('8c. Lumi Küche')}${P('Neue Rezepte aus deinen Zutaten erfindet Claude auf einer eigenen Seite bei Claude (Anthropic) über dein eigenes Claude-Konto, nur wenn du sie öffnest. Dorthin gehen nur die Zutaten, die du in Lumi kopierst, deine offenen Kalorien und Nährwerte für heute und, falls eingestellt, Ernährungsform, Allergien und Abneigungen. Für diese Verarbeitung gelten die Bedingungen von Anthropic. Das Rezept kommt nur als Code zurück, den du selbst einfügst. Deine Zutatenliste und übernommene Rezepte werden wie deine übrigen Essensdaten gespeichert und lassen sich unter Essen › Was hast du zu Hause? löschen.')}
    ${h('8d. Gemeinsame Einkaufsliste')}${P('Teilst du deine Einkaufsliste, sehen alle, die mit deinem Code beigetreten sind (höchstens 6 Personen), die Einträge der Liste, wer sie hinzugefügt hat und den Vornamen aus deinem Profil. Nicht geteilt werden dein Essen, Gewicht, Training, Zyklus und alles andere. Die Liste liegt in Supabase (siehe 5). Mit „Verlassen“ endet das Teilen; die Einträge bleiben bei dir. Ist niemand mehr in der Liste, wird sie gelöscht. Löschst du dein Konto, wirst du aus der Liste entfernt.')}
+   ${h('8e. Märkte in der Nähe')}${P('Nur wenn du es einschaltest und auf „Meinen Standort nehmen“ tippst oder einen Ort eingibst. Lumi fragt den Standort dann einmal ab und speichert ihn auf etwa 100 Meter gerundet bei deinen Essensdaten, danach nicht erneut. Für den Ortsnamen geht er auf etwa 1 Kilometer gerundet an BigDataCloud (Australien), ein eingetippter Ort an OpenStreetMap Nominatim, für die Märkte die gerundeten Koordinaten an die Overpass-API von OpenStreetMap (Deutschland). „Angebote“ öffnet die Seite des Markts bzw. eine Google-Suche mit dem Artikel und deinem Ort. Ausschalten unter Einstellungen › Essen löscht den gespeicherten Ort.')}
    ${h('8a. Spracheingabe beim Essen')}${P('Wenn du beim Essen auf das Mikrofon tippst, nutzt Lumi die Spracherkennung deines Browsers bzw. Geräts. Bei Apple kann die Aufnahme dafür an Apple (Diktierfunktion) gehen, bei Chrome an Google. Lumi selbst bekommt nur den erkannten Text, speichert keine Aufnahme und schickt nichts an eigene Server. Ohne Mikrofon kannst du den Text auch tippen.')}
    ${h('9. Deine Rechte')}${P('Du hast das Recht auf Auskunft, Berichtigung, Löschung, Einschränkung, Datenübertragbarkeit und Widerspruch. Deine Daten bekommst du unter Einstellungen › Meine Daten › Herunterladen. Löschen: auf dem Gerät unter Meine Daten, das Konto in armoire unter Konto › Konto löschen (löscht auch die Lumi-Daten in der Cloud). Du kannst dich bei einer Datenschutz-Aufsichtsbehörde beschweren, zum Beispiel bei der Landesbeauftragten für den Datenschutz Niedersachsen.')}
    ${h('Impressum')}${P(who)}
@@ -3000,7 +3002,7 @@ function shopView() {
   const list = `<div class="card col" style="gap:6px"><div class="hd"><h2 style="font-size:18px">Einkaufsliste</h2>${L.some(x => x.done) || SKL.some(x => x.done) ? '<button class="btn3 xs" data-a="lclr" style="padding:6px 0">Erledigte entfernen</button>' : ''}</div>
    <div class="row"><input class="in" id="lin" placeholder="Artikel hinzufügen" autocomplete="off" data-enter="ladd"><button class="xb big2" data-a="ladd" aria-label="Hinzufügen" style="background:var(--sageX)">${ico('plus', 20)}</button></div>
    ${groups.map(([c, its]) => `<p class="xs mut" style="margin:8px 0 0">${FCAT[c]}</p>${its.map(it => `<div class="lrow ${it.done ? 'dn' : ''}">${ck(it.done, 'lck', it.id, 'Abhaken')}<span style="flex:1;min-width:0"><b>${esc(it.n)}</b><span class="xs mut">${[gTxt(it), itEur(it) ? `ca. ${de(itEur(it), 2)} €` : '', it.from && it.from.length ? 'für ' + it.from.join(', ') : '', it.by && grpOn() && it.by !== myName() ? 'von ' + it.by : ''].filter(Boolean).map(esc).join(' · ')}</span></span><button class="xb" data-a="ldel" data-v="${it.id}" aria-label="Entfernen">${ico('x', 16)}</button></div>`).join('')}`).join('') + skG || '<p class="sm mut" style="margin:0">Die Liste ist leer. Füge Artikel hinzu oder tippe bei einem Rezept auf „Zutaten auf die Einkaufsliste“.</p>'}</div>`;
-  return mpCard() + grCard() + list + bud + `<p class="xs mut" style="margin:0">Preise sind grobe Schätzungen. Angebote der Märkte kommen in einem späteren Schritt.</p>`;
+  return mpCard() + grCard() + list + mkOffCard() + mkCard() + bud + `<p class="xs mut" style="margin:0">Preise sind grobe Schätzungen.</p>`;
 }
 function lAdd(key, n, g, cat, from) {
   const L = FDF().list, x = key ? L.find(i => i.key === key && !i.done) : null;
@@ -6200,6 +6202,144 @@ try {
 
 const _ropenMp = H.ropen;
 H.ropen = function (id) { if (!U.mpR) U.rcback = ''; U.mpR = 0; return _ropenMp(id); };
+
+/* ========== Märkte in der Nähe ========== */
+// S.fd.mk {on, lat, lon, name, src (gps|ort), r (Umkreis km), list [{n, b, lat, lon, d, k}], at, la, lo}
+// Standort wird einmal bestimmt (GPS auf Tippen oder Ort/PLZ) und gespeichert, Lumi fragt danach nicht wieder.
+// Märkte: OpenStreetMap über Overpass (ohne Schlüssel). Koordinaten gehen auf 2 Nachkommastellen gerundet (etwa 1 km) raus.
+const MK = () => FDF().mk || null;
+const mkOn = () => !!(MK() && MK().on);
+const MKR = [1, 2, 5, 10];
+const OVP = 'https://overpass-api.de/api/interpreter', NOMI = 'https://nominatim.openstreetmap.org/search', BDC = 'https://api.bigdatacloud.net/data/reverse-geocode-client';
+// Ketten: Erkennung über Name/Marke, Seite mit den Angeboten
+const MKB = [
+  [/aldi\s*s(ü|ue)d/i, 'Aldi Süd', 'https://www.aldi-sued.de/'], [/aldi/i, 'Aldi Nord', 'https://www.aldi-nord.de/'],
+  [/lidl/i, 'Lidl', 'https://www.lidl.de/'], [/rewe/i, 'REWE', 'https://www.rewe.de/'], [/kaufland/i, 'Kaufland', 'https://www.kaufland.de/'],
+  [/marktkauf/i, 'Marktkauf', 'https://www.marktkauf.de/'], [/e\s*center|edeka/i, 'EDEKA', 'https://www.edeka.de/'], [/penny/i, 'Penny', 'https://www.penny.de/'],
+  [/netto.*(marken|discount)|^netto$/i, 'Netto', 'https://www.netto-online.de/'], [/norma/i, 'Norma', 'https://www.norma-online.de/'],
+  [/globus/i, 'Globus', 'https://www.globus.de/'], [/famila/i, 'famila', 'https://www.famila.de/'], [/combi/i, 'combi', 'https://www.combi.de/'],
+  [/tegut/i, 'tegut', 'https://www.tegut.com/'], [/denn'?s/i, 'denn’s Biomarkt', 'https://www.denns-biomarkt.de/'], [/alnatura/i, 'Alnatura', 'https://www.alnatura.de/'],
+  [/^dm\b|dm-drogerie/i, 'dm', 'https://www.dm.de/'], [/rossmann/i, 'Rossmann', 'https://www.rossmann.de/'], [/^(müller|mueller)( drogerie(markt)?)?$|drogerie\s*müller/i, 'Müller', 'https://www.mueller.de/']
+];
+const mkBrand = s => MKB.find(b => b[0].test(s || '')) || null;
+const r2 = x => Math.round(x * 100) / 100;
+function mkDist(a, b, c, d) { const R = 6371, t = Math.PI / 180, x = (d - b) * t * Math.cos((a + c) / 2 * t), y = (c - a) * t; return Math.sqrt(x * x + y * y) * R; }
+const kmTxt = d => d < 1 ? `${Math.max(50, Math.round(d * 20) * 50)} m` : `${de(Math.round(d * 10) / 10)} km`;
+async function mkJson(url, opt) {
+  const ctl = new AbortController(), to = setTimeout(() => ctl.abort(), 25000);
+  try { const r = await fetch(url, Object.assign({ signal: ctl.signal }, opt || {})); if (!r.ok) throw new Error('HTTP ' + r.status); return await r.json(); } finally { clearTimeout(to); }
+}
+async function mkPlace(lat, lon) {
+  try { const j = await mkJson(`${BDC}?latitude=${r2(lat)}&longitude=${r2(lon)}&localityLanguage=de`); return j.city || j.locality || j.principalSubdivision || ''; } catch (e) { return ''; }
+}
+async function mkFind(q) {
+  const j = await mkJson(`${NOMI}?format=jsonv2&limit=1&addressdetails=1&countrycodes=de,at,ch&accept-language=de&q=${encodeURIComponent(q)}`);
+  if (!j || !j[0]) return null;
+  const a = j[0].address || {}, nm = [a.postcode && /^\d{4,5}$/.test(q.trim()) ? a.postcode : '', a.city || a.town || a.village || a.municipality || a.suburb || ''].filter(Boolean).join(' ');
+  return { lat: +j[0].lat, lon: +j[0].lon, name: nm || j[0].name || q };
+}
+async function mkLoad(force) {
+  const m = MK(); if (!m || !m.on || m.lat == null) return;
+  const r = m.r || 2, key = r2(m.lat) + ',' + r2(m.lon) + ',' + r;
+  if (!force && m.list && m.key === key && Date.now() - (m.at || 0) < 7 * 864e5) return;
+  if (!navigator.onLine) { U.mkerr = 'Offline. Die Märkte werden gesucht, sobald du online bist.'; mkR(); return; }
+  U.mkbusy = 1; U.mkerr = ''; mkR();
+  try {
+    const la = r2(m.lat), lo = r2(m.lon), q = `[out:json][timeout:20];(nwr["shop"~"^(supermarket|chemist)$"](around:${Math.round(r * 1000 + 700)},${la},${lo}););out center 80;`;
+    const j = await mkJson(OVP, { method: 'POST', body: 'data=' + encodeURIComponent(q), headers: { 'Content-Type': 'application/x-www-form-urlencoded' } });
+    const seen = new Set(), out = [];
+    for (const e of j.elements || []) {
+      const t = e.tags || {}, lat = e.lat ?? (e.center && e.center.lat), lon = e.lon ?? (e.center && e.center.lon); if (lat == null) continue;
+      const n = (t.name || t.brand || '').trim(); if (!n) continue;
+      const d = mkDist(m.lat, m.lon, lat, lon); if (d > r + 0.3) continue;
+      const k = n.toLowerCase() + '|' + Math.round(lat * 500) + '|' + Math.round(lon * 500); if (seen.has(k)) continue; seen.add(k);
+      out.push({ n: n.slice(0, 60), b: (t.brand || '').slice(0, 40), lat: +lat.toFixed(5), lon: +lon.toFixed(5), d: Math.round(d * 100) / 100, k: t.shop === 'chemist' ? 'dro' : 'sup', oh: (t.opening_hours || '').slice(0, 80), st: [t['addr:street'], t['addr:housenumber']].filter(Boolean).join(' ').slice(0, 60) });
+    }
+    out.sort((a, b) => a.d - b.d);
+    m.list = out.slice(0, 40); m.at = Date.now(); m.key = key; save(true);
+  } catch (e) { console.warn(e); U.mkerr = 'Die Märkte konnten gerade nicht geladen werden. Bitte später nochmal.'; }
+  U.mkbusy = 0; mkR();
+}
+function mkR() { if (U.tab === 'food' && U.fseg === 'ein' && !U.fv) render(); else if (U.tab === 'set' || (U.tab === 'food' && U.fv === 'set')) render(); }
+// Suchbegriff für ein Listenelement: Lebensmittelname ohne Klammerzusatz
+const mkItemQ = it => String(it.n || '').replace(/\s*\(.*?\)\s*/g, ' ').replace(/\s+/g, ' ').trim();
+const mkOffUrl = (q, m) => `https://www.google.com/search?q=${encodeURIComponent(q + ' Angebot diese Woche' + (m && m.name ? ' ' + m.name : ''))}`;
+const mkMap = x => `https://maps.apple.com/?q=${encodeURIComponent(x.n)}&ll=${x.lat},${x.lon}`;
+function mkCard() {
+  const m = MK();
+  if (m && m.off) return '';
+  const msg = (U.mkerr ? `<div class="err">${esc(U.mkerr)}</div>` : '');
+  if (!m || !m.on || m.lat == null) {
+    return `<div class="card col" style="gap:8px"><h2 style="font-size:18px">Märkte in deiner Nähe</h2>
+     <p class="sm mut" style="margin:0">Sag Lumi einmal, wo du einkaufst. Dann siehst du hier die Supermärkte und Drogerien in der Nähe und kannst für deine Liste nach Angeboten schauen. Lumi merkt sich den Ort und fragt nicht jedes Mal.</p>${msg}
+     <button class="btn2" data-a="mkgps" ${U.mkbusy ? 'disabled' : ''}>${U.mkbusy === 2 ? 'Standort wird bestimmt …' : 'Meinen Standort nehmen'}</button>
+     <div class="row" style="gap:8px"><input class="in" id="mkq" placeholder="oder Ort bzw. PLZ" autocomplete="off" data-enter="mkort" style="flex:1"><button class="btn2" data-a="mkort" style="flex:none" ${U.mkbusy ? 'disabled' : ''}>Übernehmen</button></div>
+     <div class="hd"><span class="xs mut">Ausschalten: Einstellungen › Essen</span><button class="btn3 xs" data-a="mkno" style="padding:10px 0">Nicht anzeigen</button></div></div>`;
+  }
+  if (!m.list && !U.mkbusy && !U.mkerr) setTimeout(() => mkLoad(), 0);
+  const L = (m.list || []), sup = L.filter(x => x.k === 'sup'), dro = L.filter(x => x.k === 'dro');
+  const row = x => { const b = mkBrand(x.n) || mkBrand(x.b); return `<div class="lrow"><span style="flex:1;min-width:0"><b class="sm" style="display:block">${esc(x.n)}</b><span class="xs mut">${kmTxt(x.d)}${x.st ? ' · ' + esc(x.st) : ''}</span></span><a class="btn3 xs" href="${b ? b[2] : mkOffUrl(x.n, m)}" target="_blank" rel="noopener" style="flex:none;padding:10px 0">Angebote</a><a class="ib sm3" href="${mkMap(x)}" target="_blank" rel="noopener" aria-label="${esc(x.n)} auf der Karte">${ico('link', 16)}</a></div>`; };
+  const n = U.mkall ? 40 : 6;
+  return `<div class="card col" style="gap:6px"><div class="hd"><h2 style="font-size:18px">Märkte in deiner Nähe</h2><button class="btn3 xs" data-a="mkset" style="padding:10px 0">${esc(m.name || 'Ort')} ändern</button></div>
+   <div class="chips">${MKR.map(r => `<button class="chip sm2 ${(m.r || 2) === r ? 'on' : ''}" data-a="mkr" data-v="${r}" aria-pressed="${(m.r || 2) === r}">${r} km</button>`).join('')}</div>${msg}
+   ${U.mkbusy ? '<p class="sm mut" style="margin:0">Märkte werden gesucht …</p>' : !L.length ? (m.list ? `<p class="sm mut" style="margin:0">Im Umkreis von ${m.r || 2} km hat Lumi keine Märkte gefunden. Probier einen größeren Umkreis.</p>` : '') : `
+   ${sup.slice(0, n).map(row).join('')}${dro.length ? `<p class="xs mut" style="margin:8px 0 0">Drogerien</p>${dro.slice(0, U.mkall ? 40 : 3).map(row).join('')}` : ''}
+   ${sup.length > 6 || dro.length > 3 ? `<button class="btn3 xs" data-a="mkall" style="align-self:flex-start;padding:10px 0">${U.mkall ? 'Weniger zeigen' : `Alle ${L.length} zeigen`}</button>` : ''}`}
+   <p class="xs mut" style="margin:0">Märkte aus OpenStreetMap. „Angebote“ öffnet die Seite des Markts mit dem aktuellen Prospekt.</p></div>`;
+}
+function mkOffCard() {
+  const m = MK(); if (!m || !m.on || m.lat == null) return '';
+  const open = FDF().list.filter(x => !x.done);
+  if (!open.length) return '';
+  const n = U.mkoall ? open.length : 8;
+  return `<div class="card col" style="gap:6px"><h2 style="font-size:18px">Angebote für deine Liste</h2>
+   <p class="xs mut" style="margin:0">Tippe auf einen Artikel, um aktuelle Angebote in der Nähe von ${esc(m.name || 'dir')} zu suchen.</p>
+   <div class="chips">${open.slice(0, n).map(it => `<a class="chip sm2" href="${mkOffUrl(mkItemQ(it), m)}" target="_blank" rel="noopener">${esc(mkItemQ(it))}</a>`).join('')}</div>
+   ${open.length > 8 ? `<button class="btn3 xs" data-a="mkoall" style="align-self:flex-start;padding:10px 0">${U.mkoall ? 'Weniger' : `Alle ${open.length}`}</button>` : ''}</div>`;
+}
+function mkSet(lat, lon, name, src) {
+  const old = MK() || {};
+  FDF().mk = { on: 1, lat: +(+lat).toFixed(3), lon: +(+lon).toFixed(3), name: (name || '').slice(0, 60), src, r: old.r || 2 };
+  U.mkerr = ''; save(); mkLoad(true);
+}
+Object.assign(H, {
+  mkgps() {
+    if (!navigator.geolocation) { U.mkerr = 'Dein Gerät gibt den Standort nicht frei. Trag bitte Ort oder PLZ ein.'; render(); return; }
+    U.mkbusy = 2; U.mkerr = ''; render();
+    navigator.geolocation.getCurrentPosition(async p => {
+      const { latitude: la, longitude: lo } = p.coords; const nm = await mkPlace(la, lo);
+      U.mkbusy = 0; mkSet(la, lo, nm || 'Mein Standort', 'gps');
+    }, e => { U.mkbusy = 0; U.mkerr = e && e.code === 1 ? 'Lumi darf den Standort nicht sehen. Trag bitte Ort oder PLZ ein, oder erlaube den Standort in den iPhone-Einstellungen.' : 'Der Standort ließ sich gerade nicht bestimmen. Trag bitte Ort oder PLZ ein.'; render(); }, { enableHighAccuracy: false, timeout: 15000, maximumAge: 600000 });
+  },
+  async mkort() {
+    const q = ($('#mkq')?.value || '').trim(); if (!q) { U.mkerr = 'Bitte einen Ort oder eine PLZ eintragen.'; render(); return; }
+    if (!navigator.onLine) { U.mkerr = 'Dafür musst du online sein.'; render(); return; }
+    U.mkbusy = 1; U.mkerr = ''; render();
+    let f = null; try { f = await mkFind(q); } catch (e) { console.warn(e); }
+    U.mkbusy = 0;
+    if (!f) { U.mkerr = 'Diesen Ort hat Lumi nicht gefunden. Probier eine PLZ, zum Beispiel 49808.'; render(); return; }
+    mkSet(f.lat, f.lon, f.name, 'ort');
+  },
+  mkset() { const m = MK(); if (m) { m.lat = null; m.list = null; } U.mkerr = ''; save(); render(); },
+  mkr(v) { const m = MK(); if (!m) return; m.r = +v; save(); render(); mkLoad(); },
+  mkall() { U.mkall = U.mkall ? 0 : 1; render(); },
+  mkoall() { U.mkoall = U.mkoall ? 0 : 1; render(); },
+  mkno() { FDF().mk = { on: 0, off: 1 }; save(); render(); },
+  mkon() {
+    const m = MK();
+    if (m && m.on) { FDF().mk = { on: 0, off: 1 }; U.mkall = 0; }   // aus: Ort und Märkte werden gelöscht
+    else FDF().mk = { on: 1, r: 2 };
+    save(); render();
+  }
+});
+// Märkte nachladen, wenn die Einkaufsliste geöffnet wird
+const _fsegMk = H.fseg;
+H.fseg = function (v) { _fsegMk(v); if (v === 'ein' && mkOn()) mkLoad(); };
+const _foodSetMk = foodSetCard;
+foodSetCard = function () {
+  const on = mkOn(), m = MK();
+  return _foodSetMk().replace(/<\/div>$/, `<div class="set"><span>Märkte in der Nähe<br><span class="xs mut">${on && m.lat != null ? `Ort: ${esc(m.name || 'gespeichert')}. ` : ''}Märkte und Angebots-Links in der Einkaufsliste. Aus löscht den gespeicherten Ort.</span></span><button class="sw ${on ? 'on' : ''}" data-a="mkon" role="switch" aria-checked="${on}" aria-label="Märkte in der Nähe an oder aus"><i></i></button></div></div>`);
+};
 
 /* ========== Start ========== */
 (async function start() {
