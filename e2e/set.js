@@ -14,7 +14,7 @@ const SHOT = '/tmp/claude-0/s/934083108126/scratchpad/lumi/';
     await pg.evaluate(() => { S.onb = 1; Object.assign(S.prof, { name: 'Marvin', sex: 'm', age: '27', h: '182', w: '80', act: 1, goal: 'muscle', lvl: 'adv', place: 'gym', days: 3, consent: 1 }); U.tab = 'start'; render(); });
     await pg.click('[aria-label=Einstellungen]');
     const n = await pg.locator('.sech').count(), H = await pg.evaluate(() => document.querySelector('#app').scrollHeight);
-    ok(n === 10 && await pg.locator('.secb').count() === 0, `${w}: ${n} Einträge, alle zu`);
+    ok(n === 11 && await pg.locator('.secb').count() === 0, `${w}: ${n} Einträge, alle zu`);
     ok(H < 1100, `${w}: kurze Seite (${H} px)`);
     ok(/Muskeln aufbauen · [\d.]+ kcal/.test(await pg.locator('#sec-ziel').innerText()), `${w}: Ziel-Zeile zeigt Ziel und kcal`);
     await pg.screenshot({ path: SHOT + `set-${w}.png` });

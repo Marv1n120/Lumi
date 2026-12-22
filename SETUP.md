@@ -46,3 +46,16 @@ Die genaue Anleitung für den Kurzbefehl steht in Lumi selbst: Startseite, Kache
 
 - Ohne Konto: Der Kurzbefehl kopiert die Werte, in Lumi tippst du auf **Einsetzen**.
 - Mit Konto geht es ganz automatisch. Voraussetzung ist Teil B. Erst dann klappt „Schlüssel erstellen“.
+
+## Teil F: Gemeinsame Einkaufsliste (einmalig)
+
+Damit du die Einkaufsliste mit deiner Freundin teilen kannst, braucht der Server einmal einen neuen Teil. Das machst nur du, deine Freundin nicht.
+
+1. Öffne supabase.com/dashboard und tippe auf dein **armoire**-Projekt.
+2. Links auf **SQL Editor** tippen, dann **New query**.
+3. Öffne in einem zweiten Tab github.com/Marv1n120/Lumi/blob/main/supabase/einkauf.sql und tippe auf das Kopieren-Symbol oben rechts über dem Text.
+4. Zurück im SQL Editor: Text einfügen und **Run** tippen. Es sollte "Success. No rows returned" erscheinen.
+
+Danach in Lumi:
+1. **Essen** › **Einkauf** › **Jemanden einladen**, dann **Einladung schicken** und an deine Freundin senden (z. B. per WhatsApp).
+2. Deine Freundin öffnet Lumi (angemeldet mit ihrem Konto) › **Essen** › **Einkauf** › **Code eingeben**, tippt den Code ein und **Beitreten**.

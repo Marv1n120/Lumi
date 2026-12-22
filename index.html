@@ -815,6 +815,7 @@ function legalView() {
    ${h('8. Lebensmittel und Pflegeprodukte')}${P('Beim Barcode-Scannen und bei der Online-Suche schickt Lumi nur die Nummer oder das Suchwort (auch einen vom Etikett gelesenen Produktnamen) an die freien Datenbanken Open Food Facts und Open Beauty Facts (Open Food Facts, Frankreich). Persönliche Daten werden dabei nicht übertragen.')}
    ${h('8b. Form-Check')}${P('Der Form-Check ist freiwillig und läuft nicht in Lumi, sondern auf einer Seite bei Claude (Anthropic) über dein eigenes Claude-Konto. Dort machst du Fotos von deinem Oberkörper, Claude wertet sie aus. Für diese Verarbeitung gelten die Bedingungen von Anthropic. Lumi bekommt keine Fotos, sondern nur den Ergebnis-Code, den du selbst einfügst (Einschätzung der Muskelgruppen, grobe Körperfett-Spanne, Tipps). Er wird wie deine übrigen Trainingsdaten gespeichert und lässt sich unter Training › Form-Check löschen.')}
    ${h('8c. Lumi Küche')}${P('Neue Rezepte aus deinen Zutaten erfindet Claude auf einer eigenen Seite bei Claude (Anthropic) über dein eigenes Claude-Konto, nur wenn du sie öffnest. Dorthin gehen nur die Zutaten, die du in Lumi kopierst, deine offenen Kalorien und Nährwerte für heute und, falls eingestellt, Ernährungsform, Allergien und Abneigungen. Für diese Verarbeitung gelten die Bedingungen von Anthropic. Das Rezept kommt nur als Code zurück, den du selbst einfügst. Deine Zutatenliste und übernommene Rezepte werden wie deine übrigen Essensdaten gespeichert und lassen sich unter Essen › Was hast du zu Hause? löschen.')}
+   ${h('8d. Gemeinsame Einkaufsliste')}${P('Teilst du deine Einkaufsliste, sehen alle, die mit deinem Code beigetreten sind (höchstens 6 Personen), die Einträge der Liste, wer sie hinzugefügt hat und den Vornamen aus deinem Profil. Nicht geteilt werden dein Essen, Gewicht, Training, Zyklus und alles andere. Die Liste liegt in Supabase (siehe 5). Mit „Verlassen“ endet das Teilen; die Einträge bleiben bei dir. Ist niemand mehr in der Liste, wird sie gelöscht. Löschst du dein Konto, wirst du aus der Liste entfernt.')}
    ${h('8a. Spracheingabe beim Essen')}${P('Wenn du beim Essen auf das Mikrofon tippst, nutzt Lumi die Spracherkennung deines Browsers bzw. Geräts. Bei Apple kann die Aufnahme dafür an Apple (Diktierfunktion) gehen, bei Chrome an Google. Lumi selbst bekommt nur den erkannten Text, speichert keine Aufnahme und schickt nichts an eigene Server. Ohne Mikrofon kannst du den Text auch tippen.')}
    ${h('9. Deine Rechte')}${P('Du hast das Recht auf Auskunft, Berichtigung, Löschung, Einschränkung, Datenübertragbarkeit und Widerspruch. Deine Daten bekommst du unter Einstellungen › Meine Daten › Herunterladen. Löschen: auf dem Gerät unter Meine Daten, das Konto in armoire unter Konto › Konto löschen (löscht auch die Lumi-Daten in der Cloud). Du kannst dich bei einer Datenschutz-Aufsichtsbehörde beschweren, zum Beispiel bei der Landesbeauftragten für den Datenschutz Niedersachsen.')}
    ${h('Impressum')}${P(who)}
@@ -2624,6 +2625,7 @@ function foodView() {
   if (v === 'meal' && U.ml) return mealView();
   if (v === 'r' && RCI[U.rid]) return rcView();
   if (v === 'zh') return zhView();
+  if (v === 'mp') return mpView();
   if (v === 'zk') return zkView();
   if (v === 'sup') return supView();
   if (v === 'supe' && U.su) return supEditView();
@@ -2997,8 +2999,8 @@ function shopView() {
    ${wk.length ? `<div>${wk.map((x, i) => `<div class="lrow"><span style="flex:1" class="sm">${dlabel(x.d)}</span><span class="sm">${de(x.eur, 2)} €</span><button class="xb" data-a="spdel" data-v="${i}" aria-label="Einkauf löschen">${ico('x', 16)}</button></div>`).join('')}</div>` : ''}</div>`;
   const list = `<div class="card col" style="gap:6px"><div class="hd"><h2 style="font-size:18px">Einkaufsliste</h2>${L.some(x => x.done) || SKL.some(x => x.done) ? '<button class="btn3 xs" data-a="lclr" style="padding:6px 0">Erledigte entfernen</button>' : ''}</div>
    <div class="row"><input class="in" id="lin" placeholder="Artikel hinzufügen" autocomplete="off" data-enter="ladd"><button class="xb big2" data-a="ladd" aria-label="Hinzufügen" style="background:var(--sageX)">${ico('plus', 20)}</button></div>
-   ${groups.map(([c, its]) => `<p class="xs mut" style="margin:8px 0 0">${FCAT[c]}</p>${its.map(it => `<div class="lrow ${it.done ? 'dn' : ''}">${ck(it.done, 'lck', it.id, 'Abhaken')}<span style="flex:1;min-width:0"><b>${esc(it.n)}</b><span class="xs mut">${[gTxt(it), itEur(it) ? `ca. ${de(itEur(it), 2)} €` : '', it.from && it.from.length ? 'für ' + it.from.join(', ') : ''].filter(Boolean).map(esc).join(' · ')}</span></span><button class="xb" data-a="ldel" data-v="${it.id}" aria-label="Entfernen">${ico('x', 16)}</button></div>`).join('')}`).join('') + skG || '<p class="sm mut" style="margin:0">Die Liste ist leer. Füge Artikel hinzu oder tippe bei einem Rezept auf „Zutaten auf die Einkaufsliste“.</p>'}</div>`;
-  return list + bud + `<p class="xs mut" style="margin:0">Preise sind grobe Schätzungen. Angebote der Märkte kommen in einem späteren Schritt.</p>`;
+   ${groups.map(([c, its]) => `<p class="xs mut" style="margin:8px 0 0">${FCAT[c]}</p>${its.map(it => `<div class="lrow ${it.done ? 'dn' : ''}">${ck(it.done, 'lck', it.id, 'Abhaken')}<span style="flex:1;min-width:0"><b>${esc(it.n)}</b><span class="xs mut">${[gTxt(it), itEur(it) ? `ca. ${de(itEur(it), 2)} €` : '', it.from && it.from.length ? 'für ' + it.from.join(', ') : '', it.by && grpOn() && it.by !== myName() ? 'von ' + it.by : ''].filter(Boolean).map(esc).join(' · ')}</span></span><button class="xb" data-a="ldel" data-v="${it.id}" aria-label="Entfernen">${ico('x', 16)}</button></div>`).join('')}`).join('') + skG || '<p class="sm mut" style="margin:0">Die Liste ist leer. Füge Artikel hinzu oder tippe bei einem Rezept auf „Zutaten auf die Einkaufsliste“.</p>'}</div>`;
+  return mpCard() + grCard() + list + bud + `<p class="xs mut" style="margin:0">Preise sind grobe Schätzungen. Angebote der Märkte kommen in einem späteren Schritt.</p>`;
 }
 function lAdd(key, n, g, cat, from) {
   const L = FDF().list, x = key ? L.find(i => i.key === key && !i.done) : null;
@@ -5597,7 +5599,7 @@ function stab(v) {
 }
 function hsh(v) { const s = stab(v); let h = 5381; for (let i = 0; i < s.length; i++) h = (h * 33 ^ s.charCodeAt(i)) >>> 0; return h.toString(36) + '.' + s.length; }
 function keysOf() {
-  const o = { prof: S.prof, set: S.set, onb: S.onb, tr: S.tr, fd: S.fd, sk: S.sk, cy: S.cy, g: S.g, share: lumiShare() };
+  const o = { prof: S.prof, set: S.set, onb: S.onb, tr: S.tr, fd: CL.uid && grpOn() ? Object.assign({}, S.fd, { list: undefined }) : S.fd, sk: S.sk, cy: S.cy, g: S.g, share: lumiShare() };
   for (const [d, v] of Object.entries(S.days)) o['d/' + d] = v;
   for (const [d, v] of Object.entries(S.hk || {})) o['h/' + d] = v;
   return o;
@@ -5606,7 +5608,7 @@ function setK(k, v) {
   if (k === 'prof') S.prof = Object.assign(clone(DEF.prof), v || {});
   else if (k === 'set') S.set = Object.assign(clone(DEF.set), v || {});
   else if (k === 'tr') { S.tr = Object.assign(clone(DEF.tr), v || {}); S.tr.opt = Object.assign(clone(DEF.tr.opt), S.tr.opt || {}); }
-  else if (k === 'fd') S.fd = Object.assign(clone(DEF.fd), v || {});
+  else if (k === 'fd') { const old = S.fd && S.fd.list; S.fd = Object.assign(clone(DEF.fd), v || {}); if ((CL.uid && grpOn()) || !(v && Array.isArray(v.list))) S.fd.list = old || []; }
   else if (k === 'sk') S.sk = Object.assign(clone(DEF.sk), v || {});
   else if (k === 'cy') { S.cy = Object.assign(clone(DEF.cy), v || {}); if (!S.cy.days) S.cy.days = {}; }
   else if (k === 'onb') S.onb = v ? 1 : 0;
@@ -5675,7 +5677,7 @@ async function cSync() {
     }
     M.cur = maxT || new Date().toISOString(); M.uid = CL.uid;
     await saveM();
-    armPull();
+    armPull(); grSync();
     CL.msg = 'Abgeglichen um ' + new Date().toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' });
   } catch (e) {
     console.warn(e);
@@ -5928,6 +5930,276 @@ Object.assign(H, {
   illyes() { const t = dkey(); illSet(t, true, ((illOf(shiftK(t, -1)) || {}).s || []).slice()); save(); render(); },
   illno() { localStorage.setItem('lumi-illq', dkey()); render(); }
 });
+
+/* ========== Essen für mehrere Tage planen ========== */
+// Plan in S.fd.mp {s: Starttag, n: Tage, pp: Personen, ml: Mahlzeiten, sel: {"<Tag><Mahlzeit>": Rezept-id}, add: Zeitpunkt "auf die Liste"}
+const MPM = [['f', 'Frühstück'], ['l', 'Mittag'], ['d', 'Abend']];
+const mpFits = (r, m) => m === 'f' ? r.m.includes('f') : m === 'l' ? r.m.includes('l') : (r.m.includes('d') || r.m.includes('l'));
+function mpRank(m, avoid) {
+  const pool = RC.filter(r => mpFits(r, m) && !rcConf(r).length);
+  const sc = pool.map(r => rcScore(rcPer(r))), lo = Math.min(...sc), hi = Math.max(...sc);
+  return pool.map((r, i) => ({ r, s: (hi > lo ? (sc[i] - lo) / (hi - lo) : 0) + 0.5 * zhMatch(r).f + Math.random() * 0.8 }))
+    .filter(x => !avoid.has(x.r.id)).sort((a, b) => b.s - a.s).map(x => x.r.id);
+}
+function mpPick(m, used, day) {
+  // erst nichts doppelt im Plan, dann nichts doppelt am selben Tag
+  return mpRank(m, used)[0] || mpRank(m, day)[0] || null;
+}
+function mpGen(o) {
+  const sel = {}, used = new Set();
+  for (let i = 0; i < o.n; i++) {
+    const day = new Set();
+    for (const [m] of MPM) if (o.ml.includes(m)) { const id = mpPick(m, used, day); if (id) { sel[i + m] = id; used.add(id); day.add(id); } }
+  }
+  return Object.assign({}, o, { sel, add: 0 });
+}
+const mpDef = () => ({ s: new Date().getHours() < 14 ? dkey() : shiftK(dkey(), 1), n: 3, pp: grpOn() && GL.mem.length > 1 ? Math.min(4, GL.mem.length) : 1, ml: ['f', 'l', 'd'] });
+function mpNeed(P) {
+  // Zutaten zusammenzählen, je Person eine Portion
+  const out = {};
+  for (const [k, rid] of Object.entries(P.sel || {})) {
+    const r = RCI[rid]; if (!r) continue;
+    for (const [id, g] of r.ing) { const f = FD[id]; if (!f) continue; const x = out[id] || (out[id] = { id, g: 0, from: [] }); x.g += g * P.pp; if (!x.from.includes(r.n)) x.from.push(r.n); }
+  }
+  return Object.values(out);
+}
+function mpShop(P) {
+  const home = FDF().mph === 0 ? new Set() : new Set((FDF().home || []).map(zhK));
+  let n = 0, skip = [];
+  for (const x of mpNeed(P)) {
+    const f = FD[x.id];
+    if (home.has(zhK(x.id))) { skip.push(f.n.replace(/ \((roh|gekocht|Dose, abgetropft)\)/, '')); continue; }
+    lAdd(x.id, f.n.replace(/ \((roh|gekocht|Dose, abgetropft)\)/, ''), x.g, f.c === 'aus' ? 'son' : f.c, x.from.length > 1 ? x.from.length + ' Rezepte' : x.from[0]);
+    n++;
+  }
+  return { n, skip };
+}
+const mpDay = (P, i) => new Date(shiftK(P.s, i) + 'T12:00').toLocaleDateString('de-DE', { weekday: 'long', day: 'numeric', month: 'numeric' });
+const ppTxt = n => n === 1 ? 'für dich' : n === 2 ? 'für 2 Personen' : `für ${n} Personen`;
+function mpCard() {
+  const P = FDF().mp;
+  if (P && P.sel && Object.keys(P.sel).length && shiftK(P.s, P.n - 1) >= dkey()) {
+    return `<button class="lnk" data-a="fv" data-v="mp"><span style="flex:1;text-align:left"><b class="serif" style="display:block;font-size:17px">Dein Essensplan</b><span class="xs mut">${P.n} ${P.n === 1 ? 'Tag' : 'Tage'} ab ${esc(dlabel(P.s))} · ${ppTxt(P.pp)}${P.add ? ' · steht auf der Liste' : ''}</span></span><span class="sm" style="color:var(--sageD)">Ansehen</span></button>`;
+  }
+  return `<button class="lnk" data-a="mpnew"><span style="flex:1;text-align:left"><b class="serif" style="display:block;font-size:17px">Für die nächsten Tage planen</b><span class="xs mut">Lumi sucht Rezepte für ein paar Tage aus und schreibt alles auf die Einkaufsliste, auch für zwei</span></span><span class="sm" style="color:var(--sageD)">Planen</span></button>`;
+}
+function mpView() {
+  const F = FDF(), P = F.mp, O = U.mpo || (U.mpo = P && !U.mpedit ? null : Object.assign(mpDef(), P ? { n: P.n, pp: P.pp, ml: P.ml.slice() } : {}));
+  const back = `<button class="ib" data-a="fv" data-v="" aria-label="Zurück">${ico('back', 20)}</button>`;
+  const t = dkey(), ch = (a, v, on, l) => `<button class="chip sm2 ${on ? 'on' : ''}" data-a="${a}" data-v="${v}" aria-pressed="${on}">${l}</button>`;
+  const form = O ? `<div class="card col" style="gap:10px">
+   <p class="sm mut" style="margin:0">Ab wann?</p><div class="chips">${ch('mpo', 's.' + t, O.s === t, 'Heute')}${ch('mpo', 's.' + shiftK(t, 1), O.s === shiftK(t, 1), 'Morgen')}${ch('mpo', 's.' + shiftK(t, 2), O.s === shiftK(t, 2), 'Übermorgen')}</div>
+   <p class="sm mut" style="margin:0">Wie viele Tage?</p><div class="chips">${[1, 2, 3, 4, 5, 6, 7].map(n => ch('mpo', 'n.' + n, O.n === n, n)).join('')}</div>
+   <p class="sm mut" style="margin:0">Für wen?</p><div class="chips">${[[1, 'Nur ich'], [2, 'Zu zweit'], [3, '3 Personen'], [4, '4 Personen']].map(([n, l]) => ch('mpo', 'pp.' + n, O.pp === n, l)).join('')}</div>
+   <p class="sm mut" style="margin:0">Welche Mahlzeiten?</p><div class="chips">${MPM.map(([m, l]) => ch('mpo', 'ml.' + m, O.ml.includes(m), l)).join('')}</div>
+   ${U.err ? `<div class="err">${esc(U.err)}</div>` : ''}
+   <button class="btn" data-a="mpgo">Plan erstellen</button>${P ? '<button class="btn3" data-a="mpcancel">Abbrechen</button>' : ''}
+   <p class="xs mut" style="margin:0">Lumi nimmt Rezepte, die zu deinem Ziel, deiner Ernährung und deinen Allergien passen, und bevorzugt, was du zu Hause hast. Pro Person eine Portion.</p></div>` : '';
+  let plan = '';
+  if (P && !O) {
+    const days = Array.from({ length: P.n }, (_, i) => {
+      const rows = MPM.filter(([m]) => P.ml.includes(m)).map(([m, l]) => {
+        const r = RCI[P.sel[i + m]]; if (!r) return `<div class="lrow"><span class="xs mut" style="width:74px;flex:none">${l}</span><span class="sm mut" style="flex:1">Kein passendes Rezept</span></div>`;
+        const x = rcPer(r);
+        return `<div class="lrow"><span class="xs mut" style="width:74px;flex:none">${l}</span><button class="lnk2" data-a="mpr" data-v="${r.id}" style="flex:1;min-width:0;text-align:left"><b class="sm" style="display:block">${esc(r.n)}</b><span class="xs mut">${r.min} Min. · ${de(x.per.k)} kcal pro Portion</span></button><button class="btn3 xs" data-a="mpsw" data-v="${i + m}" style="flex:none;padding:6px 0">Andere</button></div>`;
+      }).join('');
+      return `<p class="sm" style="margin:10px 0 2px"><b>${esc(mpDay(P, i))}</b></p>${rows}`;
+    }).join('');
+    const need = mpNeed(P), home = F.mph === 0 ? new Set() : new Set((F.home || []).map(zhK)), hn = need.filter(x => home.has(zhK(x.id))).length;
+    const eur = need.filter(x => !home.has(zhK(x.id))).reduce((a, x) => a + FD[x.id].pr * x.g / 1000, 0);
+    plan = `<div class="hero rise" style="align-items:flex-start">${cat('cheer', 76)}<div class="col" style="gap:4px;flex:1"><p class="serif" style="font-size:20px;margin:0">${P.n} ${P.n === 1 ? 'Tag' : 'Tage'} ${ppTxt(P.pp)}</p><p class="xs" style="margin:0;color:#3F5443">${need.length} Zutaten, geschätzt ${de(eur, 2)} €${hn ? `, ${hn} hast du schon zu Hause` : ''}.</p></div></div>
+    <div class="card col" style="gap:2px">${days}</div>
+    ${U.msg ? `<div class="ok">${esc(U.msg)}</div>` : ''}
+    <button class="btn" data-a="mpshop">${P.add ? 'Nochmal auf die Einkaufsliste' : 'Alles auf die Einkaufsliste'}</button>
+    ${(F.home || []).length ? `<button class="chip sm2 ${F.mph === 0 ? '' : 'on'}" data-a="mph" aria-pressed="${F.mph !== 0}" style="align-self:flex-start">Was ich zu Hause habe, nicht auf die Liste</button>` : ''}
+    <div class="row" style="gap:8px"><button class="btn2" data-a="mpedit" style="flex:1">Ändern</button><button class="btn2" data-a="mpre" style="flex:1">Neu mischen</button></div>
+    <button class="btn3 danger" data-a="mpdel" style="align-self:flex-start">Plan löschen</button>`;
+  }
+  return `<div class="col"><div class="hd"><div class="row">${back}<h1 style="font-size:26px">Essen planen</h1></div></div>${form}${plan}</div>`;
+}
+Object.assign(H, {
+  mpnew() { U.mpo = Object.assign(mpDef(), FDF().mp ? { n: FDF().mp.n, pp: FDF().mp.pp, ml: FDF().mp.ml.slice() } : {}); U.err = ''; U.msg = ''; U.fv = 'mp'; render(); scrollTo(0, 0); },
+  mpo(v) { const [k, x] = v.split('.'); const O = U.mpo; if (!O) return; if (k === 's') O.s = x; else if (k === 'ml') { O.ml = O.ml.includes(x) ? O.ml.filter(m => m !== x) : [...O.ml, x]; } else O[k] = +x; U.err = ''; render(); },
+  mpgo() { const O = U.mpo; if (!O.ml.length) { U.err = 'Bitte wähle mindestens eine Mahlzeit.'; render(); return; } FDF().mp = mpGen(O); U.mpo = null; U.mpedit = 0; U.err = ''; U.msg = ''; save(); render(); scrollTo(0, 0); },
+  mpcancel() { U.mpo = null; U.mpedit = 0; U.err = ''; render(); },
+  mpedit() { const P = FDF().mp; U.mpo = { s: P.s < dkey() ? dkey() : P.s, n: P.n, pp: P.pp, ml: P.ml.slice() }; U.msg = ''; render(); scrollTo(0, 0); },
+  mpre() { const P = FDF().mp; FDF().mp = mpGen({ s: P.s, n: P.n, pp: P.pp, ml: P.ml }); U.msg = ''; save(); render(); },
+  mpsw(k) {
+    const P = FDF().mp, i = parseInt(k, 10), m = k.slice(-1);
+    const used = new Set(Object.values(P.sel)), day = new Set(MPM.map(([x]) => P.sel[i + x]).filter(Boolean));
+    const id = mpRank(m, used)[0] || mpRank(m, day)[0]; if (id) { P.sel[k] = id; P.add = 0; U.msg = ''; save(); render(); }
+  },
+  mpr(id) { U.mpR = 1; U.rcback = 'mp'; H.ropen(id); },
+  mph() { FDF().mph = FDF().mph === 0 ? 1 : 0; save(); render(); },
+  mpshop() {
+    const P = FDF().mp; if (P.add && !confirm('Die Zutaten stehen schon auf der Einkaufsliste. Nochmal hinzufügen?')) return;
+    const r = mpShop(P); P.add = Date.now();
+    U.msg = `${r.n} Zutaten stehen jetzt auf der Einkaufsliste${grpOn() ? ', auch bei ' + grOthers() : ''}.${r.skip.length ? ` Nicht drauf, weil du es zu Hause hast: ${r.skip.slice(0, 6).join(', ')}${r.skip.length > 6 ? ' …' : ''}.` : ''}`;
+    save(); render();
+  },
+  mpdel() { if (!confirm('Plan löschen? Die Einkaufsliste bleibt.')) return; delete FDF().mp; U.fv = ''; save(); render(); }
+});
+// Rezept aus dem Plan: Zurück führt in den Plan
+const _rcViewMp = rcView;
+rcView = function () { const h = _rcViewMp(); return U.rcback === 'mp' ? h.replace('data-a="fv" data-v="" aria-label="Zurück"', 'data-a="fv" data-v="mp" aria-label="Zurück"') : h; };
+
+/* ========== Gemeinsame Einkaufsliste (supabase/einkauf.sql) ========== */
+// Lokal: localStorage lumi-grp-<uid> {uid, code, mem [{name, me}], cur (Stand), h {id: Prüfwert zuletzt abgeglichen}, at (Info geholt), lh}
+// Mit Liste ist S.fd.list die gemeinsame Liste: sie wird pro Eintrag über lumi_list_pull/push abgeglichen und nicht mehr mit dem fd-Eintrag des Kontos.
+let GL = null, grBusy = 0, grAgain = 0, grT;
+function grLoad() {
+  const u = CL.uid; if (!u) { GL = null; return; }
+  if (GL && GL.uid === u) return;
+  try { GL = JSON.parse(localStorage.getItem('lumi-grp-' + u) || 'null'); } catch (e) { GL = null; }
+  if (!GL || GL.uid !== u) GL = { uid: u, code: '', mem: [], cur: '', h: {}, at: 0 };
+}
+const grSave = () => { if (GL && GL.uid) try { localStorage.setItem('lumi-grp-' + GL.uid, JSON.stringify(GL)); } catch (e) {} };
+const grpOn = () => { grLoad(); return !!(GL && GL.code); };
+const myName = () => (S.prof.name || '').trim().slice(0, 40) || (CL.email || '').split('@')[0].slice(0, 40) || 'Ich';
+const grOthers = () => { const o = (GL && GL.mem || []).filter(m => !m.me).map(m => m.name || 'jemand'); return o.length ? o.join(', ').replace(/, ([^,]*)$/, ' und $1') : ''; };
+const grFmt = c => c ? c.slice(0, 4) + '-' + c.slice(4) : '';
+const grMiss = e => /schema cache|does not exist|could not find|404/i.test(String(e && (e.message || e.code) || e));
+const GRERR = { code: 'Diesen Code gibt es nicht. Bitte prüfe ihn, zum Beispiel 0 und O oder 1 und I gibt es im Code nicht.', full: 'Diese Liste ist schon voll (höchstens 6 Personen).', limit: 'Zu viele Versuche. Bitte warte eine Stunde.' };
+function grSet(d) {
+  const was = GL.code;
+  GL.code = d && d.code || ''; GL.mem = d && d.members || []; GL.at = Date.now();
+  if (GL.code !== was) { GL.cur = ''; GL.h = {}; }
+  grSave();
+}
+async function grInfo() {
+  const { data, error } = await sb.rpc('lumi_list_info', { p_name: myName() });
+  if (error) { if (grMiss(error)) U.grSetup = 1; return false; }
+  U.grSetup = 0; const was = GL.code + JSON.stringify(GL.mem); grSet(data);
+  if (was !== GL.code + JSON.stringify(GL.mem)) grRender(1);
+  return true;
+}
+function grRender(force) {
+  if (U.tab !== 'food' || U.fseg !== 'ein' || U.fv) return;
+  const a = document.activeElement; if (!force && a && /INPUT|TEXTAREA/.test(a.tagName)) { U.grPend = 1; return; }
+  render();
+}
+async function grSync() {
+  if (!sb || !CL.uid || !navigator.onLine) return;
+  grLoad();
+  if (grBusy) { grAgain = 1; return; }
+  grBusy = 1; let ch = false;
+  try {
+    if (Date.now() - (GL.at || 0) > 600000 && !(await grInfo())) throw 0;
+    if (!GL.code) { grBusy = 0; return; }
+    const since = GL.cur ? new Date(Date.parse(GL.cur) - 60000).toISOString() : null;
+    const { data, error } = await sb.rpc('lumi_list_pull', { p_since: since });
+    if (error) throw error;
+    const L = FDF().list;
+    for (const r of data.rows || []) {
+      const i = L.findIndex(x => x.id === r.id), loc = i >= 0 ? L[i] : null, lh = hsh(loc), rv = r.deleted ? null : r.data, rh = hsh(rv);
+      if (lh === rh) { GL.h[r.id] = rh; continue; }
+      const dirty = r.id in GL.h ? GL.h[r.id] !== lh : !!loc;
+      if (dirty) continue;
+      if (rv) { if (i >= 0) L[i] = rv; else L.push(rv); } else if (i >= 0) L.splice(i, 1);
+      GL.h[r.id] = rh; ch = true;
+    }
+    GL.cur = data.now;
+    const me = myName(), rows = [], ids = new Set();
+    for (const x of L) { ids.add(x.id); if (!x.by) { x.by = me; ch = true; } if (GL.h[x.id] !== hsh(x)) rows.push({ id: x.id, data: x }); }
+    for (const id of Object.keys(GL.h)) if (!ids.has(id)) { if (GL.h[id] !== hsh(null)) rows.push({ id, deleted: true }); else delete GL.h[id]; }
+    for (let k = 0; k < rows.length; k += 300) {
+      const part = rows.slice(k, k + 300);
+      const { error: e2 } = await sb.rpc('lumi_list_push', { p_rows: part });
+      if (e2) throw e2;
+      for (const r of part) GL.h[r.id] = r.deleted ? hsh(null) : hsh(r.data);
+    }
+    GL.lh = hsh(L); GL.err = '';
+  } catch (e) {
+    if (e) console.warn(e);
+    if (e && /keine Liste/.test(String(e.message))) { GL.code = ''; GL.h = {}; GL.cur = ''; GL.mem = []; ch = true; }
+    else if (e && grMiss(e)) U.grSetup = 1;
+    else if (e) GL.err = 'Gemeinsame Liste gerade nicht abgeglichen. Lumi versucht es gleich wieder.';
+  }
+  grBusy = 0; grSave();
+  if (ch) { save(true); grRender(); }
+  if (grAgain) { grAgain = 0; setTimeout(grSync, 300); }
+}
+// Jede Änderung an der Liste bald senden
+const _saveGr = save;
+save = function (q) {
+  const r = _saveGr.apply(this, arguments);
+  try { if (CL.uid && grpOn() && GL.lh !== hsh(FDF().list)) { clearTimeout(grT); grT = setTimeout(grSync, 1200); } } catch (e) {}
+  return r;
+};
+// Während die Einkaufsliste offen ist, alle 15 Sekunden nachsehen
+setInterval(() => { if (document.visibilityState === 'visible' && U.tab === 'food' && U.fseg === 'ein' && !U.fv && CL.uid && grpOn()) grSync(); }, 15000);
+document.addEventListener('focusout', () => setTimeout(() => { if (U.grPend && !/INPUT|TEXTAREA/.test((document.activeElement || {}).tagName || '')) { U.grPend = 0; grRender(); } }, 50));
+function grCard() {
+  if (CL.st === 'off') return '';
+  const m = (U.grerr ? `<div class="err">${esc(U.grerr)}</div>` : '') + (U.grmsg ? `<div class="ok">${esc(U.grmsg)}</div>` : '');
+  if (!CL.uid) return `<div class="card col" style="gap:8px"><h2 style="font-size:18px">Gemeinsam einkaufen</h2><p class="sm mut" style="margin:0">Mit Konto kannst du die Einkaufsliste mit jemandem teilen, zum Beispiel mit deiner Freundin. Ihr seht dann beide dieselbe Liste.</p><button class="btn2" data-a="setgo" data-v="konto">Anmelden</button></div>`;
+  if (U.grSetup) return `<div class="card col" style="gap:8px"><h2 style="font-size:18px">Gemeinsam einkaufen</h2><div class="info">Auf dem Server fehlt dafür noch ein Teil: Bitte einkauf.sql im Supabase SQL Editor ausführen (Anleitung SETUP.md).</div></div>`;
+  grLoad();
+  if (GL.code) {
+    const o = grOthers();
+    return `<div class="card col" style="gap:8px"><div class="hd"><h2 style="font-size:18px">${o ? 'Gemeinsam mit ' + esc(o) : 'Gemeinsame Liste'}</h2><span class="xs mut" style="white-space:nowrap">Code ${esc(grFmt(GL.code))}</span></div>
+     <p class="sm mut" style="margin:0">${o ? 'Ihr seht dieselbe Liste. Was einer hinzufügt oder abhakt, sieht der andere nach ein paar Sekunden.' : 'Noch ist niemand beigetreten. Schick den Code an die Person, mit der du einkaufst.'}</p>
+     ${GL.err ? `<p class="xs mut" style="margin:0">${esc(GL.err)}</p>` : ''}${m}
+     <div class="row" style="gap:8px"><button class="btn2" data-a="grshare" style="flex:1">${o ? 'Weitere einladen' : 'Einladung schicken'}</button><button class="btn3" data-a="grleave" style="flex:none">Verlassen</button></div></div>`;
+  }
+  return `<div class="card col" style="gap:8px"><h2 style="font-size:18px">Gemeinsam einkaufen</h2>
+   <p class="sm mut" style="margin:0">Teile die Einkaufsliste, zum Beispiel mit deiner Freundin. Ihr seht beide dieselbe Liste, auch was schon abgehakt ist.</p>${m}
+   ${U.grj ? `<div class="row" style="gap:8px"><input class="in" id="grc" placeholder="Code, z. B. AB3D-7KMP" autocomplete="off" autocapitalize="characters" spellcheck="false" value="${esc(grFmt(U.grcode || ''))}" data-enter="grgo" style="flex:1"><button class="btn" data-a="grgo" style="flex:none;width:auto;padding:0 18px" ${U.grbusy ? 'disabled' : ''}>Beitreten</button></div>` : ''}
+   <div class="row" style="gap:8px"><button class="btn2" data-a="grnew" style="flex:1" ${U.grbusy ? 'disabled' : ''}>Jemanden einladen</button><button class="btn2" data-a="grj" style="flex:1">${U.grj ? 'Abbrechen' : 'Code eingeben'}</button></div></div>`;
+}
+function grInvite() {
+  const url = location.origin + location.pathname + '?liste=' + GL.code;
+  return `Lass uns die Einkaufsliste in Lumi zusammen machen. In Lumi unter Essen › Einkauf auf „Code eingeben“ tippen und diesen Code eingeben: ${grFmt(GL.code)}\n${url}`;
+}
+Object.assign(H, {
+  grj() { U.grj = U.grj ? 0 : 1; U.grerr = ''; U.grmsg = ''; render(); if (U.grj) setTimeout(() => $('#grc')?.focus(), 0); },
+  async grnew() {
+    if (!navigator.onLine) { U.grerr = 'Dafür musst du online sein.'; render(); return; }
+    U.grbusy = 1; U.grerr = ''; U.grmsg = ''; render();
+    const { data, error } = await sb.rpc('lumi_list_create', { p_name: myName() });
+    U.grbusy = 0;
+    if (error) { if (grMiss(error)) U.grSetup = 1; else U.grerr = 'Das hat nicht geklappt. Bitte später nochmal.'; render(); return; }
+    grLoad(); grSet(data); U.grj = 0;
+    U.grmsg = `Deine Liste ist jetzt teilbar. Tippe auf „Einladung schicken“ und schick den Code ${grFmt(GL.code)} an die andere Person.`;
+    render(); grSync();
+  },
+  async grgo() {
+    const c = ($('#grc')?.value || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+    U.grcode = c;
+    if (c.length !== 8) { U.grerr = 'Der Code hat 8 Zeichen, zum Beispiel AB3D-7KMP.'; render(); return; }
+    if (!navigator.onLine) { U.grerr = 'Dafür musst du online sein.'; render(); return; }
+    U.grbusy = 1; U.grerr = ''; render();
+    const { data, error } = await sb.rpc('lumi_list_join', { p_code: c, p_name: myName() });
+    U.grbusy = 0;
+    if (error) { if (grMiss(error)) U.grSetup = 1; else U.grerr = 'Das hat nicht geklappt. Bitte später nochmal.'; render(); return; }
+    if (data && data.err) { U.grerr = GRERR[data.err] || 'Das hat nicht geklappt.'; render(); return; }
+    grLoad(); const n = FDF().list.length; grSet(data); U.grj = 0; U.grcode = '';
+    U.grmsg = `Du bist dabei${grOthers() ? ': gemeinsame Liste mit ' + grOthers() : ''}.${n ? ' Deine bisherigen Einträge kommen mit auf die Liste.' : ''}`;
+    render(); grSync();
+  },
+  async grshare() {
+    const t = grInvite();
+    try { if (navigator.share) { await navigator.share({ text: t }); return; } } catch (e) { if (e && e.name === 'AbortError') return; }
+    try { await navigator.clipboard.writeText(t); U.grmsg = 'Einladung kopiert. Füge sie in eine Nachricht ein.'; } catch (e) { U.grmsg = 'Code: ' + grFmt(GL.code); }
+    render();
+  },
+  async grleave() {
+    if (!confirm('Gemeinsame Liste verlassen? Die Einträge bleiben bei dir als eigene Liste, die anderen sehen deine Änderungen dann nicht mehr.')) return;
+    const { error } = await sb.rpc('lumi_list_leave');
+    if (error) { U.grerr = 'Das hat nicht geklappt. Bist du online?'; render(); return; }
+    grSet(null); U.grmsg = 'Du hast die gemeinsame Liste verlassen.'; save(); render();
+  }
+});
+const _fsegGr = H.fseg;
+H.fseg = function (v) { U.grerr = ''; U.grmsg = ''; _fsegGr(v); if (v === 'ein' && CL.uid) grSync(); };
+// Einladungslink ?liste=CODE: Einkauf mit Code-Feld öffnen
+try {
+  const q = new URLSearchParams(location.search).get('liste');
+  if (q) { U.grcode = q.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 8); U.grj = 1; U.tab = 'food'; U.fseg = 'ein'; U.fv = ''; history.replaceState(null, '', location.pathname); }
+} catch (e) {}
+
+const _ropenMp = H.ropen;
+H.ropen = function (id) { if (!U.mpR) U.rcback = ''; U.mpR = 0; return _ropenMp(id); };
 
 /* ========== Start ========== */
 (async function start() {
