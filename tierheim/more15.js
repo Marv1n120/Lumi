@@ -22,7 +22,7 @@ const _ortBg15=ortBg;ortBg=function(){const c=_ortBg15();churchD(c.getContext('2
 const OLAMP2=[[940,134],[836,288],[944,288]];OLAMP2.forEach(l=>OLAMP.push(l));LIGHTS.ort.push(...OLAMP2.map(([a,b])=>[a,b-30,30]),[856,84,22],[924,84,22],[CHX,104,20]);
 function lampD(x,a,b){const S=season();E(x,'rgba(0,0,0,.18)',a+3,b+1,6,1.5);Rr(x,'#2a2a30',a-1,b-26,3,26);Rr(x,'#2a2a30',a-4,b-1,9,2);Rr(x,'#ffe08a',a-3,b-32,7,6);Rr(x,'#2a2a30',a-.5,b-32,1,6);Pg(x,'#2a2a30',[a-4,b-32,a+5,b-32,a+.5,b-36]);if(S==='wi')Rr(x,'#c8462c',a-3,b-22,7,3)}
 const _ortBg15b=ortBg;ortBg=function(){const c=_ortBg15b(),x=c.getContext('2d');OLAMP2.forEach(([a,b])=>lampD(x,a,b));return c};
-const _sol15=solids;solids=function(s){let R=_sol15(s);if(s==='ort'){R=R.filter(r=>!(r[0]===816&&r[2]===820));R.push([956,0,960,480],[0,0,960,128],[840,30,942,118],[0,296,830,300],[892,362,908,376],[848,412,872,422],[920,412,944,422],[890,416,902,426]);OLAMP2.forEach(([a,b])=>R.push([a-2,b-3,a+3,b+1]))}return R};
+const _sol15=solids;solids=function(s){let R=_sol15(s);if(s==='ort'){R=R.filter(r=>!(r[0]===816&&r[2]===820));R.push([956,0,960,480],[0,0,960,128],[840,30,942,118],[892,362,908,376],[848,412,872,422],[920,412,944,422],[890,416,902,426]);OLAMP2.forEach(([a,b])=>R.push([a-2,b-3,a+3,b+1]))}return R};
 const _objs15=objs;objs=function(s){const O=_objs15(s);if(s==='ort')O.push({rc:[872,30,908,118],ap:[CHX,130],lab:'Kirche',lp:[CHX,108],a:'kirche',v:''});return O};
 
 /* ---------- Freundschaft ---------- */
@@ -279,3 +279,17 @@ const _vqDone15w=vqDone;vqDone=function(id){const r=_vqDone15w(id);wkProg('vq',1
 const _gkgo15w=H.gkgo;H.gkgo=v=>{const n=(G.gk&&G.gk.n)||0;_gkgo15w(v);if(G.gk&&G.gk.n>n)wkProg('gassi',1)};
 const _kerze15w=H.kerze;H.kerze=()=>{const b=G.kz;_kerze15w();if(G.kz!==b)wkProg('kz',1)};
 const _frgift15w=H.frgift;H.frgift=v=>{const b=JSON.stringify(G.fr||{});_frgift15w(v);if(JSON.stringify(G.fr||{})!==b&&G.fr)wkProg('gift',1)};
+/* ---------- Öffnungszeiten im Dorf ---------- */
+FONT.Z='111001010100111';
+const OPH={baeck:[6,18,'Bäckerei'],pfote:[9,20,'Pfotenladen'],gaert:[8,19,'Gärtnerei'],kirche:[8,21,'Kirche'],hm:[7,22,'']};
+function hourNow(){const e=G.env||{};return e.t&&e.t!=='auto'?{morgen:7,tag:12,abend:18,nacht:23}[e.t]:new Date().getHours()}
+function isOpen(k){if(k==='m0'||k==='m1'){const p=phase();return p==='morgen'||p==='tag'}const o=OPH[k];if(!o)return true;const h=hourNow();return h>=o[0]&&h<o[1]}
+function zuKey(o){if(o.a==='enter'&&/^in_/.test(o.v)){const k=o.v.slice(3);return OPH[k]?k:null}if(o.a==='enter'&&/^hm\d$/.test(o.v))return o.v;if(o.a==='kirche')return'kirche';if(o.a==='o9'&&(o.v==='m0'||o.v==='m1'))return o.v;return null}
+const _objs15z=objs;objs=function(s){const O=_objs15z(s);if(s!=='ort')return O;return O.map(o=>{if(o.v==='in_arzt'&&hourNow()>=20||o.v==='in_arzt'&&hourNow()<8)return{...o,lab:o.lab+' · Notdienst'};const k=zuKey(o);if(k&&/^hm/.test(k)&&vqNeed(SH[Number(k[2])].p))return o;if(!k||isOpen(/^hm/.test(k)?'hm':k))return o;return{...o,a:'zu',v:k,lab:o.lab.replace(/^\S+ (?=Haus|Familie)/,'')+' · zu'}})};
+DLG.zu=k=>{if(/^hm\d$/.test(k)){const R=SH[Number(k[2])];return`<h2>${esc(R.n)}</h2><p>Hier ist schon alles dunkel. Die schlafen bestimmt. Klingeln kannst du wieder ab ${OPH.hm[0]} Uhr.</p>`}
+ if(k==='m0'||k==='m1')return`<h2>${k==='m0'?'Wochenmarkt':'Hofmarkt'}</h2><p>Die Stände sind abgedeckt, die Händler sind nach Hause gegangen. Morgen früh ab 6 Uhr ist wieder Markt.</p>`;
+ const o=OPH[k];return`<h2>${o[2]}</h2><p>Geschlossen. Öffnungszeiten: täglich ${o[0]} bis ${o[1]} Uhr.</p>`};
+function zuSign(list,x,y){list.push({y:y+30,f:()=>{Rr(X,'#3a2a1c',x-1,y-1,13,9);Rr(X,'#c8462c',x,y,11,7);ptxt(X,'ZU',x+2,y+1,'#fff3e0')}})}
+const _ml15z=moreList;moreList=function(list){_ml15z(list);if(scene!=='ort')return;for(const k of ['baeck','pfote','gaert'])if(!isOpen(k))zuSign(list,OB[k].x-6,92);if(!isOpen('kirche'))zuSign(list,CHX-6,92);if(!isOpen('hm'))SH.forEach(R=>zuSign(list,R.x-6,380))};
+/* Job-Häuser der Nachbarschaft: Antippen löst den Job aus (vorher öffnete act einen leeren Dialog und nichts geschah) */
+const _act15n=act;act=function(o){if(o&&o.a==='njh'){H.njh(o.v);return}return _act15n(o)};

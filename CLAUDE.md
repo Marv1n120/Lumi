@@ -333,6 +333,8 @@ Test scratchpad/restt.js, restt2.js.
 - Gassi-Kinder (`G.gk`, `gkTick`, `DLG.gk`): alle 2 bis 4 Tage tagsüber ein Kind am Tor (Paul, Mila, Emir, Lotte, Ben), geht nach 2 Std. wieder. Für 5 Taler geht es 20 Min. mit einem Hund (nicht krank) Gassi: Hund unsichtbar (`sceneOf` → `__gassi`), läuft mit dem Kind durchs Dorf, danach +8 Vertrauen, +2 Herzen. Test th4/q40.
 - Ziffern 0 bis 9 sowie B und Z aus eigener Pixelschrift `PxZiffern` (als data-URL in tierheim/index.html, unicode-range, vor Pixelify Sans), weil dort 5 wie S, Z wie 2, fettes B wie G aussah. Quelle: scratchpad font/mk.py (fonttools).
 - Wochenziele: `wkNow` in more15 mischt fair (Fisher-Yates statt sort mit Zufall, das fast immer dieselben lieferte) und nimmt die Ziele der Vorwoche aus. Neue Ziele vq, frp, gassi, kz, gift (Hooks an vqDone, frAdd, H.gkgo, H.kerze, H.frgift); tdh erst ab Stufe 3, heal ab 2, gassi nur mit Hund. Test th4/q41.
+- Fix: Job-Häuser der Nachbarschaft (`a:"njh"`) taten beim Antippen nichts (act öffnete leeren Dialog), jetzt `act` → `H.njh`. Test th4/q47. Untere Dorfwand `[0,296,830,300]` aus `_sol15b` entfernt (Lindenweg ist dort offen, sonst Umweg ganz rechts).
+- Öffnungszeiten (more15, `OPH`, `isOpen`, `hourNow` respektiert `G.env.t`): Bäckerei 6–18, Pfotenladen 9–20, Gärtnerei 8–19, Kirche 8–21, Häuser 7–22 (offen, wenn dort eine Dorfaufgabe wartet), Märkte nur morgens/tags (wie Händler). Geschlossen: Objekt `a:"zu"`, `DLG.zu`, Schild "ZU" an der Tür (`zuSign`, `FONT.Z`). Tierarzt immer offen, nachts "Notdienst". Test th4/q45.
 - Tests th4/q33 bis q37, hm.js. q38 (Dorf-Hindernisse).
 
 ## Tierheim: Feiertagsgeschenke, Schilder, Leisten, Räume (23.12.2026)
