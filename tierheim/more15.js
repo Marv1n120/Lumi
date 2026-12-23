@@ -194,3 +194,40 @@ hmSol=function(i){const R=[[0,0,352,74],[0,0,6,176],[346,0,352,176],[0,170,156,1
 Object.assign(HMX[0],{rc:[298,84,346,150],ap:[288,140],lp:[322,80]});Object.assign(HMX[1],{rc:[34,70,62,104],ap:[94,108],lp:[52,64]});Object.assign(HMX[2],{rc:[298,130,334,154],ap:[316,162],lp:[316,124]});Object.assign(HMX[3],{rc:[294,40,346,104],ap:[320,112],lp:[320,34]});
 PETSP.splice(0,4,[247,96],[256,126],[246,126],[240,124]);
 for(let k=0;k<4;k++)RB['hm'+k]=null;
+/* ---------- Dorf: Stände und Brunnen fest, Leute laufen um Hindernisse herum ---------- */
+const _sol15b=solids;solids=function(s){const R=_sol15b(s);if(s==='ort'){MKT().forEach(([a,b])=>R.push([a-36,b-44,a+36,b+4]));R.push([FTN[0]-32,FTN[1]-18,FTN[0]+32,FTN[1]+20],[FTN[0]-24,FTN[1]-24,FTN[0]+24,FTN[1]+24])}return R};
+const NG={c:6,g:null,w:0,h:0};
+function ngBuild(){const m=MAPS2.ort,c=NG.c,W=Math.ceil(m.w/c),Hh=Math.ceil(300/c),R=solids('ort'),g=new Uint8Array(W*Hh);for(let j=0;j<Hh;j++)for(let i=0;i<W;i++){const x=i*c+c/2,y=j*c+c/2;g[j*W+i]=(y<132||y>292||x<20||x>950||R.some(r=>x>r[0]-5&&x<r[2]+5&&y>r[1]-3&&y<r[3]+4))?1:0}NG.g=g;NG.w=W;NG.h=Hh}
+function ngPath(x0,y0,x1,y1){if(!NG.g)ngBuild();const c=NG.c,W=NG.w,Hh=NG.h,g=NG.g,id=(x,y)=>Math.max(0,Math.min(Hh-1,Math.floor(y/c)))*W+Math.max(0,Math.min(W-1,Math.floor(x/c)));let s=id(x0,y0);const t=id(x1,y1);if(g[t])return null;const P=new Int32Array(W*Hh).fill(-1),Q=[s];P[s]=s;
+ for(let h=0;h<Q.length;h++){const u=Q[h];if(u===t)break;const ux=u%W,uy=(u/W)|0;for(const[dx,dy]of[[1,0],[-1,0],[0,1],[0,-1],[1,1],[1,-1],[-1,1],[-1,-1]]){const vx=ux+dx,vy=uy+dy;if(vx<0||vy<0||vx>=W||vy>=Hh)continue;const v=vy*W+vx;if(P[v]>=0||(g[v]&&v!==t))continue;if(dx&&dy&&(g[uy*W+vx]||g[vy*W+ux]))continue;P[v]=u;Q.push(v)}}
+ if(P[t]<0)return null;const L=[];for(let u=t;u!==s;u=P[u])L.push([(u%W)*c+c/2,((u/W)|0)*c+c/2]);L.reverse();const out=[];for(let k=0;k<L.length;k++)if(k===L.length-1||k%3===2)out.push(L[k]);return out}
+function ngFree(){if(!NG.g)ngBuild();for(let k=0;k<60;k++){const i=(Math.random()*NG.w)|0,j=(Math.random()*NG.h)|0;if(!NG.g[j*NG.w+i])return[i*NG.c+NG.c/2,j*NG.c+NG.c/2]}return[100,270]}
+const ONP2=ONPC.splice(0).map(n=>{const[x,y]=ngFree();return{...n,x,y,path:null,w:Math.random()*3}});
+npcInit=function(){};
+const _ml15n=moreList;moreList=function(list){_ml15n(list);if(scene!=='ort')return;const now=performance.now(),dt=Math.min(.1,(now-(NG.t||now))/1000);NG.t=now;
+ ONP2.forEach(n=>{if(n.w>0)n.w-=dt;else{if(!n.path||!n.path.length){const[a,b]=ngFree();n.path=ngPath(n.x,n.y,a,b);if(!n.path||!n.path.length){n.path=null;n.w=1;return}}const[tx,ty]=n.path[0],dx=tx-n.x,dy=ty-n.y,d=Math.hypot(dx,dy);if(d<1.5){n.path.shift();if(!n.path.length){n.path=null;n.w=2+Math.random()*5}}else{const st=Math.min(d,16*dt);n.x+=dx/d*st;n.y+=dy/d*st;n.fr+=dt;n.fl=dx<-.3?1:dx>.3?0:n.fl}}
+  list.push({y:n.y,f:()=>{X.fillStyle='rgba(0,0,0,.2)';X.fillRect(Math.round(n.x-5),Math.round(n.y-1),10,2);let h=human(n.l,n.w<=0&&Math.floor(n.fr*5)%2);if(n.fl)h=flipC(h);X.drawImage(h,Math.round(n.x-9),Math.round(n.y-27))}})})};
+const _enter15n=enter;enter=function(to,pos){if(to==='ort')NG.g=null;return _enter15n(to,pos)};
+/* ---------- Katzen-Freigehege neu: Holzrahmen, Drahtgitter, Tür, Netzdach ---------- */
+function meshF(x,a,b,w,h){x.fillStyle='rgba(60,60,60,.16)';x.fillRect(a,b,w,h);for(let i=0;i<w;i++)for(let j=0;j<h;j++)if((i+j)%4===0||(i-j+400)%4===0)dot(x,'rgba(210,214,218,.55)',a+i,b+j,1,1)}
+function postF(x,a,b,h,S){Rr(x,'rgba(0,0,0,.18)',a+1,b+h,5,2);Rr(x,'#6b4428',a,b,4,h);Rr(x,'#8a5a34',a,b,1,h);Rr(x,'#5a3820',a-1,b-2,6,3);if(S==='wi')Rr(x,'#f4f8fb',a-1,b-3,6,2)}
+encl=function(x,X0,Y0,W,H){const S=season(),L=X0,R=X0+W;
+ // Kiesweg von der Tür zum Katzenhaus, Sandfleck, Pflanzen
+ for(let k=0;k<2;k++){const a=L+W/2+(k?8:0),b=Y0+H-20-k*8;E(x,'#b8ab94',a,b,6,3);E(x,'#d4c8b0',a,b-1,4,1.6)}
+ E(x,'#e2cf9e',L+30,Y0+76,14,6);E(x,'#ecdcb0',L+28,Y0+75,9,3);
+ [[L+12,Y0+H-20],[R-14,Y0+H-24],[L+64,Y0+24]].forEach(([a,b],i)=>{E(x,'#2f6a32',a,b,6,4);E(x,'#4f8a3a',a-1,b-1,4,3);if(i===0&&S!=='wi'){dot(x,'#c9a6d8',a-2,b-2,1,1);dot(x,'#c9a6d8',a+2,b-1,1,1)}});
+ // Rückwand
+ Rr(x,'rgba(0,0,0,.12)',L,Y0+16,W,3);meshF(x,L,Y0+2,W,13);Rr(x,'#8a5a34',L,Y0,W+3,3);Rr(x,'#a8693a',L,Y0,W+3,1);Rr(x,'#6b4428',L,Y0+14,W+3,2);if(S==='wi')Rr(x,'#f4f8fb',L,Y0-1,W+3,2);
+ for(let i=0;i<=4;i++)postF(x,Math.round(L+i*W/4)-(i===4?1:0),Y0,16,S);
+ // Seiten
+ [L,R-1].forEach(a=>{meshF(x,a,Y0+16,4,H-30);Rr(x,'#6b4428',a,Y0+16,1,H-30);Rr(x,'#6b4428',a+3,Y0+16,1,H-30)});[L,R-1].forEach(a=>postF(x,a,Y0+Math.round(H/2)-6,10,S));
+ // Netzdach: zarte Linien
+ x.strokeStyle='rgba(255,255,255,.09)';x.lineWidth=1;for(let k=1;k<6;k++){x.beginPath();x.moveTo(L+k*W/6+.5,Y0+3);x.lineTo(L+k*W/6+.5,Y0+H-14);x.stroke()}for(let k=1;k<4;k++){x.beginPath();x.moveTo(L+2,Y0+k*(H-14)/4+.5);x.lineTo(R,Y0+k*(H-14)/4+.5);x.stroke()}};
+function enclF(x,X0,Y0,W,H){const S=season(),L=X0,R=X0+W,b=Y0+H-14,gx=Math.round(L+W/2-10);
+ // Vorderzaun mit Tür
+ Rr(x,'rgba(0,0,0,.18)',L,Y0+H,W+3,2);meshF(x,L,b+2,gx-L,11);meshF(x,gx+20,b+2,R-gx-20,11);Rr(x,'#8a5a34',L,b,gx-L,3);Rr(x,'#8a5a34',gx+20,b,R-gx-17,3);Rr(x,'#a8693a',L,b,W+3,1);Rr(x,'#6b4428',L,Y0+H-2,W+3,2);if(S==='wi'){Rr(x,'#f4f8fb',L,b-1,gx-L,2);Rr(x,'#f4f8fb',gx+20,b-1,R-gx-17,2)}
+ // Tür: Rahmen, Gitter, Riegel, Schild
+ Rr(x,'#5a3820',gx-1,b-6,22,3);meshF(x,gx+2,b,16,12);Rr(x,'#8a5a34',gx+1,b-3,2,15);Rr(x,'#8a5a34',gx+17,b-3,2,15);Rr(x,'#8a5a34',gx+1,b+5,18,2);Rr(x,'#c8a64a',gx+14,b+3,3,2);
+ Rr(x,'#f4e3c1',gx+3,b-13,14,7);Rr(x,'#8a5a34',gx+3,b-13,14,1);E(x,'#3a2a1c',gx+10,b-9,2,1.5);dot(x,'#3a2a1c',gx+8,b-12,1,1);dot(x,'#3a2a1c',gx+11,b-12,1,1);
+ [L,L+Math.round(W/4),gx-2,gx+20,R-Math.round(W/4),R-1].forEach(a=>postF(x,a,b-2,14,S))}
+if(typeof HB!=='undefined'&&HB&&G&&G.built&&G.built.cg)hofBg();

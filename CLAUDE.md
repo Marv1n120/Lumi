@@ -327,7 +327,9 @@ Test scratchpad/restt.js, restt2.js.
 - Wohnhäuser je eigen eingerichtet (`hmBg` in more15): Brandt Kamin, Ohrensessel, Fischgrätparkett, Streifentapete; Kaya Ecksofa, Kücheninsel, langer Familientisch, Spielecke; Petersen Teppichboden, Schreibtisch mit Schreibmaschine, Vitrine, Lesesessel; Okafor Terrakotta, Backsteinwand, Plattenspieler, Klavier, Esstisch mit Bank. Solids in `hmSol`.
 - Vögel im Hof und Dorf fliegen auf, wenn man nahe kommt. Rauch aus Schornsteinen wechselnd, abends und nachts öfter.
 - Gärtnerei nur draußen-Sachen. Neue Grafik (`hd.js`, seit 23.12. Standard an, Einstellungen "Neue Grafik", localStorage `th-hd`="0" = aus): Gras, Pflaster, Bäume, Büsche, Haus, Zaun, Gehweg detailreicher. Marvin findet sie gut; nächster Schritt: Dorf, Räume, Figuren im selben Stil.
-- Tests th4/q33 bis q37, hm.js.
+- Dorf: Marktstände und Brunnen sind feste Hindernisse; Dorfleute (`ONP2`) laufen per Wegesuche (`ngPath`, Raster 6 px aus `solids('ort')`) um Hindernisse herum.
+- Katzen-Freigehege neu (`encl`/`enclF`/`meshF` in more15): Holzrahmen mit Pfosten am Rand, Drahtgitter, Tür mit Katzenschild vorne, zartes Netzdach.
+- Tests th4/q33 bis q37, hm.js. q38 (Dorf-Hindernisse).
 
 ## Tierheim: Feiertagsgeschenke, Schilder, Leisten, Räume (23.12.2026)
 - Feiertagsgeschenke (`tierheim/more12.js`, `HDAY`): nur genau am Tag (Gerätedatum), kein Nachholen. Nikolaus 6.12. Goldglöckchen (episch), Heiligabend 24.12. Weihnachtsstern (legendär, dazu 200 Taler, 50 Herzen, Lumi-Box), Silvester Zylinder (episch), Valentinstag Rosenblüte (episch), Ostersonntag Goldene Hasenohren (legendär, `easter`), Halloween Kürbismütze (episch). Paket am Tor (`HDP`), öffnet sich einmal von selbst, Zustand `G.hd[<k>-<jahr>]`. Kalender unten in den Zielen. Test th4/q32.js mit `window.__hdDate`.
