@@ -329,6 +329,7 @@ Test scratchpad/restt.js, restt2.js.
 - Gärtnerei nur draußen-Sachen. Neue Grafik (`hd.js`, seit 23.12. Standard an, Einstellungen "Neue Grafik", localStorage `th-hd`="0" = aus): Gras, Pflaster, Bäume, Büsche, Haus, Zaun, Gehweg detailreicher. Marvin findet sie gut; nächster Schritt: Dorf, Räume, Figuren im selben Stil.
 - Dorf: Marktstände und Brunnen sind feste Hindernisse; Dorfleute (`ONP2`) laufen per Wegesuche (`ngPath`, Raster 6 px aus `solids('ort')`) um Hindernisse herum.
 - Katzen-Freigehege neu (`encl`/`enclF`/`meshF` in more15): Holzrahmen mit Pfosten am Rand, Drahtgitter, Tür mit Katzenschild vorne, zartes Netzdach. Einrichtung `enclI`: Liegebretter, Sonnenliege, Katzengras, Näpfe, Korb (Kletterbrett und Tunnel entfernt, waren nicht erkennbar).
+- Zugelaufene Tiere nur von Arten mit gebautem Zuhause, bevorzugt mit freiem Platz (`spawnStray` in more.js). Steht ein Tier ohne Zuhause am Tor (alter Stand), geht es (`strayFix`), und 15 s später kommt ein passendes. Test th4/q39.
 - Tests th4/q33 bis q37, hm.js. q38 (Dorf-Hindernisse).
 
 ## Tierheim: Feiertagsgeschenke, Schilder, Leisten, Räume (23.12.2026)

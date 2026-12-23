@@ -243,3 +243,6 @@ function enclI(x,L,T,W,H){const S=season(),wi=S==='wi';
  [[L+90,T+78,'#4f7fc0','#9ad0f0'],[L+100,T+78,'#c8462c','#a8693a']].forEach(([c,d,o,i])=>{E(x,'rgba(0,0,0,.15)',c,d+2,5,2);E(x,o,c,d,5,3);E(x,shade(o,.25),c,d-1,5,1.5);E(x,i,c,d-.5,3,1.5)});
  // Katzenkorb
  E(x,'rgba(0,0,0,.15)',L+88,T+40,11,3);E(x,'#a8763e',L+88,T+36,11,6);E(x,'#c8964e',L+88,T+35,10,5);E(x,'#e8d4a8',L+88,T+35,7,3);for(let k=-8;k<9;k+=3)dot(x,'#8a5a34',L+88+k,T+38,1,1)}
+/* ---------- Zugelaufene Tiere nur, wenn es ein Zuhause für sie gibt ---------- */
+function strayFix(){try{const s=G.stray;if(!s||(G.intro!=null&&G.intro<3))return;if(!G.built[s.sp]){G.stray=null;STRAY=null;save();setTimeout(()=>{if(!G.stray)spawnStray()},15000)}}catch(e){}}
+setTimeout(strayFix,3000);setInterval(strayFix,30000);
