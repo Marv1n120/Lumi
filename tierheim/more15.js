@@ -269,3 +269,13 @@ const _ml15g=moreList;moreList=function(list){_ml15g(list);const g=G.gk;if(!g)re
  if(scene==='ort'&&g.walk&&!isNight()){const a=G.an.find(q=>q.id===g.walk.id);if(!a)return;const k=GKK[g.walk.k],T=(Date.now()-g.walk.at)/1000,per=70,u=(T%per)/per,dir=u<.5?1:-1,xx=60+(u<.5?u*2:2-u*2)*820,yy=284,fr=Math.floor(now/220)%2;
   list.push({y:yy,f:()=>{X.fillStyle='rgba(0,0,0,.2)';X.fillRect(xx-4,yy-1,8,2);let h=human(k.l,fr);if(dir<0)h=flipC(h);X.drawImage(h,Math.round(xx-9),yy-27);const sp=aSpr('dog',a.c,fr?'walk1':'walk0',dir<0,1),dx=xx+dir*18;X.drawImage(sp,Math.round(dx-sp.width/2),Math.round(yy-sp.height+1));X.strokeStyle='#c8462c';X.lineWidth=1;X.beginPath();X.moveTo(xx+dir*3,yy-11);X.quadraticCurveTo(xx+dir*10,yy-4,dx-dir*4,yy-9);X.stroke()}})}};
 const _openD15g=openD;openD=function(k,v){if(k==='gk')D&&(D.gkm=null);const r=_openD15g(k,v);if(k==='gk'&&D)D.gkm=null;return r};
+/* ---------- Wochenziele: fair mischen, nicht die der Vorwoche, mehr Abwechslung ---------- */
+WKP.push({k:'vq',n:3,t:'Erledige 3 Aufgaben im Dorf'},{k:'frp',n:40,t:'Sammle 40 Freundschaftspunkte im Dorf'},{k:'gassi',n:3,t:'Lass Kinder 3 Mal mit deinen Hunden Gassi gehen'},{k:'kz',n:4,t:'Zünde an 4 Tagen eine Kerze in der Kirche an'},{k:'gift',n:5,t:'Verschenke 5 Geschenke im Dorf'});
+function wkPool(){const L=lv(G.ans||0);return WKP.filter(q=>(q.k!=='tdh'||L>=3)&&(q.k!=='heal'||L>=2)&&(q.k!=='gassi'||G.an.some(a=>a.sp==='dog')))}
+wkNow=function(){if(!G.wk||G.wk.id!==wkKey()){const prev=G.wk?G.wk.g.map(q=>q.k):[];let P=wkPool();const fresh=P.filter(q=>!prev.includes(q.k));if(fresh.length>=3)P=fresh;P=P.slice();for(let i=P.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[P[i],P[j]]=[P[j],P[i]]}const p=P.slice(0,3);
+ G.wk={id:wkKey(),g:p.map(q=>({k:q.k,n:q.n,t:q.t,p:0,got:0})),all:0};if(G.pl&&(G.intro==null||G.intro>=3)&&typeof letter==='function'&&G.mail)letter({k:'letter',from:'Tierschutzverein',sub:'Neue Wochenziele',txt:`Diese Woche schaffst du es bestimmt: ${G.wk.g.map(q=>q.t).join(', ')}. Für jedes Ziel gibt es ${WKR.t} Taler und ${WKR.box} Lumi-Boxen, für alle drei zusammen noch eine Krone für ein Tier deiner Wahl.`});save()}return G.wk};
+const _frAdd15w=frAdd;frAdd=function(p,dv,dm){const a=frGet(p).v;_frAdd15w(p,dv,dm);const d=frGet(p).v-a;if(d>0)wkProg('frp',d)};
+const _vqDone15w=vqDone;vqDone=function(id){const r=_vqDone15w(id);wkProg('vq',1);return r};
+const _gkgo15w=H.gkgo;H.gkgo=v=>{const n=(G.gk&&G.gk.n)||0;_gkgo15w(v);if(G.gk&&G.gk.n>n)wkProg('gassi',1)};
+const _kerze15w=H.kerze;H.kerze=()=>{const b=G.kz;_kerze15w();if(G.kz!==b)wkProg('kz',1)};
+const _frgift15w=H.frgift;H.frgift=v=>{const b=JSON.stringify(G.fr||{});_frgift15w(v);if(JSON.stringify(G.fr||{})!==b&&G.fr)wkProg('gift',1)};
