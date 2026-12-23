@@ -99,14 +99,14 @@ function ortGround(x,r){const S=season(),sh=q=>{
  bed(30,226,40);bed(500,226,40);bed(842,182,44);
  const hedge=(a,b,w)=>{for(let i=a;i<a+w;i+=7){E(x,'rgba(0,0,0,.14)',i+4,b+5,6,2);E(x,S==='wi'?'#dfe8f0':'#2f6a32',i+4,b,6,6);E(x,S==='wi'?'#ffffff':S==='he'?'#9a9a3a':'#4a8a40',i+3,b-2,4,3);if(S==='so'&&(i*13)%5===0)dot(x,'#e8556a',i+5,b-1,2,2)}};
  hedge(388,180,40);hedge(916,226,40)}
-const ORTT=[[878,236],[938,196]];const ORTTB=[[878,236],[938,196]];
+const ORTT=[[836,236],[938,196]];const ORTTB=[[836,236],[938,196]];
 function lanePaths(x,r){const sh=q=>{q.rect(0,440,960,20);q.rect(168,300,24,142);q.rect(628,300,24,142)};cobbleIn(x,r,sh,0,300,960,160);grassLip(x,r,0,960,459)}
 const TRH={},TRB={};
 const _tree0=tree,_big0=bigTree;
 tree=function(x,a,b){if(!HDON())return _tree0(x,a,b);const S=season(),k=S;const c=TRH[k]||(TRH[k]=treeHD(S,36,42)());x.drawImage(c,Math.round(a-18),Math.round(b-40))};
 bigTree=function(x,a,b){if(!HDON())return _big0(x,a,b);const S=season();const c=TRB[S]||(TRB[S]=treeHD(S,58,68)());x.drawImage(c,Math.round(a-29),Math.round(b-66))};
 function bigTreeS(x,a,b){const S=season();const c=TRM[S]||(TRM[S]=treeHD(S,52,60)());x.drawImage(c,Math.round(a-26),Math.round(b-58))}const TRM={};
-const _ortBgHD=ortBg;ortBg=function(){const c=_ortBgHD();if(HDON()){const x=c.getContext('2d');ORTTB.forEach(([a,b])=>{if(season()==='wi'&&a===878)return;bigTreeS(x,a,b)})}return c};
+const _ortBgHD=ortBg;ortBg=function(){const c=_ortBgHD();if(HDON()){const x=c.getContext('2d');ORTTB.forEach(([a,b])=>{if(season()==='wi'&&a===836)return;bigTreeS(x,a,b)})}return c};
 const _solHD=solids;solids=function(s){const R=_solHD(s);if(s==='ort'&&HDON())ORTT.forEach(([a,b])=>R.push([a-6,b-5,a+6,b+2]));return R};
 /* ---------- Bäume, Stufe 2: runde buschige Krone, Blattstruktur, kurzer kräftiger Stamm ---------- */
 const TPAL2={so:['#10261a','#1d4426','#2c6230','#3f8238','#5fa444','#8cc85a','#bfe484'],fr:['#10261a','#21482a','#336a34','#4b8c3e','#6cae4c','#98d066','#c8ea8e'],he:['#2e140a','#5e2614','#8e3c18','#b85a1e','#d8822a','#eeaa40','#f8d070'],wi:['#122420','#203a32','#2e4e42','#406654','#5a806a','#e4eef6','#ffffff']};
@@ -371,7 +371,7 @@ ortGround=function(x,r){const S=season(),rr=(q,a,b,w,h,k)=>q.roundRect?q.roundRe
   q.moveTo(115,176);q.ellipse(95,176,20,9,0,0,7);q.moveTo(485,180);q.ellipse(465,180,20,9,0,0,7); // unter Tafel und Litfaßsäule
   q.moveTo(119,238);q.ellipse(95,238,24,13,0,0,7);q.rect(89,248,12,16);  // Statue mit Weg zur Straße
   rr(q,424,222,82,42,6);             // Fahrradständer
-  q.rect(852,128,14,136)};           // Kirchweg
+  q.rect(CHX-7,126,14,138)};           // Kirchweg
  cobbleIn(x,r,sh,0,118,960,184);
  const bed=(a,b,w)=>{Rr(x,'#5a3820',a-1,b-1,w+2,10);Rr(x,'#6b4428',a,b,w,8);Rr(x,'#4a2e18',a,b+6,w,2);if(S==='wi'){Rr(x,'#eef3f8',a,b,w,3);return}const F=S==='he'?['#d96a1e','#e8a33a','#b04a2a']:['#e8556a','#f2c94c','#f4f0e9','#c9a6d8','#f2b8cc'];for(let i=a+2;i<a+w-2;i+=3){Rr(x,'#3d7a3a',i,b-2,2,4);dot(x,F[(i*7)%F.length],i,b-4,2,2);dot(x,'#5a9a4a',i+1,b,1,2)}};
  bed(146,226,40);bed(374,226,40);
