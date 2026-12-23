@@ -99,12 +99,12 @@ function ortGround(x,r){const S=season(),sh=q=>{
  bed(30,226,40);bed(500,226,40);bed(842,182,44);
  const hedge=(a,b,w)=>{for(let i=a;i<a+w;i+=7){E(x,'rgba(0,0,0,.14)',i+4,b+5,6,2);E(x,S==='wi'?'#dfe8f0':'#2f6a32',i+4,b,6,6);E(x,S==='wi'?'#ffffff':S==='he'?'#9a9a3a':'#4a8a40',i+3,b-2,4,3);if(S==='so'&&(i*13)%5===0)dot(x,'#e8556a',i+5,b-1,2,2)}};
  hedge(388,180,40);hedge(916,226,40)}
-const ORTT=[[420,206],[878,236],[938,196]];const ORTTB=[[420,206],[878,236],[938,196]];
+const ORTT=[[878,236],[938,196]];const ORTTB=[[878,236],[938,196]];
 function lanePaths(x,r){const sh=q=>{q.rect(0,440,960,20);q.rect(168,300,24,142);q.rect(628,300,24,142)};cobbleIn(x,r,sh,0,300,960,160);grassLip(x,r,0,960,459)}
 const TRH={},TRB={};
 const _tree0=tree,_big0=bigTree;
 tree=function(x,a,b){if(!HDON())return _tree0(x,a,b);const S=season(),k=S;const c=TRH[k]||(TRH[k]=treeHD(S,36,42)());x.drawImage(c,Math.round(a-18),Math.round(b-40))};
-bigTree=function(x,a,b){if(!HDON())return _big0(x,a,b);const S=season();const c=TRB[S]||(TRB[S]=treeHD(S,76,86)());x.drawImage(c,Math.round(a-38),Math.round(b-84))};
+bigTree=function(x,a,b){if(!HDON())return _big0(x,a,b);const S=season();const c=TRB[S]||(TRB[S]=treeHD(S,58,68)());x.drawImage(c,Math.round(a-29),Math.round(b-66))};
 function bigTreeS(x,a,b){const S=season();const c=TRM[S]||(TRM[S]=treeHD(S,52,60)());x.drawImage(c,Math.round(a-26),Math.round(b-58))}const TRM={};
 const _ortBgHD=ortBg;ortBg=function(){const c=_ortBgHD();if(HDON()){const x=c.getContext('2d');ORTTB.forEach(([a,b])=>{if(season()==='wi'&&a===878)return;bigTreeS(x,a,b)})}return c};
 const _solHD=solids;solids=function(s){const R=_solHD(s);if(s==='ort'&&HDON())ORTT.forEach(([a,b])=>R.push([a-6,b-5,a+6,b+2]));return R};
@@ -224,3 +224,10 @@ laneHouse=function(x,R,i){if(!HDON())return _lane0(x,R,i);const X0=R.x-48,sv=x.g
 
 /* Platz geordnet: Tafel als Infoecke am Dorfeingang, Brunnen allein in der Mitte */
 if(HDON()){BRD[0]=130;BRD[1]=172;RB.ort=null}
+/* Ordnung im Dorf: keine Bäume auf der Straße oder vor Ladenschildern, Wegweiser neben die Wege */
+if(HDON()){TREES.splice(0);RB.ort=null}
+{const _sgo=SGN.ort;SGN.ort=()=>HDON()?[[52,206,'TIERHEIM',-1],[200,286,'LINDENWEG',1],[620,286,'LINDENWEG',-1]]:_sgo()}
+{const _ob=ortBg;ortBg=function(){const c=_ob();if(HDON()){const x=c.getContext('2d'),S=season();for(const k in OB){const a=OB[k].x+70;if(a>560)continue; // Pflanzkübel in der Lücke zwischen den Läden
+ Rr(x,'rgba(0,0,0,.18)',a-7,114,14,3);Rr(x,'#2e1c10',a-6,104,12,11);Rr(x,'#9a5a3a',a-5,105,10,9);Rr(x,'#b8704a',a-5,105,10,2);if(S==='wi'){E(x,'#2f5a3a',a,99,6,6);E(x,'#ffffff',a,96,5,3)}else{E(x,'#1d4426',a,98,7,7);E(x,S==='he'?'#b0602a':'#3f8238',a-1,97,5,5);E(x,S==='he'?'#d8822a':'#5fa444',a-2,95,3,3);if(S!=='he')dot(x,['#e8556a','#f2c94c','#f4f0e9','#c9a6d8'][(a/7|0)%4],a+2,97,2,2)}}}return c}}
+/* Läden innen: sauberer Rahmen statt gezackter Bodenkante */
+{const _ib=inBg;inBg=function(s){const c=_ib(s);if(HDON()&&c&&c.getContext){const x=c.getContext('2d'),W=c.width,H=c.height;[[0,0,9,H],[W-9,0,9,H],[0,H-4,W,4]].forEach(([a,b,w,h])=>Rr(x,'#3a2414',a,b,w,h));[[3,'#5a3820'],[7,'#6b4428'],[W-8,'#6b4428'],[W-4,'#5a3820']].forEach(([a,c])=>Rr(x,c,a,0,1,H-4));Rr(x,'#2a1a0e',8,0,1,H-4);Rr(x,'#2a1a0e',W-9,0,1,H-4);Rr(x,'#5a3820',0,H-4,W,1)}return c}}
