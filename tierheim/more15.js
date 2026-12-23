@@ -231,3 +231,15 @@ function enclF(x,X0,Y0,W,H){const S=season(),L=X0,R=X0+W,b=Y0+H-14,gx=Math.round
  Rr(x,'#f4e3c1',gx+3,b-13,14,7);Rr(x,'#8a5a34',gx+3,b-13,14,1);E(x,'#3a2a1c',gx+10,b-9,2,1.5);dot(x,'#3a2a1c',gx+8,b-12,1,1);dot(x,'#3a2a1c',gx+11,b-12,1,1);
  [L,L+Math.round(W/4),gx-2,gx+20,R-Math.round(W/4),R-1].forEach(a=>postF(x,a,b-2,14,S))}
 if(typeof HB!=='undefined'&&HB&&G&&G.built&&G.built.cg)hofBg();
+function enclI(x,L,T,W,H){const S=season(),wi=S==='wi';
+ // Liegebretter an der Rückwand
+ [[L+50,T+6],[L+70,T+11]].forEach(([a,b])=>{Rr(x,'rgba(0,0,0,.15)',a+1,b+5,16,2);Rr(x,'#a8693a',a,b,16,4);Rr(x,'#c98a52',a,b,16,1);Rr(x,'#6b4428',a+2,b+4,2,3);Rr(x,'#6b4428',a+12,b+4,2,3);if(wi)Rr(x,'#f4f8fb',a,b-1,16,1)});
+ // Sonnenliege mit Kissen
+ const a=L+40,b=T+50;Rr(x,'rgba(0,0,0,.16)',a+2,b+16,30,3);Rr(x,'#6b4428',a+2,b+10,3,7);Rr(x,'#6b4428',a+25,b+10,3,7);Rr(x,'#8a5a34',a,b,30,11);for(let k=0;k<5;k++)Rr(x,k%2?'#a8693a':'#b8763e',a+1,b+1+k*2,28,2);
+ Rr(x,'#c8462c',a+4,b-1,22,8);Rr(x,'#e8604a',a+4,b-1,22,2);for(let k=0;k<3;k++)dot(x,'#f4e3c1',a+8+k*7,b+3,2,2);Rr(x,'#a83a2a',a+4,b+6,22,1);
+ // Katzengras in Holzkästen
+ [[L+10,T+46],[L+22,T+46]].forEach(([c,d])=>{Rr(x,'rgba(0,0,0,.15)',c,d+8,10,2);Rr(x,'#8a5a34',c,d,10,8);Rr(x,'#a8693a',c,d,10,1);Rr(x,'#6b4428',c,d+4,10,1);if(!wi)for(let k=0;k<5;k++){Rr(x,k%2?'#6aa84a':'#4f8a3a',c+1+k*2,d-5+(k%2),1,5);dot(x,'#8ac85a',c+1+k*2,d-5+(k%2),1,1)}else Rr(x,'#f4f8fb',c,d-1,10,2)});
+ // Näpfe
+ [[L+90,T+78,'#4f7fc0','#9ad0f0'],[L+100,T+78,'#c8462c','#a8693a']].forEach(([c,d,o,i])=>{E(x,'rgba(0,0,0,.15)',c,d+2,5,2);E(x,o,c,d,5,3);E(x,shade(o,.25),c,d-1,5,1.5);E(x,i,c,d-.5,3,1.5)});
+ // Katzenkorb
+ E(x,'rgba(0,0,0,.15)',L+88,T+40,11,3);E(x,'#a8763e',L+88,T+36,11,6);E(x,'#c8964e',L+88,T+35,10,5);E(x,'#e8d4a8',L+88,T+35,7,3);for(let k=-8;k<9;k+=3)dot(x,'#8a5a34',L+88+k,T+38,1,1)}

@@ -328,7 +328,7 @@ Test scratchpad/restt.js, restt2.js.
 - Vögel im Hof und Dorf fliegen auf, wenn man nahe kommt. Rauch aus Schornsteinen wechselnd, abends und nachts öfter.
 - Gärtnerei nur draußen-Sachen. Neue Grafik (`hd.js`, seit 23.12. Standard an, Einstellungen "Neue Grafik", localStorage `th-hd`="0" = aus): Gras, Pflaster, Bäume, Büsche, Haus, Zaun, Gehweg detailreicher. Marvin findet sie gut; nächster Schritt: Dorf, Räume, Figuren im selben Stil.
 - Dorf: Marktstände und Brunnen sind feste Hindernisse; Dorfleute (`ONP2`) laufen per Wegesuche (`ngPath`, Raster 6 px aus `solids('ort')`) um Hindernisse herum.
-- Katzen-Freigehege neu (`encl`/`enclF`/`meshF` in more15): Holzrahmen mit Pfosten am Rand, Drahtgitter, Tür mit Katzenschild vorne, zartes Netzdach.
+- Katzen-Freigehege neu (`encl`/`enclF`/`meshF` in more15): Holzrahmen mit Pfosten am Rand, Drahtgitter, Tür mit Katzenschild vorne, zartes Netzdach. Einrichtung `enclI`: Liegebretter, Sonnenliege, Katzengras, Näpfe, Korb (Kletterbrett und Tunnel entfernt, waren nicht erkennbar).
 - Tests th4/q33 bis q37, hm.js. q38 (Dorf-Hindernisse).
 
 ## Tierheim: Feiertagsgeschenke, Schilder, Leisten, Räume (23.12.2026)
