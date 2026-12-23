@@ -246,3 +246,26 @@ function enclI(x,L,T,W,H){const S=season(),wi=S==='wi';
 /* ---------- Zugelaufene Tiere nur, wenn es ein Zuhause für sie gibt ---------- */
 function strayFix(){try{const s=G.stray;if(!s||(G.intro!=null&&G.intro<3))return;if(!G.built[s.sp]){G.stray=null;STRAY=null;save();setTimeout(()=>{if(!G.stray)spawnStray()},15000)}}catch(e){}}
 setTimeout(strayFix,3000);setInterval(strayFix,30000);
+/* ---------- Gassi-Kinder: alle paar Tage fragt ein Kind, ob es mit einem Hund Gassi gehen darf ---------- */
+const GKK=[{n:'Paul',l:{hair:'#7a4a22',skin:'#f0c8a0',shirt:'#4f7fc0',pants:'#3a3a50',kid:1}},{n:'Mila',l:{hair:'#e8c26a',skin:'#f4d2b0',shirt:'#e8939e',pants:'#3a3a50',fem:1,kid:1,dress:'#e8939e'}},{n:'Emir',l:{hair:'#2a1d15',skin:'#c88a62',shirt:'#5f8a3a',pants:'#3a3a50',kid:1}},{n:'Lotte',l:{hair:'#a8562a',skin:'#f0c8a0',shirt:'#f2c94c',pants:'#4a4a6a',fem:1,kid:1,dress:'#f2c94c'}},{n:'Ben',l:{hair:'#5a3a22',skin:'#e8b890',shirt:'#c8462c',pants:'#3a3a50',kid:1}}];
+const GKP=5,GKW=20*60000,GKPOS=[470,286];
+const gkS=()=>G.gk||(G.gk={next:Date.now()+20*60000,kid:null,walk:null,n:0});
+const gkNext=()=>Date.now()+(2+Math.random()*2)*864e5;
+const gkDogs=()=>G.an.filter(a=>a.sp==='dog'&&!a.kr&&!(gkS().walk&&gkS().walk.id===a.id));
+const gkWalking=a=>{const w=G.gk&&G.gk.walk;return!!w&&w.id===a.id};
+const _sceneOf15=sceneOf;sceneOf=function(a,e){return gkWalking(a)?'__gassi':_sceneOf15(a,e)};
+function gkTick(){try{if(!G||G.intro==null||G.intro<3)return;const s=gkS(),now=Date.now();
+ if(s.walk&&now>=s.walk.until){const a=G.an.find(q=>q.id===s.walk.id),k=GKK[s.walk.k];s.walk=null;if(a){a.trust=Math.min(100,(a.trust||0)+8);a.gassi=(a.gassi||0)+1;if(ENT[a.id]){ENT[a.id].out=1}}G.herz=(G.herz||0)+2;save();hud&&hud();toast(`${k.n} ist mit ${a?a.name:'deinem Hund'} zurück. ${a?a.name:'Er'} ist müde und glücklich. +8 Vertrauen, +2 Herzen.`)}
+ if(s.kid&&now-s.kid.at>2*36e5){s.kid=null;s.next=gkNext();save()}
+ const P2=phase();if(!s.kid&&!s.walk&&now>=s.next&&(P2==='tag'||P2==='morgen')&&gkDogs().length){s.kid={k:Math.floor(Math.random()*GKK.length),at:now};save();if(scene==='hof')toast(`${GKK[s.kid.k].n} steht am Tor und möchte etwas fragen.`)}}catch(e){}}
+setTimeout(gkTick,4000);setInterval(gkTick,15000);
+const _objs15g=objs;objs=function(s){const O=_objs15g(s);const g=G.gk;if(s==='hof'&&g&&g.kid){const[x0,y0]=GKPOS;O.push({rc:[x0-10,y0-24,x0+10,y0+2],ap:[x0-16,y0],lab:GKK[g.kid.k].n,lp:[x0,y0-34],a:'gk',v:''})}return O};
+DLG.gk=()=>{const g=gkS();if(!g.kid)return'<p>Niemand mehr da.</p>';const k=GKK[g.kid.k],L=gkDogs(),por=(()=>{const h=human(k.l,0),c=cv(h.width*4,h.height*4),x=c.getContext('2d');x.imageSmoothingEnabled=false;x.drawImage(h,0,0,c.width,c.height);return c.toDataURL()})();
+ return`<div class="dh"><img class="por hum" src="${por}" alt=""><div><h2>${esc(k.n)}</h2><div class="mut">aus dem Dorf</div></div></div><p>„Hallo! Darf ich mit einem von deinen Hunden Gassi gehen? Für ${GKP} Taler mache ich eine große Runde durchs Dorf, versprochen.“</p>${D.gkm?`<p>${esc(D.gkm)}</p>`:L.length?`<div class="btns">${L.map(a=>`<button class="px grn" data-a="gkgo" data-v="${a.id}"${G.taler<GKP?' disabled':''}>Mit ${esc(a.name)} (${GKP} Taler)</button>`).join('')}<button class="px alt" data-a="gkno">Heute nicht</button></div>${G.taler<GKP?'<p class="mut">Dafür fehlen dir gerade Taler.</p>':''}`:`<p class="mut">Gerade ist kein Hund fit genug.</p><div class="btns"><button class="px alt" data-a="gkno">Schade</button></div>`}<p class="mut">Ein Spaziergang dauert etwa 20 Minuten. Danach hat der Hund mehr Vertrauen zu Menschen.</p>`};
+H.gkgo=v=>{const g=gkS(),a=G.an.find(q=>q.id===Number(v));if(!g.kid||!a||G.taler<GKP)return;G.taler-=GKP;g.walk={id:a.id,k:g.kid.k,until:Date.now()+GKW,at:Date.now()};g.kid=null;g.n++;g.next=gkNext();save();hud();labels();D.gkm=`„Komm, ${a.name}!“ ${GKK[g.walk.k].n} nimmt die Leine, und die beiden laufen los Richtung Dorf.`;renderD()};
+H.gkno=()=>{const g=gkS();g.kid=null;g.next=gkNext();save();labels();closeD();toast('Vielleicht beim nächsten Mal.')};
+const _ml15g=moreList;moreList=function(list){_ml15g(list);const g=G.gk;if(!g)return;const now=performance.now();
+ if(scene==='hof'&&g.kid){const[x0,y0]=GKPOS,k=GKK[g.kid.k],b=Math.round(Math.sin(now/300)*1.5);list.push({y:y0,f:()=>{X.fillStyle='rgba(0,0,0,.2)';X.fillRect(x0-4,y0-1,8,2);X.drawImage(human(k.l,0),x0-9,y0-27);bub(x0,y0-30,'!',b)}})}
+ if(scene==='ort'&&g.walk&&!isNight()){const a=G.an.find(q=>q.id===g.walk.id);if(!a)return;const k=GKK[g.walk.k],T=(Date.now()-g.walk.at)/1000,per=70,u=(T%per)/per,dir=u<.5?1:-1,xx=60+(u<.5?u*2:2-u*2)*820,yy=284,fr=Math.floor(now/220)%2;
+  list.push({y:yy,f:()=>{X.fillStyle='rgba(0,0,0,.2)';X.fillRect(xx-4,yy-1,8,2);let h=human(k.l,fr);if(dir<0)h=flipC(h);X.drawImage(h,Math.round(xx-9),yy-27);const sp=aSpr('dog',a.c,fr?'walk1':'walk0',dir<0,1),dx=xx+dir*18;X.drawImage(sp,Math.round(dx-sp.width/2),Math.round(yy-sp.height+1));X.strokeStyle='#c8462c';X.lineWidth=1;X.beginPath();X.moveTo(xx+dir*3,yy-11);X.quadraticCurveTo(xx+dir*10,yy-4,dx-dir*4,yy-9);X.stroke()}})}};
+const _openD15g=openD;openD=function(k,v){if(k==='gk')D&&(D.gkm=null);const r=_openD15g(k,v);if(k==='gk'&&D)D.gkm=null;return r};
