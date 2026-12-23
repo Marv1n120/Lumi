@@ -43,8 +43,8 @@ function solids(s){const R=[];const r=(a,b,c,d)=>R.push([a,b,c,d]);
 if(s==='hof'){r(0,0,480,24);r(0,0,12,250);r(468,0,480,250);r(164,6,316,124);
  for(const k of['cg','dr','rab','hed','owl','pond'])if(G.built[k]){const p=PLOT[k];r(p[0]-2,p[1]-2,p[0]+p[2]+2,p[1]+p[3]+2)}
  r(198,238,212,252);r(262,236,290,252);r(0,250,224,266);r(256,250,480,266);r(0,294,480,320);r(52,262,66,270);r(408,262,422,270)}
-else if(s==='flur'){r(0,0,400,50);r(0,0,8,176);r(392,0,400,176);r(0,170,184,176);r(216,170,400,176);r(6,52,44,98);r(354,52,376,92);r(378,60,396,80)}
-else{r(0,0,RW,50);r(0,0,8,176);r(RW-8,0,RW,176);r(0,170,RW/2-16,176);r(RW/2+16,170,RW,176);if(s==='buero'){r(262,50,348,112);r(140,82,196,104)}if(s==='cat')r(300,90,326,110)}
+else if(s==='flur'){r(0,0,400,50);r(0,0,8,176);r(392,0,400,176);r(0,170,184,176);r(216,170,400,176);r(6,48,44,60);r(352,48,370,58);r(374,48,392,60)}
+else{r(0,0,RW,50);r(0,0,8,176);r(RW-8,0,RW,176);r(0,170,RW/2-16,176);r(RW/2+16,170,RW,176);if(s==='buero'){r(262,50,348,112);r(140,82,196,104)}if(s==='cat'){r(262,48,292,62);r(62,48,92,62)}}
 return R}
 function objs(s){const O=[];const o=(rc,ap,lab,lp,a,v)=>O.push({rc,ap,lab,lp,a,v});
 if(s==='hof'){o([222,78,258,126],DOOR,'Ins Haus',[240,74],'enter','flur');
@@ -52,7 +52,7 @@ if(s==='hof'){o([222,78,258,126],DOOR,'Ins Haus',[240,74],'enter','flur');
  pl('cg',[90,144],'Freigehege','Bauplatz Gehege');pl('dr',[390,144],'Hundeauslauf','Bauplatz Auslauf');pl('rab',[48,154],'Hasenstall','Bauplatz');pl('hed',[136,192],'Igelgarten','Bauplatz');pl('owl',[436,152],'Voliere','Bauplatz');pl('pond',[346,178],'Teich','Bauplatz Teich');
  o([196,220,214,252],[192,246],'Post',[206,216],'mail','');o([258,216,290,252],[296,246],'Nachtwache',[274,212],'go','td')}
 else if(s==='flur'){o([FDOOR.cat-13,12,FDOOR.cat+13,48],[FDOOR.cat,58],`Katzen ${resid('cat').length}/${G.cap.cat}`,[FDOOR.cat,32],'enter','cat');o([FDOOR.buero-13,12,FDOOR.buero+13,48],[FDOOR.buero,58],'Büro',[FDOOR.buero,32],'enter','buero');o([FDOOR.dog-13,12,FDOOR.dog+13,48],[FDOOR.dog,58],`Hunde ${resid('dog').length}/${G.cap.dog}`,[FDOOR.dog,32],'enter','dog');
- o([6,46,44,98],[52,84],'Kleiderschrank',[25,58],'wardrobe','');o([180,160,220,176],[200,166],'Zum Hof',[200,168],'enter','hof')}
+ o([6,8,44,60],[26,68],'Kleiderschrank',[25,30],'wardrobe','');o([180,160,220,176],[200,166],'Zum Hof',[200,168],'enter','hof')}
 else{o([RW/2-20,160,RW/2+20,176],[RW/2,166],'Zum Flur',[RW/2,168],'enter','flur');
  if(s==='cat'||s==='dog')o([RW/2-40,10,RW/2+40,40],[RW/2,60],null,null,'room',s);
  if(s==='buero'){o([14,6,78,42],[46,60],'Pinnwand',[46,30],'board','');o([260,48,350,114],[252,118],'Vorrat',[304,58],'store','');o([140,70,196,104],[168,112],'Laptop',[168,68],'laptop','')}}
@@ -107,8 +107,8 @@ wallP(x,0,0,m.w,46,W[0],W[1],W[2]);floorP(x,r,0,46,m.w,m.h-46,W[3]);(WINS[s]||[]
 Rr(x,'#5a3820',0,0,4,m.h);Rr(x,'#5a3820',m.w-4,0,4,m.h);Rr(x,'#5a3820',0,m.h-4,m.w,4);
 const mat=(cx)=>{Rr(x,'#2a1d15',cx-17,m.h-4,34,4);Rr(x,'#b5483a',cx-15,m.h-12,30,10);Rr(x,'#8f3528',cx-13,m.h-10,26,6)};
 if(s==='flur'){for(const k in FDOOR){const cx=FDOOR[k];Rr(x,'#5a3820',cx-14,10,28,36);Rr(x,'#8a5a34',cx-12,13,24,33);dot(x,'#7a4a26',cx-5,13,1,33);dot(x,'#7a4a26',cx+4,13,1,33);dot(x,'#f2c94c',cx+7,30,2,2);Rr(x,'#c98a52',cx-7,17,14,8);if(k!=='buero'){E(x,'#6e4022',cx,22.5,2,1.6);dot(x,'#6e4022',cx-3,19);dot(x,'#6e4022',cx-1,18);dot(x,'#6e4022',cx+1,18);dot(x,'#6e4022',cx+3,19)}else{dot(x,'#6e4022',cx-4,19,8,1);dot(x,'#6e4022',cx-4,21,6,1);dot(x,'#6e4022',cx-4,23,7,1)}}
- rug(x,200,112,96,22,'#c9a6d8','#a885bb');x.drawImage(prop('wardrobe'),8,50);x.drawImage(prop('mirror'),46,58);x.drawImage(prop('coat'),356,52);x.drawImage(prop('plant'),380,62);x.drawImage(prop('plant'),12,144);x.drawImage(prop('plant'),370,144);x.drawImage(prop('pic'),164,20);x.drawImage(prop('pic'),290,20);x.drawImage(prop('bench'),300,150);x.drawImage(prop('bench'),66,150);mat(200)}
-if(s==='cat'){shelf(x,104,18,40);x.drawImage(prop('plant'),110,4);x.drawImage(prop('pic'),200,18);rug(x,176,110,74,22,'#c9a6d8','#a885bb');x.drawImage(prop('ktree'),298,56);x.drawImage(prop('ktree'),20,50);x.drawImage(prop('cbed'),14,152);x.drawImage(prop('cbed'),44,152);x.drawImage(prop('cbed'),74,152);Rr(x,'#c9b48a',284,150,46,14);Rr(x,'#b39c70',284,162,46,2);x.drawImage(prop('bowl'),290,153);x.drawImage(prop('bowlW'),310,153);x.drawImage(prop('mouse'),156,104);x.drawImage(prop('ball'),190,106);mat(RW/2)}
+ rug(x,200,112,96,22,'#c9a6d8','#a885bb');x.drawImage(prop('wardrobe'),8,10);x.drawImage(prop('mirror'),98,20);x.drawImage(prop('coat'),352,16);x.drawImage(prop('plant'),374,32);x.drawImage(prop('plant'),12,144);x.drawImage(prop('plant'),370,144);x.drawImage(prop('pic'),164,20);x.drawImage(prop('pic'),290,20);x.drawImage(prop('bench'),300,150);x.drawImage(prop('bench'),66,150);mat(200)}
+if(s==='cat'){shelf(x,104,18,40);x.drawImage(prop('plant'),110,4);x.drawImage(prop('pic'),200,18);rug(x,176,110,74,22,'#c9a6d8','#a885bb');x.drawImage(prop('ktree'),262,10);x.drawImage(prop('ktree'),62,10);x.drawImage(prop('cbed'),14,152);x.drawImage(prop('cbed'),44,152);x.drawImage(prop('cbed'),74,152);Rr(x,'#c9b48a',284,150,46,14);Rr(x,'#b39c70',284,162,46,2);x.drawImage(prop('bowl'),290,153);x.drawImage(prop('bowlW'),310,153);x.drawImage(prop('mouse'),156,104);x.drawImage(prop('ball'),190,106);mat(RW/2)}
 if(s==='dog'){rug(x,176,110,76,22,'#e8c26a','#c99f2e');x.drawImage(prop('dbed'),12,52);x.drawImage(prop('dbed2'),304,52);x.drawImage(prop('dbed'),52,52);Rr(x,'#c9b48a',284,150,46,14);Rr(x,'#b39c70',284,162,46,2);x.drawImage(prop('bowl'),290,153);x.drawImage(prop('bowlW'),310,153);x.drawImage(prop('bone'),150,106);x.drawImage(prop('ball'),196,104);Rr(x,'#c8462c',176,14,2,14);Rr(x,'#6b4428',170,12,14,2);x.drawImage(prop('pic'),110,18);x.drawImage(prop('pic'),226,18);x.drawImage(prop('plant'),12,144);mat(RW/2)}
 if(s==='buero'){x.drawImage(prop('board'),14,6);G.req.forEach((q,i)=>{const nx=20+i*16,ny=11+(i%2)*6;Rr(x,['#f6ead2','#fff6c2','#dcefd0'][i%3],nx,ny,12,16);dot(x,'#c8462c',nx+5,ny,2,2);for(let k=0;k<3;k++)dot(x,'#a89a80',nx+2,ny+5+k*3,8,1)});
  x.drawImage(prop('desk'),140,76);rug(x,168,124,46,12,'#b5483a','#8f3528');
