@@ -334,3 +334,29 @@ const INHD={
   counterIn(x,'#6b4428','#a8703e',()=>{plantIn(x,116,70);plantIn(x,236,70,0);Rr(x,'#2a2a30',200,62,14,10);Rr(x,'#8a5a34',140,66,24,4);ptxt(x,'SAMEN',142,60,'#3d6a2a')})}};
 const _inHD0=inBg;inBg=function(s){const k=s.slice(3);if(!HDON()||!INHD[k])return _inHD0(s);const c=RB[s]||(RB[s]=cv(352,176)),x=c.getContext('2d'),r=rng(hsh(s));x.clearRect(0,0,352,176);INHD[k](x,r,season());
  Rr(x,'#6b4428',156,170,40,6);Rr(x,'#8a5a34',158,166,36,4);Rr(x,'#c8462c',160,160,32,6);Rr(x,'#e8604a',160,160,32,1);inFrame(x,352,176);return c};
+/* ===== Häuser im Lindenweg innen: Konturen, Struktur, Fenster mit Aussicht, Licht (nur HD) ===== */
+function hmPolish(x,i){const W=352,H=176,im=x.getImageData(0,0,W,H),d=im.data,o=new Uint8ClampedArray(d),[w1,w2]=HMW[i].map(hxa);
+ const at=(a,b)=>(b*W+a)*4,same=(p,C)=>Math.abs(o[p]-C[0])+Math.abs(o[p+1]-C[1])+Math.abs(o[p+2]-C[2])<6,lum=p=>o[p]*.3+o[p+1]*.59+o[p+2]*.11,dist=(p,q)=>Math.abs(o[p]-o[q])+Math.abs(o[p+1]-o[q+1])+Math.abs(o[p+2]-o[q+2]);
+ for(let b=0;b<H;b++)for(let a=0;a<W;a++){const p=at(a,b);let f=0;
+  // Tapete und Boden: feine Struktur
+  if(b<62&&(same(p,w1)||same(p,w2)))f+=(hdNoise(a/3,b/5,21+i)-.5)*.07+(b<3?-.12:0);
+  else if(b>=72){f+=(hdNoise(a/6,b/2,31+i)-.5)*.09;if(hdH(a>>3,b>>2,7+i)<.04)f-=.08}
+  // Konturen: dunkle Kante an deutlichen Farbsprüngen auf der dunkleren Seite
+  let e=0;for(const[da,db]of[[1,0],[-1,0],[0,1],[0,-1]]){const A=a+da,B=b+db;if(A<0||B<0||A>=W||B>=H)continue;const q=at(A,B);if(dist(p,q)>90&&lum(p)<lum(q)-18)e=1}
+  if(e)f-=.32;
+  // Licht: Mitte heller, Ecken weicher
+  const dx=(a-176)/200,dy=(b-70)/150;f+=.05-.13*(dx*dx+dy*dy);
+  if(f){const m=1+f;d[p]=o[p]*m;d[p+1]=o[p+1]*m;d[p+2]=o[p+2]*(m-(f<0?.02:0))}}
+ x.putImageData(im,0,0)}
+function curtain(x,a,b,w,h,C){for(let k=0;k<w;k++)Rr(x,shade(C,(k%3===0?-.22:k%3===1?.12:0)),a+k,b,1,h-(k===0||k===w-1?2:0));Rr(x,shade(C,-.35),a,b+h-2,w,2)}
+const _hmHD0=hmBg;hmBg=function(s){const c=_hmHD0(s);if(!HDON())return c;const i=Number(s[2]),x=c.getContext('2d'),S=season(),AC=['#a84a3a','#4f7fc0','#7a5aa0','#c8862c'][i],AC2=['#c8604a','#6a9ad8','#9a7ab8','#e8a64a'][i];
+ hmPolish(x,i);
+ // Fenster mit Blick nach draußen, Vorhänge mit Falten, Fensterbank
+ winIn(x,151,14,21,20,S);winIn(x,180,14,21,20,S);Rr(x,'#2e1c10',145,10,62,4);Rr(x,'#8a5a34',145,11,62,2);curtain(x,144,13,7,30,AC);curtain(x,201,13,7,30,AC);Rr(x,AC2,144,13,64,3);for(let k=0;k<16;k++)E(x,AC2,147+k*4,16,2,1.5);
+ Rr(x,'#2e1c10',146,37,60,5);Rr(x,'#a8703e',147,38,58,3);Rr(x,'#c8905a',147,38,58,1);Pg(x,'#2e1c10',[167,31,177,31,176,38,168,38]);Pg(x,'#b5603a',[168,32,176,32,175,37,169,37]);E(x,'#2f6a32',172,29,5,4);E(x,'#5a9a4a',171,28,3,2);if(S!=='wi')dot(x,'#e8556a',173,26,2,2);
+ // Hängelampe
+ const lx=i===1?52:i===3?58:104;Rr(x,'#2a2a30',lx,0,1,12);Pg(x,'#2e1c10',[lx-7,18,lx+8,18,lx+5,11,lx-4,11]);Pg(x,AC,[lx-6,17,lx+7,17,lx+4,12,lx-3,12]);Rr(x,shade(AC,.25),lx-3,12,7,1);E(x,'#fff2b0',lx+.5,19,3,1.5);
+ x.save();x.globalCompositeOperation='lighter';const g=x.createRadialGradient(lx,22,2,lx,40,60);g.addColorStop(0,'rgba(90,70,30,.35)');g.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=g;x.fillRect(lx-70,0,140,110);x.restore();
+ // Fußleiste mit Licht und Schatten, Rahmen
+ Rr(x,'rgba(0,0,0,.18)',9,72,334,2);inFrame(x,352,176);return c};
+for(let k=0;k<4;k++)RB['hm'+k]=null;
