@@ -29,7 +29,7 @@ h1,h2,h3,.serif{font-family:Fraunces,Georgia,serif;font-weight:600;margin:0}
 .col{display:flex;flex-direction:column;gap:14px}
 .row{display:flex;align-items:center;gap:12px}
 .card{background:var(--card);border-radius:26px;padding:18px}
-.mut{color:var(--mut)}
+.mut{color:var(--mut)}.mjb{width:40px;height:40px;border-radius:50%;border:0;background:var(--sageX);color:var(--ink);font-weight:600}.mjb.on{background:var(--sageD);color:#fff}.vlt{width:100%;border-collapse:collapse}.vlt td{padding:4px 2px;border-bottom:1px solid #E6ECE2}.vlt td+td{text-align:right}details summary{cursor:pointer;padding:6px 0}
 .sm{font-size:13px}.xs{font-size:12px}
 .hd{display:flex;justify-content:space-between;align-items:center;gap:12px}
 .hd h1{font-size:30px}
@@ -669,6 +669,8 @@ const IC = {
   mic: '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3M9 21h6"/>',
   pill: '<path d="M10.5 20.5a5 5 0 0 1-7-7l7-7a5 5 0 0 1 7 7z"/><path d="M8.5 8.5l7 7"/>',
   cy: '<circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 1 0 16" fill="currentColor" stroke="none" opacity=".35"/><circle cx="12" cy="4" r="1.6" fill="currentColor"/>',
+  chart: '<path d="M4 19h16"/><path d="M6 15l4-5 4 3 5-7"/>',
+  note: '<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h3"/>',
   wk: '<rect x="4" y="5" width="16" height="15" rx="3"/><path d="M4 10h16M9 3v4M15 3v4"/>',
   moon: '<path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/>',
   check: '<path d="M5 12.5l4.5 4.5L19 7"/>',
@@ -697,6 +699,7 @@ function view() {
   if (U.tab === 'set') return setView();
   if (U.tab === 'legal') return legalView();
   if (U.tab === 'wr') return wrView();
+  if (U.tab === 'vl') return vlView();
   if (U.tab === 'gam') return gamView();
   if (U.tab === 'train') return trainView();
   if (U.tab === 'food') return foodView();
@@ -746,14 +749,14 @@ function homeView() {
   </button>
   ${gamRow()}${thRow()}
   ${isData() ? todoCard() + dataCard() : ''}
-  ${wrLine()}
+  ${wrLine()}${vlLine()}
   <div class="grid2 rise" style="animation-delay:.1s">
    ${hkTile(d, dkey())}
    <div class="tile water"><p class="sm mut">Wasser</p><p class="big">${fmtMl(ml)}</p><p class="xs mut">${wleft ? `noch ${fmtMl(wleft)}` : 'Ziel erreicht'}</p>
     <div class="wb">${ml ? '<button class="minus" data-a="water" data-v="-100" aria-label="100 ml weniger">−</button>' : ''}<button class="plus" data-a="water" data-v="100" aria-label="100 ml Wasser eintragen">+ 100 ml</button></div></div>
   </div>
   <button class="lnk rise" data-a="tab" data-v="train" style="animation-delay:.15s"><span class="ic">${ico('train', 26, 'var(--sageD)')}</span><span style="flex:1"><span class="xs mut" style="display:block">${esc(tSub)}</span><span class="serif" style="display:block;font-weight:500;font-size:17px">${esc(tTitle)}</span></span><span class="sm" style="font-weight:700;color:var(--sageD)">${S.tr.cur ? 'Weiter' : tp.t === 'kraft' && !tdone ? 'Starten' : 'Ansehen'}</span></button>
-  ${hkSleepLine(dkey())}${cyHomeLine()}${illLine()}
+  ${mjCard()}${hkSleepLine(dkey())}${cyHomeLine()}${illLine()}
   ${(() => { const a = supAct().filter(s => supDue(s, dkey()) || supTk(d, s.id)); if (!a.length) return ''; const n = a.filter(s => supTk(d, s.id)).length; return `<button class="lnk rise" data-a="hsup" style="animation-delay:.2s"><span class="ic">${ico('pill', 24, 'var(--sageD)')}</span><span style="flex:1"><span class="xs mut" style="display:block">Pillenbox</span><span class="serif" style="display:block;font-size:18px">${n === a.length ? 'Alles genommen' : `${n} von ${a.length} genommen`}</span></span></button>`; })()}
   ${U.cheer && ml >= c.water ? `<div class="ok row">${cat('cheer', 56)}<span>Wasserziel geschafft.</span></div>` : ''}
  </div>`;
@@ -807,7 +810,7 @@ function legalView() {
   <div class="card col legal" style="gap:8px">
    ${h('Kurz gesagt')}${P('Lumi speichert deine Daten zuerst auf deinem Gerät. Mit Konto werden sie in deinen eigenen, geschützten Speicher in Frankfurt abgeglichen, damit sie auf deinen Geräten gleich sind. Keine Werbung, kein Tracking, kein Verkauf von Daten.')}
    ${h('1. Verantwortlich')}${P(who)}
-   ${h('2. Gesundheitsdaten und Einwilligung')}${P('Gewicht, Größe, Essen, Training, Schlaf, Schritte, Zyklus und deine Antworten in der Hautanalyse sind Gesundheitsdaten. Die Hautanalyse rechnet nur auf deinem Gerät. Fotos vom Gesicht sind freiwillig: Sie werden mit einem Gesichtsmodell (Google MediaPipe, läuft auf dem Gerät) ausgewertet, nicht hochgeladen und nicht gespeichert. Gespeichert werden nur die Messwerte (zum Beispiel Anzahl roter Stellen).')}${P('Gewicht, Größe, Essen, Training, Schlaf, Schritte und Zyklus sind Gesundheitsdaten. Lumi speichert sie nur mit deiner Einwilligung (Art. 9 Abs. 2 lit. a und Art. 6 Abs. 1 lit. a DSGVO), die du beim Einrichten gibst. Du kannst sie jederzeit widerrufen, indem du deine Daten löschst.')}
+   ${h('2. Gesundheitsdaten und Einwilligung')}${P('Gewicht, Größe, Essen, Training, Schlaf, Schritte, Zyklus und deine Antworten in der Hautanalyse sind Gesundheitsdaten. Die Hautanalyse rechnet nur auf deinem Gerät. Fotos vom Gesicht sind freiwillig: Sie werden mit einem Gesichtsmodell (Google MediaPipe, läuft auf dem Gerät) ausgewertet, nicht hochgeladen und nicht gespeichert. Gespeichert werden nur die Messwerte (zum Beispiel Anzahl roter Stellen).')}${P('Gewicht, Größe, Essen, Training, Schlaf, Schritte, Zyklus und das Mini-Tagebuch (Stimmung, Energie, Notiz) sind Gesundheitsdaten. Lumi speichert sie nur mit deiner Einwilligung (Art. 9 Abs. 2 lit. a und Art. 6 Abs. 1 lit. a DSGVO), die du beim Einrichten gibst. Du kannst sie jederzeit widerrufen, indem du deine Daten löschst.')}
    ${h('3. Speicherung auf deinem Gerät')}${P('Alles liegt im Speicher des Browsers auf deinem Gerät (IndexedDB). Das Tierheim-Spiel speichert seinen Spielstand nur auf dem Gerät und bekommt aus Lumi nur, ob du heute trainiert, dein Wasserziel erreicht und deine Hautpflege abgehakt hast. Fotos vom Barcode und von Etiketten (Supplements, Pflegeprodukte) werden nur auf dem Gerät ausgewertet und nicht gespeichert.')}
    ${h('4. Aufruf der App')}${P('Lumi wird über GitHub Pages (GitHub Inc., USA) ausgeliefert. Beim Aufruf verarbeitet GitHub technisch nötige Daten wie deine IP-Adresse, um die Seite auszuliefern und vor Missbrauch zu schützen (Art. 6 Abs. 1 lit. f DSGVO).')}
    ${h('5. Konto und Abgleich')}${P('Mit Konto nutzt Lumi Supabase (Supabase Inc., USA) mit Servern in Frankfurt am Main. Gespeichert werden deine E-Mail-Adresse, dein Passwort (nur als verschlüsselter Hash) und deine Lumi-Daten. Nur du kannst sie lesen. Mit Supabase besteht ein Vertrag zur Auftragsverarbeitung, für mögliche Zugriffe aus den USA gelten Standardvertragsklauseln. Die Daten bleiben, bis du dein Konto löschst.')}
@@ -841,6 +844,7 @@ function setSecs() {
     ['look', 'Darstellung', isData() ? 'Daten' : 'Weich', () => `<div class="card col">
      <button class="opt ${isData() ? '' : 'on'}" data-a="look" data-v="soft" aria-pressed="${!isData()}"><b>Weich</b><span>Freundlich, runde Formen, mit Katze</span></button>
      <button class="opt ${isData() ? 'on' : ''}" data-a="look" data-v="data" aria-pressed="${isData()}"><b>Daten</b><span>Sachlich, mit Kennzahlen und klaren Anweisungen</span></button>
+     <div class="set"><span>Mini-Tagebuch<br><span class="xs mut">Stimmung, Energie und Schlaf auf der Startseite</span></span><button class="sw ${mjOn() ? 'on' : ''}" data-a="mjt" role="switch" aria-checked="${mjOn()}" aria-label="Mini-Tagebuch an oder aus"><i></i></button></div>
      ${isData() ? '' : `<div class="set"><span>Katze<br><span class="xs mut">Kleine Animationen in der App</span></span><button class="sw ${S.set.cat ? 'on' : ''}" data-a="catt" role="switch" aria-checked="${!!S.set.cat}" aria-label="Katze an oder aus"><i></i></button></div>`}</div>`],
     ['cy', 'Zyklus', cyOn() ? 'An' : 'Aus', () => `<div class="card col">
      <div class="set"><span>Zyklus anzeigen<br><span class="xs mut">Periode selbst eintragen, Vorhersage und Hinweise für Training und Essen</span></span><button class="sw ${cyOn() ? 'on' : ''}" data-a="cyon" role="switch" aria-checked="${cyOn()}" aria-label="Zyklus an oder aus"><i></i></button></div>
@@ -6357,6 +6361,122 @@ foodSetCard = function () {
     navigator.serviceWorker.addEventListener('controllerchange', () => { if (had) $('#upd').style.display = 'block'; });
   }
 })();
+// ---------- Verläufe (Diagramme) und Mini-Tagebuch ----------
+// Werte je Tag: vlSeries(metric) -> [{k, v}] aufsteigend. Gewicht: eigener Eintrag d.kg vor Health.
+const VLM = [
+  ['kg', 'Gewicht', 'kg', 1, 'line'], ['kcal', 'Kalorien', 'kcal', 0, 'bar'], ['prot', 'Eiweiß', 'g', 0, 'bar'], ['ml', 'Wasser', 'l', 1, 'bar'],
+  ['steps', 'Schritte', '', 0, 'bar'], ['sleep', 'Schlaf', 'Std.', 1, 'line'], ['mo', 'Stimmung', 'von 5', 1, 'line'], ['en', 'Energie', 'von 5', 1, 'line']];
+function vlVal(m, k) {
+  const d = S.days[k] || {}, h = hkOf(k) || {};
+  if (m === 'kg') return d.kg ? num(d.kg) : h.kg || (S.prof.wAt === k ? num(S.prof.w) : null);
+  if (m === 'kcal') { const t = tot(d); return t.k || null; }
+  if (m === 'prot') { const t = tot(d); return t.k ? t.p : null; }
+  if (m === 'ml') return d.ml ? d.ml / 1000 : null;
+  if (m === 'steps') return h.steps != null ? h.steps : null;
+  if (m === 'sleep') return h.sleep || null;
+  if (m === 'mo' || m === 'en') return d.mj && d.mj[m] || null;
+  return null;
+}
+function vlSeries(m, days) {
+  const end = dkey(), out = [];
+  for (let i = days - 1; i >= 0; i--) { const k = shiftK(end, -i), v = vlVal(m, k); if (v != null && isFinite(v)) out.push({ k, v }); }
+  if (days <= 31 || m === 'kg') return out;
+  // längere Zeiträume: Wochenmittel (je Woche nur Tage mit Eintrag)
+  const W = {}; out.forEach(p => { const mon = wrMonOf(p.k); (W[mon] = W[mon] || []).push(p.v); });
+  return Object.keys(W).sort().map(k => ({ k, v: W[k].reduce((a, b) => a + b, 0) / W[k].length, wk: 1 }));
+}
+function wrMonOf(k) { const d = new Date(k + 'T12:00'), w = (d.getDay() + 6) % 7; d.setDate(d.getDate() - w); return dkey(d); }
+function vlTarget(m) { const c = calc() || {}; return m === 'kcal' ? c.kcal : m === 'prot' ? c.prot : m === 'ml' ? (c.water || 0) / 1000 : m === 'kg' ? (num(S.prof.gw) || null) : null; }
+const vlD = k => { const d = new Date(k + 'T12:00'); return d.getDate() + '.' + (d.getMonth() + 1) + '.'; };
+const vlF = (v, dec) => de(v, v >= 100 ? 0 : dec);
+// Einfaches Diagramm, eine Reihe, Zielwert als gestrichelte Linie. Tippen auf einen Punkt zeigt den Wert.
+function vlChart(id, P, o) {
+  const W = 320, Hh = 132, L = 34, R = 8, T = 10, B = 20, n = P.length, tg = o.target;
+  let lo = Math.min(...P.map(p => p.v)), hi = Math.max(...P.map(p => p.v));
+  if (tg) { lo = Math.min(lo, tg); hi = Math.max(hi, tg); }
+  if (o.bar) lo = 0; if (o.fix) { lo = o.fix[0]; hi = o.fix[1]; }
+  if (hi - lo < 1e-6) { hi += 1; lo = Math.max(0, lo - 1); }
+  const pad = o.bar || o.fix ? 0 : (hi - lo) * .12; lo -= pad; hi += pad;
+  const sx = i => n === 1 ? L + (W - L - R) / 2 : L + i * (W - L - R) / (n - 1), sy = v => T + (Hh - T - B) * (1 - (v - lo) / (hi - lo));
+  const bw = Math.max(2, Math.min(18, (W - L - R) / n - 2));
+  const bx = i => L + (i + .5) * (W - L - R) / n;
+  const sel = U.vlp && U.vlp[0] === id ? U.vlp[1] : -1;
+  let g = `<line x1="${L}" x2="${W - R}" y1="${sy(lo)}" y2="${sy(lo)}" stroke="#D9DED5" stroke-width="1"/>`;
+  g += `<text x="${L - 6}" y="${sy(hi) + 4}" text-anchor="end" font-size="10" fill="#5E6858">${vlF(hi, o.dec)}</text><text x="${L - 6}" y="${sy(lo)}" text-anchor="end" font-size="10" fill="#5E6858">${vlF(lo, o.dec)}</text>`;
+  if (tg) g += `<line x1="${L}" x2="${W - R}" y1="${sy(tg)}" y2="${sy(tg)}" stroke="#5E6858" stroke-width="1" stroke-dasharray="3 3"/><text x="${W - R}" y="${sy(tg) < T + 14 ? sy(tg) + 12 : sy(tg) - 4}" text-anchor="end" font-size="10" fill="#5E6858">Ziel ${vlF(tg, o.dec)}</text>`;
+  if (o.bar) P.forEach((p, i) => { const y = sy(p.v), h = Math.max(1, sy(lo) - y); g += `<path d="M${bx(i) - bw / 2} ${sy(lo)}V${y + Math.min(4, h)}q0 -${Math.min(4, h)} ${Math.min(4, bw / 2)} -${Math.min(4, h)}H${bx(i) + bw / 2 - Math.min(4, bw / 2)}q${Math.min(4, bw / 2)} 0 ${Math.min(4, bw / 2)} ${Math.min(4, h)}V${sy(lo)}Z" fill="${i === sel ? '#2F4A35' : '#4E7356'}"/>`; });
+  else { g += `<polyline points="${P.map((p, i) => sx(i).toFixed(1) + ',' + sy(p.v).toFixed(1)).join(' ')}" fill="none" stroke="#4E7356" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>`; if (n <= 40) P.forEach((p, i) => g += `<circle cx="${sx(i)}" cy="${sy(p.v)}" r="${i === sel ? 5 : 3.5}" fill="#4E7356" stroke="#fff" stroke-width="2"/>`); else if (sel >= 0) g += `<circle cx="${sx(sel)}" cy="${sy(P[sel].v)}" r="5" fill="#4E7356" stroke="#fff" stroke-width="2"/>`; }
+  if (sel >= 0) { const x = o.bar ? bx(sel) : sx(sel); g += `<line x1="${x}" x2="${x}" y1="${T}" y2="${sy(lo)}" stroke="#26302A" stroke-width="1" opacity=".3"/>`; }
+  g += `<text x="${L}" y="${Hh - 4}" font-size="10" fill="#5E6858">${vlD(P[0].k)}</text><text x="${W - R}" y="${Hh - 4}" text-anchor="end" font-size="10" fill="#5E6858">${vlD(P[n - 1].k)}</text>`;
+  // Tippflächen größer als die Markierungen
+  const cw = (W - L - R) / n; P.forEach((p, i) => g += `<rect x="${L + i * cw}" y="0" width="${cw}" height="${Hh}" fill="transparent" data-a="vlp" data-v="${id}|${i}"/>`);
+  return `<svg viewBox="0 0 ${W} ${Hh}" width="100%" role="img" aria-label="${esc(o.label)}" style="display:block;touch-action:manipulation">${g}</svg>`;
+}
+function vlTable(P, o) { return `<details class="xs"><summary class="mut">Als Tabelle</summary><table class="vlt">${P.slice().reverse().map(p => `<tr><td>${p.wk ? 'Woche ab ' : ''}${vlD(p.k)}</td><td>${vlF(p.v, o.dec)} ${o.u}</td></tr>`).join('')}</table></details>`; }
+function vlCard(m) {
+  const [id, n, u, dec, kind] = VLM.find(x => x[0] === m), P = vlSeries(m, U.vlr || 28), tg = vlTarget(m);
+  const sel = U.vlp && U.vlp[0] === id ? P[U.vlp[1]] : null;
+  let head = '';
+  if (!P.length) head = '<span class="mut">Noch keine Werte</span>';
+  else if (sel) head = `<b>${vlF(sel.v, dec)} ${u}</b> <span class="mut">${sel.wk ? 'Woche ab ' : ''}${vlD(sel.k)}</span>`;
+  else if (kind === 'line' && (m === 'kg')) { const a = P[0].v, b = P[P.length - 1].v, df = b - a; head = `<b>${vlF(b, dec)} ${u}</b>${P.length > 1 ? ` <span class="mut">${df > 0 ? '+' : df < 0 ? '−' : '±'}${de(Math.abs(df), 1)} ${u} seit ${vlD(P[0].k)}</span>` : ''}`; }
+  else { const av = P.reduce((s, p) => s + p.v, 0) / P.length; head = `<b>Ø ${vlF(av, dec)} ${u}</b> <span class="mut">${m === 'mo' || m === 'en' ? 'an ' + P.length + ' Tagen' : P[0].wk ? 'je Tag' : 'an ' + P.length + ' Tagen mit Eintrag'}</span>`; }
+  const extra = m === 'kg' ? `<div class="row" style="gap:8px"><input id="vlkg" inputmode="decimal" placeholder="Heute in kg" value="${S.days[dkey()] && S.days[dkey()].kg ? esc(S.days[dkey()].kg) : ''}" style="flex:1;min-width:0;width:100%;min-height:44px"><button class="btn2" data-a="vlkg">Eintragen</button></div>${U.vlerr ? '<p class="xs" style="margin:0;color:var(--terra)">Bitte ein Gewicht zwischen 25 und 400 kg eingeben.</p>' : ''}` : '';
+  return `<div class="card col" style="gap:8px"><div class="hd sm"><span style="font-weight:600">${n}</span><span class="sm">${head}</span></div>${P.length ? vlChart(id, P, { bar: kind === 'bar', target: tg, dec, u, label: n, fix: m === 'mo' || m === 'en' ? [1, 5] : null }) + vlTable(P, { dec, u }) : ''}${extra}</div>`;
+}
+// Kraft: geschätztes Maximum (Epley) je Einheit, bei Übungen ohne Gewicht die meisten Wiederholungen
+function vlEx() { const c = {}; for (const s of sessions()) for (const x of s.ex || []) if ((EX[x.id] || T().own.some(o => o.id === x.id)) && (x.sets || []).some(t => num(t.r) > 0)) c[x.id] = (c[x.id] || 0) + 1; return Object.keys(c).sort((a, b) => c[b] - c[a]).slice(0, 8); }
+function vlStr(id) {
+  const lim = shiftK(dkey(), -(U.vlr || 28) + 1), out = [], e = exOf(id) || {};
+  let bw = true; for (const s of sessions()) for (const x of s.ex || []) if (x.id === id && (x.sets || []).some(t => num(t.w) > 0)) bw = false;
+  for (const s of sessions().slice().reverse()) { if (s.date < lim) continue; const x = (s.ex || []).find(q => q.id === id); if (!x) continue; let best = 0; for (const t of x.sets || []) { const w = num(t.w), r = num(t.r); if (!(r > 0)) continue; const v = bw ? r : w > 0 ? w * (1 + r / 30) : 0; if (v > best) best = v; } if (best) out.push({ k: s.date, v: best }); }
+  return { P: out, bw, n: e.n || id };
+}
+function vlStrCard() {
+  const L = vlEx(); if (!L.length) return `<div class="card col" style="gap:6px"><span style="font-weight:600">Kraft</span><span class="sm mut">Sobald du Einheiten mit Wiederholungen einträgst, siehst du hier, wie du stärker wirst.</span></div>`;
+  const id = L.includes(U.vlex) ? U.vlex : L[0], r = vlStr(id), P = r.P, u = r.bw ? 'Wdh.' : 'kg', sel = U.vlp && U.vlp[0] === 'str' ? P[U.vlp[1]] : null;
+  let head = '<span class="mut">Keine Einheit in diesem Zeitraum</span>';
+  if (sel) head = `<b>${vlF(sel.v, r.bw ? 0 : 1)} ${u}</b> <span class="mut">${vlD(sel.k)}</span>`;
+  else if (P.length) { const df = P[P.length - 1].v - P[0].v; head = `<b>${vlF(P[P.length - 1].v, r.bw ? 0 : 1)} ${u}</b>${P.length > 1 ? ` <span class="mut">${df >= 0 ? '+' : '−'}${de(Math.abs(df), r.bw ? 0 : 1)} seit ${vlD(P[0].k)}</span>` : ''}`; }
+  return `<div class="card col" style="gap:8px"><div class="hd sm"><span style="font-weight:600">Kraft</span><span class="sm">${head}</span></div>
+   <div class="chips" style="flex-wrap:nowrap;overflow-x:auto">${L.map(x => `<button class="chip sm2 ${x === id ? 'on' : ''}" data-a="vlex" data-v="${x}" aria-pressed="${x === id}">${esc((exOf(x) || {}).n || x)}</button>`).join('')}</div>
+   ${P.length ? vlChart('str', P, { dec: r.bw ? 0 : 1, u, label: 'Kraft ' + r.n }) + vlTable(P, { dec: r.bw ? 0 : 1, u }) : ''}
+   <p class="xs mut" style="margin:0">${r.bw ? 'Meiste Wiederholungen in einem Satz.' : 'Geschätztes Maximum für eine Wiederholung aus Gewicht und Wiederholungen (Formel nach Epley).'}</p></div>`;
+}
+function vlView() {
+  const R = [[28, '4 Wochen'], [90, '3 Monate'], [365, '1 Jahr']], ms = VLM.filter(x => (x[0] !== 'mo' && x[0] !== 'en') || mjOn() || vlSeries(x[0], 365).length);
+  return `<div class="col"><div class="hd"><div class="row"><button class="ib" data-a="tab" data-v="${U.vlback || 'start'}" aria-label="Zurück">${ico('back', 20)}</button><h1 style="font-size:26px">Verläufe</h1></div></div>
+  <div class="chips">${R.map(([d, l]) => `<button class="chip sm2 ${(U.vlr || 28) === d ? 'on' : ''}" data-a="vlr" data-v="${d}" aria-pressed="${(U.vlr || 28) === d}">${l}</button>`).join('')}</div>
+  ${(U.vlr || 28) > 31 ? '<p class="xs mut" style="margin:0">Bei längeren Zeiträumen zeigt jede Säule den Durchschnitt einer Woche.</p>' : ''}
+  ${vlCard('kg')}${vlStrCard()}${ms.filter(x => x[0] !== 'kg').map(x => vlCard(x[0])).join('')}
+  <p class="xs mut" style="margin:0 4px">Tippe auf einen Punkt oder eine Säule, um den Wert zu sehen.</p></div>`;
+}
+function vlLine() { return `<button class="lnk rise" data-a="vlgo" style="animation-delay:.13s"><span class="ic">${ico('chart', 24, 'var(--sageD)')}</span><span style="flex:1"><span class="xs mut" style="display:block">Gewicht, Kraft, Essen, Schlaf</span><span class="serif" style="display:block;font-size:18px">Verläufe</span></span><i aria-hidden="true" style="color:var(--mut)">›</i></button>`; }
+// Mini-Tagebuch: Stimmung, Energie, Schlaf (gefühlt) 1 bis 5, Notiz optional. Abschaltbar.
+const mjOn = () => S.set.mj !== 0;
+const MJR = [['mo', 'Stimmung'], ['en', 'Energie'], ['sl', 'Schlaf']];
+function mjCard() {
+  if (!mjOn()) return '';
+  const d = day(), j = d.mj || {}, done = MJR.every(([k]) => j[k]);
+  if (done && !U.mjed) return `<div class="lnk rise" style="animation-delay:.14s"><span class="ic">${ico('note', 24, 'var(--sageD)')}</span><span style="flex:1"><span class="xs mut" style="display:block">Tagebuch heute</span><span class="sm">${MJR.map(([k, l]) => `${l} ${j[k]}/5`).join(' · ')}${j.n ? '<br><span class="mut">' + esc(j.n) + '</span>' : ''}</span></span><button class="btn3" data-a="mjed">ändern</button></div>`;
+  return `<div class="card col rise" style="gap:10px;animation-delay:.14s"><div class="hd sm"><span style="font-weight:600">Wie geht's dir heute?</span><button class="btn3 xs" data-a="mjoff" style="padding:4px">ausblenden</button></div>
+   ${MJR.map(([k, l]) => `<div class="row" style="gap:8px;justify-content:space-between"><span class="sm" style="width:70px">${l}</span><div class="row" style="gap:6px">${[1, 2, 3, 4, 5].map(v => `<button class="mjb ${j[k] === v ? 'on' : ''}" data-a="mj" data-v="${k}|${v}" aria-pressed="${j[k] === v}" aria-label="${l} ${v} von 5">${v}</button>`).join('')}</div></div>`).join('')}
+   <div class="row xs mut" style="justify-content:space-between;padding-left:78px"><span>schlecht</span><span>sehr gut</span></div>
+   <input id="mjn" maxlength="140" placeholder="Notiz (optional)" value="${esc(j.n || '')}" style="min-height:44px">${done ? '<button class="btn2" data-a="mjok">Fertig</button>' : ''}</div>`;
+}
+Object.assign(H, {
+  vlgo() { U.vlback = U.tab === 'vl' ? U.vlback : U.tab; U.tab = 'vl'; U.vlp = null; render(); scrollTo(0, 0); },
+  vlr(v) { U.vlr = +v; U.vlp = null; render(); },
+  vlp(v) { const [m, i] = v.split('|'); U.vlp = U.vlp && U.vlp[0] === m && U.vlp[1] === +i ? null : [m, +i]; const y = scrollY; render(); scrollTo(0, y); },
+  vlex(v) { U.vlex = v; U.vlp = null; const y = scrollY; render(); scrollTo(0, y); },
+  vlkg() { const el = $('#vlkg'), v = num(el && el.value); if (!(v >= 25 && v <= 400)) { U.vlerr = 1; const y = scrollY; render(); scrollTo(0, y); return; } U.vlerr = 0; const k = dkey(); day(k).kg = String(Math.round(v * 10) / 10).replace('.', ','); if ((S.prof.wAt || '') <= k) { S.prof.w = day(k).kg; S.prof.wAt = k; } save(); const y = scrollY; render(); scrollTo(0, y); },
+  mj(v) { const [k, n] = v.split('|'), d = day(); d.mj = Object.assign({}, d.mj, { [k]: +n }); const t = $('#mjn'); if (t) d.mj.n = t.value.trim(); save(); const y = scrollY; render(); scrollTo(0, y); },
+  mjed() { U.mjed = 1; const y = scrollY; render(); scrollTo(0, y); },
+  mjok() { const d = day(), t = $('#mjn'); if (t) { d.mj = Object.assign({}, d.mj, { n: t.value.trim() }); save(); } U.mjed = 0; const y = scrollY; render(); scrollTo(0, y); },
+  mjoff() { S.set.mj = 0; save(); render(); },
+  mjt() { S.set.mj = mjOn() ? 0 : 1; save(); render(); }
+});
+document.addEventListener('change', e => { if (e.target.id === 'mjn') { const d = day(); d.mj = Object.assign({}, d.mj, { n: e.target.value.trim() }); save(); } });
 </script>
 </body>
 </html>
