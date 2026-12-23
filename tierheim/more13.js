@@ -62,3 +62,9 @@ const lvOpen=()=>localStorage.getItem('th-lvo')==='1';
 const _hud13=hud;hud=function(){_hud13();const l=$('.lvl');if(!l)return;l.dataset.a='lvtog';l.classList.toggle('cl',!lvOpen());const t=$('#lvt');if(t&&!t.querySelector('.lvc'))t.insertAdjacentHTML('beforeend',`<span class="lvc">${lvOpen()?'−':'+'}</span>`);const n=$('#lvn');if(n&&lvOpen()&&!n.querySelector('#lvi')){n.textContent=n.textContent.replace(/ · antippen$/,'');n.insertAdjacentHTML('beforeend','<span id="lvi" data-a="lvinfo">Stufen</span>')}};
 H.lvtog=()=>{localStorage.setItem('th-lvo',lvOpen()?'0':'1');hud();if(typeof tutBox==='function')tutBox()};
 setTimeout(hud,0);
+/* ---------- Gärtnerei: nur Pflanzen und Sachen für draußen ---------- */
+const GAERT_NO=['eier'];
+const gaertOk=k=>{const d=DEKO[k];return!d.ev&&(!d.in||k==='pflanze')&&!GAERT_NO.includes(k)};
+function gaertShop(){const S=season(),L=Object.keys(DEKO).filter(k=>gaertOk(k)&&(!DEKO[k].s||DEKO[k].s.includes(S)));
+ return`<h2>Gärtnerei</h2><p class="mut">Pflanzen und alles für Hof und Garten. Möbel für drinnen gibt es im Menü unter „Bauen und Deko“.</p><div class="alb">${L.map(k=>`<div><img src="${dkU(k)}" alt="">${DEKO[k].n}${DEKO[k].s?'<br><span class="r-e">Saison</span>':''}<br><button class="px" data-a="dkbuy" data-v="${k}"${G.taler<DEKO[k].p?' disabled':''}>${DEKO[k].p} Taler</button></div>`).join('')}</div>${D.msg?`<p class="msg">${esc(D.msg)}</p>`:''}`}
+const _shop13=DLG.shop;DLG.shop=()=>D&&D.k==='o9'&&D.v==='gaert'?gaertShop():_shop13();

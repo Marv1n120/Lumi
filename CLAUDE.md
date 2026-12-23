@@ -322,6 +322,7 @@ Test scratchpad/restt.js, restt2.js.
 - Leisten: Lumi rückt das Spielfenster schon um den Safe-Area-Abstand ein, das Spiel tat es innen noch einmal. Im iframe ersetzt `more13.js` jetzt `env(safe-area-inset-*)` in allen Stilen durch 0. Plus/Minus kleiner in der Ecke. Stufe standardmäßig zugeklappt (Antippen klappt auf/zu, localStorage `th-lvo`, Link "Stufen" öffnet die Übersicht).
 - Wegweiser (`SGN`, `signW`, neue Buchstaben in `FONT`): Hof "DORF"/"STADT"/"STRAND" und "HINTERHOF", Dorf "TIERHEIM" und zweimal "LINDENWEG". Vor der Öffnung des Dorfs sagt das Schild, dass erst aufgeräumt werden muss.
 - Räume: Schrank, Spiegel, Garderobe, Pflanze im Flur und die Kratzbäume stehen jetzt an der Wand (scenes.js, Hindernisse angepasst). Zusätzlich (`roomExtra`): Flur Fotowand, Herzen-Bild, Empfang mit Klingel, Läufer, Napf, Wandleuchten; Katzen Kletterbretter, Fensterkissen, Spielzeugkorb; Hunde Leinenhaken, Gassi-Tafel, Spielzeugkiste, Pflanze; Büro Stuhl, Lampe, Tasse, Aktenschrank, Kalender. Test th4/q33.js (im iframe wie in Lumi).
+- Gärtnerei (`gaertShop` in more13.js): nur Pflanzen und Sachen für draußen (keine `in`-Möbel außer Zimmerpflanze, keine Ostereier). Möbel für drinnen nur unter Bauen und Deko. Test th4/q34.js.
 - Marvin wünscht als Nächstes eine Grafik-Überarbeitung: detailreicher, schicker, im Stil liebevoller Pixel-Spiele (eigene Grafik, keine fremden Vorlagen).
 
 ## Krankheitstage (18.12.2026)
