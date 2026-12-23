@@ -52,7 +52,7 @@ const _act14=act;act=function(o){if(o.a==='bed'){openD('bed');return}if(o.a==='d
 function bikeSide(x,a,b,col,fl){const k=fl?-1:1,wh=(cx,cy)=>{for(let t=0;t<16;t++){const an=t/16*Math.PI*2;dot(x,'#2a2a30',Math.round(cx+Math.cos(an)*4.5),Math.round(cy+Math.sin(an)*4.5))}dot(x,'#8a8f9a',cx,cy);dot(x,'#8a8f9a',cx-2,cy,5,1);dot(x,'#8a8f9a',cx,cy-2,1,5)};
  wh(a-7*k,b-5);wh(a+7*k,b-5);const ln=(x0,y0,x1,y1,c)=>{const n=Math.max(Math.abs(x1-x0),Math.abs(y1-y0));for(let i=0;i<=n;i++)dot(x,c,Math.round(x0+(x1-x0)*i/n),Math.round(y0+(y1-y0)*i/n))};
  ln(a-7*k,b-5,a,b-5,col);ln(a,b-5,a-2*k,b-11,col);ln(a-7*k,b-5,a-2*k,b-11,col);ln(a-2*k,b-11,a+5*k,b-11,col);ln(a,b-5,a+5*k,b-11,col);ln(a+5*k,b-11,a+7*k,b-5,col);ln(a+5*k,b-11,a+4*k,b-14,'#3a3a40');dot(x,'#3a3a40',a+3*k,b-14,3,1);dot(x,'#3a2a22',a-4*k-1,b-12,4,1);dot(x,'#8a8f9a',a-2*k,b-12,1,1)}
-const BRK=[402,228];
+const BRK=[402,228],LITP=[506,198];
 function trashBin(x,a,b){Rr(x,'rgba(0,0,0,.18)',a-5,b,12,2);Rr(x,'#3d5a4a',a-5,b-12,10,12);Rr(x,'#4f7060',a-4,b-12,2,12);Rr(x,'#2a3f34',a+3,b-12,2,12);Rr(x,'#2a3f34',a-6,b-14,12,3);Rr(x,'#5f8070',a-6,b-14,12,1);for(let j=b-9;j<b-1;j+=3)Rr(x,'#2a3f34',a-5,j,10,1)}
 function planter(x,a,b,S){Rr(x,'rgba(0,0,0,.15)',a-8,b+1,17,3);Rr(x,'#8a5a34',a-8,b-8,16,9);Rr(x,'#a8693a',a-8,b-8,16,2);Rr(x,'#6b4428',a-8,b,16,1);dot(x,'#6b4428',a-3,b-6,1,6);dot(x,'#6b4428',a+3,b-6,1,6);if(S==='wi'){E(x,'#2f6234',a,b-11,7,4);dot(x,'#ffffff',a-6,b-14,12,2)}else{E(x,'#3d7a38',a,b-11,8,5);E(x,'#5a9a44',a-2,b-13,3,2);(S==='he'?[['#d96a1e',-4,-13],['#e8822e',2,-14],['#f2c94c',5,-10]]:[['#e8556a',-4,-13],['#f2c94c',1,-15],['#f4f0e9',5,-11],['#c9a6d8',-6,-9]]).forEach(([c,u,v])=>dot(x,c,a+u,b+v,2,2))}}
 function mktGround(x){const S=season(),X0=566,Y0=178,W=246,H=76;Rr(x,'#8a7a62',X0-2,Y0-2,W+4,H+4);for(let j=Y0;j<Y0+H;j+=8)for(let i=X0+((j-Y0)/8%2)*8;i<X0+W;i+=16){Rr(x,'#d8c8a4',i,j,8,8);Rr(x,'#c4b08a',i+8<X0+W?i+8:i,j,Math.min(8,X0+W-i-8),8)}for(let i=X0;i<X0+W;i+=4){dot(x,'#a8977c',i,Y0-2,2,2);dot(x,'#a8977c',i,Y0+H,2,2)}
@@ -71,7 +71,7 @@ function ortExtra(x){const S=season(),[bx,by]=BRK;
  [['#c8462c',0],['#3f6aa8',1],['#5f8a3a',3]].forEach(([c,i])=>bikeSide(x,bx+5+i*15,by+15,c,i%2));Pg(x,'#c98a52',[bx+48,by+2,bx+56,by+2,bx+55,by+7,bx+49,by+7]);
  if(S==='wi')for(let i=0;i<5;i++)dot(x,'#ffffff',bx+i*15+1,by+1,9,1);
  // Litfaßsäule
- const lx=506,ly=198;Rr(x,'rgba(0,0,0,.18)',lx-11,ly+2,22,4);Rr(x,'#5a5f6a',lx-10,ly-40,20,42);Rr(x,'#f2e4c4',lx-9,ly-36,18,34);Rr(x,'#c8462c',lx-9,ly-34,10,14);Rr(x,'#f2c94c',lx-1,ly-30,9,10);Rr(x,'#4f7fc0',lx-9,ly-18,18,8);ptxt(x,'FEST',lx-7,ly-17,'#f4f0e9');Rr(x,'#3a3f4a',lx-12,ly-44,24,5);Pg(x,'#3a3f4a',[lx-8,ly-44,lx+8,ly-44,lx,ly-50]);dot(x,'#8a8f9a',lx-10,ly-40,1,42);if(S==='wi')Rr(x,'#ffffff',lx-12,ly-46,24,2);
+ const[lx,ly]=LITP;Rr(x,'rgba(0,0,0,.18)',lx-11,ly+2,22,4);Rr(x,'#5a5f6a',lx-10,ly-40,20,42);Rr(x,'#f2e4c4',lx-9,ly-36,18,34);Rr(x,'#c8462c',lx-9,ly-34,10,14);Rr(x,'#f2c94c',lx-1,ly-30,9,10);Rr(x,'#4f7fc0',lx-9,ly-18,18,8);ptxt(x,'FEST',lx-7,ly-17,'#f4f0e9');Rr(x,'#3a3f4a',lx-12,ly-44,24,5);Pg(x,'#3a3f4a',[lx-8,ly-44,lx+8,ly-44,lx,ly-50]);dot(x,'#8a8f9a',lx-10,ly-40,1,42);if(S==='wi')Rr(x,'#ffffff',lx-12,ly-46,24,2);
  // Bänke am Brunnen: Mülleimer und Blumenkübel
  trashBin(x,280,254);planter(x,212,254,S);planter(x,348,254,S);
  // Denkmal
@@ -81,7 +81,7 @@ function ortExtra(x){const S=season(),[bx,by]=BRK;
  // Kreidebild am Boden
  if(S!=='wi'){x.strokeStyle='rgba(244,240,233,.7)';x.lineWidth=1;x.beginPath();x.arc(470,270,5,0,7);x.stroke();for(let i=0;i<4;i++){Rr(x,'rgba(244,240,233,.7)',484+i*9,264,8,1);Rr(x,'rgba(244,240,233,.7)',484+i*9,272,8,1);Rr(x,'rgba(244,240,233,.7)',484+i*9,264,1,9)}}}
 const _ortBg14=ortBg;ortBg=function(){const c=_ortBg14();ortExtra(c.getContext('2d'));return c};RB.ort=null;
-const _solids14b=solids;solids=function(s){const R=_solids14b(s);if(s==='ort')R.push([BRK[0]-4,BRK[1]-2,BRK[0]+66,BRK[1]+16],[496,184,516,200],[274,244,286,256],[204,246,220,256],[340,246,356,256],[82,238,112,258],[392,136,406,150],[738,222,802,240]);return R};
+const _solids14b=solids;solids=function(s){const R=_solids14b(s);if(s==='ort')R.push([BRK[0]-4,BRK[1]-2,BRK[0]+66,BRK[1]+16],[LITP[0]-10,LITP[1]-14,LITP[0]+10,LITP[1]+2],[274,244,286,256],[204,246,220,256],[340,246,356,256],[82,238,112,258],[392,136,406,150],[738,222,802,240]);return R};
 // Radfahrer, der ab und zu vorbeifährt
 const RIDERS=[{c:'#c8462c',lk:{hair:'#c8862c',skin:'#f0c8a0',shirt:'#4f7fc0',pants:'#3a3a50'}},{c:'#5f8a3a',lk:{hair:'#2a1d15',skin:'#a87a5a',shirt:'#e8b13a',pants:'#4a4a4a',fem:1}},{c:'#3f6aa8',lk:{hair:'#d9d9d9',skin:'#e8b890',shirt:'#7a5aa0',pants:'#3a3a50',old:1}}];
 const _ml14=moreList;moreList=function(list){_ml14(list);if(scene==='ort'&&!isNight()){const now=performance.now()/1000,per=34,t=now%per,i=Math.floor(now/per)%RIDERS.length;if(t<12){const R=RIDERS[i],dir=i%2?-1:1,xx=dir>0?-30+t*72:850-t*72,yy=dir>0?268:252;list.push({y:yy,f:()=>{bikeSide(X,Math.round(xx),yy,R.c,dir<0);X.drawImage(dir<0?flipC(human(R.lk,0)):human(R.lk,0),Math.round(xx-9),yy-30)}})}}};

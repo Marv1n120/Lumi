@@ -55,7 +55,7 @@ TREES.forEach(([a,b])=>tree(x,a,b));
 [[240,252],[320,252]].forEach(([a,b])=>{E(x,'rgba(0,0,0,.15)',a,b+1,13,2);Rr(x,'#6b4428',a-10,b-6,2,6);Rr(x,'#6b4428',a+8,b-6,2,6);Rr(x,'#a8693a',a-12,b-8,24,3);Rr(x,'#c98a52',a-12,b-8,24,1);Rr(x,'#8a5a34',a-12,b-15,24,2);Rr(x,'#8a5a34',a-12,b-12,24,2)});
 OLAMP.forEach(([a,b])=>{E(x,'rgba(0,0,0,.18)',a+3,b+1,6,1.5);Rr(x,'#2a2a30',a-1,b-26,3,26);Rr(x,'#2a2a30',a-4,b-1,9,2);Rr(x,'#ffe08a',a-3,b-32,7,6);Rr(x,'#2a2a30',a-.5,b-32,1,6);Pg(x,'#2a2a30',[a-4,b-32,a+5,b-32,a+.5,b-36]);if(S==='wi')Rr(x,'#c8462c',a-3,b-22,7,3)});
 // Blumenbeete am Rand
-[[90,180]].forEach(([a,b])=>{Rr(x,'#8a8f9a',a-22,b-2,44,8);Rr(x,'#6b4428',a-20,b,40,4);if(S==='wi')Rr(x,'#ffffff',a-20,b-1,40,3);else for(let i=0;i<9;i++)dot(x,['#e8556a','#f2c94c','#c9a6d8'][i%3],a-18+i*4.5,b-2+(i%2),2,2)});
+(typeof HDON==='function'&&HDON()?[]:[[90,180]]).forEach(([a,b])=>{Rr(x,'#8a8f9a',a-22,b-2,44,8);Rr(x,'#6b4428',a-20,b,40,4);if(S==='wi')Rr(x,'#ffffff',a-20,b-1,40,3);else for(let i=0;i<9;i++)dot(x,['#e8556a','#f2c94c','#c9a6d8'][i%3],a-18+i*4.5,b-2+(i%2),2,2)});
 Rr(x,'#5a3820',0,0,4,150);Rr(x,'#5a3820',0,210,4,90);Rr(x,'#5a3820',m.w-4,0,4,m.h);
 return c};
 const _solids10=solids;solids=function(s){if(s==='ort'){const R=_solids10(s).filter(r=>!(r[0]===556&&r[2]===560));R.push([816,0,820,300],[0,0,820,128],[0,296,820,300]);TREES.slice(4).forEach(([a,b])=>R.push([a-8,b-8,a+8,b+2]));R.push([FTN[0]+30,FTN[1]-6,FTN[0]+66,FTN[1]+14],[68,174,112,184]);OLAMP.forEach(([a,b])=>R.push([a-2,b-3,a+3,b+1]));R.push([228,242,252,254],[308,242,332,254]);return R}if(s&&s.startsWith('in_'))return inSol(s);return _solids10(s)};

@@ -360,3 +360,24 @@ const _hmHD0=hmBg;hmBg=function(s){const c=_hmHD0(s);if(!HDON())return c;const i
  // Fußleiste mit Licht und Schatten, Rahmen
  Rr(x,'rgba(0,0,0,.18)',9,72,334,2);inFrame(x,352,176);return c};
 for(let k=0;k<4;k++)RB['hm'+k]=null;
+/* Dorfplatz neu: Wiese, Brunnenplatz mit vier geraden Wegen, Dinge spiegelbildlich (Tafel/Statue links, Litfaßsäule/Räder rechts) */
+if(HDON()){BRD[0]=95;BRD[1]=176;BRK[0]=432;BRK[1]=228;LITP[0]=465;LITP[1]=180}
+ortGround=function(x,r){const S=season(),rr=(q,a,b,w,h,k)=>q.roundRect?q.roundRect(a,b,w,h,k):q.rect(a,b,w,h),sh=q=>{
+  rr(q,0,262,960,22,6);              // untere Dorfstraße
+  rr(q,204,150,152,112,14);          // Brunnenplatz
+  q.rect(272,126,16,26);             // nach Norden zum Gehweg
+  rr(q,0,184,206,14,4);rr(q,354,184,208,14,4);   // nach Westen zum Eingang, nach Osten zum Markt
+  rr(q,560,150,256,112,12);          // Marktplatz
+  q.moveTo(115,176);q.ellipse(95,176,20,9,0,0,7);q.moveTo(485,180);q.ellipse(465,180,20,9,0,0,7); // unter Tafel und Litfaßsäule
+  q.moveTo(119,238);q.ellipse(95,238,24,13,0,0,7);q.rect(89,248,12,16);  // Statue mit Weg zur Straße
+  rr(q,424,222,82,42,6);             // Fahrradständer
+  q.rect(852,128,14,136)};           // Kirchweg
+ cobbleIn(x,r,sh,0,118,960,184);
+ const bed=(a,b,w)=>{Rr(x,'#5a3820',a-1,b-1,w+2,10);Rr(x,'#6b4428',a,b,w,8);Rr(x,'#4a2e18',a,b+6,w,2);if(S==='wi'){Rr(x,'#eef3f8',a,b,w,3);return}const F=S==='he'?['#d96a1e','#e8a33a','#b04a2a']:['#e8556a','#f2c94c','#f4f0e9','#c9a6d8','#f2b8cc'];for(let i=a+2;i<a+w-2;i+=3){Rr(x,'#3d7a3a',i,b-2,2,4);dot(x,F[(i*7)%F.length],i,b-4,2,2);dot(x,'#5a9a4a',i+1,b,1,2)}};
+ bed(146,226,40);bed(374,226,40);
+ const hedge=(a,b,w)=>{for(let i=a;i<a+w;i+=7){E(x,'rgba(0,0,0,.14)',i+4,b+5,6,2);E(x,S==='wi'?'#dfe8f0':'#2f6a32',i+4,b,6,6);E(x,S==='wi'?'#ffffff':S==='he'?'#9a9a3a':'#4a8a40',i+3,b-2,4,3);if(S==='so'&&(i*13)%5===0)dot(x,'#e8556a',i+5,b-1,2,2)}};
+ hedge(906,232,40);
+ if(S!=='wi')for(let k=0;k<70;k++){const a=r()*960|0,b=140+r()*118|0;if(b>146&&b<266&&(a>196&&a<364||a>552&&a<824)||b>178&&b<202||b>258)continue;const F=S==='he'?['#d96a1e','#e8a33a']:['#f4f0e9','#f2c94c','#e8556a','#c9a6d8'];dot(x,'#3d7a3a',a,b,1,2);dot(x,F[k%F.length],a,b-1,1,1)}};
+RB.ort=null;
+lanePaths=function(x,r){const sh=q=>{q.rect(0,440,960,20);q.rect(172,300,16,142);q.rect(632,300,16,142)};cobbleIn(x,r,sh,0,300,960,160);grassLip(x,r,0,960,459)};
+RB.ort=null;
