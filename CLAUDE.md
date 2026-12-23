@@ -324,7 +324,7 @@ Test scratchpad/restt.js, restt2.js.
 - Kirche St. Franziskus (`more15.js`, Karte jetzt 960 breit): Kerze für die Tiere (1 Taler, +3 Herzen, einmal am Tag), Pfarrerin Lange.
 - Freundschaft (`G.fr[p]={v,m,t,g,s}`): Plaudern einmal am Tag, Geschenke (Blumenstrauß aus der Gärtnerei, Rosinenschnecke aus der Bäckerei, Leckerli; Vorlieben `LIKE`), Aufgaben geben +10. Stufen Fremd bis Gute Freunde, Stimmung bester Laune bis verstimmt; nach 6 Tagen ohne Besuch kühl. Bewohner sprechen dich höchstens alle 35 bis 60 Min. an (`frApproach`), "Keine Zeit" verstimmt leicht. Keine Liebesbeziehungen (Marvins Wunsch).
 - Familien holen Tiere: ab Freundschaft 20 kommen manchmal Anfragen von Herrn Brandt, Familie Kaya, Frau Petersen, Herrn Okafor (`q.vil`); das Tier liegt dann im Wohnzimmer (`G.vpet`) und sitzt tagsüber im Vorgarten.
-- Wohnhäuser neu eingerichtet (`hmBg` in more15): Küchenzeile, Essecke mit Teppich, Sofa an der Wand mit Couchtisch, besondere Ecke rechts.
+- Wohnhäuser je eigen eingerichtet (`hmBg` in more15): Brandt Kamin, Ohrensessel, Fischgrätparkett, Streifentapete; Kaya Ecksofa, Kücheninsel, langer Familientisch, Spielecke; Petersen Teppichboden, Schreibtisch mit Schreibmaschine, Vitrine, Lesesessel; Okafor Terrakotta, Backsteinwand, Plattenspieler, Klavier, Esstisch mit Bank. Solids in `hmSol`.
 - Vögel im Hof und Dorf fliegen auf, wenn man nahe kommt. Rauch aus Schornsteinen wechselnd, abends und nachts öfter.
 - Gärtnerei nur draußen-Sachen. Grafik-Probe (`hd.js`, Einstellungen "Neue Grafik (Probe)", localStorage `th-hd`, aus als Standard): Gras, Pflaster, Bäume, Büsche, Haus, Zaun, Gehweg detailreicher. Wartet auf Marvins Urteil.
 - Tests th4/q33 bis q37, hm.js.
