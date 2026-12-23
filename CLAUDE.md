@@ -326,7 +326,7 @@ Test scratchpad/restt.js, restt2.js.
 - Familien holen Tiere: ab Freundschaft 20 kommen manchmal Anfragen von Herrn Brandt, Familie Kaya, Frau Petersen, Herrn Okafor (`q.vil`); das Tier liegt dann im Wohnzimmer (`G.vpet`) und sitzt tagsüber im Vorgarten.
 - Wohnhäuser je eigen eingerichtet (`hmBg` in more15): Brandt Kamin, Ohrensessel, Fischgrätparkett, Streifentapete; Kaya Ecksofa, Kücheninsel, langer Familientisch, Spielecke; Petersen Teppichboden, Schreibtisch mit Schreibmaschine, Vitrine, Lesesessel; Okafor Terrakotta, Backsteinwand, Plattenspieler, Klavier, Esstisch mit Bank. Solids in `hmSol`.
 - Vögel im Hof und Dorf fliegen auf, wenn man nahe kommt. Rauch aus Schornsteinen wechselnd, abends und nachts öfter.
-- Gärtnerei nur draußen-Sachen. Grafik-Probe (`hd.js`, Einstellungen "Neue Grafik (Probe)", localStorage `th-hd`, aus als Standard): Gras, Pflaster, Bäume, Büsche, Haus, Zaun, Gehweg detailreicher. Wartet auf Marvins Urteil.
+- Gärtnerei nur draußen-Sachen. Neue Grafik (`hd.js`, seit 23.12. Standard an, Einstellungen "Neue Grafik", localStorage `th-hd`="0" = aus): Gras, Pflaster, Bäume, Büsche, Haus, Zaun, Gehweg detailreicher. Marvin findet sie gut; nächster Schritt: Dorf, Räume, Figuren im selben Stil.
 - Tests th4/q33 bis q37, hm.js.
 
 ## Tierheim: Feiertagsgeschenke, Schilder, Leisten, Räume (23.12.2026)

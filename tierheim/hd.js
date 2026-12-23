@@ -1,5 +1,5 @@
-/* ===== Grafik-Probe: detailreichere Pixelgrafik (Hof zuerst). Ein/aus: Einstellungen › Neue Grafik (Probe), localStorage th-hd ===== */
-const HDON=()=>{try{return localStorage.getItem('th-hd')==='1'}catch(e){return false}};
+/* ===== Grafik-Probe: detailreichere Pixelgrafik (Hof zuerst). Ein/aus: Einstellungen › Neue Grafik, localStorage th-hd ===== */
+const HDON=()=>{try{return localStorage.getItem('th-hd')!=='0'}catch(e){return true}};
 const hxa=c=>{c=c.replace('#','');return[parseInt(c.slice(0,2),16),parseInt(c.slice(2,4),16),parseInt(c.slice(4,6),16)]};
 const mixC=(a,b,t)=>{const A=hxa(a),B=hxa(b);return'#'+A.map((v,i)=>Math.round(v+(B[i]-v)*t).toString(16).padStart(2,'0')).join('')};
 const hdH=(i,j,s)=>{const v=Math.sin(i*127.1+j*311.7+s*74.7)*43758.5453;return v-Math.floor(v)};
@@ -78,5 +78,5 @@ const HDP0={};['tree','treeSp','treeA','treeW','bush','bushA','bushW'].forEach(k
 const HDP1={tree:treeHD('so',40,46),treeSp:treeHD('fr',40,46),treeA:treeHD('he',40,46),treeW:treeHD('wi',40,46),bush:bushHD('so',24,16),bushA:bushHD('he',24,16),bushW:bushHD('wi',24,16)};
 function hdApply(){const on=HDON();Object.keys(HDP0).forEach(k=>{PROPS[k]=on?HDP1[k]:HDP0[k];delete PR[k]});if(HB)hofBg();Object.keys(RB).forEach(k=>RB[k]=null);try{if(typeof furClear==='function')furClear()}catch(e){}}
 hdApply();
-H.hdtog=()=>{localStorage.setItem('th-hd',HDON()?'0':'1');hdApply();if(scene==='hof')hofBg();else enter(scene);labels();if(D)renderD();toast(HDON()?'Neue Grafik (Probe) ist an. Bisher nur im Hof.':'Alte Grafik ist wieder an.')};
-const _env14=DLG.env;DLG.env=v=>_env14(v)+`<div class="btns"><button class="px${HDON()?' grn':' alt'}" data-a="hdtog">Neue Grafik (Probe): ${HDON()?'an':'aus'}</button></div>`;
+H.hdtog=()=>{localStorage.setItem('th-hd',HDON()?'0':'1');hdApply();if(scene==='hof')hofBg();else enter(scene);labels();if(D)renderD();toast(HDON()?'Neue Grafik ist an.':'Alte Grafik ist wieder an.')};
+const _env14=DLG.env;DLG.env=v=>_env14(v)+`<div class="btns"><button class="px${HDON()?' grn':' alt'}" data-a="hdtog">Neue Grafik: ${HDON()?'an':'aus'}</button></div>`;
