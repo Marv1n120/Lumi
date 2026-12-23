@@ -240,7 +240,7 @@ const _ml11=moreList;moreList=function(list){_ml11(list);const now=performance.n
    if(i===3&&out&&phase()!=='morgen'&&Math.floor(now/4000)%3!==2){for(let k=0;k<3;k++){const t=((now/1000)+k*.9)%2.7,nx=R.x+36+Math.sin(t*3)*4+k*3,ny=352-t*12;list.push({y:0,f:()=>{X.globalAlpha=Math.max(0,1-t/2.7);Rr(X,'#2a1d15',nx,ny,1,5);E(X,'#2a1d15',nx-1,ny+5,1.6,1.2);Rr(X,'#2a1d15',nx,ny,3,1);X.globalAlpha=1}})}}});
   for(const k in SHOPN){const n=vqNeed(SHOPN[k]);if(n)list.push({y:500,f:()=>bub(OB[k].x,72,n,b)})}
   // Rauch aus den Schornsteinen
-  const ch=SH.map(R=>[R.x+48-26+4,304]).concat(Object.keys(OB).map(k=>[OB[k].x+52-30+4,0]));if(S==='wi'||S==='he'||isNight()||phase()==='morgen')list.push({y:0,f:()=>{ch.forEach(([cx,cy],j)=>{for(let k=0;k<4;k++){const t=((now/1000)*.6+k*.8+j*.37)%3.2;X.globalAlpha=.45*(1-t/3.2);E(X,'#e8e8ec',cx+Math.sin(t*2+j)*3+t*2,cy-t*10,2+t*1.2,1.8+t);}});X.globalAlpha=1}});
+  const ch=SH.map(R=>[R.x+48-26+4,304]).concat(Object.keys(OB).map(k=>[OB[k].x+52-30+4,0]));{const ph=phase(),pr=ph==='nacht'?.75:ph==='abend'?.7:ph==='morgen'?.55:(S==='wi'||S==='he')?.4:.15,sl=Math.floor(Date.now()/1200000);list.push({y:0,f:()=>{ch.forEach(([cx,cy],j)=>{if(hdH(j+1,sl,7)>pr)return;for(let k=0;k<5;k++){const t=((now/1000)*.6+k*.7+j*.37)%3.5;X.globalAlpha=.5*(1-t/3.5);E(X,ph==='nacht'?'#c8cad8':'#e8e8ec',cx+Math.sin(t*2+j)*3+t*2,cy-t*10,2+t*1.2,1.8+t);}});X.globalAlpha=1}})}
   // Enten auf dem Teich
   if(S!=='wi')for(let k=0;k<3;k++){const t=now/9000*(k%2?1:-1)+k*2.1,dx=PND[0]+Math.cos(t)*(28-k*6),dy=PND[1]+Math.sin(t)*(10-k*2),fl=Math.sin(t)*(k%2?1:-1)>0;list.push({y:dy,f:()=>{E(X,'rgba(255,255,255,.35)',dx,dy+2,6,1.5);E(X,k?'#8a6a4a':'#f4f0e9',dx,dy,4,2.5);const hx=dx+(fl?-3:3);E(X,k===1?'#2f6a3a':k?'#8a6a4a':'#f4f0e9',hx,dy-3,2,2);dot(X,'#e8a23a',hx+(fl?-3:2),dy-3,2,1);dot(X,'#2a1d15',hx+(fl?-1:0),dy-4,1,1)}})}
   // Moritz auf dem Zaun
@@ -250,8 +250,8 @@ const _ml11=moreList;moreList=function(list){_ml11(list);const now=performance.n
  if(scene&&/^hm\d$/.test(scene)){const i=Number(scene[2]),p=SH[i].p;
   if(!vqOut()){const n=vqNeed(p);list.push({y:100,f:()=>{X.fillStyle='rgba(0,0,0,.2)';X.fillRect(171,99,10,2);X.drawImage(human(VN[p].lk,0),167,73);if(n)bub(176,42,n,b)}})}
   if(i===1)list.push({y:100,f:()=>X.drawImage(human({hair:'#2a1d15',skin:'#d8a47a',shirt:'#4f7f3a',pants:'#3a3a50',fem:1,dress:'#4f7f3a'},0),43,74)});
-  if(i===0){const t=now/1400;list.push({y:131,f:()=>{for(let k=0;k<3;k++){const a=t-k*.18,tx=282+Math.cos(a)*40,ty=113+Math.sin(a)*9;Rr(X,k?'#3a5a8a':'#c8462c',tx-3,ty-4,6,4);Rr(X,'#2a2a30',tx-3,ty,6,1)}if(Math.floor(now/600)%2)E(X,'#f4f0e9',282+Math.cos(t)*40,113+Math.sin(t)*9-7,2,1.5)}})}
-  if(i===2&&!moritzGone())list.push({y:140,f:()=>{const c=Object.keys(COATS.cat).find(q=>q==='rot')||Object.keys(COATS.cat)[0],sp=aSpr('cat',c,isNight()?'sleep':'sit',0,0);X.drawImage(sp,Math.round(210-sp.width/2),Math.round(142-sp.height))}})}
+  if(i===0){const t=now/1400;list.push({y:150,f:()=>{for(let k=0;k<3;k++){const a=t-k*.18,tx=321+Math.cos(a)*15,ty=118+Math.sin(a)*24;Rr(X,k?'#3a5a8a':'#c8462c',tx-3,ty-4,6,4);Rr(X,'#2a2a30',tx-3,ty,6,1)}if(Math.floor(now/600)%2)E(X,'#f4f0e9',321+Math.cos(t)*15,118+Math.sin(t)*24-7,2,1.5)}})}
+  if(i===2&&!moritzGone())list.push({y:147,f:()=>{const c=Object.keys(COATS.cat).find(q=>q==='rot')||Object.keys(COATS.cat)[0],sp=aSpr('cat',c,isNight()?'sleep':'sit',0,0);X.drawImage(sp,Math.round(316-sp.width/2),Math.round(147-sp.height))}})}
 };
 // Leute auf dem Lindenweg
 const LW=[{l:{hair:'#7a3a1a',skin:'#f0c8a0',shirt:'#f2c94c',pants:'#2a3a6a',fem:1,dress:'#2a3a6a'},x:60,y:450,d:1,v:14,bag:1},{l:{hair:'#3a2a22',skin:'#c88a62',shirt:'#5a6a8a',pants:'#3a3a50'},x:700,y:452,d:-1,v:12,dog:1}];
@@ -265,5 +265,5 @@ function ortNight(now){const P2=phase();if(P2==='tag')return;const m=MAPS2.ort;O
  X.drawImage(OV,0,0,m.w,m.h,0,0,m.w,m.h);if(P2==='morgen')return;
  const W=[];SH.forEach(R=>W.push([R.x-38,356,14,14],[R.x+24,356,14,14]));WHS.forEach(R=>W.push([R.x-30,68,12,12],[R.x+18,68,12,12],[R.x-30,94,12,12],[R.x+18,94,12,12]));for(const k in OB)W.push([OB[k].x-44,52,12,14],[OB[k].x+32,52,12,14]);
  W.forEach(([a,b,w,h],i)=>{if(P2==='nacht'&&(i*7)%5===0)return;Rr(X,'#ffd877',a,b,w,h);Rr(X,'#fff2b0',a+1,b+1,w/2-1,h/2-1);Rr(X,'#4a3020',a+w/2-.5,b,1,h);Rr(X,'#4a3020',a,b+h/2-.5,w,1)});
- [[30,98],[530,98],[30,248],[530,248],[800,98],[660,248],[204,404],[616,404]].forEach(([a,b])=>Rr(X,'#fff2b0',a-2,b-2,5,5))}
+ OLAMP.map(([a,b])=>[a,b-29]).concat([[204,404],[616,404]]).forEach(([a,b])=>Rr(X,'#fff2b0',a-2,b-2,5,5))}
 const _hud11=hud;hud=function(){_hud11();vqPill()};

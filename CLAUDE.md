@@ -317,6 +317,18 @@ Test scratchpad/restt.js, restt2.js.
 - Anzeige: Ausrufezeichen (Bitte) bzw. grünes Fragezeichen (du sollst hin) über Personen, Läden und Haustüren, Hinweis im Ausgang des Hofs, Leiste "Dorf: ..." unter dem Ziel (`#vqp`), Aufgabenbuch `DLG.vql` (Leiste antippen oder Menü "Aufgaben im Dorf"). Ladenbesitzer zeigen ihre Aufgaben oben im Ladendialog (`DLG.o9`). Zustand in `G.vq` {o, a, d, m, ev, nx}.
 - Test scratchpad th4/q31.js: alle 14 Aufgaben durchgespielt, Briefe, Häuser, Nacht, Hochformat; q9 bis q30 und e2e/th.js weiter grün.
 
+## Tierheim: Zimmer, Fahrrad, Dorfplatz, Kirche, Freundschaft, Grafik-Probe (23.12.2026)
+- Mein Zimmer (`more14.js`, Szene `zim`, Tür im Flur bei x 100): Bett schlafen ab 17 Uhr (`H.sleep`, `G.slp={u,a}`), danach liefert `phase()` bis 6 Uhr echter Zeit Morgen/Tag. Schreibtisch, Regal, Hundekorb.
+- Fahrrad: Aufgabe `rad` (Herr Brandt, Hollandrad, Reparatur bei Herrn Okafor, Teile bei Jonas, Klingel am Fahrradständer), erst nach 4 erledigten Dorf-Aufgaben (Getter `BQ.req`). Belohnung `G.bike`, Knopf "Rad" unten rechts (`#bkb`, `G.ride`), draußen fast doppelt so schnell, drinnen automatisch abgestiegen. Fahrradständer `BRK`, Radfahrer fahren ab und zu durchs Dorf.
+- Dorfplatz geordnet: Laternen in Reihe (`OLAMP` in more10, Licht und Leuchten nachts), Bänke am Brunnen mit Mülleimer und Kübeln, Denkmal "Bello", Wochenmarkt als gepflasterte Fläche mit Wimpelkette, drei Stände (`stallD`) mit Verkäufern tagsüber (`vendDraw`), Litfaßsäule.
+- Kirche St. Franziskus (`more15.js`, Karte jetzt 960 breit): Kerze für die Tiere (1 Taler, +3 Herzen, einmal am Tag), Pfarrerin Lange.
+- Freundschaft (`G.fr[p]={v,m,t,g,s}`): Plaudern einmal am Tag, Geschenke (Blumenstrauß aus der Gärtnerei, Rosinenschnecke aus der Bäckerei, Leckerli; Vorlieben `LIKE`), Aufgaben geben +10. Stufen Fremd bis Gute Freunde, Stimmung bester Laune bis verstimmt; nach 6 Tagen ohne Besuch kühl. Bewohner sprechen dich höchstens alle 35 bis 60 Min. an (`frApproach`), "Keine Zeit" verstimmt leicht. Keine Liebesbeziehungen (Marvins Wunsch).
+- Familien holen Tiere: ab Freundschaft 20 kommen manchmal Anfragen von Herrn Brandt, Familie Kaya, Frau Petersen, Herrn Okafor (`q.vil`); das Tier liegt dann im Wohnzimmer (`G.vpet`) und sitzt tagsüber im Vorgarten.
+- Wohnhäuser neu eingerichtet (`hmBg` in more15): Küchenzeile, Essecke mit Teppich, Sofa an der Wand mit Couchtisch, besondere Ecke rechts.
+- Vögel im Hof und Dorf fliegen auf, wenn man nahe kommt. Rauch aus Schornsteinen wechselnd, abends und nachts öfter.
+- Gärtnerei nur draußen-Sachen. Grafik-Probe (`hd.js`, Einstellungen "Neue Grafik (Probe)", localStorage `th-hd`, aus als Standard): Gras, Pflaster, Bäume, Büsche, Haus, Zaun, Gehweg detailreicher. Wartet auf Marvins Urteil.
+- Tests th4/q33 bis q37, hm.js.
+
 ## Tierheim: Feiertagsgeschenke, Schilder, Leisten, Räume (23.12.2026)
 - Feiertagsgeschenke (`tierheim/more12.js`, `HDAY`): nur genau am Tag (Gerätedatum), kein Nachholen. Nikolaus 6.12. Goldglöckchen (episch), Heiligabend 24.12. Weihnachtsstern (legendär, dazu 200 Taler, 50 Herzen, Lumi-Box), Silvester Zylinder (episch), Valentinstag Rosenblüte (episch), Ostersonntag Goldene Hasenohren (legendär, `easter`), Halloween Kürbismütze (episch). Paket am Tor (`HDP`), öffnet sich einmal von selbst, Zustand `G.hd[<k>-<jahr>]`. Kalender unten in den Zielen. Test th4/q32.js mit `window.__hdDate`.
 - Leisten: Lumi rückt das Spielfenster schon um den Safe-Area-Abstand ein, das Spiel tat es innen noch einmal. Im iframe ersetzt `more13.js` jetzt `env(safe-area-inset-*)` in allen Stilen durch 0. Plus/Minus kleiner in der Ecke. Stufe standardmäßig zugeklappt (Antippen klappt auf/zu, localStorage `th-lvo`, Link "Stufen" öffnet die Übersicht).

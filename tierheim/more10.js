@@ -1,6 +1,8 @@
 /* ===== Erweiterung 10: Dorf schöner, Läden zum Reingehen, Wohnhäuser für Nachbarschafts-Jobs, Möbel in der Tasche, Leiste oben frei ===== */
 MAPS2.ort.w=820;RB.ort=null;
 const WHS=[{x:600,w:'#f2dc94',r:'#9a4a3a',sh:'#5a7aa8',n:'gelbes Haus'},{x:690,w:'#bcd6ea',r:'#5a5a6a',sh:'#c8462c',n:'blaues Haus'},{x:776,w:'#f2c8c0',r:'#6a4a3a',sh:'#5f8a3a',n:'rosa Haus'}];
+MST[0][0]=610;MST[0][1]=238;MST[1][0]=690;MST[1][1]=238;
+const OLAMP=[[30,134],[800,134],[160,288],[200,288],[410,288],[620,288],[660,288]];
 const TREES=[[135,112],[272,112],[412,112],[548,112],[20,292],[802,292]];
 function roofT(x,X0,Y0,W,Hh,c,ov){const d=shade(c,-.18),l=shade(c,.14);Pg(x,c,[X0-ov,Y0+Hh,X0+W+ov,Y0+Hh,X0+W-14,Y0,X0+14,Y0]);for(let j=Y0+4;j<Y0+Hh;j+=4){const t=(j-Y0)/Hh,a=X0+14-(14+ov)*t,b=X0+W-14+(14+ov)*t;Rr(x,d,a,j,b-a,1);for(let i=a+((j/4)%2?3:0);i<b;i+=6)dot(x,d,i|0,j-3,1,3)}Rr(x,l,X0+14,Y0,W-28,1);if(season()==='wi'){Pg(x,'#ffffff',[X0+14,Y0,X0+W-14,Y0,X0+W-12,Y0+3,X0+12,Y0+3]);for(let i=X0-ov;i<X0+W+ov;i+=5)dot(x,'#ffffff',i,Y0+Hh-1,4,2)}}
 function shade(c,f){const n=parseInt(c.slice(1),16);let r=n>>16,g=n>>8&255,b=n&255;const t=f<0?0:255,p=Math.abs(f);r=Math.round(r+(t-r)*p);g=Math.round(g+(t-g)*p);b=Math.round(b+(t-b)*p);return'#'+((1<<24)+(r<<16)+(g<<8)+b).toString(16).slice(1)}
@@ -44,22 +46,21 @@ if(S==='wi'){const a=fx+48,b=fy+12;Rr(x,'#6b4428',a-2,b-6,4,8);Pg(x,'#2f6b3a',[a
 if(S==='he')[[-44,16],[44,18],[-36,26],[38,28]].forEach(([a,b])=>{E(x,'#d96a1e',fx+a,fy+b,6,5);E(x,'#e8822e',fx+a-2,fy+b,2,4.5);Rr(x,'#3d6a2a',fx+a-1,fy+b-7,2,3)});
 if(S==='fr'||S==='so')[[-48,16],[48,16]].forEach(([a,b])=>{E(x,'#3d8445',fx+a,fy+b,10,5);[[-5,-2,'#e8556a'],[2,-3,'#f2c94c'],[6,1,'#f2b8cc'],[-2,2,'#c9a6d8'],[-7,1,'#f4f0e9']].forEach(([p,q,cc])=>dot(x,cc,fx+a+p,fy+b+q,2,2))});
 // Marktstände
-MST.forEach(([a,b],i)=>{E(x,'rgba(0,0,0,.15)',a,b+2,34,4);Rr(x,'#6b4428',a-30,b-34,3,34);Rr(x,'#6b4428',a+27,b-34,3,34);Rr(x,'#a8693a',a-32,b-12,64,12);Rr(x,'#c98a52',a-32,b-12,64,2);Rr(x,'#8a5a34',a-32,b-3,64,1);for(let j=0;j<8;j++){Pg(x,j%2?'#f4f0e9':(i?'#4f7fc0':'#c8462c'),[a-34+j*8.5,b-44,a-34+(j+1)*8.5,b-44,a-34+(j+1)*8.5,b-34,a-34+j*8.5,b-36]);E(x,j%2?'#f4f0e9':(i?'#4f7fc0':'#c8462c'),a-29.75+j*8.5,b-35,4.2,2)}
- if(i===0){[-24,-11,2,15].forEach((o,j)=>{Rr(x,'#8a5a34',a+o,b-17,11,6);Rr(x,'#a8693a',a+o,b-17,11,1);for(let q=0;q<4;q++)E(x,['#e8556a','#f2c94c','#5f8a3a','#e07a2e'][j],a+o+2+q*2.4,b-18,1.6,1.6)})}else{[-24,-8,8].forEach((o,j)=>{Rr(x,['#c8a06a','#e8d6a8','#a8693a'][j],a+o,b-21,13,9);Rr(x,'#f4f0e9',a+o+2,b-19,9,2);Rr(x,'#5a3820',a+o+5,b-24,3,3)})}
- if(S==='wi')Rr(x,'#ffffff',a-34,b-46,68,2)});
+if(typeof mktGround==='function')mktGround(x);
+MST.forEach(([a,b],i)=>stallD(x,a,b,i,S));
 // Brett
 const[bx,by]=BRD;Rr(x,'#6b4428',bx-14,by-6,3,20);Rr(x,'#6b4428',bx+11,by-6,3,20);Pg(x,'#8a4a3a',[bx-20,by-28,bx+20,by-28,bx+16,by-34,bx-16,by-34]);Rr(x,'#5a3820',bx-17,by-28,34,24);Rr(x,'#c98a52',bx-15,by-26,30,20);[[-12,-24,'#f4f0e9'],[-2,-23,'#f2e27a'],[7,-25,'#f4f0e9'],[-10,-15,'#f2b8cc'],[3,-14,'#f4f0e9']].forEach(([a,b,cc])=>{Rr(x,cc,bx+a,by+b,7,7);dot(x,'#c8462c',bx+a+3,by+b,1,1);Rr(x,'#9a9488',bx+a+1,by+b+3,5,1)});
 // Bäume, Beete, Bänke, Laternen
 TREES.forEach(([a,b])=>tree(x,a,b));
-[[150,150],[410,150],[640,170],[740,170]].forEach(([a,b])=>{E(x,'rgba(0,0,0,.15)',a,b+1,13,2);Rr(x,'#6b4428',a-10,b-6,2,6);Rr(x,'#6b4428',a+8,b-6,2,6);Rr(x,'#a8693a',a-12,b-8,24,3);Rr(x,'#c98a52',a-12,b-8,24,1);Rr(x,'#8a5a34',a-12,b-15,24,2);Rr(x,'#8a5a34',a-12,b-12,24,2)});
-[[30,130],[530,130],[30,280],[530,280],[800,130],[660,280]].forEach(([a,b])=>{Rr(x,'#2a2a30',a-1,b-26,3,26);Rr(x,'#2a2a30',a-4,b-1,9,2);Rr(x,'#ffe08a',a-3,b-32,7,6);Rr(x,'#2a2a30',a-.5,b-32,1,6);Pg(x,'#2a2a30',[a-4,b-32,a+5,b-32,a+.5,b-36]);if(S==='wi')Rr(x,'#c8462c',a-3,b-22,7,3)});
+[[240,252],[320,252]].forEach(([a,b])=>{E(x,'rgba(0,0,0,.15)',a,b+1,13,2);Rr(x,'#6b4428',a-10,b-6,2,6);Rr(x,'#6b4428',a+8,b-6,2,6);Rr(x,'#a8693a',a-12,b-8,24,3);Rr(x,'#c98a52',a-12,b-8,24,1);Rr(x,'#8a5a34',a-12,b-15,24,2);Rr(x,'#8a5a34',a-12,b-12,24,2)});
+OLAMP.forEach(([a,b])=>{E(x,'rgba(0,0,0,.18)',a+3,b+1,6,1.5);Rr(x,'#2a2a30',a-1,b-26,3,26);Rr(x,'#2a2a30',a-4,b-1,9,2);Rr(x,'#ffe08a',a-3,b-32,7,6);Rr(x,'#2a2a30',a-.5,b-32,1,6);Pg(x,'#2a2a30',[a-4,b-32,a+5,b-32,a+.5,b-36]);if(S==='wi')Rr(x,'#c8462c',a-3,b-22,7,3)});
 // Blumenbeete am Rand
-[[700,262],[90,180]].forEach(([a,b])=>{Rr(x,'#8a8f9a',a-22,b-2,44,8);Rr(x,'#6b4428',a-20,b,40,4);if(S==='wi')Rr(x,'#ffffff',a-20,b-1,40,3);else for(let i=0;i<9;i++)dot(x,['#e8556a','#f2c94c','#c9a6d8'][i%3],a-18+i*4.5,b-2+(i%2),2,2)});
+[[90,180]].forEach(([a,b])=>{Rr(x,'#8a8f9a',a-22,b-2,44,8);Rr(x,'#6b4428',a-20,b,40,4);if(S==='wi')Rr(x,'#ffffff',a-20,b-1,40,3);else for(let i=0;i<9;i++)dot(x,['#e8556a','#f2c94c','#c9a6d8'][i%3],a-18+i*4.5,b-2+(i%2),2,2)});
 Rr(x,'#5a3820',0,0,4,150);Rr(x,'#5a3820',0,210,4,90);Rr(x,'#5a3820',m.w-4,0,4,m.h);
 return c};
-const _solids10=solids;solids=function(s){if(s==='ort'){const R=_solids10(s).filter(r=>!(r[0]===556&&r[2]===560));R.push([816,0,820,300],[0,0,820,128],[0,296,820,300]);TREES.slice(4).forEach(([a,b])=>R.push([a-8,b-8,a+8,b+2]));R.push([FTN[0]+30,FTN[1]-6,FTN[0]+66,FTN[1]+14],[678,256,722,266],[68,174,112,184]);return R}if(s&&s.startsWith('in_'))return inSol(s);return _solids10(s)};
+const _solids10=solids;solids=function(s){if(s==='ort'){const R=_solids10(s).filter(r=>!(r[0]===556&&r[2]===560));R.push([816,0,820,300],[0,0,820,128],[0,296,820,300]);TREES.slice(4).forEach(([a,b])=>R.push([a-8,b-8,a+8,b+2]));R.push([FTN[0]+30,FTN[1]-6,FTN[0]+66,FTN[1]+14],[68,174,112,184]);OLAMP.forEach(([a,b])=>R.push([a-2,b-3,a+3,b+1]));R.push([228,242,252,254],[308,242,332,254]);return R}if(s&&s.startsWith('in_'))return inSol(s);return _solids10(s)};
 OWP.push([620,200],[720,230],[780,280],[600,150]);
-LIGHTS.ort=LIGHTS.ort.filter(l=>l[0]!==530||true).concat([[800,98,34],[660,248,34]]);WHS.forEach(R=>LIGHTS.ort.push([R.x,100,26]));
+LIGHTS.ort=LIGHTS.ort.filter(l=>!((l[0]===30||l[0]===530)&&(l[1]===98||l[1]===248))).concat(OLAMP.map(([a,b])=>[a,b-30,30]));WHS.forEach(R=>LIGHTS.ort.push([R.x,100,26]));
 
 /* ---------- Läden von innen ---------- */
 const INK={arzt:{wall:'#e8f0f0',w2:'#d0e0e0',floor:'#c8d4d8',fl2:'#b4c2c8',who:'Dr. Ahrens',lk:{hair:'#2a1d15',skin:'#c88a62',shirt:'#f4f4f4',pants:'#3a3a50',fem:1,dress:'#f4f4f4'}},
