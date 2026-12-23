@@ -281,14 +281,14 @@ const _kerze15w=H.kerze;H.kerze=()=>{const b=G.kz;_kerze15w();if(G.kz!==b)wkProg
 const _frgift15w=H.frgift;H.frgift=v=>{const b=JSON.stringify(G.fr||{});_frgift15w(v);if(JSON.stringify(G.fr||{})!==b&&G.fr)wkProg('gift',1)};
 /* ---------- Öffnungszeiten im Dorf ---------- */
 FONT.Z='111001010100111';
-const OPH={baeck:[6,18,'Bäckerei'],pfote:[9,20,'Pfotenladen'],gaert:[8,19,'Gärtnerei'],kirche:[8,21,'Kirche'],hm:[7,22,'']};
-function hourNow(){const e=G.env||{};return e.t&&e.t!=='auto'?{morgen:7,tag:12,abend:18,nacht:23}[e.t]:new Date().getHours()}
+const OPH={baeck:[6,18,'Bäckerei','morgens und tagsüber'],pfote:[7,20,'Pfotenladen','morgens bis abends'],gaert:[7,20,'Gärtnerei','morgens bis abends'],kirche:[7,20,'Kirche','morgens bis abends'],hm:[7,22,'']};
+function hourNow(){return{morgen:7,tag:12,abend:18,nacht:23}[phase()]||12}
 function isOpen(k){if(k==='m0'||k==='m1'){const p=phase();return p==='morgen'||p==='tag'}const o=OPH[k];if(!o)return true;const h=hourNow();return h>=o[0]&&h<o[1]}
 function zuKey(o){if(o.a==='enter'&&/^in_/.test(o.v)){const k=o.v.slice(3);return OPH[k]?k:null}if(o.a==='enter'&&/^hm\d$/.test(o.v))return o.v;if(o.a==='kirche')return'kirche';if(o.a==='o9'&&(o.v==='m0'||o.v==='m1'))return o.v;return null}
-const _objs15z=objs;objs=function(s){const O=_objs15z(s);if(s!=='ort')return O;return O.map(o=>{if(o.v==='in_arzt'&&hourNow()>=20||o.v==='in_arzt'&&hourNow()<8)return{...o,lab:o.lab+' · Notdienst'};const k=zuKey(o);if(k&&/^hm/.test(k)&&vqNeed(SH[Number(k[2])].p))return o;if(!k||isOpen(/^hm/.test(k)?'hm':k))return o;return{...o,a:'zu',v:k,lab:o.lab.replace(/^\S+ (?=Haus|Familie)/,'')+' · zu'}})};
-DLG.zu=k=>{if(/^hm\d$/.test(k)){const R=SH[Number(k[2])];return`<h2>${esc(R.n)}</h2><p>Hier ist schon alles dunkel. Die schlafen bestimmt. Klingeln kannst du wieder ab ${OPH.hm[0]} Uhr.</p>`}
- if(k==='m0'||k==='m1')return`<h2>${k==='m0'?'Wochenmarkt':'Hofmarkt'}</h2><p>Die Stände sind abgedeckt, die Händler sind nach Hause gegangen. Morgen früh ab 6 Uhr ist wieder Markt.</p>`;
- const o=OPH[k];return`<h2>${o[2]}</h2><p>Geschlossen. Öffnungszeiten: täglich ${o[0]} bis ${o[1]} Uhr.</p>`};
+const _objs15z=objs;objs=function(s){const O=_objs15z(s);if(s!=='ort')return O;return O.map(o=>{if(o.v==='in_arzt'&&phase()==='nacht')return{...o,lab:o.lab+' · Notdienst'};const k=zuKey(o);if(k&&/^hm/.test(k)&&vqNeed(SH[Number(k[2])].p))return o;if(!k||isOpen(/^hm/.test(k)?'hm':k))return o;return{...o,a:'zu',v:k,lab:o.lab.replace(/^\S+ (?=Haus|Familie)/,'')+' · zu'}})};
+DLG.zu=k=>{if(/^hm\d$/.test(k)){const R=SH[Number(k[2])];return`<h2>${esc(R.n)}</h2><p>Hier ist schon alles dunkel. Die schlafen bestimmt. Klingeln kannst du wieder am Morgen.</p>`}
+ if(k==='m0'||k==='m1')return`<h2>${k==='m0'?'Wochenmarkt':'Hofmarkt'}</h2><p>Die Stände sind abgedeckt, die Händler sind nach Hause gegangen. Morgen früh ist wieder Markt.</p>`;
+ const o=OPH[k];return`<h2>${o[2]}</h2><p>Geschlossen. Geöffnet ist ${o[3]}. Nachts ist zu. Wenn du nicht warten willst: In deinem Zimmer im Tierheim kannst du dich schlafen legen, dann ist Morgen.</p>`};
 function zuSign(list,x,y){list.push({y:y+30,f:()=>{Rr(X,'#3a2a1c',x-1,y-1,13,9);Rr(X,'#c8462c',x,y,11,7);ptxt(X,'ZU',x+2,y+1,'#fff3e0')}})}
 const _ml15z=moreList;moreList=function(list){_ml15z(list);if(scene!=='ort')return;for(const k of ['baeck','pfote','gaert'])if(!isOpen(k))zuSign(list,OB[k].x-6,92);if(!isOpen('kirche'))zuSign(list,CHX-6,92);if(!isOpen('hm'))SH.forEach(R=>zuSign(list,R.x-6,380))};
 /* Job-Häuser der Nachbarschaft: Antippen löst den Job aus (vorher öffnete act einen leeren Dialog und nichts geschah) */

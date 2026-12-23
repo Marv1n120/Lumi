@@ -164,8 +164,8 @@ function bushRow(x,a,b,y,r){const S=season();for(let i=a;i<b;i+=9){const c=S==='
 function bigTree(x,a,b){const S=season();E(x,'rgba(0,0,0,.18)',a,b+1,18,5);Rr(x,'#5a3820',a-4,b-26,8,26);Rr(x,'#6b4428',a-2,b-26,3,26);const g=S==='wi'?['#3a5a46','#4a6a56','#ffffff']:S==='he'?['#c8702e','#e09a3a','#a8562a']:['#3d7a3a','#5a9a4a','#2f6a32'];E(x,g[0],a,b-40,24,18);E(x,g[1],a-8,b-46,12,9);E(x,g[0],a+10,b-34,12,9);E(x,g[2],a+6,b-50,8,5);if(S==='wi'){E(x,'#ffffff',a-6,b-54,12,4);E(x,'#ffffff',a+12,b-42,7,3)}}
 const _ortBg11=ortBg;ortBg=function(){const c=_ortBg11(),x=c.getContext('2d'),m=MAPS2.ort,r=rng(1107),S=season();
  grassFill(x,4,300,m.w-8,m.h-300,r,GSA());Rr(x,'#8f8676',0,298,m.w,3);Rr(x,'#b8ae9a',0,300,m.w,2);
- const sand='#dcc79a',se='#c4ad7c';Rr(x,sand,0,440,m.w,20);Rr(x,se,0,440,m.w,1);Rr(x,se,0,459,m.w,1);[[168,192],[628,652]].forEach(([a,b])=>{Rr(x,sand,a,302,b-a,140);Rr(x,se,a,302,1,138);Rr(x,se,b-1,302,1,138)});
- for(let i=0;i<120;i++){const px=r()*m.w|0,py=441+r()*18|0;dot(x,r()<.5?se:'#e8d6ac',px,py,2,1)}if(S==='wi')for(let i=0;i<m.w;i+=7)dot(x,'#ffffff',i+(r()*4|0),441+(r()*17|0),3,1);
+ const sand='#dcc79a',se='#c4ad7c';if(typeof lanePaths==='function'&&HDON())lanePaths(x,r);else{Rr(x,sand,0,440,m.w,20);Rr(x,se,0,440,m.w,1);Rr(x,se,0,459,m.w,1);[[168,192],[628,652]].forEach(([a,b])=>{Rr(x,sand,a,302,b-a,140);Rr(x,se,a,302,1,138);Rr(x,se,b-1,302,1,138)});
+ for(let i=0;i<120;i++){const px=r()*m.w|0,py=441+r()*18|0;dot(x,r()<.5?se:'#e8d6ac',px,py,2,1)}}if(S==='wi')for(let i=0;i<m.w;i+=7)dot(x,'#ffffff',i+(r()*4|0),441+(r()*17|0),3,1);
  // Teich
  E(x,'#8a8f7a',PND[0],PND[1],48,23);const w=S==='wi';E(x,w?'#cfe6f2':'#4f8ac0',PND[0],PND[1],44,20);E(x,w?'#e6f4fa':'#6aa4d8',PND[0]-10,PND[1]-6,20,6);if(w){x.strokeStyle='#ffffff';x.lineWidth=1;x.beginPath();x.moveTo(PND[0]-20,PND[1]+4);x.lineTo(PND[0]+6,PND[1]-2);x.lineTo(PND[0]+22,PND[1]+6);x.stroke()}
  for(let k=0;k<14;k++){const t=k/14*Math.PI*2,px=PND[0]+Math.cos(t)*47,py=PND[1]+Math.sin(t)*22;E(x,'#a8a090',px,py,4,2.5);E(x,'#c4bcaa',px-1,py-1,2,1)}

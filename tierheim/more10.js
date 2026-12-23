@@ -33,7 +33,7 @@ function shopFront(x,k,B){const X0=B.x-52,W=104,Y0=8,S=season();Rr(x,'rgba(0,0,0
  if(S==='fr')[X0+2,X0+W-2].forEach(a=>{Pg(x,'#b5603a',[a-5,106,a+5,106,a+4,116,a-4,116]);E(x,'#3d8445',a,104,5,3);dot(x,'#f2b8cc',a-3,101,2,2);dot(x,'#f2e27a',a+1,100,2,2)})}
 function resHouse(x,R,i){const X0=R.x-38,W=76,Y0=30,S=season();Rr(x,'rgba(0,0,0,.16)',X0+3,116,W,5);Rr(x,R.w,X0,60,W,56);for(let j=64;j<116;j+=5)Rr(x,'rgba(0,0,0,.04)',X0,j,W,1);roofT(x,X0,Y0,W,32,R.r,5);win(x,X0+8,68,12,12,R.sh,1);win(x,X0+W-20,68,12,12,R.sh,1);win(x,X0+8,94,12,12,R.sh);win(x,X0+W-20,94,12,12,R.sh);Rr(x,'#5a3820',R.x-8,88,16,28);Rr(x,shade(R.sh,-.1),R.x-6,90,12,26);dot(x,'#f2c94c',R.x+3,103,2,2);Rr(x,'#9a9488',R.x-11,114,22,3);Rr(x,'#3a3a40',X0+W+3,100,2,14);Rr(x,R.sh,X0+W,95,8,6);ptxt(x,String(i+1),R.x-1,83,'#2a1d15');if(S==='wi'){x.strokeStyle='#2f6b3a';x.lineWidth=2;x.beginPath();x.arc(R.x,98,3.5,0,7);x.stroke()}}
 ortBg=function(){const m=MAPS2.ort,c=RB.ort||(RB.ort=cv(m.w,m.h)),x=c.getContext('2d'),r=rng(91),S=season();x.clearRect(0,0,m.w,m.h);
-grassFill(x,0,0,m.w,m.h,r,GSA());cobble(x,r,0,118,m.w,182);
+grassFill(x,0,0,m.w,m.h,r,GSA());if(typeof ortGround==='function'&&HDON())ortGround(x,r);else cobble(x,r,0,118,m.w,182);
 // Gehweg vor den Häusern
 Rr(x,'#cfc6b4',0,116,m.w,12);for(let i=0;i<m.w;i+=12)Rr(x,'#b8ae9a',i,116,1,12);Rr(x,'#b8ae9a',0,121,m.w,1);Rr(x,'#8f8676',0,128,m.w,2);if(S==='wi')for(let i=0;i<m.w;i+=9)dot(x,'#ffffff',i+(r()*5|0),116+(r()*10|0),3,1);
 // Platz um den Brunnen
