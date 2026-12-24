@@ -304,3 +304,14 @@ window.moreList=moreList;
 /* Laden, Standortwechsel, Tageswechsel */
 const _applyLocX=applyLoc;applyLoc=function(){xFix();_applyLocX();xFix()};
 const _hudX=hud;hud=function(){_hudX.apply(this,arguments);try{wgTick()}catch(e){}};
+
+/* ---------- Familien warten nicht ewig: Restzeit sichtbar, Warnung, Abschied mit Namen ---------- */
+const rqLeft=q=>q.wx==null?null:Math.max(0,q.wx-(q.w||0));
+const rqTxt=q=>{const s=rqLeft(q);if(s==null)return'';const m=Math.max(1,Math.round(s/60));return s<300?`<span style="color:#c8462c">Wird ungeduldig: geht in ${m} Min.</span>`:`<span class="mut">Wartet noch etwa ${m} Min.</span>`};
+const _repTickW=repTick;repTick=function(dt){const before=G.req.slice();_repTickW(dt);
+ const gone=before.filter(q=>!G.req.includes(q)&&q.w>=q.wx);
+ if(gone.length&&scene!=='hof'&&scene!=='werk')toast(gone.length>1?'Ein paar Familien haben zu lange gewartet und sind gegangen.':`${gone[0].who} ${/^Familie|^Herr|^Frau/.test(gone[0].who||'')?'hat':'hat'} zu lange gewartet und ist gegangen.`);
+ if(gone.length&&D&&(D.k==='board'||D.k==='req'))renderD();
+ G.req.forEach(q=>{const s=rqLeft(q);if(s!=null&&s<300&&!q.wn){q.wn=1;toast(`${q.who} wartet schon lange und wird ungeduldig.`);save()}})};
+const _boardW=DLG.board;DLG.board=()=>{let h=_boardW();G.req.forEach((q,i)=>{const k=`data-a="openR" data-v="${i}"`,p=h.indexOf(k);if(p<0)return;const e=h.indexOf('</span></span></button>',p);if(e<0)return;h=h.slice(0,e)+'<br>'+rqTxt(q)+h.slice(e)});return h.replace('Sie warten auch draußen am Tor.','Sie warten auch draußen am Tor, aber nicht ewig: Wer zu lange wartet, geht wieder.')};
+const _reqW=DLG.req;DLG.req=i=>{const h=_reqW(i),q=G.req[i];if(!h||!q)return h;return h.replace('</div></div>',`<p>${rqTxt(q)}</p></div></div>`)};
