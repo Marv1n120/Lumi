@@ -75,8 +75,8 @@ const fl=S==='fr'?'tulips':S==='so'?'flowers':null;if(fl){x.drawImage(prop(fl),1
 x.drawImage(prop(BU),170,114);x.drawImage(prop(BU),288,114);
 // Gehege und Bauplätze
 const P=PLOT;
-if(G.built.cg){const p=P.cg;grassFill(x,p[0],p[1],p[2],p[3],r,GSA());encl(x,p[0],p[1],p[2],p[3],'net');x.drawImage(prop('cathut'),p[0]+6,p[1]+10);x.drawImage(prop('ktree'),p[0]+104,p[1]+8);if(typeof enclI==='function')enclI(x,p[0],p[1],p[2],p[3]);if(typeof enclF==='function')enclF(x,p[0],p[1],p[2],p[3])}else plot(x,P.cg,lv(G.ans)<2);
-if(G.built.dr){const p=P.dr;woodFence(x,p[0],p[1],p[0]+p[2],p[1]+p[3]-8,null);x.drawImage(prop('hurdle'),p[0]+16,p[1]+20);x.drawImage(prop('hurdle'),p[0]+80,p[1]+44);x.drawImage(prop('tunnel'),p[0]+20,p[1]+56);x.drawImage(prop('tire'),p[0]+106,p[1]+66);x.drawImage(prop('bowlW'),p[0]+112,p[1]+12)}else plot(x,P.dr,lv(G.ans)<2);
+if(G.built.cg){const p=P.cg;grassFill(x,p[0],p[1],p[2],p[3],r,GSA());encl(x,p[0],p[1],p[2],p[3],'net');x.drawImage(prop('cathut'),p[0]+6,p[1]+10);x.drawImage(prop('ktree'),p[0]+p[2]-36,p[1]+8);if(typeof enclI==='function')enclI(x,p[0],p[1],p[2],p[3]);if(typeof enclF==='function')enclF(x,p[0],p[1],p[2],p[3])}else plot(x,P.cg,lv(G.ans)<2);
+if(G.built.dr){const p=P.dr;woodFence(x,p[0],p[1],p[0]+p[2],p[1]+p[3]-8,null);x.drawImage(prop('hurdle'),p[0]+16,p[1]+20);x.drawImage(prop('hurdle'),p[0]+p[2]-60,p[1]+44);x.drawImage(prop('tunnel'),p[0]+20,p[1]+56);x.drawImage(prop('tire'),p[0]+p[2]-34,p[1]+66);x.drawImage(prop('bowlW'),p[0]+p[2]-28,p[1]+12)}else plot(x,P.dr,lv(G.ans)<2);
 annex(x,r,'rab',...P.rab);annex(x,r,'hed',...P.hed);annex(x,r,'owl',...P.owl);
 if(G.built.pond)pond(x,P.pond[0],P.pond[1],S);else plot(x,P.pond,lv(G.ans)<3);
 // Garten in der Mitte

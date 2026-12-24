@@ -17,7 +17,7 @@ function churchD(x){const S=season(),cx=CHX;Rr(x,'rgba(0,0,0,.18)',840,118,102,6
  // Garten unten
  const r=rng(950);tree(x,900,372);[[860,420],[932,420]].forEach(([a,b])=>{E(x,'rgba(0,0,0,.15)',a,b+1,13,2);Rr(x,'#6b4428',a-10,b-6,2,6);Rr(x,'#6b4428',a+8,b-6,2,6);Rr(x,'#a8693a',a-12,b-8,24,3);Rr(x,'#c98a52',a-12,b-8,24,1);Rr(x,'#8a5a34',a-12,b-15,24,2);Rr(x,'#8a5a34',a-12,b-12,24,2)});trashBin(x,896,424);
  if(S!=='wi')for(let i=0;i<26;i++)dot(x,['#e8556a','#f2c94c','#f4f0e9','#c9a6d8'][i%4],830+r()*120|0,440+r()*16|0,2,2);
- Rr(x,'#5a3820',876,322,2,14);Rr(x,'#5a3820',914,322,2,14);Rr(x,'#5a3820',870,318,52,12);Rr(x,'#f4e3c1',872,320,48,8);ptxt(x,'FRANZISKUS',874,321,'#3a2a1c')}
+ if(typeof kgGate==='function')kgGate(x,S)}
 const _ortBg15=ortBg;ortBg=function(){const c=_ortBg15();churchD(c.getContext('2d'));return c};
 const OLAMP2=[[940,134],[836,288],[944,288]];OLAMP2.forEach(l=>OLAMP.push(l));LIGHTS.ort.push(...OLAMP2.map(([a,b])=>[a,b-30,30]),[856,84,22],[924,84,22],[CHX,104,20]);
 function lampD(x,a,b){const S=season();E(x,'rgba(0,0,0,.18)',a+3,b+1,6,1.5);Rr(x,'#2a2a30',a-1,b-26,3,26);Rr(x,'#2a2a30',a-4,b-1,9,2);Rr(x,'#ffe08a',a-3,b-32,7,6);Rr(x,'#2a2a30',a-.5,b-32,1,6);Pg(x,'#2a2a30',[a-4,b-32,a+5,b-32,a+.5,b-36]);if(S==='wi')Rr(x,'#c8462c',a-3,b-22,7,3)}

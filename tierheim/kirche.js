@@ -99,3 +99,15 @@ let BELLH=-1;setInterval(()=>{try{if(!KRD('kr_glocke')||!ORTO())return;const d=n
 // Hinweis an der Kirche, wenn Lange ein Projekt hat
 const _talkK=talkLine;talkLine=function(p){if(p==='lange'&&!KRD('kr_putz')&&!krActive()&&Math.random()<.5)return'„Unsere Kirche ist in die Jahre gekommen. Schau dir mal die Liste neben dem Eingang an, vielleicht hast du ja Zeit.“';return _talkK(p)};frLine=talkLine;vqTalkLine=talkLine;
 const _vqlK=DLG.vql;DLG.vql=()=>_vqlK()+(ORTO()?`<div class="vqb"><b>Kirche St. Franziskus</b><p class="mut">Renovierung: ${krDone()} von ${KRP.length} Projekten. Die Liste hängt in der Kirche neben dem Eingang.</p></div>`:'');
+/* Kirchgarten: Hecke mit Torbogen statt einzelnem Schild */
+function kgGate(x,S){const wi=S==='wi',y=310,L=832,R=950,g0=882,g1=910;
+ const hedge=(a,b)=>{x.fillStyle='rgba(20,40,20,.25)';x.fillRect(a,y+6,b-a,3);for(let i=a;i<b;i+=6){E(x,wi?'#7a9a88':'#3d6a35',i+3,y,4.4,5.4);E(x,wi?'#9ab4a6':'#4f8a3e',i+2.4,y-1.6,3.2,3.4);dot(x,wi?'#f4f8fc':'#6aa84e',i+1,y-4,2,1)}if(wi)for(let i=a;i<b;i+=3)dot(x,'#f4f8fc',i,y-5,3,2);if(!wi&&S!=='he')for(let i=a+4;i<b;i+=11)dot(x,'#e8939e',i,y-2,2,2)};
+ hedge(L,g0);hedge(g1,R);
+ // Torbogen
+ for(const a of[g0-1,g1-3]){Rr(x,'rgba(0,0,0,.2)',a,y+5,4,3);Rr(x,'#6b4428',a,y-26,4,32);Rr(x,'#8a5a34',a,y-26,1,32)}
+ x.strokeStyle='#6b4428';x.lineWidth=3;x.beginPath();x.moveTo(g0+1,y-24);x.quadraticCurveTo((g0+g1)/2,y-38,g1-1,y-24);x.stroke();x.strokeStyle='#8a5a34';x.lineWidth=1;x.beginPath();x.moveTo(g0+1,y-25);x.quadraticCurveTo((g0+g1)/2,y-39,g1-1,y-25);x.stroke();
+ if(!wi)[[g0+1,y-10],[g0,y-18],[g0+3,y-26],[g1-2,y-14],[g1-1,y-22],[g0+8,y-31],[g1-8,y-31]].forEach(([a,b],i)=>{E(x,'#3d6a35',a,b,2.6,2);dot(x,S==='he'?'#c8743c':'#d84a5a',a-1+(i%2),b-1,2,2)});
+ const t='ST. FRANZISKUS',w=t.length*4+6,cx=(g0+g1)/2;Rr(x,'#3a2a1c',cx-.5,y-30,1,3);Rr(x,'#5a3820',cx-w/2,y-28,w,9);Rr(x,'#f4e3c1',cx-w/2+1,y-27,w-2,7);ptxt(x,t,cx-w/2+3,y-26,'#3a2a1c');if(wi)Rr(x,'#ffffff',cx-w/2,y-29,w,1);
+ // Kiesweg durchs Tor
+ for(let j=y+2;j<y+20;j+=2)for(let i=g0+4;i<g1-4;i+=3)dot(x,(i+j)%5?'#c8b898':'#a8977c',i+(j%4?1:0),j,2,1)}
+const _solidsKG=solids;solids=function(s){const R=_solidsKG(s);if(s==='ort')R.push([832,304,882,314],[910,304,950,314]);return R};

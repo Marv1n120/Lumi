@@ -128,7 +128,23 @@ const SNOWD=(i,j,ed)=>ed?[200,210,222]:hdH(i,j,4)<.15?[214,222,232]:[236,241,247
 function waterPx(i,j,ed,fr){if(fr){if(ed)return[150,170,190];const n=hdNoise(i/9,j/4,3);return n<.3?[196,216,232]:n>.7?[236,244,250]:[214,230,242]}if(ed)return[62,98,120];const n=hdNoise(i/10,j/3,5),s=hdH(i,j,8);return s>.985?[200,230,240]:n<.3?[64,118,160]:n>.72?[104,160,196]:[82,138,178]}
 function GPS(){const S=season();return{fr:['#80bc56','#6caa48','#5e9a40','#9ad470'],so:GDAY,he:['#9aa64e','#86903f','#6f7a34','#b0b45e'],wi:['#eef3f8','#dde6ef','#cdd8e4','#ffffff']}[S]}
 const NTC={};function treeN(v){const S=season(),k=S+v;if(NTC[k])return NTC[k];if(HDON()&&typeof treeHD2==='function'&&typeof TPAL2!=='undefined'&&TPAL2[S])return NTC[k]=treeHD2(S,v?46:40,v?56:48)();return NTC[k]=prop({fr:'treeSp',so:'tree',he:'treeA',wi:'treeW'}[S])}
-function fir(x,a,b,h){const S=season();const c1=S==='wi'?'#3d5a48':'#2c5a3a',c2=S==='wi'?'#4a6a58':'#3c7448',c3='#5a3820';x.fillStyle='rgba(20,40,20,.25)';x.beginPath();x.ellipse(a,b,10,3,0,0,7);x.fill();Rr(x,c3,a-2,b-6,4,6);for(let i=0;i<4;i++){const y=b-6-i*(h/5),w=12-i*2.6;Pg(x,i%2?c2:c1,[a-w,y,a,y-h/3.2,a+w,y]);if(S==='wi')Pg(x,'#f4f8fc',[a-w*.5,y-h/8,a,y-h/3.2,a+w*.5,y-h/8])}}
+const FIRP={n:['#0c1e16','#14362a','#1c4834','#265c40','#33714c','#4a8a5c','#6aa676'],he:['#0c1e16','#163428','#1f4630','#2a5a3a','#3a6e44','#548654','#74a06a'],wi:['#0e1e1c','#18342e','#204438','#2c5644','#3a6a52','#5a8670','#7aa08a']};const FIRC={};
+function firHD(S,W,H){const k=S+W+'x'+H;if(FIRC[k])return FIRC[k];const c=cv(W,H),x=c.getContext('2d'),P=(FIRP[S]||FIRP.n).map(hxa),cx=W/2,y0=2,yb=H-9,n=5,r=rng(W*7+H),wi=S==='wi',sd=(W+H)%9;
+ x.fillStyle='rgba(16,36,20,.3)';x.beginPath();x.ellipse(cx,H-3,W*.34,3,0,0,7);x.fill();
+ hdPut(x,Math.round(cx-2),yb-2,4,H-yb-1,(i,j)=>{const t=(i-(cx-2))/4;return t<.4?[122,80,48]:t<.75?[96,60,34]:[70,42,24]});
+ const T=[];for(let i=0;i<n;i++){const tb=y0+(yb-y0)*((i+1)/n)+1,tt=Math.max(y0,y0+(yb-y0)*(i/n)-(i?(yb-y0)/n*.55:0));T.push([tt,tb])}
+ const maxw=y=>Math.max(1.5,(y-y0)/(yb-y0)*W*.47+1.5);
+ const inT=(i,y,dx)=>{const[tt,tb]=T[i];const e=tb+Math.abs(Math.sin(dx*.7+i*1.3))*1.6-.8;if(y<tt||y>e)return 0;const pr=(y-tt)/(tb-tt),hw=maxw(tb)*(.28+.72*Math.pow(pr,.85));return Math.abs(dx)<=hw?{pr,hw}:0};
+ const M=new Int8Array(W*H).fill(-1),D=new Float32Array(W*H);
+ for(let y=0;y<H;y++)for(let X=0;X<W;X++){const dx=X+.5-cx;for(let i=n-1;i>=0;i--){const q=inT(i,y,dx);if(q){M[y*W+X]=i;D[y*W+X]=dx/q.hw;break}}}
+ hdPut(x,0,0,W,H,(X,y)=>{const m=M[y*W+X];if(m<0)return null;const q=D[y*W+X],[tt,tb]=T[m],pr=(y-tt)/(tb-tt);
+  let v=.62-q*.28-pr*.22+(hdNoise(X/2.2,y/1.6,sd)-.5)*.5+(hdH(X,y,sd)-.5)*.12;
+  if(m>0&&y<T[m-1][1]+2.5&&y>=tt)v-=.18;
+  if(wi&&(y===0||M[(y-1)*W+X]<0||(M[(y-1)*W+X]!==m&&q<.6))&&q<.75)return hdH(X,y,3)<.25?[214,228,240]:[244,248,252];
+  const idx=Math.max(1,Math.min(6,Math.round(v*6)));return P[idx]});
+ hdPut(x,0,0,W,H,(X,y,d,o)=>{if(d[o+3])return null;const nb=(a,b)=>a>=0&&b>=0&&a<W&&b<H&&M[b*W+a]>=0;return(nb(X-1,y)||nb(X+1,y)||nb(X,y-1)||nb(X,y+1))?P[0]:null});
+ return FIRC[k]=c}
+function fir(x,a,b,h){const S=season(),big=h>=36,W=big?34:28,H=big?56:46;const c=firHD(S,W,H);x.drawImage(c,Math.round(a-W/2),Math.round(b-H+3))}
 
 /* ---------- Wiese ---------- */
 function wieseBg(){const m=MAPS2.wiese,c=RB.wiese||(RB.wiese=cv(m.w,m.h)),x=c.getContext('2d'),r=rng(77),S=season(),wi=S==='wi';x.clearRect(0,0,m.w,m.h);
