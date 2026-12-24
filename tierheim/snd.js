@@ -46,7 +46,7 @@ function sfxDoor(){if(!SND.on.s||!sndInit())return;const ac=SND.ac,t=ac.currentT
 ['pointerdown','touchend','keydown'].forEach(ev=>document.addEventListener(ev,()=>{sndInit();if(SND.on.m&&!SND.tm)musStart()},{passive:true}));
 document.addEventListener('visibilitychange',()=>{if(!SND.ac)return;if(document.hidden)SND.ac.suspend();else{SND.ac.resume()}});
 // Türen: Klacken und kurz aufgehende Tür, bevor man hineingeht
-const INDOOR=s=>/^(in_|hm\d|flur$|cat$|dog$|buero$|zim$|kirche$)/.test(s||'');
+const INDOOR=s=>/^(in_|hm\d|flur$|cat$|dog$|buero$|zim$|kirche$|museum$)/.test(s||'');
 let DOORA=null;
 const _actS=act;act=function(o){if(o&&o.a==='enter'&&INDOOR(o.v)!==INDOOR(scene))sfxDoor();
  if(o&&o.a==='enter'&&!INDOOR(scene)&&INDOOR(o.v)&&typeof HDON==='function'&&HDON()&&o.ap&&!DOORA){DOORA={x:o.ap[0],y:o.ap[1]-8,t:performance.now(),s:scene};if(P){P.path=[];P.mv=0}setTimeout(()=>{DOORA=null;_actS(o)},330);return}

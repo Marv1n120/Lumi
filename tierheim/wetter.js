@@ -11,7 +11,7 @@ function wxNow(){const e=G.env||{};if(e.w&&e.w!=='auto')return e.w;if(G.loc&&G.l
  const dw=rng(d.getFullYear()*4000+doy(d)*8+3)();if(dw<.35)P=P.map(([k,w])=>[k,k==='sonne'?w*2:w]);
  let t=r0/2*P.reduce((a,p)=>a+p[1],0);for(const[k,w]of P){if((t-=w)<0)return k}return P[0][0]}
 const wxWet=w=>w==='regen'||w==='gewitter';
-const OUTS=s=>s==='hof'||s==='ort'||s==='wald';
+const OUTS=s=>s==='hof'||s==='ort'||s==='wald'||s==='wiese';
 // Zeichnen
 const WXR=[];let WXF=0,WXT=performance.now()+8000,WXC=0;
 function wxDraw(dt){const w=wxNow();if(!OUTS(scene)||scene==='td'){WXR.length=0;return}const now=performance.now();
