@@ -21,7 +21,7 @@ function zimBg(){const c=RB.zim||(RB.zim=cv(300,176)),x=c.getContext('2d'),r=rng
  // Bücherregal
  Rr(x,'rgba(0,0,0,.15)',266,74,30,3);Rr(x,'#6b4428',264,14,32,60);for(let k=0;k<4;k++){Rr(x,'#8a5a34',266,16+k*14,28,12);for(let q=0;q<6;q++)if((q+k)%5!==3)Rr(x,['#8a3a2a','#3a5a8a','#5a7a3a','#c8a64a','#7a5aa0'][(q*3+k)%5],267+q*4.4,18+k*14+(q%2),3,10-(q%2))}E(x,'#5a9a4a',290,14,4,3);
  // Poster, Fotos
- Rr(x,'#2f4a6a',96,10,22,28);Rr(x,'#f2c94c',98,12,18,10);E(x,'#f4f0e9',107,28,5,4);dot(x,'#f4f0e9',99,34,16,1);[[186,12],[186,24]].forEach(([a,b])=>{Rr(x,'#f4f0e9',a,b,10,9);Rr(x,'#a8d0f0',a+1,b+1,8,5);E(x,'#8a5a34',a+5,b+5,2,1.5)});
+ Rr(x,'rgba(0,0,0,.15)',94,54,36,3);x.drawImage(prop('wardrobe'),94,6);[[186,12],[186,24]].forEach(([a,b])=>{Rr(x,'#f4f0e9',a,b,10,9);Rr(x,'#a8d0f0',a+1,b+1,8,5);E(x,'#8a5a34',a+5,b+5,2,1.5)});
  // Teppich, Hundekorb, Pflanze, Kiste
  E(x,'#a84a3a',150,124,52,20);E(x,'#e8b13a',150,124,46,17);E(x,'#c8604a',150,124,40,14);for(let k=-36;k<=36;k+=8)dot(x,'#f4e3c1',150+k,124,2,2);
  x.drawImage(prop('dbed'),246,140);Pg(x,'#b5603a',[278,150,294,150,292,166,280,166]);Rr(x,'#d07a4e',278,150,16,2);E(x,'#3d8445',286,141,9,8);E(x,'#5a9a4a',282,136,4,4);E(x,'#2f6a32',291,144,4,3);
@@ -31,14 +31,14 @@ function zimBg(){const c=RB.zim||(RB.zim=cv(300,176)),x=c.getContext('2d'),r=rng
  return c}
 const _roomBg14=roomBg;roomBg=function(s){return s==='zim'?zimBg():_roomBg14(s)};
 LIGHTS.zim=[[68,32,46],[155,24,40],[150,110,110]];
-const _solids14=solids;solids=function(s){if(s==='zim')return[[0,0,300,50],[0,0,6,176],[294,0,300,176],[0,170,80,176],[120,170,300,176],[8,46,56,100],[60,46,78,64],[202,46,258,64],[222,56,236,72],[264,46,296,76],[246,140,282,160],[278,140,294,166],[12,140,38,158]];const R=_solids14(s);return R};
+const _solids14=solids;solids=function(s){if(s==='zim')return[[0,0,300,50],[0,0,6,176],[294,0,300,176],[0,170,80,176],[120,170,300,176],[8,46,56,100],[60,46,78,64],[94,46,128,56],[202,46,258,64],[222,56,236,72],[264,46,296,76],[246,140,282,160],[278,140,294,166],[12,140,38,158]];const R=_solids14(s);return R};
 const _spawnFor14=spawnFor;spawnFor=function(to,from){if(to==='zim')return[ZDOOR,154];if(to==='flur'&&from==='zim')return[ZDOOR,62];return _spawnFor14(to,from)};
 // Tür im Flur
 const _roomExtra14=roomExtra;roomExtra=function(s,x){_roomExtra14(s,x);if(s!=='flur')return;const cx=ZDOOR;Rr(x,'#5a3820',cx-13,10,26,36);Rr(x,'#c8604a',cx-11,13,22,33);dot(x,'#a84a3a',cx-4,13,1,33);dot(x,'#a84a3a',cx+4,13,1,33);dot(x,'#f2c94c',cx+6,30,2,2);Rr(x,'#f4e3c1',cx-7,17,14,9);E(x,'#e8556a',cx-2,21,2,1.6);E(x,'#e8556a',cx+2,21,2,1.6);Pg(x,'#e8556a',[cx-4,21.5,cx+4,21.5,cx,25])};
 RB.flur=null;
 // Bett: schlafen
 const slpOk=()=>{const p=phase();return p==='abend'||p==='nacht'};
-const _objs14=objs;objs=function(s){if(s==='zim')return[{rc:[8,30,56,98],ap:[62,90],lab:'Bett',lp:[32,26],a:'bed',v:''},{rc:[204,30,258,64],ap:[230,76],lab:'Schreibtisch',lp:[230,26],a:'desk',v:''},{rc:[ZDOOR-20,160,ZDOOR+20,176],ap:[ZDOOR,166],lab:'Zum Flur',lp:[ZDOOR,168],a:'enter',v:'flur'}];const O=_objs14(s);if(s==='flur')O.push({rc:[ZDOOR-13,12,ZDOOR+13,48],ap:[ZDOOR,58],lab:'Mein Zimmer',lp:[ZDOOR,32],a:'enter',v:'zim'});return O};
+const _objs14=objs;objs=function(s){if(s==='zim')return[{rc:[8,30,56,98],ap:[62,90],lab:'Bett',lp:[32,26],a:'bed',v:''},{rc:[94,6,128,54],ap:[111,64],lab:'Kleiderschrank',lp:[111,24],a:'wardrobe',v:''},{rc:[204,30,258,64],ap:[230,76],lab:'Schreibtisch',lp:[230,26],a:'desk',v:''},{rc:[ZDOOR-20,160,ZDOOR+20,176],ap:[ZDOOR,166],lab:'Zum Flur',lp:[ZDOOR,168],a:'enter',v:'flur'}];const O=_objs14(s);if(s==='flur')O.push({rc:[ZDOOR-13,12,ZDOOR+13,48],ap:[ZDOOR,58],lab:'Mein Zimmer',lp:[ZDOOR,32],a:'enter',v:'zim'});return O};
 DLG.bed=()=>{const p=phase();if(G.slp&&Date.now()<G.slp.u)return`<h2>Bett</h2><p>Du hast gut geschlafen. Der neue Tag hat schon angefangen.</p>`;
  if(!slpOk())return`<h2>Bett</h2><p>Du bist noch nicht müde. Schlafen kannst du ab 17 Uhr, dann geht es direkt mit dem nächsten Morgen weiter.</p>`;
  return`<h2>Bett</h2><p>${p==='nacht'?'Es ist spät.':'Der Abend ist da.'} Willst du schlafen gehen? Im Spiel wird es dann sofort Morgen, bis die echte Nacht vorbei ist. Deine Tiere schlafen auch.</p><div class="btns"><button class="px grn" data-a="sleep">Schlafen</button></div>`};
