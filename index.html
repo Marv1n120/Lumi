@@ -814,7 +814,7 @@ function legalView() {
    ${h('3. Speicherung auf deinem Gerät')}${P('Alles liegt im Speicher des Browsers auf deinem Gerät (IndexedDB). Das Tierheim-Spiel speichert seinen Spielstand nur auf dem Gerät und bekommt aus Lumi nur, ob du heute trainiert, dein Wasserziel erreicht und deine Hautpflege abgehakt hast. Fotos vom Barcode und von Etiketten (Supplements, Pflegeprodukte) werden nur auf dem Gerät ausgewertet und nicht gespeichert.')}
    ${h('4. Aufruf der App')}${P('Lumi wird über GitHub Pages (GitHub Inc., USA) ausgeliefert. Beim Aufruf verarbeitet GitHub technisch nötige Daten wie deine IP-Adresse, um die Seite auszuliefern und vor Missbrauch zu schützen (Art. 6 Abs. 1 lit. f DSGVO).')}
    ${h('5. Konto und Abgleich')}${P('Mit Konto nutzt Lumi Supabase (Supabase Inc., USA) mit Servern in Frankfurt am Main. Gespeichert werden deine E-Mail-Adresse, dein Passwort (nur als verschlüsselter Hash) und deine Lumi-Daten. Nur du kannst sie lesen. Mit Supabase besteht ein Vertrag zur Auftragsverarbeitung, für mögliche Zugriffe aus den USA gelten Standardvertragsklauseln. Die Daten bleiben, bis du dein Konto löschst.')}
-   ${h('6. Gemeinsames Konto mit armoire')}${P('Dasselbe Konto gilt für die App armoire. Nutzt du beide, liest armoire aus Lumi nur, an welchen Tagen Training geplant ist und ob die Periode gerade da oder nah ist, um passende Outfits vorzuschlagen. Lumi liest aus armoire nur Ziel und Datum deiner Reise. Beides bleibt in deinem Konto.')}
+   ${h('6. Gemeinsames Konto mit armoire')}${P('Dasselbe Konto gilt für die App armoire. Nutzt du beide, liest armoire aus Lumi nur, an welchen Tagen Training geplant ist und ob die Periode gerade da oder nah ist, um passende Outfits vorzuschlagen. Lumi liest aus armoire nur Ziel und Datum deiner Reise. Beides bleibt in deinem Konto. Auch die App Fixum nutzt dieses Konto. Finanzdaten aus Fixum und Gesundheitsdaten aus Lumi werden nicht ausgetauscht.')}
    ${h('7. Apple Health')}${P('Lumi liest Health nicht selbst. Ein Kurzbefehl, den du baust, gibt Schritte, aktive Kalorien, Strecke, Gewicht und Schlaf weiter: per Zwischenablage oder, mit Konto, direkt an deinen Speicher. Dafür gibt es einen persönlichen Schlüssel, gespeichert wird nur ein Prüfwert davon. Er kann nur Werte schreiben, nichts lesen.')}
    ${h('8. Lebensmittel und Pflegeprodukte')}${P('Beim Barcode-Scannen und bei der Online-Suche schickt Lumi nur die Nummer oder das Suchwort (auch einen vom Etikett gelesenen Produktnamen) an die freien Datenbanken Open Food Facts und Open Beauty Facts (Open Food Facts, Frankreich). Persönliche Daten werden dabei nicht übertragen.')}
    ${h('8b. Form-Check')}${P('Der Form-Check ist freiwillig und läuft nicht in Lumi, sondern auf einer Seite bei Claude (Anthropic) über dein eigenes Claude-Konto. Dort machst du Fotos von deinem Oberkörper, Claude wertet sie aus. Für diese Verarbeitung gelten die Bedingungen von Anthropic. Lumi bekommt keine Fotos, sondern nur den Ergebnis-Code, den du selbst einfügst (Einschätzung der Muskelgruppen, grobe Körperfett-Spanne, Tipps). Er wird wie deine übrigen Trainingsdaten gespeichert und lässt sich unter Training › Form-Check löschen.')}
@@ -855,7 +855,7 @@ function setSecs() {
     ['daten', 'Meine Daten', 'Herunterladen oder löschen', () => `<div class="card col">
      <button class="btn2" data-a="dexp">Meine Daten herunterladen</button>
      <button class="btn3 danger" data-a="dwipe">Alle Daten auf diesem Gerät löschen</button>
-     <p class="xs mut" style="margin:0">Dein Konto löschst du in armoire unter Konto › Konto löschen. Das löscht auch alle Lumi-Daten in der Cloud.</p></div>`]
+     <p class="xs mut" style="margin:0">Dein Konto löschst du in armoire unter Konto › Konto löschen. Das löscht auch alle Daten aus Lumi und Fixum in der Cloud.</p></div>`]
   ];
 }
 function setView() {
@@ -912,7 +912,7 @@ const H = {
   },
   async dwipe() {
     if (!confirm('Alle Lumi-Daten auf diesem Gerät löschen? ' + (CL.uid ? 'Deine Daten im Konto bleiben erhalten.' : 'Das lässt sich nicht rückgängig machen.'))) return;
-    if (CL.uid && sb) await sb.auth.signOut().catch(() => {});
+    if (CL.uid && sb) await sb.auth.signOut({ scope: 'local' }).catch(() => {});
     S = clone(DEF); M = clone(MDEF); ARM = {}; localStorage.removeItem('lumi-arm'); U.ob = 0; U.tab = 'start';
     await kvSet('state', S); await kvDel('sync'); render();
   },
@@ -5743,7 +5743,7 @@ Object.assign(H, {
     if (error) { CL.err = AUTHERR(error.message); CL.msg = ''; } else { CL.step = 'login'; CL.err = ''; CL.msg = 'Passwort geändert.'; }
     render();
   },
-  async logout() { await sb.auth.signOut(); ARM = {}; localStorage.removeItem('lumi-arm'); CL.st = 'out'; CL.uid = ''; CL.msg = U.login ? '' : 'Abgemeldet. Deine Daten bleiben auf diesem Gerät.'; if (U.login) render(); else acctR(); },
+  async logout() { await sb.auth.signOut({ scope: 'local' }); ARM = {}; localStorage.removeItem('lumi-arm'); CL.st = 'out'; CL.uid = ''; CL.msg = U.login ? '' : 'Abgemeldet. Deine Daten bleiben auf diesem Gerät.'; if (U.login) render(); else acctR(); },
   syncnow() { cSync(); }
 });
 async function onSession(sess) {
@@ -5752,7 +5752,7 @@ async function onSession(sess) {
   CL.email = sess.user.email || ''; CL.st = 'in';
   if (CL.uid === uid) { acctR(); return; }
   if (M.uid && M.uid !== uid) {
-    if (S.onb && !confirm('Auf diesem Gerät sind Daten eines anderen Kontos. Sollen sie durch die Daten dieses Kontos ersetzt werden?')) { await sb.auth.signOut(); return; }
+    if (S.onb && !confirm('Auf diesem Gerät sind Daten eines anderen Kontos. Sollen sie durch die Daten dieses Kontos ersetzt werden?')) { await sb.auth.signOut({ scope: 'local' }); return; }
     S = clone(DEF); M = clone(MDEF); ARM = {}; localStorage.removeItem('lumi-arm'); U.ob = 0; U.tab = 'start'; await kvSet('state', S); await saveM(); render();
   }
   CL.uid = uid;
