@@ -24,7 +24,7 @@ const SHOT = '/tmp/claude-0/s/934083108126/scratchpad/lumi/';
   const ff = await fr.evaluate(() => getComputedStyle(document.body).fontFamily); ok(/Pixelify/.test(ff), 'Schrift lokal');
   ok(await fr.evaluate(() => document.fonts.check("16px 'Pixelify Sans'")), 'Pixelschrift geladen');
   await pg.screenshot({ path: SHOT + 'th1.png' });
-  await fr.click('[data-a=thback]'); await pg.waitForSelector('#thw', { state: 'detached' });
+  await fr.evaluate(() => document.querySelector('[data-a=thback]').click()); await pg.waitForSelector('#thw', { state: 'detached' }); // direkt, weil der Brief der Tante nach closeD wieder aufgeht
   ok(await pg.locator('#thw').count() === 0 && !(await pg.evaluate(() => document.body.classList.contains('thon'))), 'zurück in Lumi');
   // wieder öffnen: Spielstand bleibt, Haut jetzt erledigt
   await pg.evaluate(() => { day().skin = { am: ['p1'], pm: [] }; save(); });
