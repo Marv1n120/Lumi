@@ -102,7 +102,7 @@ if(k==='schild'){Rr(x,'#6b4428',6,b-10,2,10);Rr(x,'#6b4428',16,b-10,2,10);Rr(x,'
 if(k==='windrad'){Rr(x,'#f4f0e9',11,b-14,2,14);const r=f%2;[['#c8462c',0],['#f2c94c',1],['#4f7fc0',2],['#5f8a3a',3]].forEach(([cc,i])=>{const a=(i+r*.5)*Math.PI/2;Pg(x,cc,[12,b-17,12+Math.cos(a)*6,b-17+Math.sin(a)*6,12+Math.cos(a+.7)*5,b-17+Math.sin(a+.7)*5])});dot(x,'#2a1d15',11,b-18,2,2)}
 return DKC[id]=c};
 // Neue Aufträge passend dazu
-ORG.push({k:'chore',n:6,from:'Ortsverschönerung',who:'Herr Brandt',sub:'Sauberer Hof',t:'Wir küren den schönsten Hof im Ort. Räum 6 Mal im Hof auf (Laub, Schnee, Müll), dann gibt es einen Zuschuss.',rew:{taler:45,ans:15}},
+ORG.push({k:'chore',n:6,from:'Ortsverschönerung',who:'Herr Brandt',sub:'Sauberer Hof',t:'Wir küren den schönsten Hof im Ort. Räum 6 Mal vor deinem Tierheim auf: Tipp Laub, Schnee oder Müll an, sobald welcher daliegt. Dann gibt es einen Zuschuss.',rew:{taler:45,ans:15}},
 {k:'cake',n:1,from:'Landfrauen',who:'Frau Hinrichs',sub:'Kuchenbasar',t:'Wir unterstützen deinen Kuchenstand. Verkauf einmal Kuchen am Tor, dann legen wir eine Spende dazu.',rew:{taler:60,futter:20}});
 ORGL.push({hair:'#5a3a22',skin:'#e8b890',shirt:'#3a5a8a',pants:'#4a4a4a'},{hair:'#c9c9c9',skin:'#f0c8a0',shirt:'#c8462c',pants:'#3a3a50',old:1,fem:1,dress:'#a8693a'});
 

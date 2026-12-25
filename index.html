@@ -5062,12 +5062,33 @@ const GCH = [
   ['o10', '10 verschiedene Obst- und Gemüsesorten essen', 10, 70, ks => { const s = new Set(); for (const k of ks) for (const e of (S.days[k] || {}).food || []) { const f = e.src && e.src.t === 'db' && FD[e.src.id]; if (f && (f.c === 'obst' || f.c === 'gem')) s.add(e.src.id); } return s.size; }],
   ['m3', 'An 3 Tagen trainieren oder spazieren', 3, 80, (ks, x) => ks.filter(k => x(k).move).length],
   ['s3', 'An 3 Tagen über 8.000 Schritte', 3, 70, ks => ks.filter(k => { const h = hkOf(k); return h && h.steps >= 8000; }).length, () => hkOn()],
+  ['w7', 'An allen 7 Tagen genug trinken', 7, 110, (ks, x) => ks.filter(k => x(k).water).length],
+  ['p6', 'An 6 Tagen dein Eiweißziel schaffen', 6, 120, (ks, x) => ks.filter(k => x(k).prot).length],
+  ['t2', '2 Mal Krafttraining', 2, 70, ks => ks.filter(k => ((S.days[k] || {}).tr || []).length).length],
+  ['c2', '2 Mal Ausdauer, zum Beispiel Laufen oder Rad', 2, 70, ks => ks.filter(k => ((S.days[k] || {}).cardio || []).length).length],
+  ['h4', 'An 4 Tagen Hautpflege eintragen', 4, 60, ks => ks.filter(k => { const sk = (S.days[k] || {}).skin || {}; return (sk.am || []).length || (sk.pm || []).length; }).length, () => Object.values(S.days).some(d => d && d.skin && ((d.skin.am || []).length || (d.skin.pm || []).length))],
+  ['a4', 'An 4 Tagen Abendessen eintragen', 4, 50, ks => ks.filter(k => ((S.days[k] || {}).food || []).some(e => e.m === 'd')).length],
 ];
 const GBONUS = 80;
-function gChal(wk) {
-  const ok = GCH.filter(c => !c[5] || c[5]()), h = gHash(wk + (S.g.start || '')), out = [], pool = ok.slice();
-  for (let i = 0; i < 3 && pool.length; i++) out.push(pool.splice((h >> (i * 5)) % pool.length, 1)[0]);
+// Zufall pro Woche, gut gemischt (die alte Rechnung änderte sich von Woche zu Woche kaum)
+function gMix(h) { h ^= h >>> 16; h = Math.imul(h, 0x45d9f3b); h ^= h >>> 16; h = Math.imul(h, 0x45d9f3b); h ^= h >>> 16; return h >>> 0; }
+const GCORE = ['w5', 'w7', 'p4', 'p6'];
+function gChal0(wk) {
+  const ok = GCH.filter(c => !c[5] || c[5]()), out = [];
+  let h = gMix(gHash(wk + (S.g.start || '')));
+  const rnd = n => { h = gMix(h + 0x9e3779b9); return h % n; };
+  const core = ok.filter(c => GCORE.includes(c[0]));
+  if (core.length) out.push(core[rnd(core.length)]);
+  // nie zwei Ziele derselben Art (z. B. Wasser 5 und Wasser 7)
+  const kind = c => c[0][0];
+  const pool = ok.filter(c => !out.includes(c) && !out.some(o => kind(o) === kind(c)));
+  while (out.length < 3 && pool.length) { const c = pool.splice(rnd(pool.length), 1)[0]; if (!out.some(o => kind(o) === kind(c))) out.push(c); }
   return out;
+}
+function gChal(wk) {
+  const prev = gChal0(shiftK(wk, -7)).map(c => c[0]);
+  for (let t = 0; t < 6; t++) { const L = gChal0(t ? wk + '#' + t : wk); if (L.filter(c => prev.includes(c[0])).length <= 1) return L; }
+  return gChal0(wk);
 }
 function gChalState(wk) {
   const ks = Array.from({ length: 7 }, (_, i) => shiftK(wk, i)).filter(k => k <= dkey() && k >= S.g.start), memo = {}, x = k => memo[k] || (memo[k] = gDay(k));
@@ -5223,7 +5244,8 @@ const gBoxSVG = (t, s = 90) => t === 'n'
 // Tierheim-Spiel (tierheim/): eigener Spielstand im localStorage, läuft in einem Rahmen über Lumi
 function thDay() {
   const d = S.days[dkey()] || {}, c = calc(), sk = d.skin || {};
-  return { d: dkey(), tr: ((d.tr || []).length || (d.cardio || []).length) ? 1 : 0, wa: c && (d.ml || 0) >= c.water ? 1 : 0, sk: ((sk.am || []).length || (sk.pm || []).length) ? 1 : 0 };
+  let g = {}; try { g = gDay(dkey()) || {}; } catch (e) {}
+  return { d: dkey(), tr: ((d.tr || []).length || (d.cardio || []).length) ? 1 : 0, wa: c && (d.ml || 0) >= c.water ? 1 : 0, sk: ((sk.am || []).length || (sk.pm || []).length) ? 1 : 0, pr: g.prot ? 1 : 0, kc: g.hit ? 1 : 0, lg: g.logged ? 1 : 0 };
 }
 function thOpen() {
   try { localStorage.setItem('lumi-th-day', JSON.stringify(thDay())); } catch (e) {}
