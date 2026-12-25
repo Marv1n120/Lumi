@@ -23,3 +23,11 @@ function kmStray(){try{if(!G||!G.pl||(G.intro!=null&&G.intro<3)||D&&D.k==='aunt'
  if(now<G.stt||!kmFree())return;G.stt=now+kmGap();spawnStray();save()}catch(e){}}
 setInterval(()=>{if(!document.hidden)kmStray()},20000);setTimeout(()=>{repTick(0);kmStray()},4000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(()=>{repTick(0);kmStray()},1500)});
+/* Fundtiere warten nicht ewig: nach 30 bis 60 Minuten (echte Zeit) laufen sie wieder weg */
+function kmStrayGo(){try{const s=G&&G.stray;if(!s||!G.pl||(G.intro!=null&&G.intro<3))return;const now=Date.now();
+ if(!s.at){s.at=now;s.gx=now+(30+Math.random()*30)*60000;save();return}
+ if(now<s.gx||D&&D.k==='stray')return;const nm=s.name||'Das Tier ohne Halsband';G.stray=null;STRAY=null;G.stt=now+kmGap();save();
+ toast(`${nm} hat zu lange gewartet und ist weggelaufen. Vielleicht kommt bald ein anderes Tier.`)}catch(e){}}
+{const _kmS=kmStray;kmStray=function(){kmStrayGo();_kmS();const s=G&&G.stray;if(s&&!s.at){s.at=Date.now();s.gx=s.at+(30+Math.random()*30)*60000}}}
+{const _dsKM=DLG.stray;DLG.stray=()=>{const h=_dsKM(),s=G.stray;if(!h||!s||!s.gx)return h;const m=Math.max(1,Math.round((s.gx-Date.now())/60000));
+ return h+`<p class="mut" style="${m<=10?'color:#c8462c':''}">${m<=10?'Wird unruhig: läuft in '+m+' Min. weg.':'Wartet noch etwa '+m+' Min., dann läuft es weg.'}</p>`}}
