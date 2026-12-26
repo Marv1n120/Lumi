@@ -41,3 +41,22 @@ let TRD=0;
  if(best&&(!N.pick||bd<9)){N.pick=null;N.sel=best.id;tray();return}
  if(N.pick){const a=Math.floor(x/T),c=Math.floor(y/T);if(!canPlace(a,c)){let bc=null,b2=11;for(let i=-1;i<=1;i++)for(let j=-1;j<=1;j++){const aa=a+i,cc=c+j;if(!canPlace(aa,cc))continue;const d=Math.hypot(x-(aa*T+8),y-(cc*T+8));if(d<b2){b2=d;bc=[aa,cc]}}if(bc)return _tdV(bc[0]*T+8,bc[1]*T+8)}}
  return _tdV(x,y)}}
+/* ===== Dorfbewohner laufen in echter Geschwindigkeit =====
+   Die Spieluhr läuft 60-mal schneller als die echte Zeit. Wege und Laufrunden wurden aber nach Spielzeit berechnet:
+   Leute rasten über den Platz, Jogger drehten ihre Runde in gut einer Sekunde. Jetzt: Weg beginnt beim Abschnittswechsel,
+   danach zählt echte Zeit (26 Pixel pro Sekunde, Runden wie früher geplant). */
+const NRT={};
+npcState=function(p){const f=NSCH[p];if(!f)return null;const h=npcClock(),d=npcDay(),S=f(d);let i=0;for(let k=0;k<S.length;k++)if(S[k][0]<=h)i=k;
+ const cur=S[i],prev=S[i>0?i-1:S.length-1],k=cur[1],el=Math.max(0,h-cur[0]);
+ const txt=cur[2]||(NPL[k]?NPL[k][2]:NTXT[k])||'';
+ const key=p+'|'+d+'|'+i,now=Date.now();if(NRT[p]&&NRT[p].k===key);else NRT[p]={k:key,t:now-el*60*1000};const elR=(now-NRT[p].t)/1000;
+ const a=npcDoor(p,prev[1]),b=npcDoor(p,k),forced=G.env&&G.env.t&&G.env.t!=='auto';
+ if(!forced&&a&&b&&prev[1]!==k&&!(prev[1]==='H'&&k==='G'&&NKEEP.indexOf(p)<0&&Math.hypot(a[0]-b[0],a[1]-b[1])<60)){const P=npcPath(a,b);let L=0;for(let q=1;q<P.length;q++)L+=Math.hypot(P[q][0]-P[q-1][0],P[q][1]-P[q-1][1]);const dur=L/26;
+  if(elR<dur)return{sc:'ort',pos:along(P,elR/dur),txt:'ist unterwegs',mv:1}}
+ if(k==='H'){const v=VN[p];return{sc:v&&v.h!=null&&NKEEP.indexOf(p)<0?'hm'+v.h:null,txt}}
+ if(k==='S'||k==='A'||k==='L')return{sc:null,txt};
+ if(k==='K')return{sc:'kirche',pos:NKPOS[p]||[120,150],txt};
+ if(k==='T')return{sc:ORTO()?'hof':null,pos:NTPOS[p]||[214,196],txt};
+ if(k==='G')return{sc:'ort',pos:_resPosN(p),txt};
+ if(NROUTE[k]){const t=elR;return{sc:'ort',pos:k==='B'?loopPos(NROUTE.B,t,6):loopPos(NROUTE[k],t,k==='J'?44:65),txt,mv:1,run:k==='J'||k==='B'}}
+ const q=NPL[k];return{sc:'ort',pos:[q[0],q[1]],txt}};
