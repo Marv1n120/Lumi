@@ -84,7 +84,18 @@ const _ortBg14=ortBg;ortBg=function(){const c=_ortBg14();ortExtra(c.getContext('
 const _solids14b=solids;solids=function(s){const R=_solids14b(s);if(s==='ort')R.push([BRK[0]-4,BRK[1]-2,BRK[0]+66,BRK[1]+16],[LITP[0]-10,LITP[1]-14,LITP[0]+10,LITP[1]+2],[274,244,286,256],[204,246,220,256],[340,246,356,256],[82,238,112,258],[392,136,406,150],[738,222,802,240]);return R};
 // Radfahrer, der ab und zu vorbeifährt
 const RIDERS=[{c:'#c8462c',lk:{hair:'#c8862c',skin:'#f0c8a0',shirt:'#4f7fc0',pants:'#3a3a50'}},{c:'#5f8a3a',lk:{hair:'#2a1d15',skin:'#a87a5a',shirt:'#e8b13a',pants:'#4a4a4a',fem:1}},{c:'#3f6aa8',lk:{hair:'#d9d9d9',skin:'#e8b890',shirt:'#7a5aa0',pants:'#3a3a50',old:1}}];
-const _ml14=moreList;moreList=function(list){_ml14(list);if(scene==='ort'&&!isNight()){const now=performance.now()/1000,per=34,t=now%per,i=Math.floor(now/per)%RIDERS.length;if(t<12){const R=RIDERS[i],dir=i%2?-1:1,xx=dir>0?-30+t*72:850-t*72,yy=dir>0?(HDON()?270:268):(HDON()?281:252);list.push({y:yy,f:()=>{if(HDON()&&typeof rideHD==='function'){rideHD(X,Math.round(xx),yy,dir<0?'l':'r',human(R.lk,0,dir<0?'l':'r'),R.lk.pants,R.c,now*9,1,27,R.lk.dress||R.lk.shirt);return}bikeSide(X,Math.round(xx),yy,R.c,dir<0);X.drawImage(dir<0?flipC(human(R.lk,0)):human(R.lk,0),Math.round(xx-9),yy-30)}})}}};
+const RD={i:-1,x:0,dy:0,sp:125,t:0,ph:0,w:0};
+function rdPeople(){const L=[];if(typeof P!=='undefined')L.push(P);try{ONP2.forEach(n=>L.push(n))}catch(e){}try{LW.forEach(n=>L.push(n))}catch(e){}return L}
+const _ml14=moreList;moreList=function(list){_ml14(list);if(scene!=='ort'||isNight())return;const nowMs=performance.now(),now=nowMs/1000,dt=Math.min(.1,(nowMs-(RD.t||nowMs))/1000);RD.t=nowMs;
+ if(RD.i<0){RD.w-=dt;if(RD.w>0)return;RD.i=(RD.n=(RD.n||0)+1)%RIDERS.length;const dir=RD.i%2?-1:1;RD.d=dir;RD.x=dir>0?-30:850;RD.dy=0;RD.sp=125;RD.ph=0}
+ const R=RIDERS[RD.i],dir=RD.d,base=dir>0?(HDON()?270:268):(HDON()?281:252);
+ /* Ausweichen: Leute vor dem Rad (bis 46 px) in der Spur */
+ let want=0,brake=0;rdPeople().forEach(q=>{const ax=(q.x-RD.x)*dir;if(ax<-6||ax>46)return;const dyy=q.y-(base+RD.dy);if(Math.abs(dyy)<11){want=dyy>0?-14:14;if(ax<20&&Math.abs(dyy)<6)brake=1}});
+ RD.dy+=Math.max(-40*dt,Math.min(40*dt,want-RD.dy));if(!want&&Math.abs(RD.dy)>.5)RD.dy-=Math.sign(RD.dy)*20*dt;
+ const tgt=brake?25:125;RD.sp+=(tgt-RD.sp)*Math.min(1,dt*4);RD.x+=dir*RD.sp*dt;RD.ph+=RD.sp*dt*.12;
+ if(RD.x<-40||RD.x>880){RD.i=-1;RD.w=14+Math.random()*16;return}
+ const xx=RD.x,yy=Math.round(base+RD.dy),ph=RD.ph;
+ list.push({y:yy,f:()=>{if(HDON()&&typeof rideHD==='function'){rideHD(X,Math.round(xx),yy,dir<0?'l':'r',human(R.lk,0,dir<0?'l':'r'),R.lk.pants,R.c,ph,1,27,R.lk.dress||R.lk.shirt);return}bikeSide(X,Math.round(xx),yy,R.c,dir<0);X.drawImage(dir<0?flipC(human(R.lk,0)):human(R.lk,0),Math.round(xx-9),yy-30)}})};
 
 /* ---------- Fahrrad-Aufgabe ---------- */
 const BQ={id:'rad',w:'brandt',t:'Das alte Hollandrad',ask:'„In meinem Schuppen steht mein altes Hollandrad. Damit bin ich jeden Sonntag zum See gefahren. Heute schaffe ich das nicht mehr, aber es ist zu schade zum Verrosten. Wenn du es wieder flott machst, gehört es dir. Herr Okafor kennt sich mit so etwas aus.“',

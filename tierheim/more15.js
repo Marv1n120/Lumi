@@ -205,7 +205,7 @@ function ngFree(){if(!NG.g)ngBuild();for(let k=0;k<60;k++){const i=(Math.random(
 const ONP2=ONPC.splice(0).map(n=>{const[x,y]=ngFree();return{...n,x,y,path:null,w:Math.random()*3}});
 npcInit=function(){};
 const _ml15n=moreList;moreList=function(list){_ml15n(list);if(scene!=='ort')return;const now=performance.now(),dt=Math.min(.1,(now-(NG.t||now))/1000);NG.t=now;
- ONP2.forEach(n=>{if(n.w>0)n.w-=dt;else{if(!n.path||!n.path.length){const[a,b]=ngFree();n.path=ngPath(n.x,n.y,a,b);if(!n.path||!n.path.length){n.path=null;n.w=1;return}}const[tx,ty]=n.path[0],dx=tx-n.x,dy=ty-n.y,d=Math.hypot(dx,dy);if(d<1.5){n.path.shift();if(!n.path.length){n.path=null;n.w=2+Math.random()*5}}else{const st=Math.min(d,16*dt);n.x+=dx/d*st;n.y+=dy/d*st;n.fr+=dt;n.fl=dx<-.3?1:dx>.3?0:n.fl}}
+ ONP2.forEach(n=>{if(n.w>0)n.w-=dt;else{if(!n.path||!n.path.length){const[a,b]=ngFree();n.path=ngPath(n.x,n.y,a,b);if(!n.path||!n.path.length){n.path=null;n.w=1;return}}const[tx,ty]=n.path[0],dx=tx-n.x,dy=ty-n.y,d=Math.hypot(dx,dy);if(d<1.5){n.path.shift();if(!n.path.length){n.path=null;n.w=2+Math.random()*5}}else{const st=Math.min(d,24*dt);n.x+=dx/d*st;n.y+=dy/d*st;n.fr+=dt;n.fl=dx<-.3?1:dx>.3?0:n.fl}}
   list.push({y:n.y,f:()=>{X.fillStyle='rgba(0,0,0,.2)';X.fillRect(Math.round(n.x-5),Math.round(n.y-1),10,2);let h=HDON()?human(n.l,n.w<=0?hwf(n,1):0,hdir(n)):human(n.l,n.w<=0&&Math.floor(n.fr*5)%2);if(n.fl&&!HDON())h=flipC(h);X.drawImage(h,Math.round(n.x-9),Math.round(n.y-27))}})})};
 const _enter15n=enter;enter=function(to,pos){if(to==='ort')NG.g=null;return _enter15n(to,pos)};
 /* ---------- Katzen-Freigehege neu: Holzrahmen, Drahtgitter, Tür, Netzdach ---------- */

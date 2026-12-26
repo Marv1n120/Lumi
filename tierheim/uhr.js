@@ -51,3 +51,9 @@ function chQ(){return(G.mail||[]).some(m=>m.k==='quest'&&!m.done&&m.qk==='chore'
 setInterval(()=>{try{if(!G.pl||(G.intro!=null&&G.intro<3)||!chQ())return;G.chr=G.chr||[];if(G.chr.length)return;const now=Date.now();if(!G.chq)G.chq=now;if(now-G.chq<100000)return;G.chq=now;G.chr.push(...revSpots(1).map(p=>({x:p.x,y:p.y,t:Math.random()<.3?'muell':season()})));save();if(scene==='hof')toast('Vor dem Tierheim liegt wieder etwas zum Aufräumen.')}catch(e){}},10000);
 ORG.forEach(q=>{if(q.k==='chore')q.t='Wir küren den schönsten Hof im Ort. Räum 6 Mal vor deinem Tierheim auf: Tipp Laub, Schnee oder Müll an. Liegt gerade nichts da, kommt in ein, zwei Minuten neuer Dreck.'});
 setTimeout(()=>(G.mail||[]).forEach(m=>{if(m.k==='quest'&&m.qk==='chore'&&/schönsten Hof/.test(m.t||m.txt||'')){if(m.t)m.t=ORG.find(q=>q.k==='chore').t;if(m.txt)m.txt=ORG.find(q=>q.k==='chore').t}}),1500);
+/* ---------- Sicherung: bleibt der Szenenwechsel hängen (Fehler im Wechsel), nach 2 s wieder freigeben ---------- */
+let bzT=0;setInterval(()=>{if(typeof busy!=='undefined'&&busy){bzT+=250;if(bzT>2000){busy=0;bzT=0;const f=$('#fade');if(f)f.classList.remove('on');try{if(MAPS2[scene]&&!RB[scene])roomBg(scene);layout();labels();camSnap()}catch(e){}}}else bzT=0},250);
+/* ---------- Meldung verdeckt den Spieler nicht: ist er unten im Bild, kommt sie oben ---------- */
+(function(){const st=document.createElement('style');st.textContent='#toast.up{bottom:auto;top:calc(env(safe-area-inset-top) + 64px);transform:translate(-50%,-20px)}#toast.up.on{transform:translate(-50%,0)}';document.head.appendChild(st)})();
+{const _toU=toast;toast=function(m){try{const t=$('#toast');if(t&&typeof cam!=='undefined'&&typeof P!=='undefined'){const sy=(P.y-cam.y)/CH;t.classList.toggle('up',sy>.58)}}catch(e){}return _toU(m)}}
+setInterval(()=>{try{const t=$('#toast');if(t&&t.classList.contains('on')){const sy=(P.y-cam.y)/CH;t.classList.toggle('up',sy>.58)}}catch(e){}},300);

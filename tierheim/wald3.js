@@ -18,7 +18,7 @@ const W3GLOW=[[470,360],[650,250],[160,520],[930,480],[1210,420],[700,820],[380,
  const pm=cv(m.w,m.h),px=pm.getContext('2d');px.strokeStyle='#000';px.lineCap='round';px.lineJoin='round';for(const[L,w]of[[WD.P1,18],[WD.P2,16]]){px.lineWidth=w;px.beginPath();px.moveTo(L[0][0],L[0][1]);for(let i=1;i<L.length;i++){const p=L[i-1],q=L[i];px.quadraticCurveTo(p[0],p[1],(p[0]+q[0])/2,(p[1]+q[1])/2)}px.lineTo(L[L.length-1][0],L[L.length-1][1]);px.stroke()}const PM=px.getImageData(0,0,m.w,m.h).data;
  hdPut(x,0,0,m.w,m.h,(i,j,d,k)=>{let R=d[k],G=d[k+1],B=d[k+2];const n=hdNoise(i/70,j/70,6),n2=hdNoise(i/14,j/14,2);
   const onP=PM[k+3]>100;let f=wi?.86+n*.1:.66+n*.16+(n2-.5)*.08;if(onP)f+=.1;
-  const sh=hdNoise(i/34+3,j/26,9);if(sh>.62)f*=.82;
+  const sh=hdNoise(i/34+3,j/26,9);if(sh>.62)f*=.93;
   if(wi)return[R*f*.96,G*f*.98,B*f*1.02];return[R*f*.92,G*f*1.0,B*f*1.06]});
  // Wurzeln um die alte Eiche
  if(!wi)for(const[a,b,dx,dy]of[[280,102,-26,8],[280,102,24,10],[280,102,-12,14],[280,102,14,15],[280,102,-34,2]]){St(x,'#3e2614',3,[a,b,a+dx*.5,b+dy*.6,a+dx,b+dy]);St(x,'#5e3c22',1,[a,b-1,a+dx*.5,b+dy*.6-1])}
