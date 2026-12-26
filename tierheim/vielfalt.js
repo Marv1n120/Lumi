@@ -58,7 +58,7 @@ npcState=function(p){const f=NSCH[p];if(!f)return null;const h=npcClock(),d=npcD
  if(k==='K')return{sc:'kirche',pos:NKPOS[p]||[120,150],txt};
  if(k==='T')return{sc:ORTO()?'hof':null,pos:NTPOS[p]||[214,196],txt};
  if(k==='G')return{sc:'ort',pos:_resPosN(p),txt};
- if(NROUTE[k]){const t=elR;return{sc:'ort',pos:k==='B'?loopPos(NROUTE.B,t,6):loopPos(NROUTE[k],t,k==='J'?44:65),txt,mv:1,run:k==='J'||k==='B'}}
+ if(k==='B'&&p==='tobi')return{sc:'ort',pos:FBA.slice(),txt:'spielt mit Ben Fußball am Brunnen',fb:1};if(NROUTE[k]){const t=elR;return{sc:'ort',pos:k==='B'?loopPos(NROUTE.B,t,6):loopPos(NROUTE[k],t,k==='J'?44:65),txt,mv:1,run:k==='J'||k==='B'}}
  const q=NPL[k];return{sc:'ort',pos:[q[0],q[1]],txt}};
 /* ===== Wildtiere auswildern: an der Pflegebox an die Leine nehmen, es läuft mit, im Wald freilassen =====
    Vorher stand der Knopf „Freilassen“ an einer Stelle des alten, kleinen Walds, die es im großen Wald nicht mehr gibt. */
@@ -91,3 +91,33 @@ DLG.leadrel=()=>{const N=natS(),p=N.pfl;if(!p)return'';return`<div class="dh"><i
 H.leadgo=()=>{const N=natS(),p=N.pfl;if(!p||!p.lead||scene!=='wald')return;const x=LD.x,y=LD.y;H.pflfrei();const a=NWA[NWA.length-1];if(a){a.x=x;a.y=y;a.tx=x+(x<640?-200:200);a.ty=Math.max(40,y-260);a.fl=a.tx<x?1:0}LD.h=[];labels()};
 /* Hinweis in der Tasche und der Meldung anpassen */
 {const _bgL=DLG.bag;DLG.bag=()=>{const h=_bgL();return leadOn()?h.replace('(Pflegebox im Hof)','(an deiner Leine, bring es in den Wald)'):h}}
+
+/* ===== Fußball am Brunnen: Tobi und sein Freund Ben spielen sich den Ball zu =====
+   Vorher lief Tobi allein im Kreis und schaute dabei immer nach rechts (wirkte wie rückwärts laufen). */
+const FBA=[266,222],FBB=[336,222],BEN={hair:'#b8863a',skin:'#e8b890',shirt:'#3d7a9a',pants:'#3a3a50',kid:1};
+function tobiFB(){const st=npcState('tobi');return!!(st&&st.fb&&st.sc==='ort')}
+/* Ballweg: Takt 2,6 s je Pass, jeder dritte Pass als hoher Bogen, Annahme mit kleinem Schritt */
+function fbBall(now){const T=2600,c=Math.floor(now/T),ph=(now%T)/T,ab=c%2===0,hi=c%3===2;
+ const from=ab?FBA:FBB,to=ab?FBB:FBA;const fx=from[0]+(ab?8:-8),tx=to[0]+(ab?-8:8);const f=Math.min(1,ph/.78),e=hi?f:1-Math.pow(1-f,1.6);
+ const x=fx+(tx-fx)*e,y=from[1]+1-(hi?Math.sin(f*Math.PI)*16:Math.abs(Math.sin(f*Math.PI*3))*(1-f)*3);return{x,y,ab,ph,hi,gy:from[1]+1}}
+{const _mlF=moreList;moreList=function(list){_mlF(list);if(scene!=='ort'||!tobiFB()||(typeof nFest==='function'&&nFest()))return;
+ const now=performance.now(),HD=typeof HDON==='function'&&HDON(),b=fbBall(now);
+ const kid=(lk,pos,dir,kick,recv)=>{const fr=kick?2:recv?1:0;list.push({y:pos[1],f:()=>{X.fillStyle='rgba(0,0,0,.2)';X.fillRect(pos[0]-5,pos[1]-1,10,2);const h=HD?human(lk,fr,dir):human(lk,fr?1:0);X.drawImage(h,Math.round(pos[0]-9+(recv?(dir==='r'?1:-1):0)),Math.round(pos[1]-27))}})};
+ /* Schuss: kurz nach dem Abspiel; Annahme: kurz vor der Ankunft */
+ const kickA=b.ab&&b.ph<.16,kickB=!b.ab&&b.ph<.16,recA=!b.ab&&b.ph>.62&&b.ph<.86,recB=b.ab&&b.ph>.62&&b.ph<.86;
+ kid(VN.tobi.lk,FBA,'r',kickA,recA);kid(BEN,FBB,'l',kickB,recB);
+ const n=vqNeed('tobi');if(n)list.push({y:999,f:()=>bub(FBA[0],FBA[1]-31,n,Math.round(Math.sin(now/220)*1.5))});
+ list.push({y:b.gy+.5,f:()=>{const bx=Math.round(b.x),by=Math.round(b.y);E(X,'rgba(0,0,0,.2)',bx,b.gy,3,1);E(X,'#f4f0e9',bx,by-3,3,3);const r=Math.floor(now/90)%2;dot(X,'#2a1d15',bx-1+r,by-4,2,2)}})}}
+/* Ben antippen */
+{const _obF=objs;objs=function(s){const O=_obF(s);if(s==='ort'&&tobiFB())O.push({rc:[FBB[0]-8,FBB[1]-24,FBB[0]+8,FBB[1]+2],ap:[FBB[0],FBB[1]+8],lab:'Ben',lp:[FBB[0],FBB[1]-32],a:'benfb',v:''});return O}}
+{const _acF=act;act=function(o){if(o.a==='benfb'){toast(['„Tobi schießt immer zu doll!“','„Wir trainieren für das Spiel am Samstag.“','„Willst du mitspielen? Du bist im Tor!“'][Math.floor(Math.random()*3)]);return}return _acF(o)}}
+{const _ndF=npcDoor;npcDoor=function(p,k){return p==='tobi'&&k==='B'?FBA.slice():_ndF(p,k)}}
+/* ===== Figur nie unter Bedienelementen: Knöpfe/Leisten über der Figur werden durchsichtig =====
+   Am unteren Kartenrand kann die Kamera nicht weiter mit, die Figur stand dann unter den Zoom-Knöpfen oder dem Drehen-Hinweis. */
+{const st=document.createElement('style');st.textContent='.seeP{opacity:.22!important;transition:opacity .2s}';document.head.appendChild(st);
+ const SKIP={cv:1,view:1,fade:1,dlg:1,toast:1,stage:1,tray:1};
+ setInterval(()=>{try{const cv=document.getElementById('cv');if(!cv||typeof P==='undefined'||scene==='td'){document.querySelectorAll('.seeP').forEach(e=>e.classList.remove('seeP'));return}
+  const R=cv.getBoundingClientRect(),k=R.width/CW,px=R.left+(P.x-cam.x)*k,py=R.top+(P.y-cam.y)*k;const pb={l:px-8*k,r:px+8*k,t:py-26*k,b:py+2*k};
+  const st=document.getElementById('stage');if(!st)return;
+  st.querySelectorAll(':scope > *, :scope > * > *').forEach(e=>{if(SKIP[e.id]||e.contains(cv))return;const cs=getComputedStyle(e);if(cs.position!=='absolute'&&cs.position!=='fixed'){e.classList.remove('seeP');return}
+   const b=e.getBoundingClientRect();const hit=!D&&b.width>0&&b.height>0&&b.left<pb.r&&b.right>pb.l&&b.top<pb.b&&b.bottom>pb.t;e.classList.toggle('seeP',hit)})}catch(x){}},200)}

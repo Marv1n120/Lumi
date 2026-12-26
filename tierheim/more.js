@@ -109,7 +109,7 @@ return O};
 const _spawnFor=spawnFor;spawnFor=function(to,from){if(to==='werk')return[24,134];if(to==='hof'&&from==='werk')return[22,280];return _spawnFor(to,from)};
 LIGHTS.werk=[[BIZ.kueche.x,96,40],[BIZ.arzt.x,96,40],[BIZ.cafe.x,96,40],[ST.x,70,40],[30,130,30]];
 const LH0={};DSC.forEach(s=>LH0[s]=(LIGHTS[s]||[]).slice());
-function decoLights(){DSC.forEach(s=>{LIGHTS[s]=LH0[s].concat(G.deco.filter(d=>dScn(d)===s&&DEKO[d.k].gl&&dkOn(d)).map(d=>[d.x,d.y-12,22]))})}
+function decoLights(){DSC.forEach(s=>{if(!LH0[s])LH0[s]=(LIGHTS[s]||[]).slice();LIGHTS[s]=LH0[s].concat(G.deco.filter(d=>dScn(d)===s&&DEKO[d.k].gl&&dkOn(d)).map(d=>[d.x,d.y-12,22]))})}
 decoLights();
 
 /* ---------- Zeichnen (Haken in draw) ---------- */

@@ -21,7 +21,7 @@ Object.assign(ACC,{goldhb:{n:'Goldenes Halsband',s:'n',r:'l',ev:'rz'}});
 /* ---------- A: Antons Rätselpfad ---------- */
 const RZP=[null,
  {sc:'ort',p:[97,246],r:15,sym:'Stern',t:'Ein Wächter aus Stein, der nie bellt und nie frisst. Er sitzt mitten im Dorf, seit Anton ein Junge war. Schau dorthin, wo er seinen Namen trägt.',h:['Gesucht ist eine Figur aus Stein im Dorf.','Sie zeigt ein Tier, das auch bei dir im Tierheim wohnt.','Das Hundedenkmal „Bello“ oben links am Dorfplatz. Tipp direkt auf den Sockel mit dem Namen.']},
- {sc:'wiese',p:[359,197],r:8,sym:'Eiche',t:'Wo Fische Geduld lehren und Bretter über Wasser liegen, ist ins letzte Brett etwas geschnitzt.',h:['Es ist auf der Wiese hinterm Tierheim.','Dort wird geangelt.','Der Holzsteg im Teich. Tipp auf das vordere Ende des Stegs.']},
+ {sc:'wiese',p:[359,197],r:8,sym:'Eiche',t:'Wo Fische Geduld lehren und Bretter über Wasser liegen, ist ins letzte Brett etwas geschnitzt.',h:['Es ist auf der Wiese hinterm Tierheim.','Dort wird geangelt.','Der Holzsteg im Teich. Tipp einfach auf den Steg.']},
  {sc:'wald',p:[146,452],r:14,sym:'Eule',t:'Wo Mauern stehen, die kein Dach mehr tragen, liegt ein Stein, der nicht dazugehört. Er ist rund, die anderen sind eckig.',h:['Es ist im Wald.','Dort stand früher ein Haus, heute sind nur noch Mauern übrig.','Die Ruine links im Wald. Der runde, bemooste Stein unten vor den Mauern.'],need:()=>wlS().wald},
  {sc:'huette',p:[262,112],r:14,sym:'Fuchs',t:'Wo Anton träumte, wenn der Wind ums Dach heulte, schau dorthin, wo sein Kopf lag.',h:['Es ist in Antons Försterhütte.','Es geht ums Schlafen.','Das Bett in der Hütte, oben am Kopfende.'],need:()=>wlS().key}];
 const RZORD=['Eule','Fuchs','Eiche','Stern'];
@@ -40,7 +40,7 @@ const TDOOR=[28,82];
 setInterval(()=>{try{if(!G.pl||(G.intro!=null&&G.intro<3))return;const R=RZS();if(R.p.s>=6&&!R.b.s){R.b.s=1;G.dinv.kompass=(G.dinv.kompass||0)+1;save()}delete R.d;if(!R.p.s&&wlS().st>=1){R.p.s=1;rzCode();
  letter({k:'letter',from:'Antons Notizbuch',sub:'Ein gefalteter Zettel',txt:'Zwischen den letzten Seiten von Antons Notizbuch steckt ein Zettel in krakeliger Schrift:\n\n„Wer das hier findet, hat Geduld. Ich habe etwas versteckt, das mir mehr bedeutet als Gold. Vier Zeichen führen dorthin. Das erste Rätsel:\n\n'+RZP[1].t+'“\n\nDeine Spuren stehen oben unter „Spuren“.'});save();toast('Ein Zettel aus Antons Notizbuch: ein Rätsel!');rzBtn()}}catch(e){}},5000);
 /* Unsichtbare Stellen (A) und sichtbare Fundstücke (B) */
-{const _obR=objs;objs=function(s){const O=_obR(s),R=RZS();const q=RZP[R.p.s];if(q&&R.p.s<5&&q.sc===s){const[x,y]=q.p;O.push({rc:[x-q.r,y-q.r,x+q.r,y+q.r],ap:nfree(s,x,y+14),lab:'',a:'rz',v:'p'})}
+{const _obR=objs;objs=function(s){const O=_obR(s),R=RZS();const q=RZP[R.p.s];if(q&&R.p.s<5&&q.sc===s){const[x,y]=q.p;O.push({rc:q.sym==='Eiche'?[346,178,372,220]:[x-q.r,y-q.r,x+q.r,y+q.r],ap:q.sym==='Eiche'?[359,206]:nfree(s,x,y+14),lab:'',a:'rz',v:'p'})}
  const b=RZB[R.b.s];if(b&&b.p&&b.sc===s){const[x,y]=b.p;O.push({rc:[x-b.r,y-b.r,x+b.r,y+b.r],ap:nfree(s,x,y+14),lab:b.lab,lp:[x,y-16],a:'rz',v:'b'})}
  if(s==='kirche'){const[x,y]=TDOOR;O.push({rc:[x-9,y-18,x+9,y+14],ap:nfree(s,x,y+28),lab:'Alte Turmtür',lp:[x,y-24],a:'rz',v:'c'})}return O}}
 {const _acR=act;act=function(o){const R=RZS();
