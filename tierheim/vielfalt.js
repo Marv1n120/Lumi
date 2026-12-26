@@ -60,3 +60,34 @@ npcState=function(p){const f=NSCH[p];if(!f)return null;const h=npcClock(),d=npcD
  if(k==='G')return{sc:'ort',pos:_resPosN(p),txt};
  if(NROUTE[k]){const t=elR;return{sc:'ort',pos:k==='B'?loopPos(NROUTE.B,t,6):loopPos(NROUTE[k],t,k==='J'?44:65),txt,mv:1,run:k==='J'||k==='B'}}
  const q=NPL[k];return{sc:'ort',pos:[q[0],q[1]],txt}};
+/* ===== Wildtiere auswildern: an der Pflegebox an die Leine nehmen, es läuft mit, im Wald freilassen =====
+   Vorher stand der Knopf „Freilassen“ an einer Stelle des alten, kleinen Walds, die es im großen Wald nicht mehr gibt. */
+const LEADSC=['hof','wiese','wald','ort'];
+const LD={h:[],sc:null,x:0,y:0,fl:0,mv:0};
+const leadOn=()=>{const N=G.nat;return!!(N&&N.pfl&&N.pfl.lead)};
+const LEADREL=()=>nfree('wald',640,780);
+{const _pfR=DLG.pflb;DLG.pflb=()=>{let h=_pfR();const N=natS(),p=N.pfl;if(!p||!h)return h;const rd=Date.now()>=p.until;
+ if(p.lead)return h.replace(/<p>[^]*?<\/p>/,`<p>${esc(HURT[p.k][1])} ist an deiner Leine und läuft neben dir. Geh mit ihm in den Wald und lass es dort frei.</p>`)+`<div class="btns"><button class="px alt" data-a="leadoff">Zurück in die Box</button></div>`;
+ if(rd)return h.replace('Bring es zurück in den Wald und lass es auf der Lichtung frei.','Nimm es an die Leine, geh mit ihm über die Wiese in den Wald und lass es dort frei.')+`<div class="btns"><button class="px grn" data-a="leadon">An die Leine nehmen</button></div>`;
+ return h}}
+H.leadon=()=>{const N=natS();if(!N.pfl||Date.now()<N.pfl.until)return;N.pfl.lead=1;LD.h=[];LD.sc=null;save();closeD();labels();toast(`${HURT[N.pfl.k][1]} kommt mit. Ab in den Wald!`)};
+H.leadoff=()=>{const N=natS();if(!N.pfl)return;N.pfl.lead=0;save();closeD();labels()};
+/* Spieler-Spur merken, Tier folgt etwa 20 Pixel dahinter */
+{const _mlL=moreList;moreList=function(list){_mlL(list);if(!leadOn()||!LEADSC.includes(scene))return;const N=G.nat;
+ if(LD.sc!==scene){LD.sc=scene;LD.h=[];LD.x=P.x-12;LD.y=P.y+4}
+ const L=LD.h,l=L[L.length-1];if(!l||Math.hypot(P.x-l[0],P.y-l[1])>1.5)L.push([P.x,P.y]);if(L.length>80)L.shift();
+ let tx=LD.x,ty=LD.y,acc=0;for(let i=L.length-1;i>0;i--){acc+=Math.hypot(L[i][0]-L[i-1][0],L[i][1]-L[i-1][1]);if(acc>=20){tx=L[i-1][0];ty=L[i-1][1];break}}
+ if(Math.hypot(P.x-LD.x,P.y-LD.y)>20){const dx=tx-LD.x,dy=ty-LD.y,d=Math.hypot(dx,dy);if(d>.3){const st=Math.min(d,Math.max(1.3,d*.18));LD.x+=dx/d*st;LD.y+=dy/d*st;LD.mv=1;if(Math.abs(dx)>.3)LD.fl=dx<0?1:0}else LD.mv=0}else LD.mv=0;
+ const k=N.pfl.k,now=performance.now(),small=k==='eichh'||k==='hase';
+ list.push({y:LD.y,f:()=>{const s=wSpr(k,LD.mv?(Math.floor(now/160)%2):0,LD.fl);X.fillStyle='rgba(0,0,0,.2)';X.fillRect(Math.round(LD.x-s.width/3),Math.round(LD.y-1),Math.round(s.width*2/3),2);X.drawImage(s,Math.round(LD.x-s.width/2),Math.round(LD.y-s.height+1));
+  /* Leine von der Hand zum Halsband */
+  const hx=P.x+(P.dir==='l'?-4:4),hy=P.y-12,ax=LD.x+(LD.fl?-s.width*.25:s.width*.25),ay=LD.y-s.height*(small?.55:.7);X.strokeStyle='#c8462c';X.lineWidth=1;X.beginPath();X.moveTo(hx,hy);X.quadraticCurveTo((hx+ax)/2,Math.max(hy,ay)+6,ax,ay);X.stroke();Rr(X,'#c8462c',Math.round(ax)-1,Math.round(ay),3,1)}});
+ if(scene==='wald'){const[rx,ry]=LEADREL();list.push({y:ry-30,f:()=>{const b=Math.round(Math.sin(now/260)*2);Pg(X,'#f2c94c',[rx-5,ry-34+b,rx+5,ry-34+b,rx,ry-27+b]);Rr(X,'#f2c94c',rx-2,ry-40+b,4,6)}})}}}
+/* Im Wald: Freilassen an der Lichtung oder durch Antippen des Tiers; der alte Knopf fällt weg */
+{const _obL=objs;objs=function(s){let O=_obL(s).filter(o=>o.a!=='pflfrei');if(s==='wald'&&leadOn()){const[x,y]=LEADREL();O.push({rc:[x-16,y-30,x+16,y+8],ap:[x,y],lab:'Hier freilassen',lp:[x,y-46],a:'leadrel',v:''});
+ O.push({rc:[LD.x-10,LD.y-16,LD.x+10,LD.y+4],ap:nfree('wald',Math.round(LD.x),Math.round(LD.y)+6),lab:'',a:'leadrel',v:''})}return O}}
+{const _acL=act;act=function(o){if(o.a==='leadrel'){openD('leadrel');return}return _acL(o)}}
+DLG.leadrel=()=>{const N=natS(),p=N.pfl;if(!p)return'';return`<div class="dh"><img class="por" src="${up4(wSpr(p.k,0,0),'w'+p.k)}" alt=""><div><h2>Freilassen</h2><div class="mut">${esc(HURT[p.k][1])}</div></div></div><p>Hier ist es ruhig, unter den Bäumen raschelt das Laub. Ein guter Ort für ${esc(HURT[p.k][0])}.</p><div class="btns"><button class="px grn" data-a="leadgo">Leine lösen</button><button class="px alt" data-a="dclose">Noch nicht</button></div>`};
+H.leadgo=()=>{const N=natS(),p=N.pfl;if(!p||!p.lead||scene!=='wald')return;const x=LD.x,y=LD.y;H.pflfrei();const a=NWA[NWA.length-1];if(a){a.x=x;a.y=y;a.tx=x+(x<640?-200:200);a.ty=Math.max(40,y-260);a.fl=a.tx<x?1:0}LD.h=[];labels()};
+/* Hinweis in der Tasche und der Meldung anpassen */
+{const _bgL=DLG.bag;DLG.bag=()=>{const h=_bgL();return leadOn()?h.replace('(Pflegebox im Hof)','(an deiner Leine, bring es in den Wald)'):h}}

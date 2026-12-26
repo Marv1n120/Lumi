@@ -280,7 +280,7 @@ function wildSeen(k){const N=natS(),neu=!N.wb[k];N.wb[k]=(N.wb[k]||0)+1;if(neu){
 
 /* ---------- Zeichnen pro Bild ---------- */
 const _mlN=moreList;moreList=function(list){_mlN(list);const now=performance.now(),dt=Math.min(.1,(now-(NWlast||now))/1000);NWlast=now;
- if(scene==='hof'&&natS().pfl){const N=G.nat,rd=Date.now()>=N.pfl.until;list.push({y:182,f:()=>{X.fillStyle='rgba(0,0,0,.22)';X.fillRect(194,180,22,3);Rr(X,'#8a5a34',194,164,22,17);Rr(X,'#b98250',194,164,22,2);for(let i=196;i<214;i+=4)Rr(X,'#6b4428',i,167,2,12);Rr(X,'#e8d3a8',196,160,18,5);const s=wSpr(N.pfl.k,0,0);X.drawImage(s,205-s.width/2,166-s.height+2,s.width,Math.min(s.height,10));if(rd)bub(205,158,'!',Math.round(Math.sin(now/220)*1.5))}})}
+ if(scene==='hof'&&natS().pfl){const N=G.nat,rd=Date.now()>=N.pfl.until;list.push({y:182,f:()=>{X.fillStyle='rgba(0,0,0,.22)';X.fillRect(194,180,22,3);Rr(X,'#8a5a34',194,164,22,17);Rr(X,'#b98250',194,164,22,2);for(let i=196;i<214;i+=4)Rr(X,'#6b4428',i,167,2,12);Rr(X,'#e8d3a8',196,160,18,5);if(!N.pfl.lead){const s=wSpr(N.pfl.k,0,0);X.drawImage(s,205-s.width/2,166-s.height+2,s.width,Math.min(s.height,10))}if(rd&&!N.pfl.lead)bub(205,158,'!',Math.round(Math.sin(now/220)*1.5))}})}
  if(!['wiese','wald'].includes(scene))return;
  if(NPEND&&NPEND.sc===scene&&Math.hypot(P.x-NPEND.x,P.y-NPEND.y)<16){const q=spots(scene).find(z=>z.id===NPEND.id);NPEND=null;if(q)natTake(q)}
  // Bäume im Wald (Tiefe)
@@ -316,7 +316,7 @@ H.pflfrei=()=>{const N=natS(),p=N.pfl;if(!p||Date.now()<p.until)return;const k=p
 DLG.frei=()=>`<h2>Ausgewildert</h2><p>${esc(D.txt||'')}</p><p class="mut">Ausgewilderte Tiere: ${natS().rel||0}</p><div class="btns"><button class="px alt" data-a="dclose">Mach's gut!</button></div>`;
 H.pflb2=H.pflb;
 // Zeitanzeige: Pflege fertig
-setInterval(()=>{try{const N=G&&G.nat;if(N&&N.pfl&&!N.pfl.msg&&Date.now()>=N.pfl.until){N.pfl.msg=1;save();toast(`${HURT[N.pfl.k][1]} ist wieder gesund. Bring es zurück in den Wald.`);labels()}}catch(e){}},10000);
+setInterval(()=>{try{const N=G&&G.nat;if(N&&N.pfl&&!N.pfl.msg&&Date.now()>=N.pfl.until){N.pfl.msg=1;save();toast(`${HURT[N.pfl.k][1]} ist wieder gesund. Nimm es an der Pflegebox an die Leine und bring es in den Wald.`);labels()}}catch(e){}},10000);
 
 /* ---------- Angeln ---------- */
 const FSH={
