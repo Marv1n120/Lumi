@@ -55,5 +55,5 @@ setTimeout(()=>(G.mail||[]).forEach(m=>{if(m.k==='quest'&&m.qk==='chore'&&/schö
 let bzT=0;setInterval(()=>{if(typeof busy!=='undefined'&&busy){bzT+=250;if(bzT>2000){busy=0;bzT=0;const f=$('#fade');if(f)f.classList.remove('on');try{if(MAPS2[scene]&&!RB[scene])roomBg(scene);layout();labels();camSnap()}catch(e){}}}else bzT=0},250);
 /* ---------- Meldung verdeckt den Spieler nicht: ist er unten im Bild, kommt sie oben ---------- */
 (function(){const st=document.createElement('style');st.textContent='#toast.up{bottom:auto;top:calc(env(safe-area-inset-top) + 64px);transform:translate(-50%,-20px)}#toast.up.on{transform:translate(-50%,0)}';document.head.appendChild(st)})();
-{const _toU=toast;toast=function(m){try{const t=$('#toast');if(t&&typeof cam!=='undefined'&&typeof P!=='undefined'){const sy=(P.y-cam.y)/CH;t.classList.toggle('up',sy>.58)}}catch(e){}return _toU(m)}}
-setInterval(()=>{try{const t=$('#toast');if(t&&t.classList.contains('on')){const sy=(P.y-cam.y)/CH;t.classList.toggle('up',sy>.58)}}catch(e){}},300);
+{const _toU=toast;toast=function(m){try{const t=$('#toast');if(t&&typeof cam!=='undefined'&&typeof P!=='undefined'){const sy=(P.y-cam.y)/CH;t.classList.toggle('up',sy>.58&&!D)}}catch(e){}return _toU(m)}}
+setInterval(()=>{try{const t=$('#toast');if(t&&t.classList.contains('on')){const sy=(P.y-cam.y)/CH;t.classList.toggle('up',sy>.58&&!D)}}catch(e){}},300);
