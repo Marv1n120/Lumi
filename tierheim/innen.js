@@ -236,9 +236,38 @@ setTimeout(()=>{try{const W=wlS(),N=G.nat||{};if(W.wald==null&&(N.cave||N.w3||(N
  if(v==='zu_h')return`<h2>Försterhütte</h2><p>Die Tür ist mit einem schweren Vorhängeschloss verschlossen. Durchs Fenster siehst du einen Ofen, ein Bett und einen Tisch voller Papiere.</p><p class="mut">${A('wl_schl')?'Herr Brandt sucht schon nach dem Schlüssel.':'Wer hat wohl den Schlüssel? Jemand im Dorf kannte den Förster bestimmt.'}</p>`;
  if(v==='zu_c')return`<h2>Höhle</h2><p>Nach drei Schritten ist es stockdunkel. Es tropft, irgendwo flattert etwas. Ohne Licht ist das zu gefährlich.</p><p class="mut">${A('wl_lampe')?'Herr Okafor kümmert sich um die Lampe.':'Du brauchst eine Lampe. Vielleicht hatte der alte Förster eine.'}</p>`;
  return _dZ(v)}}
-/* Umgestürzter Baum auf der Wiese */
-{const _mlZ=moreList;moreList=function(list){_mlZ(list);if(scene!=='wiese'||wlS().wald)return;list.push({y:46,f:()=>{E(X,'rgba(0,0,0,.3)',300,46,40,5);Rr(X,'#4a2e18',262,34,76,10);Rr(X,'#6a4428',262,35,76,4);for(let a=266;a<336;a+=9)dot(X,'#3a2414',a,38,4,1);logEnd(X,262,39,5);
-  for(let k=0;k<7;k++){const a=270+k*10;Pg(X,'#1f4a2a',[a,34,a+8,22-(k%2)*4,a+12,34]);Pg(X,'#2e6a3a',[a+2,34,a+8,25-(k%2)*4,a+10,34])}if(season()==='wi')for(let a=264;a<336;a+=6)Rr(X,'#f2f6fa',a,33,4,1)}})}}
+/* Umgestürzter Baum auf der Wiese: Fichte mit Wurzelteller, runder Stamm, hängende Zweige, Schnee im Winter */
+const FTC={};
+function fallTree(S){if(FTC[S])return FTC[S];const W=124,Hh=52,c=cv(W,Hh),x=c.getContext('2d'),wi=S==='wi',r=rng(77);
+ const cy=t=>33-t*7,cx=t=>16+t*104,rad=t=>6.2-t*4.4;
+ /* Schatten */
+ x.fillStyle='rgba(0,0,0,.22)';x.beginPath();x.moveTo(8,44);x.quadraticCurveTo(64,50,122,38);x.quadraticCurveTo(64,44,8,40);x.fill();E(x,'rgba(0,0,0,.2)',14,45,11,3);
+ /* Nadelmasse: buschig, zur Spitze schmaler */
+ const mass=(side,dens,snow)=>{const B=[];for(let n=0;n<dens;n++){const t=.06+r()*.94,w=(1-t)*15+3.5,o=r();const px=cx(t)+(r()-.5)*5,py=cy(t)+side*(rad(t)*(side<0?.55:.95)+o*w*(side<0?.7:.8))+(side>0?o*o*3:0);B.push([px,py,1.6+r()*2.2*(1-t*.5),o])}
+  B.sort((a,b)=>a[1]-b[1]);B.forEach(([px,py,s])=>E(x,'#14301f',px,py+1,s+.8,s*.75+.4));B.forEach(([px,py,s])=>E(x,'#1f4a2c',px,py,s,s*.7));
+  B.forEach(([px,py,s],k)=>{if(k%2)E(x,'#2c6038',px-.6,py-.6,s*.6,s*.45);if(k%5===0)dot(x,'#4a8650',Math.round(px-s*.5),Math.round(py-s*.5),1,1)});
+  if(snow)B.forEach(([px,py,s,o])=>{if(o>.45)Rr(x,'#eef3f8',Math.round(px-s*.7),Math.round(py-s*.75),Math.ceil(s*1.3),1)})};
+ mass(-1,150,wi);
+ /* Stamm */
+ for(let px=12;px<=cx(1);px++){const t=(px-16)/104;if(t<-.05)continue;const tt=Math.max(0,t),yc=cy(tt),rr=rad(tt);for(let py=Math.floor(yc-rr);py<=Math.ceil(yc+rr);py++){const v=(py-yc)/rr;if(Math.abs(v)>1)continue;
+  let col=v<-.62?'#8c6a46':v<-.15?'#6e4c2e':v<.45?'#563820':'#3c2616';const h=(px*7+py*13)%17;if(h===0&&Math.abs(v)<.8)col='#2e1d10';if(((px*3)%11===0)&&v>-.6&&v<.7)col='#45301c';x.fillStyle=col;x.fillRect(px,py,1,1)}}
+ /* Rindenrisse, Aststummel */
+ for(let k=0;k<9;k++){const t=.08+k*.1,px=Math.round(cx(t)),py=Math.round(cy(t)-rad(t)*.2);Rr(x,'#3a2414',px,py,3,1)}
+ [[.3,-1],[.55,1],[.72,-1]].forEach(([t,d])=>{const px=cx(t),py=cy(t)+d*rad(t)*.7;Pg(x,'#4a3018',[px-1,py,px+1,py,px+3,py+d*5,px+1,py+d*5])});
+ /* Schnee auf dem Stamm */
+ if(wi)for(let px=18;px<cx(.98);px++){const t=(px-16)/104,yc=cy(t),rr=rad(t);const top=Math.round(yc-rr),h=2+(Math.sin(px*.45)>.6?1:0);Rr(x,'#f6f9fc',px,top-h+1,1,h);Rr(x,'#dbe5ee',px,top+1,1,1)}
+ /* vordere Zweige */
+ mass(1,70,wi);
+ /* Wurzelteller */
+ const rx=12,ry=30;E(x,'#3a2614',rx,ry,8.5,16);E(x,'#5a3c24',rx-1,ry-1,7,14.5);E(x,'#6c4a2e',rx-2,ry-3,4.5,9);
+ for(let k=0;k<14;k++){const a=r()*Math.PI*2,d=4+r()*9;dot(x,r()<.5?'#2e1e10':'#7a5a3a',Math.round(rx+Math.cos(a)*d*.45),Math.round(ry+Math.sin(a)*d),r()<.3?2:1,1)}
+ [[3,18,-1],[2,28,-1],[4,40,-1],[8,15,0],[16,16,1],[18,44,1]].forEach(([a,b,d])=>{x.strokeStyle='#4a3018';x.lineWidth=1;x.beginPath();x.moveTo(rx+(a-rx)*.4,ry+(b-ry)*.6);x.quadraticCurveTo(a+d*2,b,a-3+d*4,b+(b<ry?-4:4));x.stroke()});
+ [[7,22],[15,38],[9,41]].forEach(([a,b])=>{E(x,'#8a8a84',a,b,2,1.5);dot(x,'#b0b0a8',a-1,b-1)});
+ if(wi){E(x,'#f2f6fa',rx-1,ry-14,6,2.5);Rr(x,'#ffffff',rx-4,ry-16,4,1)}
+ /* abgebrochene Zweige und Nadeln am Boden */
+ for(let k=0;k<10;k++){const a=24+r()*92,b=40+r()*8;Rr(x,wi?'#c9d3db':'#4a3a22',Math.round(a),Math.round(b),2+Math.round(r()*3),1)}
+ return FTC[S]=c}
+{const _mlZ=moreList;moreList=function(list){_mlZ(list);if(scene!=='wiese'||wlS().wald)return;list.push({y:46,f:()=>X.drawImage(fallTree(season()),244,2)})}}
 /* Die Wald-Aufgaben kommen bald nacheinander, ohne lange Pause */
 setInterval(()=>{try{if(!G.pl||(G.intro!=null&&G.intro<3)||!ORTO())return;const S=vqS();if(S.o.length+Object.keys(S.a).length>=VQMAX)return;
  for(const q of WLQ){if(S.d[q.id]||S.o.includes(q.id)||S.a[q.id])continue;if(q.req&&!S.d[q.req])return;if(Date.now()<(S.d[q.req]||0)+60000)return;if(vqOpen(q.w))return;S.o.push(q.id);save();toast(`Im ${ortN()}: ${VN[q.w].n} bittet dich um Hilfe.`);try{labels();vqPill()}catch(e){}return}}catch(e){}},20000);
