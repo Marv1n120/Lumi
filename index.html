@@ -816,7 +816,7 @@ function legalView() {
    ${h('4. Aufruf der App')}${P('Lumi wird über GitHub Pages (GitHub Inc., USA) ausgeliefert. Beim Aufruf verarbeitet GitHub technisch nötige Daten wie deine IP-Adresse, um die Seite auszuliefern und vor Missbrauch zu schützen (Art. 6 Abs. 1 lit. f DSGVO).')}
    ${h('5. Konto und Abgleich')}${P('Mit Konto nutzt Lumi Supabase (Supabase Inc., USA) mit Servern in Frankfurt am Main. Gespeichert werden deine E-Mail-Adresse, dein Passwort (nur als verschlüsselter Hash) und deine Lumi-Daten. Nur du kannst sie lesen. Mit Supabase besteht ein Vertrag zur Auftragsverarbeitung, für mögliche Zugriffe aus den USA gelten Standardvertragsklauseln. Die Daten bleiben, bis du dein Konto löschst.')}
    ${h('6. Gemeinsames Konto mit armoire')}${P('Dasselbe Konto gilt für die App armoire. Nutzt du beide, liest armoire aus Lumi nur, an welchen Tagen Training geplant ist und ob die Periode gerade da oder nah ist, um passende Outfits vorzuschlagen. Lumi liest aus armoire nur Ziel und Datum deiner Reise. Beides bleibt in deinem Konto.')}
-   ${h('7. Apple Health')}${P('Kalender (nur wenn du ihn verbindest): Für die Skincare-Updates erstellt Lumi einen geheimen Link. Dein Kalender ruft darüber Datum, Uhrzeit und den Titel „Skincare Routine Update“ vom Server ab, sonst nichts. Ein neuer Link macht den alten ungültig. „In den Kalender“ legt den Termin nur auf deinem Handy an, ohne Server.')}${P('Lumi liest Health nicht selbst. Ein Kurzbefehl, den du baust, gibt Schritte, aktive Kalorien, Strecke, Gewicht und Schlaf weiter: per Zwischenablage oder, mit Konto, direkt an deinen Speicher. Dafür gibt es einen persönlichen Schlüssel, gespeichert wird nur ein Prüfwert davon. Er kann nur Werte schreiben, nichts lesen.')}
+   ${h('7. Apple Health')}${P('Skincare-Updates: Datum und Uhrzeit deines nächsten Updates gehen mit deinen geteilten Trainingstagen an deinen Kalender Lune (gleiches Konto). Sonst nichts aus deiner Haut-Routine.')}${P('Lumi liest Health nicht selbst. Ein Kurzbefehl, den du baust, gibt Schritte, aktive Kalorien, Strecke, Gewicht und Schlaf weiter: per Zwischenablage oder, mit Konto, direkt an deinen Speicher. Dafür gibt es einen persönlichen Schlüssel, gespeichert wird nur ein Prüfwert davon. Er kann nur Werte schreiben, nichts lesen.')}
    ${h('8. Lebensmittel und Pflegeprodukte')}${P('Beim Barcode-Scannen und bei der Online-Suche schickt Lumi nur die Nummer oder das Suchwort (auch einen vom Etikett gelesenen Produktnamen) an die freien Datenbanken Open Food Facts und Open Beauty Facts (Open Food Facts, Frankreich). Persönliche Daten werden dabei nicht übertragen.')}
    ${h('8b. Form-Check')}${P('Der Form-Check ist freiwillig und läuft nicht in Lumi, sondern auf einer Seite bei Claude (Anthropic) über dein eigenes Claude-Konto. Dort machst du Fotos von deinem Oberkörper, Claude wertet sie aus. Für diese Verarbeitung gelten die Bedingungen von Anthropic. Lumi bekommt keine Fotos, sondern nur den Ergebnis-Code, den du selbst einfügst (Einschätzung der Muskelgruppen, grobe Körperfett-Spanne, Tipps). Er wird wie deine übrigen Trainingsdaten gespeichert und lässt sich unter Training › Form-Check löschen.')}
    ${h('8c. Lumi Küche')}${P('Neue Rezepte aus deinen Zutaten erfindet Claude auf einer eigenen Seite bei Claude (Anthropic) über dein eigenes Claude-Konto, nur wenn du sie öffnest. Dorthin gehen nur die Zutaten, die du in Lumi kopierst, deine offenen Kalorien und Nährwerte für heute und, falls eingestellt, Ernährungsform, Allergien und Abneigungen. Für diese Verarbeitung gelten die Bedingungen von Anthropic. Das Rezept kommt nur als Code zurück, den du selbst einfügst. Deine Zutatenliste und übernommene Rezepte werden wie deine übrigen Essensdaten gespeichert und lassen sich unter Essen › Was hast du zu Hause? löschen.')}
@@ -5361,7 +5361,8 @@ function lumiShare() {
       if (Object.keys(o).length) out[k] = o;
     }
   } catch (e) { return null; }
-  return { v: 1, days: out };
+  const sk = typeof skShareEv === 'function' ? skShareEv() : [];
+  return sk.length ? { v: 1, days: out, sk } : { v: 1, days: out };
 }
 // armoire-Reise (Packliste): nur Ziel und Datum, gerätelokal zwischengespeichert
 let ARM = (() => { try { return JSON.parse(localStorage.getItem('lumi-arm') || 'null') || {}; } catch (e) { return {}; } })();
@@ -6787,20 +6788,19 @@ const SKIV = [[14, '2 Wochen'], [28, '4 Wochen'], [42, '6 Wochen'], [56, '8 Woch
 function skNext() { const R = skRt(); if (!R.at) return null; const last = R.chk.length ? R.chk[R.chk.length - 1].at : R.at; return shiftK(last, R.chk.length ? (R.iv || 28) : 14); }
 function skDue() { const n = skNext(); return !!n && n <= dkey(); }
 function skAdh(from) { let a = 0, n = 0; for (let k = from; k < dkey(); k = shiftK(k, 1)) { n++; const d = S.days[k]; if (d && d.skin && ((d.skin.am || []).length || (d.skin.pm || []).length)) a++; } return n ? Math.round(a / n * 100) : null; }
-function skEvSync() { // Termine für Kalender-Abo und Anzeige
+function skEvSync() { // Termin fürs nächste Update, geht über lumiShare an Lune
   const R = skRt(), n = skNext(); if (!n) { R.ev = []; return; }
   const title = 'Skincare Routine Update', txt = 'Lumi fragt kurz, wie deine Haut die Routine verträgt, und passt den Plan an. Öffne Lumi › Haut.';
   R.ev = [{ id: 'skup-' + n, at: n, t: R.h || '20:00', s: title, d: txt }];
 }
 function skUpCard(nx) {
   const R = skRt(); if (!R.at) return '';
-  const kal = (R.kal && R.kal.on) ? 'Steht automatisch in deinem Kalender.' : '';
   return `<div class="card col" style="gap:6px"><h2 style="font-size:18px">Skincare-Update</h2>
-   <p class="sm" style="margin:0">${skDue() ? 'Jetzt fällig.' : `Nächstes Update: ${esc(SKWDL[new Date(nx + 'T12:00').getDay()])}, ${esc(cyFmt(nx))} um ${esc(R.h || '20:00')} Uhr.`} ${kal}</p>
+   <p class="sm" style="margin:0">${skDue() ? 'Jetzt fällig.' : `Nächstes Update: ${esc(SKWDL[new Date(nx + 'T12:00').getDay()])}, ${esc(cyFmt(nx))} um ${esc(R.h || '20:00')} Uhr.`}</p>
    <div class="row" style="gap:6px;flex-wrap:wrap"><span class="xs mut">Danach alle</span>${SKIV.map(([d, l]) => `<button class="chip sm2 ${(R.iv || 28) === d ? 'on' : ''}" data-a="skiv" data-v="${d}">${l}</button>`).join('')}</div>
    <label class="f xs">Uhrzeit<input class="in" type="time" id="skuph" value="${esc(R.h || '20:00')}"></label>
-   <div class="row" style="gap:6px;flex-wrap:wrap"><button class="btn2" data-a="skics">In den Kalender</button><button class="btn2" data-a="skgcal">Google Kalender</button><button class="btn3" data-a="sv" data-v="kal">Kalender verbinden</button></div>
-   <p class="xs mut" style="margin:0">„In den Kalender“ legt den Termin einmal an. „Kalender verbinden“ abonniert deinen Lumi-Kalender: dann stehen alle künftigen Updates automatisch drin.</p>
+   <p class="xs mut" style="margin:0">Der Termin steht automatisch in deinem Kalender Lune, mit Erinnerung zur Uhrzeit. Dafür in Lune mit demselben Konto angemeldet sein (Lune › Einstellungen › Aus deinen Apps › Skincare-Updates).</p>
+   ${CFG.supabaseUrl ? '<a class="btn3" style="align-self:flex-start" href="https://marv1n120.github.io/notify/" target="_blank" rel="noopener">Lune öffnen</a>' : ''}
    ${skDue() ? '' : '<button class="btn3" data-a="sv" data-v="chk" style="align-self:flex-start">Update jetzt schon machen</button>'}</div>`;
 }
 const SKCQ = [
@@ -6838,34 +6838,11 @@ function skChkDone() {
   return `<div class="card col" style="gap:6px"><h2 style="font-size:18px">Ergebnis vom ${esc(cyFmt(c.at))}</h2>${r.T.map(t => `<p class="sm" style="margin:0">${esc(t)}</p>`).join('')}</div>`;
 }
 /* ---------- Kalender: einzelner Termin (.ics, Google) und Abo ---------- */
-function skIcsTxt(evs) {
-  const z = s => String(s).replace(/[\\,;]/g, m => '\\' + m).replace(/\n/g, '\\n');
-  const st = new Date().toISOString().replace(/[-:]/g, '').replace(/\.\d+/, '');
-  const L = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Lumi//Haut//DE', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH'];
-  for (const e of evs) { const d = e.at.replace(/-/g, ''), t = (e.t || '20:00').replace(':', '') + '00'; L.push('BEGIN:VEVENT', 'UID:' + e.id + '@lumi', 'DTSTAMP:' + st, 'DTSTART:' + d + 'T' + t, 'DURATION:PT10M', 'SUMMARY:' + z(e.s), 'DESCRIPTION:' + z(e.d), 'BEGIN:VALARM', 'ACTION:DISPLAY', 'DESCRIPTION:' + z(e.s), 'TRIGGER:PT0M', 'END:VALARM', 'END:VEVENT'); }
-  L.push('END:VCALENDAR'); return L.join('\r\n') + '\r\n';
-}
-async function skIcs() {
-  skEvSync(); const R = skRt(); if (!R.ev.length) return;
-  const txt = skIcsTxt(R.ev), f = new File([txt], 'skincare-update.ics', { type: 'text/calendar' });
-  try { if (navigator.canShare && navigator.canShare({ files: [f] })) { await navigator.share({ files: [f], title: 'Skincare Routine Update' }); return; } } catch (e) { if (e && e.name === 'AbortError') return; }
-  const u = URL.createObjectURL(f), a = document.createElement('a'); a.href = u; a.download = 'skincare-update.ics'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 4000);
-}
-function skGcalUrl() {
-  skEvSync(); const e = skRt().ev[0]; if (!e) return '';
-  const d = e.at.replace(/-/g, ''), [h, m] = (e.t || '20:00').split(':').map(Number), end = pad(h + (m + 10 >= 60 ? 1 : 0)) + pad((m + 10) % 60);
-  return 'https://calendar.google.com/calendar/render?action=TEMPLATE&text=' + encodeURIComponent(e.s) + '&dates=' + d + 'T' + pad(h) + pad(m) + '00/' + d + 'T' + end + '00&details=' + encodeURIComponent(e.d);
-}
-const skCalUrl = tok => (CFG.supabaseUrl || '').replace(/\/$/, '') + '/functions/v1/lumi-kalender?t=' + tok;
-function skKalView() {
-  const R = skRt(), K = R.kal || {}, cloud = !!(CFG.supabaseUrl && typeof sb !== 'undefined' && sb), tok = U.skktok;
-  return `<div class="col"><div class="hd"><div class="row"><button class="ib" data-a="sv" data-v="rt" aria-label="Zurück">${ico('back', 20)}</button><h1 style="font-size:26px">Kalender verbinden</h1></div></div>
-  <div class="card col" style="gap:8px"><p class="sm" style="margin:0">Dein Handy-Kalender abonniert einen Lumi-Kalender. Danach stehen alle Skincare-Updates automatisch drin, auch wenn Lumi den Termin verschiebt. Der Kalender lädt das selbst nach, das kann ein paar Stunden dauern.</p>
-   ${!cloud ? '<div class="info">Dafür brauchst du ein Lumi-Konto (Einstellungen › Konto). Ohne Konto nimm „In den Kalender“, dann trägst du jeden Termin einmal selbst ein.</div>' : !CL.uid ? '<div class="info">Melde dich zuerst an (Einstellungen › Konto).</div>' : `
-   ${tok ? `<p class="sm" style="margin:0"><b>So geht es auf dem iPhone:</b> Tippe auf „Abonnieren“, dann im Fenster auf „Abonnieren“ und „Hinzufügen“.</p><a class="btn" href="${esc(skCalUrl(tok).replace(/^https:/, 'webcal:'))}">Abonnieren</a>
-    <p class="xs mut" style="margin:0">Klappt das nicht: Link kopieren, dann in den Einstellungen des iPhones › Kalender › Accounts › Account hinzufügen › Andere › Kalenderabo hinzufügen, Link einsetzen.</p><button class="btn2" data-a="skkcp">Link kopieren</button>` : `<button class="btn" data-a="skktok" ${U.skkbusy ? 'disabled' : ''}>${U.skkbusy ? '…' : (K.on ? 'Neuen Link erstellen' : 'Lumi-Kalender einrichten')}</button>${K.on ? '<p class="xs mut" style="margin:0">Du hast schon einen Lumi-Kalender abonniert. Ein neuer Link macht den alten ungültig.</p>' : ''}`}`}
-   ${U.err ? `<div class="err">${esc(U.err)}</div>` : ''}${U.msg ? `<div class="ok">${esc(U.msg)}</div>` : ''}
-   <p class="xs mut" style="margin:0">Im Kalender steht nur „Skincare Routine Update“ mit Datum und Uhrzeit. Der Link ist geheim: Wer ihn hat, sieht diese Termine.</p></div></div>`;
+// Für Lune: nächste Update-Termine (Datum, Uhrzeit), über lumiShare
+function skShareEv() {
+  const R = S.sk && S.sk.rt; if (!R || !R.at || !Array.isArray(R.ev)) return [];
+  const t0 = shiftK(dkey(new Date()), -1);
+  return R.ev.filter(e => e && e.at >= t0).slice(0, 6).map(e => ({ at: e.at, t: e.t || R.h || '20:00' }));
 }
 /* ---------- Einbau in die Haut-Ansicht ---------- */
 {
@@ -6874,7 +6851,6 @@ function skKalView() {
     const v = U.sv || '';
     if (v === 'rt') return skRtView();
     if (v === 'chk') return skRt().at ? skChkView() : skRtView();
-    if (v === 'kal') return skKalView();
     return _sv();
   };
 }
@@ -6916,8 +6892,6 @@ Object.assign(H, {
   skpickg(i) { const g = SKGEN[+i]; if (!g) return; const t = SKTN[g[1]]; U.sp = Object.assign({ id: uid() }, clone(SKDEF), { n: g[0], type: g[1], am: t[3], pm: t[4], kw: g[2] }); U.skmsg = 'Trag gern Marke und genauen Namen ein.'; U.sv = 'edit'; render(); scrollTo(0, 0); },
   skrstart() { const R = skRt(); R.at = dkey(); R.chk = []; R.lvl = null; R.pause = ''; skEvSync(); save(); render(); },
   skiv(v) { skRt().iv = +v; skEvSync(); save(); render(); },
-  skics() { skIcs(); },
-  skgcal() { const u = skGcalUrl(); if (u) window.open(u, '_blank', 'noopener'); },
   skca(v) { const [k, i] = v.split('|'), D = U.skc; D.a[k] = D.a[k] === +i ? undefined : +i; const y = scrollY; render(); scrollTo(0, y); },
   skcok() {
     const D = U.skc, t = $('#skctx'); if (t) D.txt = t.value.slice(0, 1000);
@@ -6930,13 +6904,6 @@ Object.assign(H, {
     else R.lvl = null;
     R.chk.push(c); R.chk = R.chk.slice(-24); U.skc = null; U.err = ''; skEvSync(); save(); U.sv = 'rt'; render(); scrollTo(0, 0);
   },
-  async skktok() {
-    U.skkbusy = 1; U.err = ''; U.msg = ''; render();
-    try { const { data, error } = await sb.rpc('cal_token_new'); if (error) throw error; U.skktok = data; const R = skRt(); R.kal = { on: 1 }; skEvSync(); save(); U.msg = 'Fertig. Tippe jetzt auf „Abonnieren“.'; }
-    catch (e) { U.err = /function|schema cache|404/i.test(String(e.message || e.code || e)) ? 'Auf dem Server fehlt noch ein Teil: Bitte kalender.sql im Supabase SQL Editor ausführen (Anleitung in SETUP.md, Teil F).' : 'Das hat nicht geklappt. Bist du online?'; }
-    U.skkbusy = 0; render();
-  },
-  async skkcp() { try { await navigator.clipboard.writeText(skCalUrl(U.skktok)); U.msg = 'Link kopiert.'; } catch (e) { U.msg = skCalUrl(U.skktok); } render(); }
 });
 // Uhrzeit des Updates
 document.addEventListener('change', e => { if (e.target.id === 'skuph' && /^\d\d:\d\d$/.test(e.target.value)) { skRt().h = e.target.value; skEvSync(); save(); } });

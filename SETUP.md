@@ -60,23 +60,3 @@ Danach in Lumi:
 1. **Essen** › **Einkauf** › **Jemanden einladen**, dann **Einladung schicken** und an deine Freundin senden (z. B. per WhatsApp).
 2. Deine Freundin öffnet Lumi (angemeldet mit ihrem Konto) › **Essen** › **Einkauf** › **Code eingeben**, tippt den Code ein und **Beitreten**.
 
-## Teil G: Skincare-Updates automatisch im Kalender (einmalig, freiwillig)
-
-Ohne diesen Teil geht es auch: In Lumi unter **Haut** › **Deine Routine** trägt **In den Kalender** den nächsten Termin einmal ein. Mit diesem Teil stehen alle künftigen Termine automatisch im Kalender.
-
-Erst der Server (nur du, einmal):
-1. Öffne supabase.com/dashboard und tippe auf dein **armoire**-Projekt.
-2. Links **SQL Editor**, dann **New query**.
-3. In einem zweiten Tab github.com/Marv1n120/Lumi/blob/main/supabase/kalender.sql öffnen, oben rechts über dem Text auf das Kopieren-Symbol tippen.
-4. Zurück im SQL Editor: einfügen, **Run**. Es sollte "Success. No rows returned" erscheinen.
-5. Links **Edge Functions**, dann **Deploy a new function** › **Via Editor**.
-6. Als Namen genau `lumi-kalender` eintragen.
-7. In einem zweiten Tab github.com/Marv1n120/Lumi/blob/main/supabase/functions/lumi-kalender/index.ts öffnen und kopieren. Im Editor den Beispieltext ganz löschen und einfügen.
-8. **Deploy function** tippen.
-9. Danach in der Funktion auf **Settings** (oder Details) und **Verify JWT** (bzw. "Enforce JWT verification") **ausschalten**, dann speichern. Sonst kann dein Kalender die Termine nicht abrufen.
-
-Dann auf dem iPhone (jede Person einmal):
-1. Lumi › **Haut** › **Deine Routine** › **Routine starten** (falls noch nicht).
-2. Unten bei **Skincare-Update** auf **Kalender verbinden**, dann **Lumi-Kalender einrichten**, dann **Abonnieren**.
-3. Im Fenster des iPhones **Abonnieren** und **Hinzufügen** tippen.
-Der Kalender lädt neue Termine selbst nach, das kann ein paar Stunden dauern.

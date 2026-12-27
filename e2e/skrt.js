@@ -37,9 +37,9 @@ const SHOT = '/tmp/claude-0/s/934083108126/scratchpad/lumi/';
     ok(/Wochenplan für Wirkstoffe/.test(t) && /Stufe 1 von 3/.test(t) && /Nächstes Update/.test(t), w + ': Wochenplan und Termin');
     const ev = await pg.evaluate(() => skRt().ev[0]);
     ok(ev && ev.s === 'Skincare Routine Update' && ev.t === '20:00', w + ': Termin angelegt ' + JSON.stringify(ev));
-    const ics = await pg.evaluate(() => skIcsTxt(skRt().ev));
-    ok(/BEGIN:VEVENT/.test(ics) && /SUMMARY:Skincare Routine Update/.test(ics) && /BEGIN:VALARM/.test(ics) && /DTSTART:\d{8}T200000/.test(ics), w + ': ICS-Datei gültig');
-    const g = await pg.evaluate(() => skGcalUrl()); ok(/calendar\.google\.com/.test(g) && /T200000\/\d{8}T201000/.test(g), w + ': Google-Link');
+    const sh = await pg.evaluate(() => lumiShare());
+    ok(sh && Array.isArray(sh.sk) && sh.sk.length === 1 && /^\d{4}-\d\d-\d\d$/.test(sh.sk[0].at) && sh.sk[0].t === '20:00', w + ': Termin geht an Lune (share.sk)');
+    ok(/Lune/.test(await pg.textContent('#app')) && !(await pg.$('[data-a=skics]')), w + ': Hinweis Lune, keine fremden Kalender');
     // Stufe 3 nach 5 Wochen
     const wk3 = await pg.evaluate(() => { skRt().at = shiftK(dkey(), -35); const e = skEval(S.sk.an); return skWeek(e, S.sk.prod.filter(p => !p.gone)).W.map(x => x.join('+')); });
     ok(wk3.filter(x => x.includes('ret')).length === 4, w + ': nach 5 Wochen jeden zweiten Abend ' + wk3.join('|'));
@@ -60,8 +60,6 @@ const SHOT = '/tmp/claude-0/s/934083108126/scratchpad/lumi/';
     ok(R.chk.length === 1 && R.chk[0].txt === 'Kinn trocken', w + ': Update gespeichert');
     const wkp = await pg.evaluate(() => skWeek(skEval(S.sk.an), S.sk.prod).W.every(x => !x.length)); ok(wkp, w + ': in der Pause keine Wirkstoffe');
     ok(/Nächstes Update/.test(t) && !/Zeit für dein Skincare-Update/.test(t), w + ': nächster Termin');
-    // Kalender verbinden ohne Konto
-    await pg.click('[data-a=sv][data-v=kal]'); ok(/Lumi-Konto|Melde dich zuerst an/.test(await pg.textContent('#app')), w + ': Kalender ohne Konto: Hinweis');
     // Produktliste
     await pg.evaluate(() => { U.sv = 'add'; U.skq = 'cerave'; render(); });
     t = await pg.textContent('#app'); ok(/Aus Lumis Produktliste/.test(t) && /Hydrating Cleanser/.test(t) && /PM Facial/.test(t), w + ': lokale Suche CeraVe');
