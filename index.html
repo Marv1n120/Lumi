@@ -117,6 +117,7 @@ ul.soon{margin:0;padding-left:18px;color:var(--mut)}
 .skbar{position:relative;height:8px;border-radius:99px;background:linear-gradient(90deg,var(--sageX),var(--blush));margin-top:2px}
 .skbar i{position:absolute;top:-3px;width:14px;height:14px;border-radius:50%;background:var(--sageD);box-shadow:0 0 0 3px var(--card)}
 .ref{font-size:11px;color:var(--mut);white-space:nowrap}
+.skwk{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}.skwk>div{display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 2px;border-radius:10px;background:var(--sand,#F4F1EA);font-size:11px;text-align:center}.skwk>div.on{outline:2px solid var(--sageD,#4E7356)}.skwk span{font-size:10px;line-height:1.15}.skdue{border:2px solid var(--sageD,#4E7356)}
 .skst{padding:10px 0;border-top:1px solid var(--line)}.skst:first-of-type{border-top:0}
 .ok2{color:var(--sageD);font-weight:600}
 .skdoc{background:var(--blush)}
@@ -815,7 +816,7 @@ function legalView() {
    ${h('4. Aufruf der App')}${P('Lumi wird über GitHub Pages (GitHub Inc., USA) ausgeliefert. Beim Aufruf verarbeitet GitHub technisch nötige Daten wie deine IP-Adresse, um die Seite auszuliefern und vor Missbrauch zu schützen (Art. 6 Abs. 1 lit. f DSGVO).')}
    ${h('5. Konto und Abgleich')}${P('Mit Konto nutzt Lumi Supabase (Supabase Inc., USA) mit Servern in Frankfurt am Main. Gespeichert werden deine E-Mail-Adresse, dein Passwort (nur als verschlüsselter Hash) und deine Lumi-Daten. Nur du kannst sie lesen. Mit Supabase besteht ein Vertrag zur Auftragsverarbeitung, für mögliche Zugriffe aus den USA gelten Standardvertragsklauseln. Die Daten bleiben, bis du dein Konto löschst.')}
    ${h('6. Gemeinsames Konto mit armoire')}${P('Dasselbe Konto gilt für die App armoire. Nutzt du beide, liest armoire aus Lumi nur, an welchen Tagen Training geplant ist und ob die Periode gerade da oder nah ist, um passende Outfits vorzuschlagen. Lumi liest aus armoire nur Ziel und Datum deiner Reise. Beides bleibt in deinem Konto.')}
-   ${h('7. Apple Health')}${P('Lumi liest Health nicht selbst. Ein Kurzbefehl, den du baust, gibt Schritte, aktive Kalorien, Strecke, Gewicht und Schlaf weiter: per Zwischenablage oder, mit Konto, direkt an deinen Speicher. Dafür gibt es einen persönlichen Schlüssel, gespeichert wird nur ein Prüfwert davon. Er kann nur Werte schreiben, nichts lesen.')}
+   ${h('7. Apple Health')}${P('Kalender (nur wenn du ihn verbindest): Für die Skincare-Updates erstellt Lumi einen geheimen Link. Dein Kalender ruft darüber Datum, Uhrzeit und den Titel „Skincare Routine Update“ vom Server ab, sonst nichts. Ein neuer Link macht den alten ungültig. „In den Kalender“ legt den Termin nur auf deinem Handy an, ohne Server.')}${P('Lumi liest Health nicht selbst. Ein Kurzbefehl, den du baust, gibt Schritte, aktive Kalorien, Strecke, Gewicht und Schlaf weiter: per Zwischenablage oder, mit Konto, direkt an deinen Speicher. Dafür gibt es einen persönlichen Schlüssel, gespeichert wird nur ein Prüfwert davon. Er kann nur Werte schreiben, nichts lesen.')}
    ${h('8. Lebensmittel und Pflegeprodukte')}${P('Beim Barcode-Scannen und bei der Online-Suche schickt Lumi nur die Nummer oder das Suchwort (auch einen vom Etikett gelesenen Produktnamen) an die freien Datenbanken Open Food Facts und Open Beauty Facts (Open Food Facts, Frankreich). Persönliche Daten werden dabei nicht übertragen.')}
    ${h('8b. Form-Check')}${P('Der Form-Check ist freiwillig und läuft nicht in Lumi, sondern auf einer Seite bei Claude (Anthropic) über dein eigenes Claude-Konto. Dort machst du Fotos von deinem Oberkörper, Claude wertet sie aus. Für diese Verarbeitung gelten die Bedingungen von Anthropic. Lumi bekommt keine Fotos, sondern nur den Ergebnis-Code, den du selbst einfügst (Einschätzung der Muskelgruppen, grobe Körperfett-Spanne, Tipps). Er wird wie deine übrigen Trainingsdaten gespeichert und lässt sich unter Training › Form-Check löschen.')}
    ${h('8c. Lumi Küche')}${P('Neue Rezepte aus deinen Zutaten erfindet Claude auf einer eigenen Seite bei Claude (Anthropic) über dein eigenes Claude-Konto, nur wenn du sie öffnest. Dorthin gehen nur die Zutaten, die du in Lumi kopierst, deine offenen Kalorien und Nährwerte für heute und, falls eingestellt, Ernährungsform, Allergien und Abneigungen. Für diese Verarbeitung gelten die Bedingungen von Anthropic. Das Rezept kommt nur als Code zurück, den du selbst einfügst. Deine Zutatenliste und übernommene Rezepte werden wie deine übrigen Essensdaten gespeichert und lassen sich unter Essen › Was hast du zu Hause? löschen.')}
@@ -4585,7 +4586,7 @@ document.addEventListener('input', e => { if (e.target.id === 'skatx' && U.ska) 
 const SKBR = [['The Ordinary', /the\s*ordinary|\bdeciem\b/i], ['CeraVe', /cera\s*ve\b/i], ['La Roche-Posay', /roche[\s-]*posay/i], ["Paula's Choice", /paula.?s\s*choice/i], ['Bioderma', /bioderma/i], ['Avène', /av[eè]ne\b/i], ['Eucerin', /eucerin/i], ['Vichy', /\bvichy\b/i], ['Balea', /\bbalea\b/i], ['Nivea', /\bnivea\b/i], ['Garnier', /garnier/i], ["L'Oréal", /l.?or[eé]al/i], ['The Inkey List', /inkey\s*list/i], ['Neutrogena', /neutrogena/i], ['COSRX', /cos\s*rx/i], ['Beauty of Joseon', /beauty\s*of\s*joseon/i], ['Isntree', /isntree/i], ['SKIN1004', /skin\s*1004/i], ['Anua', /\banua\b/i], ['Round Lab', /round\s*lab/i], ['Torriden', /torriden/i], ['Medicube', /medicube/i], ['Some By Mi', /some\s*by\s*mi/i], ['Purito', /purito/i], ["Kiehl's", /kiehl/i], ['Clinique', /clinique/i], ['Drunk Elephant', /drunk\s*elephant/i], ['Sebamed', /sebamed/i], ['Isana', /\bisana\b/i], ['Alverde', /alverde/i], ['Revolution', /revolution\s*(skin)?/i], ['Bepanthen', /bepanthen/i], ['Dr. Jart+', /dr\.?\s*jart/i], ['Laneige', /laneige/i], ['Byoma', /byoma/i], ['Naturium', /naturium/i], ['Glow Recipe', /glow\s*recipe/i]];
 // Bekannte Produkte (vor allem The Ordinary, deren kleine Flaschen keinen Barcode haben): [Muster, Name (# = Prozent aus dem Text), Art, morgens, abends, Wirkstoffe, Was es kann, Marke]
 const SKKN = [
-  [/niacinamid\w*\s*10|niacinamid\w*.{0,25}zinc/i, 'Niacinamide 10% + Zinc 1%', 'serum', 1, 1, 'niacinamide, zinc pca', 'Serum mit Niacinamid und Zink: gegen Pickel, glänzende Haut und sichtbare Poren, stärkt die Hautbarriere. Morgens und abends vor der Creme. Nicht zur selben Zeit wie ein Serum mit reinem Vitamin C (Ascorbinsäure).', 'The Ordinary'],
+  [/niacinamid\w*\s*10|niacinamid\w*.{0,25}zinc/i, 'Niacinamide 10% + Zinc 1%', 'serum', 1, 1, 'niacinamide, zinc pca', 'Serum mit Niacinamid und Zink: gegen Pickel, glänzende Haut und sichtbare Poren, stärkt die Hautbarriere. Morgens und abends vor der Creme. Der Hersteller rät, es nicht gleichzeitig mit reinem Vitamin C aufzutragen; Studien zeigen dabei aber keinen Schaden, zusammen benutzen ist möglich.', 'The Ordinary'],
   [/hyalur\w*\s*(acid)?\s*2\s*%?\s*\+?\s*b\s*5/i, 'Hyaluronic Acid 2% + B5', 'serum', 1, 1, 'sodium hyaluronate, panthenol', 'Feuchtigkeitsserum mit Hyaluron und Panthenol (Vitamin B5): polstert auf und beruhigt. Auf die leicht feuchte Haut, danach Creme. Für alle Hauttypen.', 'The Ordinary'],
   [/glycolic\s*acid\s*7/i, 'Glycolic Acid 7% Exfoliating Toner', 'toner', 0, 1, 'glycolic acid', 'Peeling-Toner mit Glykolsäure (AHA): löst abgestorbene Hautschüppchen, macht die Haut glatter und ebenmäßiger. Abends mit einem Wattepad, anfangs 2- bis 3-mal pro Woche. Macht sonnenempfindlicher: morgens Sonnenschutz.', 'The Ordinary'],
   [/aha\s*30.{0,12}bha\s*2|peeling\s*solution/i, 'AHA 30% + BHA 2% Peeling Solution', 'peel', 0, 1, 'glycolic acid, lactic acid, salicylic acid', 'Starkes Peeling mit Frucht- und Salicylsäure als Maske: höchstens 2-mal pro Woche, höchstens 10 Minuten, dann gründlich abwaschen. Nicht auf gereizter oder empfindlicher Haut. Danach täglich Sonnenschutz.', 'The Ordinary'],
@@ -4594,15 +4595,15 @@ const SKKN = [
   [/retinol\s*(0[.,]2|0[.,]5|1)\s*%?\s*(in\s*)?squal/i, 'Retinol #% in Squalane', 'serum', 0, 1, 'retinol, squalane', 'Retinol gegen Fältchen, Pickel und unebene Haut. Nur abends, langsam anfangen (2-mal pro Woche) und nicht am selben Abend wie ein Säure-Peeling. Morgens Sonnenschutz. Nicht in Schwangerschaft und Stillzeit.', 'The Ordinary'],
   [/granactive\s*retinoid\s*(2|5)|retinal\s*0[.,]2/i, 'Granactive Retinoid #% Emulsion', 'serum', 0, 1, 'hydroxypinacolone retinoate, retinoid', 'Sanftes Retinoid gegen Fältchen und Pickel, meist besser verträglich als Retinol. Nur abends, langsam steigern, morgens Sonnenschutz. Nicht in Schwangerschaft und Stillzeit.', 'The Ordinary'],
   [/azela\w*\s*acid/i, 'Azelaic Acid Suspension 10%', 'serum', 1, 1, 'azelaic acid', 'Azelainsäure: gegen Pickel, Rötungen und dunkle Flecken, auch bei empfindlicher Haut meist gut verträglich. Morgens und/oder abends dünn auftragen.', 'The Ordinary'],
-  [/caffeine\s*(solution|5)/i, 'Caffeine Solution 5% + EGCG', 'auge', 1, 1, 'caffeine', 'Augenserum mit Koffein und Grüntee-Extrakt: gegen Schwellungen und Schatten unter den Augen. Morgens und abends sanft einklopfen.', 'The Ordinary'],
+  [/caffeine\s*(solution|5)/i, 'Caffeine Solution 5% + EGCG', 'auge', 1, 1, 'caffeine', 'Augenserum mit Koffein und Grüntee-Extrakt: kann Schwellungen kurz mildern, gegen dunkle Schatten sind die Belege schwach. Morgens und abends sanft einklopfen.', 'The Ordinary'],
   [/natural\s*moistur\w*\s*factor/i, 'Natural Moisturizing Factors + HA', 'creme', 1, 1, 'sodium hyaluronate', 'Leichte Feuchtigkeitscreme mit hauteigenen Feuchthaltefaktoren und Hyaluron, für jeden Hauttyp. Morgens und abends als letzter Pflegeschritt (morgens vor dem Sonnenschutz).', 'The Ordinary'],
   [/alpha\s*arbutin/i, 'Alpha Arbutin 2% + HA', 'serum', 1, 1, 'alpha-arbutin, sodium hyaluronate', 'Alpha-Arbutin gegen Pigmentflecken und Pickelmale. Morgens und abends. Wirkt nur zusammen mit täglichem Sonnenschutz.', 'The Ordinary'],
-  [/multi[\s-]*peptide/i, 'Multi-Peptide + HA Serum', 'serum', 1, 1, 'peptide, sodium hyaluronate', 'Peptid-Serum für festere Haut und gegen erste Fältchen, dazu Feuchtigkeit. Morgens und abends.', 'The Ordinary'],
+  [/multi[\s-]*peptide/i, 'Multi-Peptide + HA Serum', 'serum', 1, 1, 'peptide, sodium hyaluronate', 'Peptid-Serum mit Feuchtigkeit. Gegen Fältchen sind die Belege schwächer als bei Retinoiden. Morgens und abends.', 'The Ordinary'],
   [/squalane\s*cleanser/i, 'Squalane Cleanser', 'rein', 1, 1, 'squalane', 'Milder Reinigungsbalsam mit Squalan, löst auch Make-up und Sonnenschutz. Auf die trockene Haut einmassieren, dann mit warmem Wasser abwaschen.', 'The Ordinary'],
   [/glucoside\s*foaming/i, 'Glucoside Foaming Cleanser', 'rein', 1, 1, 'coco-glucoside', 'Milder Schaumreiniger mit sanften Tensiden, für morgens und abends.', 'The Ordinary'],
   [/plant[\s-]*derived\s*squalane|100\s*%\s*plant/i, '100% Plant-Derived Squalane', 'oel', 1, 1, 'squalane', 'Reines Squalan-Öl: pflegt und schützt vor Austrocknung, ohne zu fetten. Ein paar Tropfen als letzter Schritt oder in die Creme mischen.', 'The Ordinary'],
   [/ascorbyl\s*glucoside/i, 'Ascorbyl Glucoside Solution 12%', 'serum', 1, 0, 'ascorbyl glucoside', 'Vitamin-C-Serum für frischere, ebenmäßigere Haut und gegen Flecken. Am besten morgens, danach Sonnenschutz.', 'The Ordinary'],
-  [/vitamin\s*c\s*suspension/i, 'Vitamin C Suspension 23% + HA Spheres 2%', 'serum', 1, 0, 'ascorbic acid', 'Kräftiges Vitamin-C-Serum (reine Ascorbinsäure) gegen Flecken und fahle Haut, kann anfangs kribbeln. Morgens, danach Sonnenschutz. Nicht zur selben Zeit wie Niacinamid oder Säure-Peelings.', 'The Ordinary'],
+  [/vitamin\s*c\s*suspension/i, 'Vitamin C Suspension 23% + HA Spheres 2%', 'serum', 1, 0, 'ascorbic acid', 'Kräftiges Vitamin-C-Serum (reine Ascorbinsäure) gegen Flecken und fahle Haut, kann anfangs kribbeln. Morgens, danach Sonnenschutz. Nicht am selben Morgen wie ein Säure-Peeling, das reizt.', 'The Ordinary'],
   [/mineral\s*uv\s*filter/i, 'Mineral UV Filters SPF 30', 'spf', 1, 0, 'zinc oxide, titanium dioxide', 'Mineralischer Sonnenschutz LSF 30: als letzter Schritt am Morgen großzügig auftragen und tagsüber erneuern.', 'The Ordinary'],
   [/saccharomyces\s*ferment|milky\s*toner/i, 'Saccharomyces Ferment 30% Milky Toner', 'toner', 1, 1, '', 'Sanfter Toner mit Ferment: spendet Feuchtigkeit und macht die Haut ebenmäßiger. Nach der Reinigung.', 'The Ordinary'],
   [/soothing\s*&?\s*(and\s*)?barrier/i, 'Soothing & Barrier Support Serum', 'serum', 1, 1, '', 'Beruhigt gerötete, gereizte Haut und stärkt die Hautbarriere. Morgens und abends.', 'The Ordinary'],
@@ -6499,6 +6500,452 @@ Object.assign(H, {
   mjt() { S.set.mj = mjOn() ? 0 : 1; save(); render(); }
 });
 document.addEventListener('change', e => { if (e.target.id === 'mjn') { const d = day(); d.mj = Object.assign({}, d.mj, { n: e.target.value.trim() }); save(); } });
+
+/* ========== Haut 2: mehr Produkte, Produkt-Check, Routine aus den eigenen Produkten, Wochenplan, Updates, Kalender ========== */
+// Weitere Produktarten [Art, Bezeichnung, Reihenfolge, Standard morgens, Standard abends]
+SKT.push(['oelrein', 'Reinigungsöl oder -balsam', 0.5, 0, 1], ['mizell', 'Mizellenwasser', 1.1, 0, 1], ['essenz', 'Essenz', 2.5, 1, 1], ['exfol', 'Säure-Peeling (Toner oder Serum)', 3.1, 0, 1], ['vitc', 'Vitamin-C-Serum', 3.8, 1, 0], ['ret', 'Retinoid (Retinol, Retinal, Adapalen …)', 5.5, 0, 1], ['nacht', 'Nachtcreme', 7.1, 0, 1], ['tagspf', 'Tagescreme mit LSF', 8.9, 1, 0], ['patch', 'Pickel-Patches', 12.5, 0, 1],
+  ['bodyspf', 'Sonnenschutz Körper', 26, 0, 0], ['rasier', 'Rasiergel oder -schaum', 27, 0, 0], ['after', 'After Shave', 28, 0, 0], ['bart', 'Bartöl oder -balsam', 29, 0, 0], ['fuss', 'Fußcreme', 30, 0, 0]);
+SKT.sort((a, b) => a[2] - b[2]);
+Object.assign(SKTN, Object.fromEntries(SKT.map(t => [t[0], t])));
+SKBODY.push('bodyspf', 'rasier', 'after', 'bart', 'fuss');
+SKRINSE.push('oelrein', 'rasier');
+// Wirkstoffe: Bakuchiol ist kein Retinoid (eigener Eintrag), Vitamin-C-Ester mit -ascorbate, Retinoide vollständiger
+(() => {
+  const set = (k, re) => { const a = ACTV.find(x => x[0] === k); if (a) a[2] = re; };
+  set('ret', /retin(ol|al|yl)|tretinoin|adapalen|hydroxypinacolone retinoate|trifaroten|retinoid/i);
+  set('vitc', /ascorbi|ascorbyl|ascorbate|vitamin c/i);
+  set('uv', /octocrylene|titanium dioxide|zinc oxide|avobenzone|butyl methoxydibenzoylmethane|ethylhexyl (salicylate|triazone|methoxycinnamate)|bis-ethylhexyloxyphenol|diethylamino hydroxybenzoyl|methylene bis-benzotriazolyl|homosalate|drometrizole|terephthalylidene|phenylene bis-diphenyltriazine|tris-biphenyl triazine|\bspf\b/i);
+  const i = ACTV.findIndex(x => x[0] === 'uv');
+  ACTV.splice(i, 0, ['aza', 'Azelainsäure', /azela/i], ['bak', 'Bakuchiol', /bakuchiol/i], ['txa', 'Tranexamsäure', /tranexam/i], ['arb', 'Arbutin', /arbutin/i], ['thia', 'Thiamidol', /thiamidol|isobutylamido thiazolyl resorcinol/i], ['pha', 'PHA', /gluconolactone|lactobionic/i], ['lha', 'LHA', /capryloyl salicylic|\blha\b/i], ['ure', 'Urea', /\burea\b/i], ['pan', 'Panthenol', /panthenol/i], ['cica', 'Centella', /centella|madecassoside|asiaticoside/i], ['pep', 'Peptide', /peptide|palmitoyl (tri|tetra|penta|hexa)|copper tripeptide/i], ['zn', 'Zink', /zinc pca|zinc gluconate|zinc sulfate/i], ['sul', 'Schwefel', /\bsulfur\b|\bsulphur\b/i]);
+  Object.assign(ACTN, Object.fromEntries(ACTV.map(a => [a[0], a[1]])));
+})();
+// Arten aus dem Namen erkennen (vor der alten Erkennung)
+{
+  const _g = skGuessType;
+  skGuessType = function (n, cats) {
+    const s = nrm((n || '') + ' ' + (cats || []).join(' '));
+    if (/mizell|micellar/.test(s)) return 'mizell';
+    if (/cleansing (oil|balm)|reinigungs(oel|balsam)|abschminkoel|make.?up.?entferner.?(oel|balsam)|cleansing butter/.test(s)) return 'oelrein';
+    if (/after ?shave/.test(s)) return 'after';
+    if (/rasier|shaving/.test(s)) return 'rasier';
+    if (/bart(oel|balsam)|beard/.test(s)) return 'bart';
+    if (/fuss|foot/.test(s)) return 'fuss';
+    if (/(spf|lsf|sonnen|sun).{0,30}(body|koerper|spray)|(body|koerper).{0,30}(spf|lsf|sonnen|sun)/.test(s)) return 'bodyspf';
+    if (/patch|pimple|pickelpflaster|hydrocolloid/.test(s)) return 'patch';
+    if (/retinol|retinal|retinoid|adapalen|differin|tretinoin/.test(s) && !/cleans|reinig/.test(s)) return 'ret';
+    if (/vitamin ?c|ascorb|c15|c ?e ?ferulic/.test(s) && /serum|booster|suspension|ampull|solution|tropfen/.test(s)) return 'vitc';
+    if (/(glycolic|salicylic|lactic|mandelic|aha|bha|pha|exfolia|saeure|peeling).{0,40}(toner|tonic|liquid|loesung|solution|serum|pads?|fluid)|(toner|tonic|liquid|loesung|solution|serum|pads?).{0,30}(aha|bha|exfolia)/.test(s)) return 'exfol';
+    if (/nacht|night|\bpm\b/.test(s) && /creme|cream|lotion|fluid|balm/.test(s)) return 'nacht';
+    if (/(tages|day|\bam\b|feuchtigkeits|moistur).{0,40}(spf|lsf)\s?\d|(spf|lsf)\s?\d.{0,40}(creme|cream|lotion|fluid)/.test(s) && !/sonnen|sun|anthelios|uvmune/.test(s)) return 'tagspf';
+    if (/essence|essenz/.test(s)) return 'essenz';
+    return _g(n, cats);
+  };
+}
+// Mehr bekannte Produkte. Nur Wirkstoffe, die sicher drin sind. Rezeptpflichtige sind gekennzeichnet.
+SKKN.push(
+  [/cera\s*ve.{0,40}(hydrating|feuchtigkeitsspendend\w*)\s*(cleanser|reinig)/i, 'Hydrating Cleanser', 'rein', 1, 1, 'ceramide, hyaluronic acid', 'Milde, nicht schäumende Reinigung mit Ceramiden und Hyaluron. Gut für trockene und empfindliche Haut.', 'CeraVe'],
+  [/cera\s*ve.{0,40}(foaming|schäumend\w*|schaeumend\w*)/i, 'Foaming Cleanser', 'rein', 1, 1, 'ceramide, niacinamide, hyaluronic acid', 'Milde Schaumreinigung mit Ceramiden und Niacinamid, für normale bis ölige Haut.', 'CeraVe'],
+  [/cera\s*ve.{0,40}\bsa\b.{0,30}(cleanser|reinig|smoothing)/i, 'SA Smoothing Cleanser', 'rein', 1, 1, 'salicylic acid, ceramide, hyaluronic acid', 'Reinigung mit Salicylsäure: wird abgewaschen, wirkt darum nur leicht peelend. Gut bei Mitessern und rauer Haut.', 'CeraVe'],
+  [/cera\s*ve.{0,40}(pm|nacht)/i, 'PM Facial Moisturising Lotion', 'nacht', 0, 1, 'niacinamide, ceramide, hyaluronic acid', 'Leichte Creme mit Niacinamid und Ceramiden, ölfrei. Passt auch gut nach einem Retinoid.', 'CeraVe'],
+  [/cera\s*ve.{0,40}(moisturi[sz]ing\s*cream|feuchtigkeitscreme)/i, 'Moisturising Cream', 'creme', 1, 1, 'ceramide, hyaluronic acid', 'Reichhaltige Creme mit Ceramiden, ohne Duftstoffe, für Gesicht und Körper. Gut bei trockener Haut.', 'CeraVe'],
+  [/cera\s*ve.{0,40}(moisturi[sz]ing\s*lotion|feuchtigkeitslotion)/i, 'Moisturising Lotion', 'creme', 1, 1, 'ceramide, hyaluronic acid', 'Leichte Lotion mit Ceramiden, ohne Duftstoffe, für Gesicht und Körper.', 'CeraVe'],
+  [/cera\s*ve.{0,40}retinol/i, 'Resurfacing Retinol Serum', 'ret', 0, 1, 'retinol, niacinamide, ceramide', 'Retinol-Serum für Pickelmale und unebene Haut. Nur abends, langsam anfangen, morgens Sonnenschutz. Nicht in Schwangerschaft und Stillzeit.', 'CeraVe'],
+  [/cera\s*ve.{0,40}(eye|augen)/i, 'Eye Repair Cream', 'auge', 1, 1, 'ceramide, hyaluronic acid', 'Augencreme mit Ceramiden und Hyaluron.', 'CeraVe'],
+  [/effaclar\s*duo/i, 'Effaclar Duo+', 'spot', 1, 1, 'niacinamide, salicylic acid, lha', 'Pflege gegen Pickel und Mitesser mit Niacinamid, Salicylsäure und LHA. Morgens und abends auf das ganze Gesicht oder die betroffenen Zonen.', 'La Roche-Posay'],
+  [/effaclar.{0,20}(gel|reinig|cleans)/i, 'Effaclar Reinigungsgel', 'rein', 1, 1, 'zinc pca', 'Schäumende Reinigung für ölige Haut und Pickel.', 'La Roche-Posay'],
+  [/toleriane.{0,30}(double|repair|sensitive)/i, 'Toleriane Double Repair', 'creme', 1, 1, 'ceramide, niacinamide', 'Schlichte Creme mit Ceramiden und Niacinamid für empfindliche Haut.', 'La Roche-Posay'],
+  [/cicaplast/i, 'Cicaplast Baume B5+', 'creme', 0, 1, 'panthenol, madecassoside', 'Reichhaltiger Balsam mit Panthenol: für gereizte, trockene Stellen, auch abends dick als Schutz, wenn ein Retinoid reizt.', 'La Roche-Posay'],
+  [/anthelios|uvmune/i, 'Anthelios Sonnenschutz', 'spf', 1, 0, 'spf', 'Sonnenschutz fürs Gesicht. Großzügig als letzter Schritt am Morgen, draußen alle 2 Stunden erneuern.', 'La Roche-Posay'],
+  [/hyalu\s*b5/i, 'Hyalu B5 Serum', 'serum', 1, 1, 'hyaluronic acid, panthenol, madecassoside', 'Feuchtigkeitsserum mit Hyaluron und Panthenol, beruhigt.', 'La Roche-Posay'],
+  [/retinol\s*b3/i, 'Retinol B3 Serum', 'ret', 0, 1, 'retinol, niacinamide', 'Retinol mit Niacinamid. Nur abends, langsam anfangen, morgens Sonnenschutz. Nicht in Schwangerschaft und Stillzeit.', 'La Roche-Posay'],
+  [/(pure\s*)?vitamin\s*c\s*10\b|\bc10\b/i, 'Pure Vitamin C10 Serum', 'vitc', 1, 0, 'ascorbic acid, salicylic acid', 'Vitamin-C-Serum (Ascorbinsäure) für frischere Haut und gegen Flecken. Morgens unter dem Sonnenschutz.', 'La Roche-Posay'],
+  [/lipikar/i, 'Lipikar Baume AP+M', 'body', 0, 0, 'niacinamide', 'Rückfettender Balsam für sehr trockene Haut und Neurodermitis, für Körper und Gesicht.', 'La Roche-Posay'],
+  [/2\s*%\s*bha|bha\s*liquid|liquid\s*exfoliant/i, 'Skin Perfecting 2% BHA Liquid Exfoliant', 'exfol', 0, 1, 'salicylic acid', 'Salicylsäure 2 % zum Draufbleiben: gegen Mitesser, Pickel und große Poren. Anfangs 2- bis 3-mal pro Woche abends, mit Händen oder Wattepad. Morgens Sonnenschutz.', "Paula's Choice"],
+  [/8\s*%\s*aha/i, '8% AHA Gel Exfoliant', 'exfol', 0, 1, 'glycolic acid', 'Glykolsäure 8 %: glättet und macht ebenmäßiger. Abends, anfangs 1- bis 2-mal pro Woche, morgens Sonnenschutz.', "Paula's Choice"],
+  [/10\s*%\s*niacinamid\w*\s*booster/i, '10% Niacinamide Booster', 'serum', 1, 1, 'niacinamide', 'Niacinamid 10 % gegen Flecken, Glanz und für die Hautbarriere. Ein paar Tropfen vor der Creme.', "Paula's Choice"],
+  [/c\s*15\s*super/i, 'C15 Super Booster', 'vitc', 1, 0, 'ascorbic acid', 'Vitamin C 15 % (Ascorbinsäure). Morgens vor der Creme und dem Sonnenschutz.', "Paula's Choice"],
+  [/clinical\s*1\s*%\s*retinol/i, 'Clinical 1% Retinol Treatment', 'ret', 0, 1, 'retinol', 'Hochdosiertes Retinol (1 %). Nur für Haut, die Retinol schon verträgt. Nur abends. Nicht in Schwangerschaft und Stillzeit.', "Paula's Choice"],
+  [/c\s*e\s*ferulic/i, 'C E Ferulic', 'vitc', 1, 0, 'ascorbic acid, tocopherol, ferulic acid', 'Vitamin C 15 % mit Vitamin E und Ferulasäure. Morgens unter dem Sonnenschutz.', 'SkinCeuticals'],
+  [/urea\s*repair.{0,30}(gesicht|face)|(gesicht|face).{0,30}urea\s*repair/i, 'UreaRepair Gesichtscreme 5% Urea', 'creme', 1, 1, 'urea, ceramide', 'Creme mit Urea 5 % für trockene, raue Gesichtshaut.', 'Eucerin'],
+  [/urea\s*repair/i, 'UreaRepair Plus Lotion 10% Urea', 'body', 0, 0, 'urea, ceramide', 'Körperlotion mit Urea 10 % für sehr trockene Haut.', 'Eucerin'],
+  [/hyaluron[\s-]*filler/i, 'Hyaluron-Filler', 'creme', 1, 1, 'hyaluronic acid', 'Creme mit Hyaluron.', 'Eucerin'],
+  [/anti[\s-]*pigment|thiamidol/i, 'Anti-Pigment', 'serum', 1, 1, 'thiamidol', 'Mit Thiamidol gegen Pigmentflecken und Melasma, in Studien wirksam. Wirkt nur mit täglichem Sonnenschutz.', 'Eucerin'],
+  [/cicalfate/i, 'Cicalfate+ Creme', 'creme', 0, 1, 'zinc sulfate', 'Schützende Creme für gereizte, angegriffene Haut.', 'Avène'],
+  [/(thermal|thermalwasser|spring\s*water|eau\s*thermale)/i, 'Thermalwasser-Spray', 'toner', 1, 1, '', 'Wasser-Spray. Erfrischt, mehr nicht. Ist kein Muss in der Routine.', 'Avène'],
+  [/sensibio\s*h2o|s[ée]bium\s*h2o|h2o\s*micell/i, 'H2O Mizellenwasser', 'mizell', 0, 1, '', 'Mizellenwasser zum Abschminken und Reinigen ohne Schaum.', 'Bioderma'],
+  [/hydro\s*boost/i, 'Hydro Boost Water Gel', 'creme', 1, 1, 'hyaluronic acid', 'Leichte Gel-Creme mit Hyaluron, gut für ölige Haut.', 'Neutrogena'],
+  [/differin|adapalen\w*\s*0[.,]1/i, 'Adapalen 0,1 % Gel (Rezept)', 'ret', 0, 1, 'adapalene', 'Adapalen ist das in der Akne-Leitlinie am besten belegte Retinoid. In Deutschland verschreibungspflichtig. Erbsengroß abends auf das ganze Gesicht, anfangs jeden zweiten Abend. Nicht in Schwangerschaft und Stillzeit.', ''],
+  [/epiduo/i, 'Epiduo (Adapalen + Benzoylperoxid, Rezept)', 'ret', 0, 1, 'adapalene, benzoyl peroxide', 'Kombination aus Adapalen und Benzoylperoxid gegen Akne, verschreibungspflichtig. Abends dünn auf das ganze Gesicht. Bleicht Textilien. Nicht in Schwangerschaft und Stillzeit.', ''],
+  [/tretinoin|airol|retin[\s-]*a\b/i, 'Tretinoin (Rezept)', 'ret', 0, 1, 'tretinoin', 'Verschreibungspflichtiges Retinoid gegen Akne und Lichtalterung, am besten belegt. Nur abends, sparsam, nach Anweisung der Ärztin oder des Arztes. Nicht in Schwangerschaft und Stillzeit.', ''],
+  [/skinoren|finacea|azela\w*\s*(acid|säure|saeure)\s*(15|20)/i, 'Azelainsäure 15 bis 20 % (Rezept)', 'serum', 1, 1, 'azelaic acid', 'Azelainsäure in voller Stärke gegen Akne, Rosazea und Flecken, in Deutschland verschreibungspflichtig. Morgens und abends dünn auftragen.', ''],
+  [/benzaknen|panoxyl|benzoyl\w*\s*perox\w*|benzoylperoxid/i, 'Benzoylperoxid-Gel', 'spot', 0, 1, 'benzoyl peroxide', 'Benzoylperoxid gegen Pickel, laut Akne-Leitlinie stark empfohlen. 2,5 % wirkt ähnlich gut wie höhere Stärken und reizt weniger. Bleicht Handtücher und Kissenbezüge.', ''],
+  [/the\s*inkey.{0,30}bakuchiol|bakuchiol/i, 'Bakuchiol', 'serum', 1, 1, 'bakuchiol', 'Pflanzlicher Stoff. In einer kleinen Studie wirkte er gegen Fältchen ähnlich wie Retinol, die Belege sind aber deutlich dünner. Kein Retinoid.', ''],
+  [/tranexam/i, 'Tranexamsäure-Serum', 'serum', 1, 1, 'tranexamic acid', 'Tranexamsäure gegen Pigmentflecken und Melasma. Wirkt nur mit täglichem Sonnenschutz.', ''],
+  [/bepanthen/i, 'Bepanthen Wund- und Heilsalbe', 'lippe', 1, 1, 'panthenol', 'Salbe mit Dexpanthenol 5 %: für trockene Lippen und rissige Stellen.', 'Bayer'],
+  [/vaseline|petrolatum|vaselin/i, 'Vaseline', 'lippe', 0, 1, 'petrolatum', 'Reines Vaselin schließt Feuchtigkeit ein: für Lippen und sehr trockene Stellen.', ''],
+  [/nivea\s*creme/i, 'Nivea Creme', 'creme', 0, 1, 'parfum', 'Reichhaltige Creme mit Glycerin, enthält Duftstoffe. Bei empfindlicher Haut lieber eine ohne Duft.', 'Nivea']
+);
+// Vorlagen, wenn man das Produkt nicht kennt: typische Produkte nach Wirkstoff
+const SKGEN = [
+  ['Milde Reinigung (Waschgel oder -creme)', 'rein', ''], ['Mizellenwasser', 'mizell', ''], ['Reinigungsöl oder -balsam', 'oelrein', ''],
+  ['Feuchtigkeitscreme ohne Duftstoffe', 'creme', ''], ['Reichhaltige Creme mit Urea 5 %', 'creme', 'urea'], ['Nachtcreme', 'nacht', ''],
+  ['Sonnenschutz LSF 50', 'spf', 'spf'], ['Getönter Sonnenschutz LSF 50 (mit Eisenoxiden)', 'spf', 'spf, iron oxide'], ['Tagescreme mit LSF', 'tagspf', 'spf'],
+  ['Niacinamid-Serum 5 bis 10 %', 'serum', 'niacinamide'], ['Hyaluron-Serum', 'serum', 'hyaluronic acid'], ['Vitamin-C-Serum (Ascorbinsäure)', 'vitc', 'ascorbic acid'],
+  ['Retinol-Serum', 'ret', 'retinol'], ['Retinal-Serum', 'ret', 'retinal'], ['Adapalen 0,1 % Gel (Rezept)', 'ret', 'adapalene'],
+  ['Benzoylperoxid 2,5 bis 5 % Gel', 'spot', 'benzoyl peroxide'], ['Azelainsäure (10 bis 20 %)', 'serum', 'azelaic acid'],
+  ['Salicylsäure (BHA) 2 % zum Draufbleiben', 'exfol', 'salicylic acid'], ['Glykolsäure-Toner (AHA)', 'exfol', 'glycolic acid'], ['Milchsäure-Serum (AHA)', 'exfol', 'lactic acid'], ['PHA-Toner (sanftes Säure-Peeling)', 'exfol', 'gluconolactone'],
+  ['Tranexamsäure-Serum', 'serum', 'tranexamic acid'], ['Alpha-Arbutin-Serum', 'serum', 'alpha-arbutin'], ['Peptid-Serum', 'serum', 'peptide'], ['Bakuchiol-Serum', 'serum', 'bakuchiol'],
+  ['Beruhigendes Serum mit Centella oder Panthenol', 'serum', 'centella, panthenol'], ['Augencreme', 'auge', ''], ['Gesichtsöl', 'oel', ''], ['Squalan-Öl', 'oel', 'squalane'],
+  ['Toner ohne Säure', 'toner', ''], ['Essenz', 'essenz', ''], ['Feuchtigkeitsmaske', 'maske', ''], ['Tonerde-Maske', 'maske', 'kaolin'], ['Pickel-Patches (Hydrokolloid)', 'patch', ''],
+  ['Lippenbalsam', 'lippe', ''], ['Lippenbalsam mit LSF', 'lippe', 'spf'],
+  ['Shampoo', 'shampoo', ''], ['Anti-Schuppen-Shampoo', 'shampoo', ''], ['Spülung', 'spuel', ''], ['Duschgel', 'dusch', ''], ['Bodylotion', 'body', ''], ['Bodylotion mit Urea 10 %', 'body', 'urea'], ['Sonnenschutz Körper', 'bodyspf', 'spf'],
+  ['Handcreme', 'hand', ''], ['Deo', 'deo', ''], ['Rasiergel', 'rasier', ''], ['After Shave Balsam', 'after', ''], ['Bartöl', 'bart', ''], ['Fußcreme mit Urea', 'fuss', 'urea']
+];
+function skKnProd(kn) { const t = SKTN[kn[2]] || SKTN.sonst; return Object.assign(clone(SKDEF), { n: kn[1].replace(/#/g, ''), b: kn[7] || '', type: kn[2], am: kn[3], pm: kn[4], kw: kn[5], info: kn[6] }); }
+function skLocalFind(q) {
+  const s = nrm(q); if (s.length < 2) return [];
+  const W = s.split(/\s+/).filter(Boolean);
+  const kn = SKKN.filter(k => { const h = nrm(k[1] + ' ' + (k[7] || '') + ' ' + k[6]); return k[0].test(q) || W.every(w => h.includes(w)); }).map(skKnProd);
+  const gen = SKGEN.filter(([n]) => W.every(w => nrm(n).includes(w))).map(([n, t, kw]) => Object.assign(clone(SKDEF), { n, type: t, am: SKTN[t][3], pm: SKTN[t][4], kw }));
+  return kn.concat(gen).slice(0, 12);
+}
+/* ---------- Rollen: wofür ein Produkt in der Routine steht ---------- */
+const SKROLE = {
+  clean: ['Reinigung', 0], oil1: ['Erste Reinigung', -1], toner: ['Toner oder Essenz', 1], exf: ['Säure-Peeling', 2], vitc: ['Vitamin C', 3], nia: ['Niacinamid', 4], pig: ['Gegen Flecken', 4.2], aza: ['Azelainsäure', 4.4], hyd: ['Feuchtigkeitsserum', 4.6], sooth: ['Beruhigendes Serum', 4.7], pep: ['Peptide oder Bakuchiol', 4.8],
+  ret: ['Retinoid', 5], bpo: ['Benzoylperoxid', 5.2], spot: ['Pickelpflege', 5.4], eye: ['Augenpflege', 6], moist: ['Creme', 7], oil: ['Gesichtsöl', 8], spf: ['Sonnenschutz', 9], lip: ['Lippen', 10], mask: ['Maske', 11], patch: ['Pickel-Patches', 12], other: ['Sonstiges', 13]
+};
+const skSpfN = p => { const m = (p.n + ' ' + (p.note || '')).match(/(?:lsf|spf)\s*(\d{2})/i); return m ? +m[1] : null; };
+const skScrub = p => /scrub|rubbel|körn|koern|peeling\s*(gel|creme)?\s*mit\s*(körnchen|partikeln)/i.test(p.n + ' ' + (p.info || '')) || /juglans regia shell|prunus armeniaca seed|pumice|walnut shell|apricot kernel/i.test(p.inci || '');
+function skRoleOf(p) {
+  const a = actsOf(p), t = p.type, leave = !SKRINSE.includes(t);
+  if (t === 'oelrein') return 'oil1';
+  if (t === 'rein' || t === 'mizell') return 'clean';
+  if (t === 'spf' || t === 'tagspf') return 'spf';
+  if (t === 'patch') return 'patch';
+  if (t === 'lippe') return 'lip';
+  if (t === 'maske') return 'mask';
+  if (t === 'peel') return 'exf';
+  if (a.includes('ret') && leave) return 'ret';
+  if (a.includes('bpo') && leave) return 'bpo';
+  if (t === 'exfol' || (leave && (a.includes('aha') || a.includes('bha') || a.includes('pha')) && ['toner', 'serum', 'essenz', 'sonst'].includes(t))) return 'exf';
+  if (t === 'vitc' || (leave && a.includes('vitc') && t === 'serum')) return 'vitc';
+  if (t === 'auge') return 'eye';
+  if (t === 'oel') return 'oil';
+  if (t === 'spot') return a.includes('aza') ? 'aza' : 'spot';
+  if (['creme', 'nacht'].includes(t)) return 'moist';
+  if (['serum', 'sonst', 'toner', 'essenz'].includes(t)) {
+    if (a.includes('aza')) return 'aza';
+    if (a.some(x => ['txa', 'arb', 'thia'].includes(x))) return 'pig';
+    if (a.includes('nia')) return 'nia';
+    if (a.some(x => ['pep', 'bak'].includes(x))) return 'pep';
+    if (a.some(x => ['cica', 'pan'].includes(x)) && !a.includes('hya')) return 'sooth';
+    if (t === 'toner' || t === 'essenz') return 'toner';
+    if (a.includes('hya') || t === 'serum') return 'hyd';
+  }
+  return 'other';
+}
+/* ---------- Wochenplan für Wirkstoffe am Abend ---------- */
+// 0 = Sonntag … 6 = Samstag. Retinoid: Woche 1 und 2 zweimal, Woche 3 und 4 dreimal, dann jeden zweiten Abend (empfindliche Haut: doppelt so langsam). Bei Reizung (Update) bleibt die Stufe stehen bzw. geht zurück.
+const SKWD = ['So', 'Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa'], SKWDL = ['Sonntag', 'Montag', 'Dienstag', 'Mittwoch', 'Donnerstag', 'Freitag', 'Samstag'];
+const SKN = { 2: [1, 4], 3: [1, 3, 5], 4: [1, 3, 5, 0], 7: [0, 1, 2, 3, 4, 5, 6] };
+const skRt = () => { const F = SKF(); if (!F.rt) F.rt = { at: '', ev: [], chk: [], lvl: null, iv: 28, h: '20:00' }; return F.rt; };
+function skLevel(sens) { // Stufe 0: 2x, 1: 3x, 2: jeden zweiten Abend
+  const R = skRt(); if (!R.at) return 0;
+  const w = Math.max(0, Math.floor(dDiff(R.at, dkey()) / 7)), auto = sens ? (w < 4 ? 0 : w < 8 ? 1 : 2) : (w < 2 ? 0 : w < 4 ? 1 : 2);
+  return R.lvl == null ? auto : Math.min(auto, R.lvl);
+}
+function skWeek(e, mine) {
+  const has = r => mine.some(p => skRoleOf(p) === r && p.pm), sens = e && (e.sens >= 0.45 || e.ekz || e.ros), lvl = skLevel(sens), pause = skRt().pause && skRt().pause >= dkey();
+  const W = Array.from({ length: 7 }, () => []);
+  if (pause) return { W, lvl, pause: 1, notes: ['Pause bis ' + cyFmt(skRt().pause) + ': nur reinigen, eincremen, morgens Sonnenschutz. Danach startet der Plan wieder sanft.'] };
+  const notes = [];
+  const ret = has('ret'), bpo = has('bpo'), exf = has('exf') && !(sens && (ret || bpo));
+  const rN = [2, 3, 4][lvl];
+  if (ret) SKN[rN].forEach(d => W[d].push('ret'));
+  if (bpo) { const free = [0, 1, 2, 3, 4, 5, 6].filter(d => !W[d].includes('ret')); (ret ? free.filter(d => d !== 0 || free.length < 4).slice(0, lvl === 0 ? 2 : 3) : (lvl === 0 ? SKN[4] : SKN[7])).forEach(d => W[d].push('bpo')); }
+  if (exf) {
+    const free = [6, 2, 4, 0, 1, 3, 5].filter(d => !W[d].length);
+    const n = ret || bpo ? (lvl === 0 ? 1 : 2) : (lvl === 0 ? 2 : 3);
+    if (free.length) free.slice(0, n).forEach(d => W[d].push('exf'));
+    else notes.push('Für das Säure-Peeling ist gerade kein Abend frei. Solange Retinoid und Benzoylperoxid laufen, lass es weg: zu viel auf einmal reizt die Haut.');
+  } else if (has('exf') && sens) notes.push('Das Säure-Peeling pausiert, weil deine Haut empfindlich ist und schon ein starker Wirkstoff läuft.');
+  if ((ret || bpo) && !W.some(d => !d.length)) notes.push('Ohne freien Abend: Merkst du Rötung oder Brennen, mach einen Abend nur mit Reinigung und Creme.');
+  return { W, lvl, notes };
+}
+/* ---------- Bewertung jedes Produkts: brauchst du, kannst du, brauchst du nicht ---------- */
+const SKV = { need: ['Brauchst du', 'rg'], opt: ['Kannst du nutzen', 'ro'], no: ['Brauchst du nicht', 'rw'], pause: ['Gerade nicht', 'rw'], dup: ['Doppelt', 'ro'], exp: ['Ersetzen', 'rw'] };
+function skAudit(e, P) {
+  const mine = SKF().prod.filter(p => skUsed(p) && !SKBODY.includes(p.type)), out = [];
+  const need = new Set(), stepOf = {};
+  if (P) for (const s of P.AM.concat(P.PM)) { const r = { rein: 'clean', akne: 'bpo', ret: 'ret', pig: 'pig', creme: 'moist', spf: 'spf' }[s.k]; if (r) { need.add(r); stepOf[r] = s; } }
+  else ['clean', 'moist', 'spf'].forEach(r => need.add(r));
+  if (P && need.has('pig')) need.add('nia').add('aza');
+  if (P && need.has('bpo')) need.add('aza'); // Azelainsäure ist eine Alternative bei Akne
+  const sens = e && (e.sens >= 0.45 || e.ekz || e.a.allerg === 2), acne = e ? e.acne : 0, oily = e && (e.type === 'fettig' || e.type === 'misch'), dry = e && (e.type === 'trocken' || e.ekz);
+  const byRole = {};
+  for (const p of mine) { const r = skRoleOf(p); (byRole[r] = byRole[r] || []).push(p); }
+  // Bei mehreren Produkten derselben Rolle das beste behalten: nicht abgelaufen, ohne Duft bei empfindlicher Haut, bessere Bewertung, zuerst geöffnet
+  const score = p => { const r = skRate(p), l = skLeft(p); return (l != null && l < 0 ? -10 : 0) + (sens && skFra(p) ? -3 : 0) + (r ? { gut: 2, okay: 1, weniger: 0 }[r.v] : 1) + (p.open ? 0.5 : 0); };
+  const best = {};
+  for (const r in byRole) best[r] = byRole[r].slice().sort((a, b) => score(b) - score(a))[0];
+  for (const p of mine) {
+    const r = skRoleOf(p), a = actsOf(p), l = skLeft(p), rn = SKROLE[r][0];
+    let v = 'opt', why = '', ref = [];
+    if (l != null && l < 0) { v = 'exp'; why = `Seit ${-l} Tagen über der Haltbarkeit nach dem Öffnen. Wirkstoffe wie Vitamin C und Retinol werden schwächer, und die Konservierung schützt nicht mehr sicher. Lieber ersetzen.`; }
+    else if (e && e.preg && (a.includes('ret'))) { v = 'pause'; why = 'Enthält ein Retinoid. In Schwangerschaft und Stillzeit bitte nicht benutzen.'; ref = [4]; }
+    else if (sens && skFra(p) && !SKRINSE.includes(p.type)) { v = 'no'; why = 'Enthält Duftstoffe oder Duftstoff-Allergene und bleibt auf der Haut. Bei empfindlicher Haut ist das einer der häufigsten Auslöser. Besser eine Variante ohne Duft.'; ref = [14, 20]; }
+    else if (skScrub(p) && (acne >= 1 || sens || (e && e.ros))) { v = 'no'; why = 'Rubbel-Peelings mit Körnchen reizen entzündete und empfindliche Haut. Die Akne-Leitlinie rät vom Schrubben ab.'; ref = [4]; }
+    else if (best[r] !== p && !['clean', 'moist', 'lip', 'mask', 'patch', 'other'].includes(r)) { v = 'dup'; why = `Macht dasselbe wie ${best[r].n} (${rn}). Zwei davon bringen nicht mehr Wirkung, aber mehr Reizung. Brauch erst eins auf.`; }
+    else if (r === 'clean') { const same = (byRole.clean || []).filter(x => x !== p && ((x.am && p.am) || (x.pm && p.pm))); v = same.length && best.clean !== p ? 'dup' : 'need'; why = v === 'dup' ? `Du hast schon ${best.clean.n} als Reinigung. Eine reicht, außer du willst morgens und abends verschiedene.` : 'Jede Routine fängt mit milder Reinigung an. Zu starke Reinigung greift die Hautbarriere an.'; ref = [20, 4]; if (v === 'need' && SKF().prod.some(x => x.id !== p.id && skUsed(x) && skRoleOf(x) === 'clean')) why += ' Zwei verschiedene Reiniger sind okay, wenn einer morgens und einer abends drankommt.'; }
+    else if (r === 'oil1') { v = 'opt'; why = 'Löst wasserfesten Sonnenschutz und Make-up gut. Abends als erste Reinigung, danach die normale. Ohne Make-up reicht meist eine Reinigung.'; }
+    else if (r === 'moist') { const both = (byRole.moist || []).length > 1; v = both && best.moist !== p && !(p.type === 'nacht' || best.moist.type === 'nacht') ? 'dup' : 'need'; why = v === 'dup' ? `${best.moist.n} reicht als Creme. Eine zweite lohnt sich nur, wenn eine leichter (morgens) und eine reichhaltiger (abends) ist.` : (stepOf.moist ? stepOf.moist.what + ' ' : '') + 'Creme hält Feuchtigkeit in der Haut und mildert Reizungen durch Wirkstoffe.'; ref = [10]; }
+    else if (r === 'spf') { const n = skSpfN(p); if (p.type === 'tagspf') { v = 'opt'; why = 'Tagescremes mit LSF schützen nur mit der vollen Menge (etwa zwei Fingerlängen fürs Gesicht). Davon nimmt man von einer Creme meist viel weniger, dann ist der Schutz deutlich niedriger als auf der Packung. Ein richtiger Sonnenschutz dazu ist sicherer.'; ref = [7]; } else if (n && n < 30) { v = 'opt'; why = `LSF ${n} ist zu wenig für jeden Tag. Empfohlen sind mindestens 30, ${P ? P.spfN : 50} für dich.`; ref = [7]; } else { v = 'need'; why = 'Sonnenschutz ist der Schritt mit der besten Wirkung gegen Flecken und Hautalterung, jeden Morgen, auch im Winter.'; ref = [7]; } }
+    else if (r === 'ret') { if (need.has('ret')) { v = 'need'; why = stepOf.ret ? stepOf.ret.why : ''; ref = stepOf.ret ? stepOf.ret.refs : [9]; } else if (e && e.ros) { v = 'no'; why = 'Bei Rötung und Verdacht auf Rosazea reizen Retinoide oft. Erst mit der Hautarztpraxis besprechen.'; ref = [6]; } else { v = 'opt'; why = e ? 'Für deine Haut gerade kein Muss. Wenn du es magst: abends, langsam steigern, morgens Sonnenschutz.' : 'Mach die Hautanalyse, dann sagt Lumi, ob du ein Retinoid brauchst.'; ref = [9]; } }
+    else if (r === 'bpo') { if (need.has('bpo')) { v = 'need'; why = stepOf.bpo ? stepOf.bpo.why : ''; ref = [4, 5]; } else if (e && acne === 0) { v = 'no'; why = 'Ohne Pickel brauchst du kein Benzoylperoxid. Es trocknet aus und bleicht Textilien.'; ref = [4]; } else { v = 'opt'; why = 'Gegen Pickel sehr gut belegt.'; ref = [4]; } }
+    else if (r === 'aza') { v = e && (acne >= 1 || e.pig >= 1 || e.ros) ? 'need' : 'opt'; why = 'Azelainsäure hilft gegen Pickel, Rötung und dunkle Flecken und wird meist gut vertragen, auch bei empfindlicher Haut.'; ref = [24, 23]; }
+    else if (r === 'pig' || r === 'nia') { v = e && (e.pig >= 1 || (r === 'nia' && (acne >= 1 || oily))) ? 'need' : 'opt'; why = r === 'nia' ? 'Niacinamid stärkt die Hautbarriere, mildert Flecken und Glanz und wird gut vertragen. Es darf zusammen mit Vitamin C benutzt werden.' : 'Hilft gegen Pigmentflecken, aber nur, wenn du jeden Tag Sonnenschutz nimmst.'; ref = r === 'nia' ? [11, 12] : [21]; if (v === 'opt' && e) why += ' Für deine Haut ein Extra, kein Muss.'; }
+    else if (r === 'exf') { if (sens) { v = 'no'; why = 'Säure-Peelings reizen empfindliche Haut. Lass es weg, bis die Haut ruhig ist.'; ref = [20]; } else if (e && e.preg && a.includes('bha') && p.type === 'peel') { v = 'pause'; why = 'Starke Säure-Peelings in der Schwangerschaft bitte erst mit der Ärztin besprechen.'; } else { v = 'opt'; why = a.includes('bha') ? 'Salicylsäure löst Talg in den Poren: gut bei Mitessern. Die Belege sind schwächer als für Retinoide und Benzoylperoxid. Nur an Abenden ohne Retinoid.' : 'Säuren glätten und machen ebenmäßiger. Nur an Abenden ohne Retinoid, morgens Sonnenschutz.'; ref = [4]; } }
+    else if (r === 'vitc') { v = 'opt'; why = 'Vitamin C morgens unter dem Sonnenschutz schützt zusätzlich vor freien Radikalen und kann Flecken mildern. Ein gutes Extra, aber den Sonnenschutz ersetzt es nicht.'; if (sens && /ascorbic acid/i.test((p.inci || '') + (p.kw || ''))) why += ' Reine Ascorbinsäure kann bei empfindlicher Haut brennen.'; }
+    else if (r === 'eye') { v = 'opt'; why = 'Kein Muss: deine normale Creme darf auch ums Auge, wenn sie dort nicht brennt. Dass Augencremes mehr können als eine gute Gesichtscreme, ist kaum belegt.'; }
+    else if (r === 'toner') { v = 'opt'; why = 'Kein Muss. Nach milder Reinigung braucht die Haut keinen „pH-Ausgleich“. Wenn du ihn magst: als leichte Feuchtigkeit vor dem Serum.'; }
+    else if (r === 'hyd') { v = dry ? 'opt' : 'opt'; why = 'Spendet Feuchtigkeit. Eine gute Creme reicht meist, das Serum ist ein Extra.' + (dry ? ' Bei trockener Haut darunter angenehm.' : ''); ref = [10]; }
+    else if (r === 'sooth') { v = sens ? 'need' : 'opt'; why = 'Beruhigt und unterstützt die Hautbarriere (Panthenol, Centella).' + (sens ? ' Bei deiner empfindlichen Haut sinnvoll.' : ''); }
+    else if (r === 'pep') { v = 'opt'; why = a.includes('bak') ? 'Bakuchiol ist kein Retinoid. Eine kleine Studie zeigte ähnliche Wirkung wie Retinol gegen Fältchen, die Belege sind aber dünn. Eine Alternative, wenn Retinoide nicht gehen.' : 'Peptide sind angenehm in der Pflege, die Belege für sichtbare Wirkung sind aber schwächer als bei Retinoiden.'; }
+    else if (r === 'oil') { if (e && oily && acne >= 2) { v = 'no'; why = 'Bei öliger Haut mit Pickeln meist unnötig.'; ref = [4]; } else { v = 'opt'; why = dry ? 'Bei trockener Haut als letzter Schritt am Abend angenehm.' : 'Ein Extra. Die Creme reicht meist.'; } }
+    else if (r === 'spot') { v = acne >= 1 ? 'opt' : 'no'; why = acne >= 1 ? 'Für einzelne Pickel. Gegen neue Pickel wirkt eine Behandlung des ganzen Bereichs besser.' : 'Ohne Pickel nicht nötig.'; ref = [4]; }
+    else if (r === 'patch') { v = 'opt'; why = 'Hydrokolloid-Pflaster schützen offene Pickel und halten vom Drücken ab.'; }
+    else if (r === 'lip') { v = 'opt'; why = 'Bei Bedarf. Tagsüber im Sommer am besten mit LSF.'; }
+    else if (r === 'mask') { v = 'opt'; why = 'Ein Extra für zwischendurch, kein Muss.'; }
+    else { v = 'opt'; why = ''; }
+    out.push({ p, r, v, why, ref });
+  }
+  // Was fehlt
+  const miss = [];
+  const have = r => mine.some(p => skRoleOf(p) === r && !['exp', 'pause', 'no'].includes((out.find(o => o.p === p) || {}).v));
+  if (!have('clean')) miss.push(['Milde Reinigung', 'Abends brauchst du eine Reinigung, die Sonnenschutz und Talg löst, ohne auszutrocknen.']);
+  if (!have('moist')) miss.push([dry ? 'Reichhaltige Creme mit Urea oder Glycerin' : 'Feuchtigkeitscreme ohne Duftstoffe', 'Eine Creme gehört in jede Routine.']);
+  if (!mine.some(p => p.type === 'spf' && !['exp'].includes((out.find(o => o.p === p) || {}).v))) miss.push([P ? (P.AM.find(s => s.k === 'spf') || {}).buy || 'Sonnenschutz LSF 50' : 'Sonnenschutz LSF 30 bis 50', 'Der wichtigste Schritt am Morgen.']);
+  if (P) for (const s of P.AM.concat(P.PM)) if (['akne', 'ret', 'pig'].includes(s.k) && !s.have.length && s.buy && !miss.some(m => m[0] === s.buy)) miss.push([s.buy, s.title + ': ' + s.what]);
+  return { out, miss };
+}
+/* ---------- So wird es benutzt ---------- */
+const SKHOW = {
+  oil1: 'Auf die trockene Haut, etwa eine Minute einmassieren (löst Sonnenschutz und Make-up), mit etwas Wasser aufschäumen lassen, abspülen. Danach die normale Reinigung.',
+  clean: 'Etwa haselnussgroß, mit lauwarmem Wasser 30 bis 60 Sekunden sanft einmassieren, gründlich abspülen, mit einem sauberen Handtuch abtupfen, nicht rubbeln.',
+  toner: 'Ein paar Tropfen in die Hände, sanft ins Gesicht drücken.',
+  exf: 'Dünn auf die trockene, saubere Haut, Augen und Mundwinkel aussparen, nicht abwaschen. Leichtes Kribbeln ist normal, Brennen nicht: dann abwaschen und eincremen.',
+  vitc: '3 bis 5 Tropfen auf Gesicht und Hals, kurz einziehen lassen. Wird das Serum deutlich orange-braun, ist es oxidiert und wirkt schwächer.',
+  nia: '2 bis 3 Tropfen vor der Creme.', pig: '2 bis 3 Tropfen vor der Creme, auf das ganze Gesicht, nicht nur auf die Flecken.', aza: 'Dünn auf das ganze Gesicht bzw. die betroffenen Bereiche, vor der Creme. Leichtes Kribbeln am Anfang ist häufig.',
+  hyd: '2 bis 3 Tropfen auf die noch leicht feuchte Haut, dann Creme drüber.', sooth: '2 bis 3 Tropfen vor der Creme.', pep: '2 bis 3 Tropfen vor der Creme.',
+  ret: 'Erbsengroße Menge für das ganze Gesicht, auf die trockene Haut. Augenlider, Nasenflügel und Mundwinkel aussparen. Brennt es: erst Creme, dann Retinoid, dann noch einmal Creme („Sandwich“).',
+  bpo: 'Dünn auf den ganzen Bereich mit Pickeln, nicht nur auf einzelne. Als Waschgel 1 bis 2 Minuten einwirken lassen, dann abspülen. Bleicht Handtücher, Kissenbezüge und Haare: helle Bezüge nehmen.',
+  spot: 'Dünn auf die betroffenen Stellen.', eye: 'Ein reiskorngroßes Stück mit dem Ringfinger am Knochen entlang einklopfen.',
+  moist: 'Etwa eine Fingerkuppe voll auf Gesicht und Hals.', oil: '2 bis 3 Tropfen zum Schluss in die Haut drücken oder in die Creme mischen.',
+  spf: 'Als letzter Schritt, großzügig: etwa zwei Fingerlängen für Gesicht und Hals (so viel, wie beim Test des LSF benutzt wird). Draußen alle 2 Stunden und nach Schwimmen oder Schwitzen erneuern.',
+  lip: 'Bei Bedarf.', mask: 'Nach Packung, 1- bis 2-mal pro Woche.', patch: 'Auf einen offenen oder reifen Pickel, über Nacht.', other: ''
+};
+const SKWHY = { oil1: 'Wasserfester Sonnenschutz und Make-up gehen mit Öl leichter ab.', clean: 'Entfernt Talg, Schmutz und Sonnenschutz, ohne die Hautbarriere anzugreifen.', toner: 'Leichte Feuchtigkeit, kein Muss.', exf: 'Löst abgestorbene Hautschüppchen und Talg in den Poren.', vitc: 'Schützt zusätzlich zum Sonnenschutz vor freien Radikalen, mildert Flecken.', nia: 'Stärkt die Hautbarriere, mildert Flecken und Glanz.', pig: 'Bremst die Bildung von Pigment.', aza: 'Wirkt gegen Pickel, Rötung und Flecken.', hyd: 'Bindet Wasser in der Haut.', sooth: 'Beruhigt.', pep: 'Pflegend, Belege eher schwach.', ret: 'Löst verstopfte Poren, beugt Pickeln vor, verbessert Fältchen und Flecken.', bpo: 'Tötet Akne-Bakterien ab, ohne dass sie resistent werden.', spot: 'Gezielt gegen einzelne Pickel.', eye: 'Pflege für die dünne Haut ums Auge.', moist: 'Hält Feuchtigkeit in der Haut und mildert Reizungen durch Wirkstoffe.', oil: 'Schließt Feuchtigkeit ein.', spf: 'Schützt vor Sonnenbrand, Flecken und Hautalterung.', lip: '', mask: '', patch: 'Schützt den Pickel und hält vom Drücken ab.', other: '' };
+const SKTAG = { ret: 'Retinoid', bpo: 'Benzoylperoxid', exf: 'Säure' };
+function skMine(when, aud) {
+  const ok = new Set(aud.out.filter(o => ['need', 'opt'].includes(o.v)).map(o => o.p.id));
+  return SKF().prod.filter(p => skUsed(p) && !SKBODY.includes(p.type) && p[when] && ok.has(p.id) && !(when === 'pm' && skRoleOf(p) === 'spf') && !(when === 'am' && ['ret', 'exf', 'bpo'].includes(skRoleOf(p)))).sort((a, b) => SKROLE[skRoleOf(a)][1] - SKROLE[skRoleOf(b)][1]);
+}
+function skEvalOrNull() { const an = skAnF(); return an ? skEval(an) : null; }
+/* ---------- Ansicht: Deine Routine ---------- */
+function skRtView() {
+  const e = skEvalOrNull(), P = e ? skPlan(e) : null, A = skAudit(e, P), R = skRt();
+  const mineAll = SKF().prod.filter(p => skUsed(p) && !SKBODY.includes(p.type)), wk = skWeek(e, mineAll), today = new Date().getDay();
+  const am = skMine('am', A), pm = skMine('pm', A);
+  const tagsFor = p => { const r = skRoleOf(p); if (!SKTAG[r]) return ''; const d = wk.W.map((x, i) => x.includes(r) ? i : -1).filter(i => i >= 0); return d.length ? `<span class="xs ok2">${[1, 2, 3, 4, 5, 6, 0].filter(i => d.includes(i)).map(i => SKWD[i]).join(', ')}</span>` : '<span class="xs" style="color:var(--terra)">gerade pausiert</span>'; };
+  const stp = (p, i, pmx) => { const r = skRoleOf(p); return `<div class="skst"><div class="hd"><b>${i + 1}. ${esc(p.n)}</b>${pmx ? tagsFor(p) : ''}</div><p class="xs mut" style="margin:2px 0 0">${esc(SKROLE[r][0])}${p.b ? ' · ' + esc(p.b) : ''}</p>${SKHOW[r] ? `<p class="sm" style="margin:4px 0 0"><b>So:</b> ${esc(SKHOW[r])}</p>` : ''}${SKWHY[r] ? `<p class="xs mut" style="margin:3px 0 0"><b>Warum:</b> ${esc(SKWHY[r])}</p>` : ''}</div>`; };
+  const amSpf = am.some(p => skRoleOf(p) === 'spf');
+  const vb = o => `<div class="skst"><div class="hd"><button class="lnk2" data-a="skedit" data-v="${o.p.id}"><b>${esc(o.p.n)}</b></button><span class="rate ${SKV[o.v][1]}">${SKV[o.v][0]}</span></div><p class="xs mut" style="margin:2px 0 0">${esc(SKROLE[o.r][0])}${o.p.b ? ' · ' + esc(o.p.b) : ''}</p><p class="sm" style="margin:3px 0 0">${esc(o.why)}${o.ref.length ? ' ' + skRef(...o.ref) : ''}</p></div>`;
+  const grp = (t, L) => L.length ? `<p class="xs mut" style="margin:6px 0 0">${t}</p>${L.map(vb).join('')}` : '';
+  const due = skDue(), nx = skNext();
+  return `<div class="col"><div class="hd"><div class="row"><button class="ib" data-a="sv" data-v="" aria-label="Zurück">${ico('back', 20)}</button><h1 style="font-size:26px">Deine Routine</h1></div></div>
+  ${e ? `<p class="sm mut" style="margin:0 2px">Für: ${esc(skAnSum(e))}. Aus deinen ${mineAll.length} Produkten.</p>` : `<div class="info">Ohne Hautanalyse baut Lumi eine Grundroutine. Für Empfehlungen, die zu deiner Haut passen, <button class="lnk2" data-a="skan">mach die Hautanalyse</button>.</div>`}
+  ${!R.at ? `<div class="card col" style="gap:6px"><h2 style="font-size:18px">Routine starten</h2><p class="sm" style="margin:0">Ab heute zählt Lumi mit: Wirkstoffe kommen langsam steigernd dazu, und nach zwei Wochen fragt Lumi, wie deine Haut es verträgt.</p><button class="btn" data-a="skrstart">Ab heute starten</button></div>` : ''}
+  ${due ? `<button class="card col lb2 skdue" data-a="sv" data-v="chk" style="gap:3px;text-align:left"><b>Zeit für dein Skincare-Update</b><span class="sm">Fünf kurze Fragen, dann passt Lumi den Plan an.</span></button>` : ''}
+  <div class="card col" style="gap:6px"><h2 style="font-size:18px">Morgens</h2>${am.map((p, i) => stp(p, i)).join('') || '<p class="sm mut" style="margin:0">Noch nichts für morgens.</p>'}
+   ${!amSpf ? '<p class="info">Morgens fehlt Sonnenschutz als letzter Schritt.</p>' : ''}<p class="xs mut" style="margin:2px 0 0">Reihenfolge: von dünn zu dick, Sonnenschutz immer zuletzt. Zwischen den Schritten reicht es, wenn das Produkt kurz eingezogen ist.</p></div>
+  <div class="card col" style="gap:6px"><h2 style="font-size:18px">Abends</h2>${pm.map((p, i) => stp(p, i, 1)).join('') || '<p class="sm mut" style="margin:0">Noch nichts für abends.</p>'}</div>
+  ${wk.W.some(x => x.length) || wk.notes.length ? `<div class="card col" style="gap:6px"><h2 style="font-size:18px">Wochenplan für Wirkstoffe</h2>
+   <div class="skwk">${[1, 2, 3, 4, 5, 6, 0].map(d => `<div class="${d === today ? 'on' : ''}"><b>${SKWD[d]}</b>${wk.W[d].map(x => `<span>${SKTAG[x]}</span>`).join('') || '<span class="mut">nur Pflege</span>'}</div>`).join('')}</div>
+   ${wk.notes.map(n => `<p class="xs" style="margin:0">${esc(n)}</p>`).join('')}
+   <p class="xs mut" style="margin:0">${wk.pause ? '' : ['Stufe 1 von 3: Die Haut gewöhnt sich. Rötung und leichtes Schuppen in den ersten Wochen sind normal.', 'Stufe 2 von 3: dreimal pro Woche.', 'Stufe 3 von 3: jeden zweiten Abend. Verträgt deine Haut es gut, darf es später auch jeden Abend sein.'][wk.lvl]} Nie zwei starke Wirkstoffe am selben Abend: zusammen reizen sie mehr, als sie nützen. ${skRef(4, 9)}</p></div>` : ''}
+  <div class="card col" style="gap:4px"><h2 style="font-size:18px">Deine Produkte im Check</h2><p class="xs mut" style="margin:0">Was du brauchst, was ein Extra ist, und was du weglassen kannst.</p>
+   ${grp('Brauchst du', A.out.filter(o => o.v === 'need'))}${grp('Kannst du nutzen, kein Muss', A.out.filter(o => o.v === 'opt'))}${grp('Doppelt', A.out.filter(o => o.v === 'dup'))}${grp('Weglassen oder ersetzen', A.out.filter(o => ['no', 'pause', 'exp'].includes(o.v)))}
+   ${!A.out.length ? '<p class="sm mut" style="margin:0">Noch keine Produkte eingetragen.</p>' : ''}</div>
+  ${A.miss.length ? `<div class="card col" style="gap:6px"><h2 style="font-size:18px">Das fehlt dir noch</h2>${A.miss.map(([n, w]) => `<div class="skst"><div class="hd"><b>${esc(n)}</b>${SKF().list.some(l => !l.done && l.n === n) ? '<span class="xs ok2">Auf der Liste</span>' : `<button class="btn3 xs" data-a="skabuy" data-v="${esc(n)}" style="padding:4px 0">Auf die Einkaufsliste</button>`}</div><p class="xs mut" style="margin:2px 0 0">${esc(w)}</p></div>`).join('')}</div>` : ''}
+  <div class="card col" style="gap:6px"><h2 style="font-size:18px">Neue Produkte richtig einführen</h2><p class="sm" style="margin:0">Immer nur ein neues Produkt auf einmal, dann 2 bis 4 Wochen warten. Erst eine Woche lang abends an einer kleinen Stelle testen (zum Beispiel am Kiefer), dann im ganzen Gesicht. So weißt du, was hilft und was reizt. ${skRef(20)}</p>
+   <p class="sm" style="margin:0">Geduld: Gegen Pickel wirken Mittel nach 6 bis 8 Wochen, gegen Flecken nach 8 bis 12, gegen Fältchen nach 3 bis 6 Monaten. Bei Retinoiden können die Pickel in den ersten Wochen kurz mehr werden.</p></div>
+  ${skUpCard(nx)}
+  <p class="xs mut" style="margin:0">Lumi ersetzt keine Untersuchung. Die Bewertung folgt Leitlinien und Studien (Quellen unter „Deine Haut“ › „Worauf diese Analyse beruht“).</p></div>`;
+}
+/* ---------- Updates: Termine, Fragen, Anpassung ---------- */
+const SKIV = [[14, '2 Wochen'], [28, '4 Wochen'], [42, '6 Wochen'], [56, '8 Wochen']];
+function skNext() { const R = skRt(); if (!R.at) return null; const last = R.chk.length ? R.chk[R.chk.length - 1].at : R.at; return shiftK(last, R.chk.length ? (R.iv || 28) : 14); }
+function skDue() { const n = skNext(); return !!n && n <= dkey(); }
+function skAdh(from) { let a = 0, n = 0; for (let k = from; k < dkey(); k = shiftK(k, 1)) { n++; const d = S.days[k]; if (d && d.skin && ((d.skin.am || []).length || (d.skin.pm || []).length)) a++; } return n ? Math.round(a / n * 100) : null; }
+function skEvSync() { // Termine für Kalender-Abo und Anzeige
+  const R = skRt(), n = skNext(); if (!n) { R.ev = []; return; }
+  const title = 'Skincare Routine Update', txt = 'Lumi fragt kurz, wie deine Haut die Routine verträgt, und passt den Plan an. Öffne Lumi › Haut.';
+  R.ev = [{ id: 'skup-' + n, at: n, t: R.h || '20:00', s: title, d: txt }];
+}
+function skUpCard(nx) {
+  const R = skRt(); if (!R.at) return '';
+  const kal = (R.kal && R.kal.on) ? 'Steht automatisch in deinem Kalender.' : '';
+  return `<div class="card col" style="gap:6px"><h2 style="font-size:18px">Skincare-Update</h2>
+   <p class="sm" style="margin:0">${skDue() ? 'Jetzt fällig.' : `Nächstes Update: ${esc(SKWDL[new Date(nx + 'T12:00').getDay()])}, ${esc(cyFmt(nx))} um ${esc(R.h || '20:00')} Uhr.`} ${kal}</p>
+   <div class="row" style="gap:6px;flex-wrap:wrap"><span class="xs mut">Danach alle</span>${SKIV.map(([d, l]) => `<button class="chip sm2 ${(R.iv || 28) === d ? 'on' : ''}" data-a="skiv" data-v="${d}">${l}</button>`).join('')}</div>
+   <label class="f xs">Uhrzeit<input class="in" type="time" id="skuph" value="${esc(R.h || '20:00')}"></label>
+   <div class="row" style="gap:6px;flex-wrap:wrap"><button class="btn2" data-a="skics">In den Kalender</button><button class="btn2" data-a="skgcal">Google Kalender</button><button class="btn3" data-a="sv" data-v="kal">Kalender verbinden</button></div>
+   <p class="xs mut" style="margin:0">„In den Kalender“ legt den Termin einmal an. „Kalender verbinden“ abonniert deinen Lumi-Kalender: dann stehen alle künftigen Updates automatisch drin.</p>
+   ${skDue() ? '' : '<button class="btn3" data-a="sv" data-v="chk" style="align-self:flex-start">Update jetzt schon machen</button>'}</div>`;
+}
+const SKCQ = [
+  ['brenn', 'Brennt oder sticht es nach dem Auftragen?', ['Nie', 'Kurz, geht schnell weg', 'Oft oder lange']],
+  ['rot', 'Rötung, Schuppen oder Spannen?', ['Nein', 'Leicht', 'Deutlich']],
+  ['pick', 'Pickel im Vergleich zum Start der Routine?', ['Weniger', 'Gleich', 'Mehr', 'Hatte keine']],
+  ['fleck', 'Flecken oder Hautbild insgesamt?', ['Besser', 'Gleich', 'Schlechter']],
+  ['gut', 'Wie zufrieden bist du mit deiner Haut?', ['Sehr', 'Geht so', 'Gar nicht']]
+];
+function skChkView() {
+  const R = skRt(), D = U.skc || (U.skc = { a: {}, txt: '' }), from = R.chk.length ? R.chk[R.chk.length - 1].at : R.at, adh = R.at ? skAdh(from) : null;
+  return `<div class="col"><div class="hd"><div class="row"><button class="ib" data-a="sv" data-v="rt" aria-label="Zurück">${ico('back', 20)}</button><h1 style="font-size:26px">Skincare-Update</h1></div></div>
+  <p class="sm mut" style="margin:0 2px">Seit ${esc(cyFmt(from))}${adh != null ? `: an ${adh} % der Tage hast du deine Routine abgehakt.` : '.'}</p>
+  ${SKCQ.map(([k, q, o]) => `<div class="card col" style="gap:6px"><b class="sm">${q}</b><div class="chips">${o.map((x, i) => `<button class="chip ${D.a[k] === i ? 'on' : ''}" data-a="skca" data-v="${k}|${i}" aria-pressed="${D.a[k] === i}">${x}</button>`).join('')}</div></div>`).join('')}
+  <label class="f">Was dir sonst aufgefallen ist (optional)<textarea class="in ta" id="skctx" style="min-height:70px" placeholder="zum Beispiel: Kinn ist trocken, neue Creme riecht stark">${esc(D.txt)}</textarea></label>
+  ${U.err ? `<div class="err">${esc(U.err)}</div>` : ''}<button class="btn" data-a="skcok">Auswerten</button></div>`;
+}
+function skChkEval(c, prevLvl) {
+  const a = c.a, R = skRt(), weeks = R.at ? Math.floor(dDiff(R.at, c.at) / 7) : 0, T = [], hasRet = SKF().prod.some(p => skUsed(p) && skRoleOf(p) === 'ret' && p.pm), hasAct = SKF().prod.some(p => skUsed(p) && ['ret', 'bpo', 'exf'].includes(skRoleOf(p)) && p.pm);
+  let act = 'up';
+  if (a.brenn === 2 || a.rot === 2) { act = 'pause'; T.push('Deine Haut ist gereizt. Lumi pausiert die Wirkstoffe 5 Tage: nur mild reinigen, eincremen, morgens Sonnenschutz. Danach geht es eine Stufe langsamer weiter. Wird es in der Pause nicht besser, oder schwillt etwas an, lass es in der Hautarztpraxis anschauen.'); }
+  else if (a.brenn === 1 || a.rot === 1) { act = 'hold'; T.push(hasAct ? 'Leichte Reizung ist in den ersten Wochen mit Wirkstoffen normal. Lumi steigert die Häufigkeit erst einmal nicht weiter. Mehr Creme hilft, bei Retinoiden auch die „Sandwich“-Methode.' : 'Leichte Reizung: Prüf, ob ein Produkt Duftstoffe hat oder neu dazukam. Immer nur ein neues Produkt auf einmal.'); }
+  else T.push(hasAct ? 'Deine Haut verträgt die Routine. Lumi steigert die Wirkstoffe wie geplant.' : 'Deine Haut verträgt die Routine gut.');
+  if (a.pick === 2) T.push(hasRet && weeks <= 8 ? 'Mehr Pickel in den ersten Wochen mit einem Retinoid kommt vor: die verstopften Poren kommen schneller raus. Das legt sich meist nach 4 bis 8 Wochen. Kommen Pickel an Stellen, wo du sonst nie welche hast, kann ein Produkt sie auslösen: das zuletzt neue weglassen.' : 'Mehr Pickel: Lass das zuletzt neu dazugekommene Produkt 2 Wochen weg und schau, ob es besser wird.' + (weeks >= 12 ? ' Hilft die Routine nach 3 Monaten nicht, empfehlen die Leitlinien die Hautarztpraxis.' : ''));
+  else if (a.pick === 1 && weeks >= 12 && hasAct) T.push('Nach 3 Monaten unverändert: Die Leitlinien empfehlen dann die Hautarztpraxis, dort gibt es stärkere Mittel.');
+  else if (a.pick === 0) T.push('Weniger Pickel: Die Routine wirkt. Dranbleiben, auch wenn die Haut gut aussieht.');
+  if (a.fleck === 2) T.push('Das Hautbild ist schlechter: Wenn das mit einer Reizung zusammenhängt, hilft die Pause. Sonst lohnt ein Blick in die Hautarztpraxis.');
+  if (a.gut === 2 && act === 'up') T.push('Du bist unzufrieden, obwohl die Haut es verträgt: Gib den Wirkstoffen Zeit (Pickel 6 bis 8 Wochen, Flecken 8 bis 12). Eine neue Hautanalyse zeigt, ob sich deine Haut verändert hat.');
+  const adh = c.adh; if (adh != null && adh < 50) T.push(`Du hast die Routine an ${adh} % der Tage abgehakt. Wirkstoffe wirken nur bei regelmäßiger Anwendung. Kürzer ist besser als unregelmäßig: zur Not nur reinigen, Creme, Sonnenschutz.`);
+  return { act, T };
+}
+function skChkDone() {
+  const R = skRt(), c = R.chk[R.chk.length - 1]; if (!c) return '';
+  const r = skChkEval(c);
+  return `<div class="card col" style="gap:6px"><h2 style="font-size:18px">Ergebnis vom ${esc(cyFmt(c.at))}</h2>${r.T.map(t => `<p class="sm" style="margin:0">${esc(t)}</p>`).join('')}</div>`;
+}
+/* ---------- Kalender: einzelner Termin (.ics, Google) und Abo ---------- */
+function skIcsTxt(evs) {
+  const z = s => String(s).replace(/[\\,;]/g, m => '\\' + m).replace(/\n/g, '\\n');
+  const st = new Date().toISOString().replace(/[-:]/g, '').replace(/\.\d+/, '');
+  const L = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Lumi//Haut//DE', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH'];
+  for (const e of evs) { const d = e.at.replace(/-/g, ''), t = (e.t || '20:00').replace(':', '') + '00'; L.push('BEGIN:VEVENT', 'UID:' + e.id + '@lumi', 'DTSTAMP:' + st, 'DTSTART:' + d + 'T' + t, 'DURATION:PT10M', 'SUMMARY:' + z(e.s), 'DESCRIPTION:' + z(e.d), 'BEGIN:VALARM', 'ACTION:DISPLAY', 'DESCRIPTION:' + z(e.s), 'TRIGGER:PT0M', 'END:VALARM', 'END:VEVENT'); }
+  L.push('END:VCALENDAR'); return L.join('\r\n') + '\r\n';
+}
+async function skIcs() {
+  skEvSync(); const R = skRt(); if (!R.ev.length) return;
+  const txt = skIcsTxt(R.ev), f = new File([txt], 'skincare-update.ics', { type: 'text/calendar' });
+  try { if (navigator.canShare && navigator.canShare({ files: [f] })) { await navigator.share({ files: [f], title: 'Skincare Routine Update' }); return; } } catch (e) { if (e && e.name === 'AbortError') return; }
+  const u = URL.createObjectURL(f), a = document.createElement('a'); a.href = u; a.download = 'skincare-update.ics'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 4000);
+}
+function skGcalUrl() {
+  skEvSync(); const e = skRt().ev[0]; if (!e) return '';
+  const d = e.at.replace(/-/g, ''), [h, m] = (e.t || '20:00').split(':').map(Number), end = pad(h + (m + 10 >= 60 ? 1 : 0)) + pad((m + 10) % 60);
+  return 'https://calendar.google.com/calendar/render?action=TEMPLATE&text=' + encodeURIComponent(e.s) + '&dates=' + d + 'T' + pad(h) + pad(m) + '00/' + d + 'T' + end + '00&details=' + encodeURIComponent(e.d);
+}
+const skCalUrl = tok => (CFG.supabaseUrl || '').replace(/\/$/, '') + '/functions/v1/lumi-kalender?t=' + tok;
+function skKalView() {
+  const R = skRt(), K = R.kal || {}, cloud = !!(CFG.supabaseUrl && typeof sb !== 'undefined' && sb), tok = U.skktok;
+  return `<div class="col"><div class="hd"><div class="row"><button class="ib" data-a="sv" data-v="rt" aria-label="Zurück">${ico('back', 20)}</button><h1 style="font-size:26px">Kalender verbinden</h1></div></div>
+  <div class="card col" style="gap:8px"><p class="sm" style="margin:0">Dein Handy-Kalender abonniert einen Lumi-Kalender. Danach stehen alle Skincare-Updates automatisch drin, auch wenn Lumi den Termin verschiebt. Der Kalender lädt das selbst nach, das kann ein paar Stunden dauern.</p>
+   ${!cloud ? '<div class="info">Dafür brauchst du ein Lumi-Konto (Einstellungen › Konto). Ohne Konto nimm „In den Kalender“, dann trägst du jeden Termin einmal selbst ein.</div>' : !CL.uid ? '<div class="info">Melde dich zuerst an (Einstellungen › Konto).</div>' : `
+   ${tok ? `<p class="sm" style="margin:0"><b>So geht es auf dem iPhone:</b> Tippe auf „Abonnieren“, dann im Fenster auf „Abonnieren“ und „Hinzufügen“.</p><a class="btn" href="${esc(skCalUrl(tok).replace(/^https:/, 'webcal:'))}">Abonnieren</a>
+    <p class="xs mut" style="margin:0">Klappt das nicht: Link kopieren, dann in den Einstellungen des iPhones › Kalender › Accounts › Account hinzufügen › Andere › Kalenderabo hinzufügen, Link einsetzen.</p><button class="btn2" data-a="skkcp">Link kopieren</button>` : `<button class="btn" data-a="skktok" ${U.skkbusy ? 'disabled' : ''}>${U.skkbusy ? '…' : (K.on ? 'Neuen Link erstellen' : 'Lumi-Kalender einrichten')}</button>${K.on ? '<p class="xs mut" style="margin:0">Du hast schon einen Lumi-Kalender abonniert. Ein neuer Link macht den alten ungültig.</p>' : ''}`}`}
+   ${U.err ? `<div class="err">${esc(U.err)}</div>` : ''}${U.msg ? `<div class="ok">${esc(U.msg)}</div>` : ''}
+   <p class="xs mut" style="margin:0">Im Kalender steht nur „Skincare Routine Update“ mit Datum und Uhrzeit. Der Link ist geheim: Wer ihn hat, sieht diese Termine.</p></div></div>`;
+}
+/* ---------- Einbau in die Haut-Ansicht ---------- */
+{
+  const _sv = skinView;
+  skinView = function () {
+    const v = U.sv || '';
+    if (v === 'rt') return skRtView();
+    if (v === 'chk') return skRt().at ? skChkView() : skRtView();
+    if (v === 'kal') return skKalView();
+    return _sv();
+  };
+}
+{
+  const _home = skHome;
+  skHome = function () {
+    let h = _home();
+    const R = skRt(), mine = SKF().prod.filter(p => skUsed(p) && !SKBODY.includes(p.type));
+    const t = U.st || (new Date().getHours() < 14 ? 'am' : 'pm');
+    // heute pausierte Wirkstoffe zeigen
+    if (t === 'pm' && R.at) { const wk = skWeek(skEvalOrNull(), mine), td = new Date().getDay(), off = skRoutineAll('pm').filter(p => SKTAG[skRoleOf(p)] && !wk.W[td].includes(skRoleOf(p))); if (off.length) { const nx = p => { for (let i = 1; i <= 7; i++) { const d = (td + i) % 7; if (wk.W[d].includes(skRoleOf(p))) return SKWDL[d]; } return ''; }; h = h.replace(/(<div class="card col" style="gap:4px"><div class="seg sm2">[\s\S]*?)(<\/div>\s*(?:<div class="col" style="gap:6px">|<div class="card col" style="gap:4px"><div class="hd"><h2))/, (m, a, b) => a + `<p class="xs mut" style="margin:6px 0 0">Heute Pause: ${off.map(p => esc(p.n) + (nx(p) ? ' (wieder ' + nx(p) + ')' : '')).join(', ')}. Plan unter „Deine Routine“.</p>` + b); } }
+    const card = mine.length ? `<button class="card col lb2 ${skDue() ? 'skdue' : ''}" data-a="sv" data-v="${skDue() ? 'chk' : 'rt'}" style="gap:3px;text-align:left"><span class="xs mut">Deine Routine</span><span class="serif" style="font-size:18px">${skDue() ? 'Zeit für dein Skincare-Update' : R.at ? 'Morgens, abends, Wochenplan' : 'Routine aus deinen Produkten bauen'}</span><span class="xs ${skDue() ? 'ok2' : 'mut'}">${skDue() ? 'Fünf kurze Fragen, dann passt Lumi den Plan an' : 'Was du brauchst, was nicht, und wie du es benutzt'}</span></button>` : '';
+    return h.replace(/(<div class="card col" style="gap:4px"><div class="seg sm2">)/, card + '$1');
+  };
+}
+// Routine-Liste: Wirkstoffe nur an ihren Abenden, Sonnenschutz nicht abends
+function skRoutineAll(t) { return SKF().prod.filter(p => skUsed(p) && p[t]).sort((a, b) => (SKTN[a.type] || SKTN.sonst)[2] - (SKTN[b.type] || SKTN.sonst)[2]); }
+{
+  const _r = skRoutine;
+  skRoutine = function (t) {
+    const L = _r(t), R = skRt(); if (t !== 'pm' || !R.at) return L;
+    const wk = skWeek(skEvalOrNull(), SKF().prod.filter(p => skUsed(p) && !SKBODY.includes(p.type))), td = new Date().getDay();
+    return L.filter(p => { const r = skRoleOf(p); return !SKTAG[r] || wk.W[td].includes(r); });
+  };
+}
+// Suche: zuerst Lumis eigene Produktliste, dann Open Beauty Facts
+{
+  const _add = skAddView;
+  skAddView = function () {
+    let h = _add();
+    const L = U.skq ? skLocalFind(U.skq) : [];
+    const loc = U.skq ? `<div class="card col" style="gap:2px"><p class="xs mut" style="margin:0">Aus Lumis Produktliste</p>${L.length ? L.map((p, i) => `<button class="lrow lb" data-a="skpickl" data-v="${i}"><span style="flex:1;min-width:0"><b>${esc(p.n)}</b><span class="xs mut">${esc((SKTN[p.type] || SKTN.sonst)[1])}${p.b ? ' · ' + esc(p.b) : ''}</span></span>${ico('plus', 18, 'var(--sageD)')}</button>`).join('') : '<p class="sm mut" style="margin:0">Hier nichts gefunden.</p>'}</div>` : '';
+    const gen = `<details class="card"><summary class="sm" style="font-weight:700">Typische Produkte zum Auswählen</summary><div class="col" style="gap:2px;margin-top:6px">${SKGEN.map(([n, t], i) => `<button class="lrow lb" data-a="skpickg" data-v="${i}"><span style="flex:1;min-width:0"><b>${esc(n)}</b><span class="xs mut">${esc(SKTN[t][1])}</span></span>${ico('plus', 18, 'var(--sageD)')}</button>`).join('')}</div><p class="xs mut" style="margin:6px 0 0">Kennst du den genauen Namen nicht, nimm die passende Vorlage und ändere den Namen.</p></details>`;
+    return h.replace(/(<button class="btn2" data-a="sknew">)/, loc + gen + '$1');
+  };
+}
+Object.assign(H, {
+  skpickl(i) { const p = skLocalFind(U.skq || '')[+i]; if (!p) return; U.sp = Object.assign({ id: uid() }, p); U.skmsg = 'Prüfe kurz die Angaben und speichere. Inhaltsstoffe kannst du vom Foto lesen lassen.'; U.sv = 'edit'; render(); scrollTo(0, 0); },
+  skpickg(i) { const g = SKGEN[+i]; if (!g) return; const t = SKTN[g[1]]; U.sp = Object.assign({ id: uid() }, clone(SKDEF), { n: g[0], type: g[1], am: t[3], pm: t[4], kw: g[2] }); U.skmsg = 'Trag gern Marke und genauen Namen ein.'; U.sv = 'edit'; render(); scrollTo(0, 0); },
+  skrstart() { const R = skRt(); R.at = dkey(); R.chk = []; R.lvl = null; R.pause = ''; skEvSync(); save(); render(); },
+  skiv(v) { skRt().iv = +v; skEvSync(); save(); render(); },
+  skics() { skIcs(); },
+  skgcal() { const u = skGcalUrl(); if (u) window.open(u, '_blank', 'noopener'); },
+  skca(v) { const [k, i] = v.split('|'), D = U.skc; D.a[k] = D.a[k] === +i ? undefined : +i; const y = scrollY; render(); scrollTo(0, y); },
+  skcok() {
+    const D = U.skc, t = $('#skctx'); if (t) D.txt = t.value.slice(0, 1000);
+    if (SKCQ.slice(0, 3).some(([k]) => D.a[k] == null)) { U.err = 'Bitte die ersten drei Fragen beantworten.'; render(); return; }
+    const R = skRt(), from = R.chk.length ? R.chk[R.chk.length - 1].at : R.at;
+    const c = { at: dkey(), a: clone(D.a), txt: D.txt, adh: skAdh(from) }, sens = (() => { const e = skEvalOrNull(); return e && (e.sens >= 0.45 || e.ekz || e.ros); })();
+    const cur = skLevel(sens), r = skChkEval(c);
+    if (r.act === 'pause') { R.pause = shiftK(dkey(), 5); R.lvl = Math.max(0, cur - 1); }
+    else if (r.act === 'hold') R.lvl = cur;
+    else R.lvl = null;
+    R.chk.push(c); R.chk = R.chk.slice(-24); U.skc = null; U.err = ''; skEvSync(); save(); U.sv = 'rt'; render(); scrollTo(0, 0);
+  },
+  async skktok() {
+    U.skkbusy = 1; U.err = ''; U.msg = ''; render();
+    try { const { data, error } = await sb.rpc('cal_token_new'); if (error) throw error; U.skktok = data; const R = skRt(); R.kal = { on: 1 }; skEvSync(); save(); U.msg = 'Fertig. Tippe jetzt auf „Abonnieren“.'; }
+    catch (e) { U.err = /function|schema cache|404/i.test(String(e.message || e.code || e)) ? 'Auf dem Server fehlt noch ein Teil: Bitte kalender.sql im Supabase SQL Editor ausführen (Anleitung in SETUP.md, Teil F).' : 'Das hat nicht geklappt. Bist du online?'; }
+    U.skkbusy = 0; render();
+  },
+  async skkcp() { try { await navigator.clipboard.writeText(skCalUrl(U.skktok)); U.msg = 'Link kopiert.'; } catch (e) { U.msg = skCalUrl(U.skktok); } render(); }
+});
+// Uhrzeit des Updates
+document.addEventListener('change', e => { if (e.target.id === 'skuph' && /^\d\d:\d\d$/.test(e.target.value)) { skRt().h = e.target.value; skEvSync(); save(); } });
+// Tagescreme mit LSF zählt als Sonnenschutz (Wirkstoff UV)
+{ const _sv2 = H.sksave; H.sksave = function () { const p = U.sp; if (p && ['tagspf', 'bodyspf'].includes(p.type) && !/\bspf\b/i.test(p.kw || '')) p.kw = ((p.kw || '') + ', spf').replace(/^, /, ''); return _sv2.apply(this, arguments); }; }
+// Analyse speichern: Routine-Start und Termine nachziehen
+{ const _sa = H.skasave; H.skasave = function () { const r = _sa.apply(this, arguments); skEvSync(); return r; }; }
+// Hinweis auf der Analyse-Seite zur neuen Routine-Ansicht
+{ const _ar = skAnRView; skAnRView = function () { const h = _ar(); return h.replace(/(<div class="card col" style="gap:6px"><h2 style="font-size:18px">Morgens<\/h2>)/, `<button class="btn" data-a="sv" data-v="rt">Routine aus deinen Produkten ansehen</button>$1`); }; }
 </script>
 </body>
 </html>
