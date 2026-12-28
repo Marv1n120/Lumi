@@ -67,3 +67,21 @@ H.kca=c=>{const s=kcCur(c);if(!s)return;if(s.cost){if(G.taler<s.cost)return;G.ta
 {const _wh=wkHtml;wkHtml=function(){let h=_wh();const L=Object.keys(KC).filter(c=>kcCur(c));if(L.length)h+=`<h2 style="margin-top:12px">Questketten</h2>`+L.map(c=>{const s=kcCur(c);return`<p><b>${esc(KC[c].n)}</b> <span class="mut">(Teil ${kcS(c)+1} von ${KC[c].s.length})</span><br>Sprich mit ${esc(VN[s.p].n)}: ${esc(PLOC(s.p))}.${(KNPC[s.p]?KNPC[s.p].loc:'dorf')!==G.loc?' Fahr mit dem Bus hin, die Haltestelle ist vor dem Tierheim.':''}</p>`}).join('');return h}}
 {const _fa=DLG.frapp;DLG.frapp=p=>{const h=_fa(p);if(!h||h.includes('data-a="kca"'))return h;return h+kcHtml(p)+(D&&D.qmsg?`<p class="msg">${esc(D.qmsg)}</p>`:'')}}
 {const _vn=vqNeed;vqNeed=function(p){const n=_vn(p);return n||(kcFor(p)?'!':'')}}
+
+/* ===== Gassi-Kinder verschwinden nicht mehr: sie laufen mit dem Hund den Gehweg entlang ins Dorf und bringen ihn wieder ===== */
+const GKL=[];let GKRET=null,GKW0=null;
+function gkLeave(k,dog,dir,x){GKL.push({k,dog,dir:dir||1,x:x==null?GKPOS[0]:x,y:GKPOS[1],t0:Date.now(),fr:0,ph:'go'})}
+{const _go=H.gkgo;H.gkgo=v=>{const g=gkS(),k=g.kid&&g.kid.k,n=g.n;_go(v);if(g.n>n&&k!=null){const a=G.an.find(q=>q.id===Number(v));gkLeave(k,a?{sp:a.sp,c:a.c}:null,1)}}}
+{const _no=H.gkno;H.gkno=()=>{const g=gkS(),k=g.kid&&g.kid.k;_no();if(k!=null)gkLeave(k,null,1)}}
+/* Rückkehr: solange das Kind den Hund zurückbringt, ist er noch unterwegs */
+{const _so=sceneOf;sceneOf=function(a,e){return GKRET&&GKRET.id===a.id?'__gassi':_so(a,e)}}
+function gkWatch(){const w=G&&G.gk&&G.gk.walk;if(GKW0&&!w){const a=G.an.find(q=>q.id===GKW0.id);if(a&&scene==='hof'){GKRET={id:a.id};GKL.push({k:GKW0.k,dog:{sp:a.sp,c:a.c},dir:-1,x:540,y:GKPOS[1],t0:Date.now(),fr:0,ph:'back',aid:a.id})}}GKW0=w?{id:w.id,k:w.k}:null}
+{const _ml=moreList;moreList=function(list){_ml(list);try{gkWatch()}catch(e){}if(scene!=='hof'){for(let i=GKL.length-1;i>=0;i--)if(Date.now()-GKL[i].t0>4000){if(GKL[i].aid&&GKRET&&GKRET.id===GKL[i].aid)GKRET=null;GKL.splice(i,1)}return}
+ const now=performance.now();for(let i=GKL.length-1;i>=0;i--){const l=GKL[i],dt=Math.min(.05,(now-(l.lt||now))/1000);l.lt=now;l.fr+=dt;
+  if(l.ph==='wait'){l.w-=dt;if(l.w<=0){l.ph='go';l.dir=1;l.dog=null;if(GKRET&&GKRET.id===l.aid){GKRET=null;if(typeof labels==='function')labels()}}}
+  else{l.x+=l.dir*26*dt;if(l.ph==='back'&&l.x<=GKPOS[0]){l.x=GKPOS[0];l.ph='wait';l.w=1.2}}
+  if(l.x>545&&l.dir>0){GKL.splice(i,1);continue}
+  const k=GKK[l.k],xx=l.x,yy=l.y,dir=l.dir,fr=l.ph==='wait'?0:Math.floor(l.fr*5)%2;
+  list.push({y:yy,f:()=>{X.fillStyle='rgba(0,0,0,.2)';X.fillRect(xx-4,yy-1,8,2);let h=HDON()?human(k.l,l.ph==='wait'?0:hwf(k,1),dir<0?'l':'r'):human(k.l,fr);if(dir<0&&!HDON())h=flipC(h);X.drawImage(h,Math.round(xx-9),yy-27);
+   if(l.dog){const sp=aSpr(l.dog.sp,l.dog.c,fr?'walk1':'walk0',dir<0,1),dx=xx+dir*18;X.drawImage(sp,Math.round(dx-sp.width/2),Math.round(yy-sp.height+1));X.strokeStyle='#c8462c';X.lineWidth=1;X.beginPath();X.moveTo(xx+dir*3,yy-11);X.quadraticCurveTo(xx+dir*10,yy-4,dx-dir*4,yy-9);X.stroke()}
+   if(l.ph==='wait')bub(xx,yy-30,'!',0)}})}}}
