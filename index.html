@@ -389,6 +389,7 @@ function save(quiet) {
   if (U.dbErr) return; // Daten nicht geladen: nichts überschreiben
   clearTimeout(saveT);
   saveT = setTimeout(() => kvSet('state', S).catch(() => {}), 120);
+  if (typeof thPush === "function" && document.body.classList.contains("thon")) thPush();
   if (!quiet) cDirty();
 }
 function fixS() {
@@ -6739,7 +6740,11 @@ const gBoxSVG = (t, s = 90) => t === 'n'
 function thDay() {
   const d = S.days[dkey()] || {}, c = calc(), sk = d.skin || {};
   let g = {}; try { g = gDay(dkey()) || {}; } catch (e) {}
-  return { d: dkey(), tr: ((d.tr || []).length || (d.cardio || []).length) ? 1 : 0, wa: c && (d.ml || 0) >= c.water ? 1 : 0, sk: ((sk.am || []).length || (sk.pm || []).length) ? 1 : 0, pr: g.prot ? 1 : 0, kc: g.hit ? 1 : 0, lg: g.logged ? 1 : 0 };
+  const h = hkOf(dkey()), now = new Date(), mo = new Date(now); mo.setDate(now.getDate() - (now.getDay() + 6) % 7);
+  let tn = 0; for (let i = 0; i < 7; i++) { const x = new Date(mo); x.setDate(mo.getDate() + i); if (x > now) break; const y = S.days[dkey(x)] || {}; if ((y.tr || []).length || (y.cardio || []).length) tn++; }
+  let tp = 0; try { tp = wdOf().length; } catch (e) {}
+  return { st: h && h.steps != null ? h.steps : null, hk: hkOn() ? 1 : 0, tp, tn, wk: dkey(mo),
+    d: dkey(), tr: ((d.tr || []).length || (d.cardio || []).length) ? 1 : 0, wa: c && (d.ml || 0) >= c.water ? 1 : 0, sk: ((sk.am || []).length || (sk.pm || []).length) ? 1 : 0, pr: g.prot ? 1 : 0, kc: g.hit ? 1 : 0, lg: g.logged ? 1 : 0 };
 }
 function thOpen() {
   try { localStorage.setItem('lumi-th-day', JSON.stringify(thDay())); } catch (e) {}
@@ -6748,6 +6753,8 @@ function thOpen() {
   w.innerHTML = '<iframe src="tierheim/index.html" title="Tierheim" allow="fullscreen"></iframe>';
   document.body.appendChild(w); document.body.classList.add('thon');
 }
+// Tierheim offen: neue Tagesdaten (Training, Schritte aus Health) direkt ans Spiel geben
+function thPush() { if (!$('#thw')) return; try { localStorage.setItem('lumi-th-day', JSON.stringify(thDay())); const f = $('#thw iframe'); if (f && f.contentWindow) f.contentWindow.postMessage({ lumi: 'th-day' }, location.origin); } catch (e) {} }
 function thClose() { const w = $('#thw'); if (w) { const f = w.querySelector('iframe'); if (f) f.src = 'about:blank'; w.remove(); } document.body.classList.remove('thon'); render(); }
 window.addEventListener('message', e => { if (e.origin === location.origin && e.data && e.data.lumi === 'th-close') thClose(); });
 function thRow() {
