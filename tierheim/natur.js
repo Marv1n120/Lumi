@@ -123,7 +123,7 @@ const _objsN=objs;objs=function(s){let O=_objsN(s);if(s==='wiese'||s==='wald'||s
 /* ---------- Zeichnen: Hilfen ---------- */
 function maskPoly(W,H,pts,w){const m=cv(W,H),x=m.getContext('2d');x.strokeStyle='#000';x.lineWidth=w;x.lineCap='round';x.lineJoin='round';x.beginPath();x.moveTo(pts[0][0],pts[0][1]);for(let i=1;i<pts.length;i++){const p=pts[i-1],q=pts[i];x.quadraticCurveTo(p[0],p[1],(p[0]+q[0])/2,(p[1]+q[1])/2)}const l=pts[pts.length-1];x.lineTo(l[0],l[1]);x.stroke();return x.getImageData(0,0,W,H).data}
 function paintMask(x,W,H,M,fn){hdPut(x,0,0,W,H,(i,j)=>{const k=(j*W+i)*4;if(M[k+3]<100)return null;const ed=(i>0&&M[k-1]<100)||(i<W-1&&M[k+7]<100)||(j>0&&M[k-W*4+3]<100)||(j<H-1&&M[k+W*4+3]<100);return fn(i,j,ed)})}
-const DIRT=(i,j,ed)=>{if(ed)return[126,98,64];const n=hdNoise(i/3,j/3,7)+(hdH(i,j,2)-.5)*.3;return n<.35?[160,124,82]:n>.75?[196,160,112]:[178,142,96]};
+const DIRT=(i,j,ed)=>{if(ed)return[150,98,50];const n=hdNoise(i/3,j/3,7)+(hdH(i,j,2)-.5)*.3;return n<.35?[196,138,70]:n>.75?[232,180,104]:[214,160,86]};
 const SNOWD=(i,j,ed)=>ed?[200,210,222]:hdH(i,j,4)<.15?[214,222,232]:[236,241,247];
 function waterPx(i,j,ed,fr){if(fr){if(ed)return[150,170,190];const n=hdNoise(i/9,j/4,3);return n<.3?[196,216,232]:n>.7?[236,244,250]:[214,230,242]}if(ed)return[62,98,120];const n=hdNoise(i/10,j/3,5),s=hdH(i,j,8);return s>.985?[200,230,240]:n<.3?[64,118,160]:n>.72?[104,160,196]:[82,138,178]}
 function GPS(){const S=season();return{fr:['#80bc56','#6caa48','#5e9a40','#9ad470'],so:GDAY,he:['#9aa64e','#86903f','#6f7a34','#b0b45e'],wi:['#eef3f8','#dde6ef','#cdd8e4','#ffffff']}[S]}
