@@ -774,7 +774,7 @@ function onbView() {
   const dots = `<div class="dots" aria-label="Schritt ${i + 1} von ${OBN}">${Array.from({ length: OBN }, (_, k) => `<i class="${k <= i ? 'on' : ''}"></i>`).join('')}</div>`;
   const nav = (next = 'Weiter') => `${U.err ? `<div class="err" role="alert">${esc(U.err)}</div>` : ''}<button class="btn" data-a="obn">${next}</button>${i ? '<button class="btn3" data-a="obb">Zurück</button>' : ''}`;
   let body;
-  if (U.login || (CL.step === 'newpw' && CL.st === 'in')) body = `<h1>Anmelden</h1>${acctCard()}${CL.st === 'in' && CL.step !== 'newpw' ? `<p class="sm mut" style="margin:0">${CL.busy ? 'Deine Daten werden geladen …' : `In diesem Konto (<b>${esc(CL.email)}</b>) sind noch keine Lumi-Daten gespeichert. Hast du Lumi vielleicht mit einer anderen E-Mail benutzt? Dann tippe auf „Andere E-Mail“ und melde dich damit an.`}</p>${CL.busy ? '' : '<button class="btn2" data-a="logout">Andere E-Mail</button><button class="btn3" data-a="obl" data-v="0">Lumi mit diesem Konto neu einrichten</button>'}` : '<button class="btn3" data-a="obl" data-v="0">Zurück</button>'}`;
+  if (U.login || (CL.step === 'newpw' && CL.st === 'in')) body = `<h1>Anmelden</h1>${acctCard()}${CL.st === 'in' && CL.step !== 'newpw' && S.onb && !CL.busy ? '<p class="sm mut" style="margin:0">Deine Daten sind da.</p><button class="btn" data-a="lgok">Weiter zu Lumi</button>' : CL.st === 'in' && CL.step !== 'newpw' ? `<p class="sm mut" style="margin:0">${CL.busy ? 'Deine Daten werden geladen …' : `In diesem Konto (<b>${esc(CL.email)}</b>) sind noch keine Lumi-Daten gespeichert. Hast du Lumi vielleicht mit einer anderen E-Mail benutzt? Dann tippe auf „Andere E-Mail“ und melde dich damit an.`}</p>${CL.busy ? '' : '<button class="btn2" data-a="logout">Andere E-Mail</button><button class="btn3" data-a="obl" data-v="0">Lumi mit diesem Konto neu einrichten</button>'}` : '<button class="btn3" data-a="obl" data-v="0">Zurück</button>'}`;
   else if (i === 0) body = `<div style="display:flex;justify-content:center;padding:20px 0 0">${catSVG('sit', 150)}</div><h1 style="font-size:40px;text-align:center">Lumi</h1><p class="mut" style="text-align:center;margin:0">Fitness, Training, Essen und Hautpflege an einem Ort. Ein paar Fragen, dann rechnet Lumi deine Ziele aus.</p>${nav('Los geht’s')}${CL.st !== 'off' ? '<button class="btn3" data-a="obl" data-v="1">Ich habe schon ein Konto</button>' : ''}`;
   else if (i === 1) body = `${dots}<h1>Wer bist du?</h1>${field('name', 'Vorname', 'zum Beispiel Marvin', 'text')}<p class="sm mut" style="margin:0">Profil</p><div class="chips">${chip('sex', 'm', 'Herren')}${chip('sex', 'f', 'Damen')}</div><p class="xs mut" style="margin:0">Das Profil bestimmt die Kalorienformel und passende Pläne. Du kannst es später ändern.</p>${nav()}`;
   else if (i === 2) body = `${dots}<h1>Deine Körperdaten</h1><div class="grid2">${field('age', 'Alter', 'Jahre', 'numeric')}${field('h', 'Größe in cm', 'z. B. 178', 'numeric')}${field('w', 'Gewicht in kg', 'z. B. 72,5')}${field('gw', 'Zielgewicht in kg', 'optional')}</div>${nav()}`;
@@ -892,6 +892,7 @@ const H = {
     if (U.ob >= OBN - 1) { S.onb = 1; U.tab = 'start'; save(); render(); scrollTo(0, 0); return; }
     U.ob++; save(); render(); scrollTo(0, 0);
   },
+  lgok() { U.login = 0; render(); },
   obl(v) { U.login = +v; CL.err = ''; CL.msg = ''; if (!+v && CL.st === 'in' && CL.step !== 'newpw') U.ob = 1; render(); },
   obb() { syncFields(); U.err = ''; U.ob = Math.max(0, U.ob - 1); render(); },
   consent(v, el) { S.prof.consent = el.checked ? 1 : 0; U.err = ''; save(); },
@@ -7175,8 +7176,9 @@ async function cSync() {
   CL.busy = 1; CL.err = ''; acctR();
   let changed = false;
   try {
-    const first = !M.cur;
-    const from = M.cur ? new Date(Date.parse(M.cur) - 60000).toISOString() : '1970-01-01T00:00:00Z';
+    const fresh = U.login && !S.onb; // Anmelden ohne eigene Daten: alles holen, nichts hochladen
+    const first = !M.cur || fresh;
+    const from = M.cur && !fresh ? new Date(Date.parse(M.cur) - 60000).toISOString() : '1970-01-01T00:00:00Z';
     let maxT = M.cur || '';
     for (let page = 0; ; page++) {
       const { data, error } = await sb.from('lumi_records').select('k,data,deleted,updated_at').gt('updated_at', from).order('updated_at').range(page * 500, page * 500 + 499);
@@ -7192,7 +7194,8 @@ async function cSync() {
       }
       if (data.length < 500) break;
     }
-    const all = keysOf(), rows = [];
+    const all = (U.login && !S.onb) ? {} : keysOf(), rows = [];
+    if (U.login && !S.onb) { M.cur = maxT || M.cur || ''; M.uid = CL.uid; await saveM(); CL.msg = 'Abgeglichen um ' + new Date().toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' }); throw 'skip'; }
     for (const [k, v] of Object.entries(all)) if (M.h[k] !== hsh(v)) rows.push({ k, data: v ?? null, deleted: false });
     for (const k of Object.keys(M.h)) if (!(k in all) && M.h[k] !== hsh(null)) rows.push({ k, data: null, deleted: true });
     for (let i = 0; i < rows.length; i += 200) {
@@ -7210,11 +7213,12 @@ async function cSync() {
     armPull(); grSync();
     CL.msg = 'Abgeglichen um ' + new Date().toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' });
   } catch (e) {
+    if (e === 'skip') { /* nur geholt */ } else {
     console.warn(e);
     CL.err = 'Abgleich fehlgeschlagen. Deine Daten bleiben auf dem Gerät und werden später abgeglichen.';
-  }
+  }}
   CL.busy = 0;
-  if (changed) { hkApply(); if (S.onb) U.login = 0; save(true); render(); } else if (U.login && !S.onb) render(); else acctR();
+  if (changed) { hkApply(); if (S.onb) U.login = 0; save(true); render(); } else if (U.login && S.onb) { U.login = 0; render(); } else if (U.login && !S.onb) render(); else acctR();
   if (CL.again) { CL.again = 0; setTimeout(cSync, 400); }
 }
 function acctR() { const n = $('#acct'); if (n) n.outerHTML = acctCard(); }
