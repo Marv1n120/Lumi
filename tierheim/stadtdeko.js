@@ -180,3 +180,29 @@ WPLC.skate.t='Zwei Rampen, eine Funbox mit Geländer und eine Kante zum Grinden.
 WPLC.rosen.t=()=>season()==='wi'?'Die Rosen sind eingepackt und schlafen bis zum Frühling.':'Eine Buchsbaumhecke, ein Rosenbogen am Eingang, vier Beete voller roter Rosen und in der Mitte eine alte Sonnenuhr.';
 wPerson(STW2,'rentner',{n:'Herr Kowalski',sub:'Boulespieler',x:244,y:502,lk:{hair:'#e8e8e8',skin:'#e8b890',shirt:'#c8a070',pants:'#4a4a50',old:1},when:()=>!isNight()&&season()!=='wi',
  lines:['Die kleine rote Kugel heißt Schweinchen. Wer am nächsten dran ist, gewinnt.','Seit 1987 spiele ich hier jeden Nachmittag.','Mein Rücken sagt nein. Mein Herz sagt Boule.']});
+/* ---------- Spielplatz im Park neu (ersetzt den alten Sandkasten und die Schaukel) ---------- */
+{const _p=STW2.post;STW2.post=(x,inn,r,S)=>{_p(x,inn,r,S);const wi=S==='wi',R=rng(7070),se=S;
+ {const C=x.canvas;x.drawImage(C,880,341,75,78,697,341,75,78);x.drawImage(C,880,341,75,78,772,341,75,78);x.drawImage(C,650,331,40,10,774,331,40,10)}
+ // Fallschutz und Einfassung
+ x.save();x.beginPath();x.ellipse(812,386,30,22,0,0,7);x.clip();gN(x,780,362,64,48,wi?'#e4e8ee':'#9a6a44',.12,R,2);for(let i=0;i<180;i++)dot(x,wi?'#f4f8fc':(R()<.5?'#7a4a2a':'#b8865a'),782+R()*60,364+R()*44,2,1);x.restore();
+ // Sandkasten mit Holzbalken, Sonnensegel, Spielzeug
+ const SX=700,SY=350,SW=70,SH=38;Rr(x,'rgba(0,0,0,.2)',SX+2,SY+SH,SW,3);gPlank(x,SX,SY,SW,4,'#a8693a',R,true);gPlank(x,SX,SY+SH-4,SW,4,'#8a5a34',R,true);gPlank(x,SX,SY,4,SH,'#9a6236',R,false);gPlank(x,SX+SW-4,SY,4,SH,'#9a6236',R,false);
+ gN(x,SX+4,SY+4,SW-8,SH-8,wi?'#eef3f8':'#e8d09a',.1,R,1);
+ if(!wi){for(let i=0;i<50;i++)dot(x,R()<.5?'#d4b880':'#f4e0b0',SX+5+R()*(SW-10),SY+5+R()*(SH-10));E(x,'#d4b880',SX+20,SY+18,10,5);Rr(x,'#c8a868',SX+14,SY+11,4,7);Rr(x,'#c8a868',SX+22,SY+10,4,8);Pg(x,'#3f8fd0',[SX+16,SY+6,SX+20,SY+8,SX+16,SY+10]);
+  Pg(x,'#3f8fd0',[SX+44,SY+20,SX+52,SY+20,SX+51,SY+27,SX+45,SY+27]);St(x,'#2a5a8a',1,[SX+44,SY+20,SX+48,SY+16,SX+52,SY+20]);Rr(x,'#f2c94c',SX+56,SY+14,1,8);Rr(x,'#f2c94c',SX+55,SY+21,3,2);
+  Rr(x,'#c8462c',SX+30,SY+26,10,5);Rr(x,'#8a2a1e',SX+36,SY+23,4,4);E(x,'#2a2a2a',SX+32,SY+31,1.6,1.6);E(x,'#2a2a2a',SX+38,SY+31,1.6,1.6)}
+ Pg(x,'rgba(244,240,230,.5)',[SX-2,SY-10,SX+SW+2,SY-6,SX+SW-8,SY+10,SX+8,SY+6]);ddPost(x,SX-3,SY+30,40,'#8a8a90');ddPost(x,SX+SW,SY+34,40,'#8a8a90');
+ // Schaukelgestell (Metall, blau)
+ [[786,1],[838,-1]].forEach(([a,s])=>{St(x,'#2a5a8a',3,[a,362,a-s*6,396]);St(x,'#2a5a8a',3,[a,362,a+s*6,396]);St(x,'#6ab0dc',1,[a-1,362,a-s*6-1,396])});Rr(x,'#1e3a5a',782,359,60,4);Rr(x,'#6ab0dc',782,359,60,1);
+ // Kletternetz-Pyramide
+ const px=770,py=408;Pg(x,'rgba(0,0,0,.15)',[px-14,py,px+14,py,px,py+3]);for(let k=-12;k<=12;k+=4){St(x,'#c8462c',1,[px,py-24,px+k,py])}for(let j=4;j<24;j+=5){const w=j*.55;St(x,'#c8462c',1,[px-w,py-24+j,px+w,py-24+j])}Rr(x,'#8a8a90',px-1,py-26,2,26);
+ // Federwippe, Bank, Mülleimer, Hinweisschild
+ gBench(x,700,412,20,wi);gBin(x,728,412,'#3d6a4a');
+ Rr(x,'#5a5a64',846,380,2,22);Rr(x,'#f4f4f4',838,370,18,12);Rr(x,'#3d7a34',839,371,16,3);for(let j=376;j<381;j+=2)Rr(x,'#8a8478',841,j,12,1);
+ // niedriger Zaun mit Pforte
+ for(let i=694;i<=850;i+=6){if(i>742&&i<760)continue;Rr(x,'#2a5a8a',i,404+12,2,6)}Rr(x,'#2a5a8a',694,418,48,1);Rr(x,'#2a5a8a',760,418,92,1);
+ STW2.sol.push([SX,SY+SH-4,SX+SW,SY+SH],[SX,SY,SX+4,SY+SH],[SX+SW-4,SY,SX+SW,SY+SH],[778,392,794,398],[830,392,846,398],[756,404,784,410],[694,414,742,420],[760,414,852,420])}}
+{const _a=STW2.anim;STW2.anim=(list,now)=>{if(_a)_a(list,now);if(isNight())return;const wi=season()==='wi';
+ [[798,1],[826,0]].forEach(([a,busy],i)=>{const sw=Math.sin(now/(busy?560:1500)+i)*(busy?.5:.12),L=26,top=362,sx=a+Math.sin(sw)*L,sy=top+Math.cos(sw)*L;
+  list.push({y:392,f:()=>{St(X,'#8a8a90',1,[a-3,top,sx-3,sy]);St(X,'#8a8a90',1,[a+3,top,sx+3,sy]);Rr(X,'#2a2a2a',Math.round(sx-4),Math.round(sy),9,2);
+   if(busy&&!wi){const kx=Math.round(sx),ky=Math.round(sy);Rr(X,'#e8556a',kx-2,ky-6,5,6);E(X,'#d8a47a',kx,ky-8,2.4,2.4);Rr(X,'#2a1d15',kx-2,ky-11,5,2);Rr(X,'#3a3a50',kx-2+(Math.sin(sw)>0?1:-1),ky+1,4,3)}}})})}}
