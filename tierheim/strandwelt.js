@@ -51,7 +51,7 @@ STW.post=(x,inn,r,S)=>{const wi=S==='wi';
  // Seebrücke bis zur Sandbank
  Rr(x,'rgba(0,0,0,.25)',542,440,26,SBK.cy-SBK.ry-440+12);for(let y=440;y<SBK.cy-SBK.ry+12;y+=4){Rr(x,'#8a5a34',538,y,28,3);Rr(x,'#b98250',538,y,28,1)}for(let y=446;y<SBK.cy-SBK.ry+8;y+=24){Rr(x,'#5e3a20',536,y,3,8);Rr(x,'#5e3a20',565,y,3,8)}Rr(x,'#6b4428',536,440,2,SBK.cy-SBK.ry-440+12);Rr(x,'#6b4428',566,440,2,SBK.cy-SBK.ry-440+12);
  // Kai (Hafen)
- hdPut(x,1240,QYA-34,560,QYB-QYA+34,(i,j)=>{const a=((i>>3)+(j>>2))%2,n=hdH(i>>3,j>>2,61)*14|0;const m=(j%4===0||((i+((j>>2)%2)*4)%8===0))?.78:1;const v=a?[176-n,170-n,160-n]:[162-n,156-n,146-n];return[v[0]*m,v[1]*m,v[2]*m]});
+ gCob(x,1240,QYA-34,560,QYB-QYA+34,wi?'#a8b0b8':'#9a948a',r,6);gPav(x,1246,QYA,394,18,wi?'#d8dce2':'#bdb6aa',r,12,8);Rr(x,'#8a847a',1246,QYA+18,394,1);for(let i=1300;i<1640;i+=60)gPav(x,i,QYA+19,8,QYB-QYA-24,'#b0aa9e',r,8,8);
  if(wi)for(let k=0;k<2000;k++){dot(x,'rgba(255,255,255,.7)',1240+r()*560,QYA-34+r()*200,2,1)}
  // Übergang Strand -> Kai: Kaimauer mit Treppe
  hdPut(x,1236,134,10,170,(i,j)=>{const v=ROCKF(i,j);return[v[0]*.85,v[1]*.85,v[2]*.85]});for(let j=200;j<236;j+=5){Rr(x,'#a8a296',1234,j,14,4);Rr(x,'#c8c2b4',1234,j,14,1)}
