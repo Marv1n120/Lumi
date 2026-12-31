@@ -16,7 +16,7 @@ const FUNDV={hed:[['Herr Brandt','Ich hab ihn im Laubhaufen gefunden. Viel zu kl
   const last2=H0.slice(-2).map(h=>h[0]),sameSp=sps.length>1&&last2.length===2&&last2.every(q=>q===s.sp),sameC=H0.slice(-4).some(h=>h[0]===s.sp&&h[1]===s.c)&&Object.keys(COATS[s.sp]).length>2;
   if(k<6&&(sameSp||sameC))continue;break}}finally{toast=_t}
  const s=G.stray;if(!s){if(msg)toast(msg);return}H0.push([s.sp,s.c]);if(H0.length>8)H0.shift();
- if(!COATS[s.sp][s.c].x&&Math.random()<.4){const F=FUNDV[s.sp],L=F||[...(ABG[s.sp]||[]),...(['cat','dog','rab'].includes(s.sp)?ABG.all:[])];if(L.length){const [w,why]=pick(L);s.ab={w,why,f:F?1:0};
+ if(!(COATS[s.sp]?.[s.c]||{}).x&&Math.random()<.4){const F=FUNDV[s.sp],L=F||[...(ABG[s.sp]||[]),...(['cat','dog','rab'].includes(s.sp)?ABG.all:[])];if(L.length){const [w,why]=pick(L);s.ab={w,why,f:F?1:0};
   if(!F){s.col=1;if(!s.name)s.name=pick(NAMES[s.sp]||['Bobby']);s.trust=Math.max(s.trust||0,25)}save();toast(F?`${w} bringt ${s.name?s.name:'ein'+(s.sp==='owl'?'e Eule':'en Igel')} ans Tor.`:`${w} möchte ${s.name} bei dir abgeben.`);return}}
  save();if(msg)toast(msg)}}
 {const _dsV=DLG.stray;DLG.stray=()=>{let h=_dsV();const s=G.stray;if(!h||!s||!s.ab)return h;const a=s.ab;

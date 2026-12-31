@@ -90,7 +90,7 @@ setInterval(calMorning,15000);setTimeout(calMorning,2600);
 const FBOOTH=[340,160];
 const _resPosW=resPos;resPos=function(p){if(festToday()&&!isNight()&&ORTO()){const i=['brandt','mia','petersen','okafor'].indexOf(p);if(i>=0)return[[232,250],[252,252],[318,250],[220,182]][i]}return _resPosW(p)};
 function festSt(k){G.cal=G.cal||{};const id=k+'-'+dNow().getFullYear();return G.cal[id]||(G.cal[id]={})}
-function festDeco(now){const f=festToday();if(!f||scene!=='ort'||isNight()&&f.k!=='laterne')return[];const L=[];const S=season();
+function festDecoW(now){const f=festToday();if(!f||scene!=='ort'||isNight()&&f.k!=='laterne')return[];const L=[];const S=season();
  // Wimpelketten
  L.push({y:150,f:()=>{[[204,152,356,152],[204,152,204,262],[356,152,356,262]].forEach(([a,b,c,d])=>{const n=Math.max(1,Math.round(Math.hypot(c-a,d-b)/9));X.strokeStyle='#5a3820';X.lineWidth=1;X.beginPath();for(let i=0;i<=n;i++){const t=i/n,x=a+(c-a)*t,y=b+(d-b)*t-24+Math.sin(t*Math.PI)*6*(a===c?0:1);i?X.lineTo(x,y):X.moveTo(x,y)}X.stroke();for(let i=0;i<n;i++){const t=(i+.5)/n,x=a+(c-a)*t,y=b+(d-b)*t-24+Math.sin(t*Math.PI)*6*(a===c?0:1);const col=f.k==='laterne'?'#f2c94c':['#c8462c','#f2c94c','#4f7fc0','#5f8a3a','#e8939e'][i%5];if(f.k==='laterne'){E(X,'rgba(255,220,120,.35)',x,y+3,4,4);Rr(X,col,x-1.5,y,3,4);Rr(X,'#e8604a',x-1.5,y+1,3,1)}else Pg(X,col,[x-3,y,x+3,y,x,y+5])}})}});
  // Stand
@@ -102,7 +102,7 @@ function festDeco(now){const f=festToday();if(!f||scene!=='ort'||isNight()&&f.k!
   if(f.k==='segen'){Rr(X,'#f4f0e9',x-1,y-24,2,10);Rr(X,'#f4f0e9',x-4,y-21,8,2);Rr(X,'#f2c94c',x-12,y-16,2,4);E(X,'rgba(255,220,120,.6)',x-11,y-17,2,2);Rr(X,'#f2c94c',x+10,y-16,2,4);E(X,'rgba(255,220,120,.6)',x+11,y-17,2,2)}
   if(f.k==='laterne'){[-14,-4,6,14].forEach((o,i)=>{E(X,'rgba(255,220,120,.4)',x+o,y-17,4,4);Rr(X,['#c8462c','#f2c94c','#4f7fc0','#5f8a3a'][i],x+o-2,y-19,4,5)})}}});
  return L}
-const _mlW=moreList;moreList=function(list){_mlW(list);try{festDeco(performance.now()).forEach(i=>list.push(i))}catch(e){}};
+const _mlW=moreList;moreList=function(list){_mlW(list);try{festDecoW(performance.now()).forEach(i=>list.push(i))}catch(e){}};
 DLG.dfest=k=>{const f=DFEST.find(q=>q.k===k),st=festSt(k);if(!f)return'';let b='';
  if(k==='bluete'){const C=[['Rosen','#e8556a'],['Margeriten','#f4f0e9'],['Lavendel','#9a7ab8'],['Sonnenblumen','#f2c94c'],['Kornblumen','#4f7fc0'],['Mohn','#c8462c']],sel=D.fl||(D.fl=[]);
   b=st.done?`<p class="msg">${esc(st.res)}</p>`:`<p>Wähle drei Blumen für deinen Kranz.</p><div class="btns">${C.map(([n,c],i)=>`<button class="px ${sel.includes(i)?'grn':'alt'}" data-a="flsel" data-v="${i}"><span class="fdot" style="background:${c}"></span> ${n}</button>`).join('')}</div><div class="btns"><button class="px grn" data-a="flok"${sel.length===3?'':' disabled'}>Kranz Gärtner Jonas zeigen</button></div>`}

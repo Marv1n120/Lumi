@@ -60,7 +60,7 @@ function rollAge(sp){const g=AGE[sp],r=Math.random();const y=r<.25?rnd(.2,g.j):r
 const KR={floh:{n:'Flöhe',c:40,d:'juckt sich ständig'},zahn:{n:'Zahnschmerzen',c:70,d:'frisst nur vorsichtig'},pfote:{n:'Verletzte Pfote',c:80,d:'humpelt etwas'},erk:{n:'Erkältung',c:45,d:'niest und ist schlapp'},
 herz:{n:'Herzschwäche',ch:1,d:'braucht viel Ruhe'},niere:{n:'Nierenleiden',ch:1,d:'braucht Spezialfutter'},alt:{n:'Altersschwäche',ch:1,d:'ist sehr alt und schwach'}};
 const vetC=k=>{const c=(KR[k].c||30)*(G.loc==='stadt'?1.5:1);return Math.ceil(G.biz&&G.biz.arzt?c/2:c)};
-const isX=a=>COATS[a.sp][a.c]&&COATS[a.sp][a.c].x;
+const isX=a=>COATS[a.sp][a.c]&&(COATS[a.sp]?.[a.c]||{}).x;
 function rollKr(a){const sen=aStage(a)==='senior',r=Math.random();if(!isX(a)&&r<(sen?.14:.05))return chron(a,pick(sen?['herz','niere','alt']:['herz','niere']));if(r<(G.loc==='stadt'?.6:.3))a.kr=pick(['floh','zahn','pfote','erk'])}
 function chron(a,k){a.kr=k;a.end=Date.now()+rnd(30,55)*864e5}
 /* bestehende Tiere: Alter nachtragen */

@@ -69,7 +69,7 @@ const tideY=()=>Math.round(342-tideLv()*50);
 let KTS=0,KTW=0;
 function tideMin(){const m=clk().m||0;let t=0;const eb=KTS;for(;t<TIDE;t+=2){const c=Math.cos(2*Math.PI*((m+t)%TIDE)/TIDE),l=Math.sign(c)*Math.sqrt(Math.abs(c));if((342-l*50>=376?1:0)!==eb)break}return t}
 function tideUpd(){const want=tideY()>=376?1:0;if(want===KTS){KTW=0;return}
- if(want===0&&scene==='kueste'&&P.y>364){if(!KTW){KTW=1;toast('Die Flut kommt! Schnell zurück an den Strand.');walkTo(P.x>566&&P.x<680?620:P.x,330)}return}
+ if(want===0&&scene==='kueste'&&P.y>364&&P.y<440&&P.x<1240){if(!KTW){KTW=1;toast('Die Flut kommt! Schnell zurück an den Strand.');walkTo(P.x>566&&P.x<680?620:P.x,330)}return}
  KTS=want;KTW=0;delete GR.kueste;if(scene==='kueste'){labels();if(KTS)toast('Ebbe! Das Watt und die Sandbank sind jetzt begehbar.')}}
 setInterval(()=>{try{if(G&&G.pl)tideUpd()}catch(e){}},1000);
 /* ---------- Meerestiere ---------- */

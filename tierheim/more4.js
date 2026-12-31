@@ -80,8 +80,8 @@ Object.assign(XEL,{sternen:'i',merle:'f',rosen:'i',albino:'i',schnee:'i'});
 const RARE={cat:'sternen',dog:'merle',rab:'rosen',hed:'albino',owl:'schnee',rep:'regen'};
 const RAREN={cat:['Nebula','Stella'],dog:['Saphir','Sturm'],rab:['Rosalie','Quarz'],hed:['Perle','Flocke'],owl:['Hedwig','Silber'],rep:['Iris','Prisma']};
 const RARE_P=1/150;
-const _spawnStray5=spawnStray;spawnStray=function(){const had=!!G.stray;_spawnStray5();const s=G.stray;if(had||!s||COATS[s.sp][s.c].x||Math.random()>=RARE_P)return;
-s.c=RARE[s.sp];s.name=pick(RAREN[s.sp]);s.col=1;s.trust=Math.max(s.trust,15);mkStray();save();setTimeout(()=>toast(`Unglaublich: ${s.name} steht am Tor, ein ${COATS[s.sp][s.c].n}! So ein Fell sieht man fast nie.`),600)};
+const _spawnStray5=spawnStray;spawnStray=function(){const had=!!G.stray;_spawnStray5();const s=G.stray;if(had||!s||(COATS[s.sp]?.[s.c]||{}).x||Math.random()>=RARE_P)return;
+s.c=RARE[s.sp];s.name=pick(RAREN[s.sp]);s.col=1;s.trust=Math.max(s.trust,15);mkStray();save();setTimeout(()=>toast(`Unglaublich: ${s.name} steht am Tor, ein ${(COATS[s.sp]?.[s.c]||{}).n}! So ein Fell sieht man fast nie.`),600)};
 (()=>{const st=document.createElement('style');st.textContent='.r-m{color:#1f8a8a}';document.head.appendChild(st)})();
 
 /* ---------- Tagesgeschenk am Tor mit Serie (7 Tage) ---------- */

@@ -292,7 +292,7 @@ const _buildX=DLG.build;DLG.build=sp=>{if(sp!=='gp'&&sp!=='tur')return _buildX(s
 const _buildHX=H.build;H.build=v=>{const r=_buildHX(v);if((v==='gp'||v==='tur')&&G.built[v]){RB.klein=null;delete GR.klein;if(scene==='klein')roomBg('klein')}return r};
 
 /* Fundtiere und Familien */
-function xCoat(sp){const cs=Object.keys(COATS[sp]).filter(c=>!COATS[sp][c].x),w={g:60,s:26,e:11,l:3};let tot=cs.reduce((s,c)=>s+w[COATS[sp][c].r],0),r=Math.random()*tot,c=cs[0];for(const q of cs){r-=w[COATS[sp][q].r];if(r<0){c=q;break}}return c}
+function xCoat(sp){const cs=Object.keys(COATS[sp]).filter(c=>!(COATS[sp]?.[c]||{}).x),w={g:60,s:26,e:11,l:3};let tot=cs.reduce((s,c)=>s+w[(COATS[sp]?.[c]||{}).r],0),r=Math.random()*tot,c=cs[0];for(const q of cs){r-=w[(COATS[sp]?.[q]||{}).r];if(r<0){c=q;break}}return c}
 const _spawnStrayX=spawnStray;spawnStray=function(){if(G.stray)return;const can=['gp','tur'].filter(s=>G.built[s]&&resid(s).length<G.cap[s]);if(can.length&&Math.random()<.16){const sp=pick(can),c=xCoat(sp),t1=pick(TRAITS.filter(t=>sp==='gp'||t!=='verspielt')),col=Math.random()<.5;
  G.stray={sp,c,name:col?pick(NAMES[sp]):'',tr:[t1],trust:t1==='ängstlich'?0:10,col:col?1:0};mkStray();save();
  toast(sp==='gp'?(col?`${G.stray.name} wurde in einem Karton am Tor abgegeben.`:'Am Tor steht ein Karton. Drinnen quiekt es.'):(col?`${G.stray.name} wurde in einer Kiste am Tor abgegeben.`:'Am Tor sitzt eine Schildkröte in einer Kiste. Sie hat Zeit.'));return}_spawnStrayX()};

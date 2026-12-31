@@ -21,7 +21,7 @@ G.loc=G.loc||'dorf';G.locs=G.locs||{};G.locs.dorf=G.locs.dorf||{};G.locs.dorf.un
 const locM=k=>G.locs[k]||(G.locs[k]={});
 function locStore(){const o=locM(G.loc);LOCF.forEach(f=>{o[f]=G[f]})}
 function locLoad(k){const o=locM(k);LOCF.forEach(f=>{G[f]=o[f]});G.loc=k}
-function mkAnimal(sp,sick){const cs=Object.keys(COATS[sp]).filter(c=>!COATS[sp][c].x),w={g:60,s:26,e:11,l:3};let tot=cs.reduce((s,c)=>s+w[COATS[sp][c].r],0),r=Math.random()*tot,c=cs[0];for(const q of cs){r-=w[COATS[sp][q].r];if(r<0){c=q;break}}
+function mkAnimal(sp,sick){const cs=Object.keys(COATS[sp]).filter(c=>!(COATS[sp]?.[c]||{}).x),w={g:60,s:26,e:11,l:3};let tot=cs.reduce((s,c)=>s+w[(COATS[sp]?.[c]||{}).r],0),r=Math.random()*tot,c=cs[0];for(const q of cs){r-=w[(COATS[sp]?.[q]||{}).r];if(r<0){c=q;break}}
 const t1=pick(TRAITS),t2=pick(TRAITS.filter(t=>t!==t1));const a={id:G.aid++,sp,c,name:pick(NAMES[sp]),tr:[t1,t2],trust:Math.round(rnd(8,45)),col:Math.random()<.3?1:0,born:rollAge(sp)};if(sick)a.kr=pick(['floh','zahn','pfote','erk']);if(!G.seen.includes(sp+':'+c))G.seen.push(sp+':'+c);return a}
 function locInit(k){const o=locM(k);o.ans=0;o.rep=k==='strand'?40:15;o.idl=0;o.biz={};o.deco=[];o.stray=null;o.tdr=null;o.td={};o.grave=[];o.gs={ad:0,heal:0,wv:0,care:0,take:0};o.clean=[];o.intro=9;o.flap=0;o.thn=LOCD[k].t;o.req=[];o.rqt=Date.now()+60000;o.bt=Date.now()+2*864e5;o.qt=Date.now()+5*60000;
 if(k==='strand'){o.built={cat:1,dog:1,rab:1,hed:0,owl:0,cg:0,dr:0,pond:0};o.cap={cat:3,dog:3,rab:2,hed:2,owl:2};o.an=[...Array(4)].map(()=>mkAnimal('cat')).concat([...Array(4)].map(()=>mkAnimal('dog')),[...Array(3)].map(()=>mkAnimal('rab')))}
