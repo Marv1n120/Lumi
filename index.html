@@ -373,6 +373,13 @@ const num = v => { const n = parseFloat(String(v).replace(',', '.')); return isF
 const de = (n, d = 0) => n.toLocaleString('de-DE', { minimumFractionDigits: d, maximumFractionDigits: d });
 
 /* ========== Speicher (IndexedDB) ========== */
+// Zweite Kopie im localStorage: iOS hat schon einmal die IndexedDB geleert, während localStorage blieb (01.01.2027)
+let bakT = 0;
+function bakSave(now) {
+  if (!S || !S.onb || (!now && Date.now() - bakT < 20000)) return; bakT = Date.now();
+  try { const j = JSON.stringify(S); if (j.length < 4.5e6) localStorage.setItem('lumi-bak', j); } catch (e) { try { localStorage.removeItem('lumi-bak'); } catch (e2) {} }
+}
+function bakLoad() { try { const j = localStorage.getItem('lumi-bak'); return j ? JSON.parse(j) : null; } catch (e) { return null; } }
 let DB;
 function idb() {
   return DB || (DB = new Promise((ok, no) => {
@@ -388,7 +395,7 @@ let saveT;
 function save(quiet) {
   if (U.dbErr) return; // Daten nicht geladen: nichts überschreiben
   clearTimeout(saveT);
-  saveT = setTimeout(() => kvSet('state', S).catch(() => {}), 120);
+  saveT = setTimeout(() => { kvSet('state', S).catch(() => {}); bakSave(); }, 120);
   if (typeof thPush === "function" && document.body.classList.contains("thon")) thPush();
   if (!quiet) cDirty();
 }
@@ -916,7 +923,7 @@ const H = {
   async dwipe() {
     if (!confirm('Alle Lumi-Daten auf diesem Gerät löschen? ' + (CL.uid ? 'Deine Daten im Konto bleiben erhalten.' : 'Das lässt sich nicht rückgängig machen.'))) return;
     if (CL.uid && sb) await sb.auth.signOut().catch(() => {});
-    S = clone(DEF); M = clone(MDEF); ARM = {}; localStorage.removeItem('lumi-arm'); U.ob = 0; U.tab = 'start';
+    localStorage.removeItem('lumi-bak'); S = clone(DEF); M = clone(MDEF); ARM = {}; localStorage.removeItem('lumi-arm'); U.ob = 0; U.tab = 'start';
     await kvSet('state', S); await kvDel('sync'); render();
   },
   upd() { location.reload(); }
@@ -7281,6 +7288,7 @@ async function onSession(sess) {
   if (CL.uid === uid) { acctR(); return; }
   if (M.uid && M.uid !== uid) {
     if (S.onb && !confirm('Auf diesem Gerät sind Daten eines anderen Kontos. Sollen sie durch die Daten dieses Kontos ersetzt werden?')) { await sb.auth.signOut(); return; }
+    localStorage.removeItem('lumi-bak');
     S = clone(DEF); M = clone(MDEF); ARM = {}; localStorage.removeItem('lumi-arm'); U.ob = 0; U.tab = 'start'; await kvSet('state', S); await saveM(); render();
   }
   CL.uid = uid;
@@ -7301,7 +7309,7 @@ async function cloudInit() {
   } catch (e) { console.warn(e); CL.st = 'off'; }
 }
 addEventListener('online', () => CL.uid && cSync());
-const flush = () => { clearTimeout(saveT); kvSet('state', S).catch(() => {}); };
+const flush = () => { clearTimeout(saveT); if (U.dbErr) return; kvSet('state', S).catch(() => {}); bakSave(1); };
 addEventListener('pagehide', flush);
 document.addEventListener('visibilitychange', () => {
   if (document.visibilityState !== 'visible') { flush(); return; }
@@ -7878,6 +7886,7 @@ foodSetCard = function () {
   // Lesen bis zu dreimal versuchen. Scheitert es (nicht: ist leer), nichts überschreiben und neu öffnen lassen.
   const rd = async k => { for (let i = 0; ; i++) { try { return await kvGet(k); } catch (e) { if (i >= 2) throw e; await new Promise(z => setTimeout(z, 300)); } } };
   try { const s = await rd('state'); if (s) S = s; } catch (e) { U.dbErr = 1; }
+  if (!U.dbErr && !(S && S.onb)) { const bk = bakLoad(); if (bk && bk.onb) { S = bk; U.bakRest = 1; kvSet('state', S).catch(() => {}); } }
   try { const m = await rd('sync'); if (m) M = Object.assign(clone(MDEF), m); } catch (e) { U.dbErr = 1; }
   try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {}); } catch (e) { }
   if (U.dbErr) { $('#app').innerHTML = `<div class="card col" style="margin:40px 16px"><h1>Kurz neu öffnen</h1><p class="mut" style="margin:0">Lumi konnte deine Daten gerade nicht vom Gerät lesen. Es ist nichts verloren. Schließe Lumi ganz und öffne es neu.</p><button class="btn" onclick="location.reload()">Neu laden</button></div>`; return; }
