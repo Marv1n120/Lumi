@@ -8417,6 +8417,223 @@ document.addEventListener('change', e => { if (e.target.id === 'skuph' && /^\d\d
 { const _sa = H.skasave; H.skasave = function () { const r = _sa.apply(this, arguments); skEvSync(); return r; }; }
 // Hinweis auf der Analyse-Seite zur neuen Routine-Ansicht
 { const _ar = skAnRView; skAnRView = function () { const h = _ar(); return h.replace(/(<div class="card col" style="gap:6px"><h2 style="font-size:18px">Morgens<\/h2>)/, `<button class="btn" data-a="sv" data-v="rt">Routine aus deinen Produkten ansehen</button>$1`); }; }
+/* ==========================================================================
+   Fitness-Ausbau (01.01.2027): Level für alles (2), Coach am Morgen (3),
+   Wochen-Check-in (5), Kalorien nach Trainingstagen (7)
+   ========================================================================== */
+const kyIso = k => new Date(k + 'T12:00');
+const kyMon = k => { const d = kyIso(k); d.setDate(d.getDate() - (d.getDay() + 6) % 7); return dkey(d); };
+
+/* ---------- 7: Kalorien nach Trainingstagen ---------- */
+const kcyOn = () => S.set.kcy !== 0;
+let CALK = null; // Tag, für den calc() gerade rechnet (nur innerhalb der Ansichten)
+function kcyAdj(k, base) {
+  if (!kcyOn() || !base || !S.tr) return 0;
+  if (!T().plan) { try { ensurePlan(); } catch (e) {} if (!T().plan) return 0; }
+  let W; try { W = week(kyIso(k)); } catch (e) { return 0; }
+  const n = W.filter(x => x.t === 'kraft').length; if (!n || n >= 7) return 0;
+  if (illOn && illOn(k)) return 0;
+  const up = Math.min(200, Math.round(base.kcal * 0.08 / 10) * 10);
+  let dn = Math.round(up * n / (7 - n) / 10) * 10; dn = Math.min(dn, 200);
+  const upF = Math.round(dn * (7 - n) / n / 10) * 10; // Woche bleibt gleich
+  return W[wdi(kyIso(k))].t === 'kraft' ? Math.min(upF, 250) : -dn;
+}
+{
+  const _c = calc;
+  calc = function (p) {
+    const c = _c.apply(this, arguments);
+    if (!c || p !== undefined || !CALK) return c;
+    let a = kcyAdj(CALK, c);
+    if (a < 0 && S.prof.goal === 'lose') a = Math.max(a, (S.prof.sex === 'f' ? 1200 : 1500) - c.kcal);
+    if (!a) return c;
+    return Object.assign({}, c, { kcal: c.kcal + a, carb: Math.max(40, c.carb + Math.round(a / 4)), adj: a, base: c.kcal });
+  };
+}
+function withK(k, fn) { const o = CALK; CALK = k; try { return fn(); } finally { CALK = o; } }
+{ const f = homeView; homeView = function () { return withK(dkey(), () => f.apply(this, arguments)); }; }
+{ const f = diaryView; diaryView = function () { return withK(fday(), () => f.apply(this, arguments)); }; }
+{ const f = zhRem; zhRem = function () { return withK(dkey(), () => f.apply(this, arguments)); }; }
+{ const f = gDay; gDay = function (k) { return withK(k || dkey(), () => f.apply(this, arguments)); }; }
+{ const f = thDay; thDay = function () { return withK(dkey(), () => f.apply(this, arguments)); }; }
+function kcyLine() {
+  const c = withK(dkey(), () => calc()); if (!c || !c.adj) return '';
+  return `<p class="xs" style="margin:4px 0 0;color:#3F5443">${c.adj > 0 ? `Trainingstag: ${de(c.adj)} kcal mehr, vor allem Kohlenhydrate.` : `Ruhetag: ${de(-c.adj)} kcal weniger, die holst du an Trainingstagen wieder rein.`}</p>`;
+}
+{ const f = trainSetCard; trainSetCard = function () {
+  const h = f.apply(this, arguments);
+  const sw = `<div class="set"><span>Kalorien nach Trainingstagen<br><span class="xs mut">An Krafttagen etwas mehr essen, an Ruhetagen etwas weniger. Über die Woche gleich viel.</span></span><button class="sw ${kcyOn() ? 'on' : ''}" data-a="kcyt" role="switch" aria-checked="${kcyOn()}" aria-label="Kalorien nach Trainingstagen an oder aus"><i></i></button></div>`;
+  return h.replace(/<\/div>\s*$/, sw + '</div>');
+}; }
+
+/* ---------- 2: Level für alles ---------- */
+const XPR = [['tr', 'Training'], ['mv', 'Bewegung'], ['ea', 'Essen'], ['sl', 'Schlaf'], ['ci', 'Check-in']];
+function xpDay(k) {
+  const d = S.days[k] || {}, h = (typeof hkOf === 'function' && hkOf(k)) || {}, o = { tr: 0, mv: 0, ea: 0, sl: 0, ci: 0 };
+  o.tr = Math.min(2, (d.tr || []).length) * 40;
+  o.mv = Math.min(2, (d.cardio || []).length) * 25 + Math.min(30, Math.floor((h.steps || 0) / 1000) * 2);
+  const c = withK(k, () => calc());
+  if (c) {
+    const t = tot(d), goal = c.kcal + burnOf(d), food = d.food || [];
+    if (t.k >= goal * .5 && new Set(food.map(e => e.m)).size >= 2) {
+      o.ea += 10; if (gHit(t.k - goal)) o.ea += 10; if (t.p >= c.prot * .9) o.ea += 10;
+    }
+    if ((d.ml || 0) >= c.water) o.ea += 5;
+  }
+  const sl = h.sleep || 0; if (sl >= 7) o.sl = 10; else if (sl >= 6) o.sl = 5;
+  return o;
+}
+function xpAll() {
+  const W = {}; let tot = 0;
+  const ks = new Set([...Object.keys(S.days || {}), ...Object.keys(S.hk || {})]);
+  for (const k of ks) { if (!/^\d{4}-\d\d-\d\d$/.test(k) || k > dkey()) continue; const o = xpDay(k), m = kyMon(k), w = W[m] || (W[m] = { tr: 0, mv: 0, ea: 0, sl: 0, ci: 0 }); for (const r in o) { w[r] += o[r]; tot += o[r]; } }
+  for (const m in (T().ci || {})) { const w = W[m] || (W[m] = { tr: 0, mv: 0, ea: 0, sl: 0, ci: 0 }); w.ci += 30; tot += 30; }
+  return { tot, W };
+}
+const lvNeed = L => 150 + (L - 1) * 50; // XP von Level L nach L+1
+function lvOf(x) { let L = 1; while (x >= lvNeed(L)) { x -= lvNeed(L); L++; } return { L, in: x, need: lvNeed(L) }; }
+const LVN = ['Start', 'In Bewegung', 'Dranbleiber', 'Routine', 'Stark', 'Ausdauernd', 'Eisern', 'Vorbild', 'Profi', 'Legende'];
+const lvName = L => LVN[Math.min(LVN.length - 1, Math.floor((L - 1) / 3))];
+function lvCard() {
+  if (!calc() || profErr()) return '';
+  const X = xpAll(), l = lvOf(X.tot), w = X.W[kyMon(dkey())] || {}, wt = XPR.reduce((a, [r]) => a + (w[r] || 0), 0);
+  const seen = +(localStorage.getItem('lumi-lv') || 0);
+  if (!seen) localStorage.setItem('lumi-lv', l.L);
+  else if (l.L > seen) { localStorage.setItem('lumi-lv', l.L); localStorage.setItem('lumi-lvup', l.L + '|' + dkey()); }
+  const lu = (localStorage.getItem('lumi-lvup') || '').split('|'), up = lu[1] === dkey() && +lu[0] === l.L ? `<p class="sm" style="margin:0;color:#3F5443;font-weight:700">Level ${l.L} erreicht. Stark!</p>` : '';
+  return `<button class="card col rise tapc lvc" data-a="lvgo" style="gap:8px;text-align:left;animation-delay:.08s" aria-label="Dein Level ansehen">
+   <div class="hd sm"><span><b class="serif" style="font-size:18px">Level ${l.L}</b> <span class="xs mut">${lvName(l.L)}</span></span><span class="xs mut">${de(l.in)} / ${de(l.need)} XP</span></div>
+   <div class="bar" style="background:#E6ECE2"><i style="width:${Math.min(100, l.in / l.need * 100)}%;background:var(--sage)"></i></div>
+   ${up}<p class="xs mut" style="margin:0">Diese Woche ${de(wt)} XP · ${XPR.filter(([r]) => w[r]).map(([r, t]) => t + ' ' + de(w[r])).join(' · ') || 'noch nichts gesammelt'}</p></button>`;
+}
+function lvView() {
+  const X = xpAll(), l = lvOf(X.tot), ms = Array.from({ length: 4 }, (_, i) => shiftK(kyMon(dkey()), -7 * i));
+  const rows = ms.map((m, i) => { const w = X.W[m] || {}, s = XPR.reduce((a, [r]) => a + (w[r] || 0), 0); return `<div class="col" style="gap:4px"><div class="hd sm"><span>${i ? (i === 1 ? 'Letzte Woche' : `Vor ${i} Wochen`) : 'Diese Woche'}</span><b>${de(s)} XP</b></div>
+    <div class="lvst">${XPR.map(([r, t], j) => `<i title="${t}" style="width:${s ? (w[r] || 0) / s * 100 : 0}%;background:${['var(--sage)', 'var(--furD)', 'var(--terra)', '#8FA7C4', '#C9A6D8'][j]}"></i>`).join('')}</div></div>`; }).join('');
+  return `<div class="col">
+  <div class="hd"><div class="row"><button class="ib" data-a="tab" data-v="start" aria-label="Zurück">${ico('back', 20)}</button><h1>Dein Level</h1></div></div>
+  <div class="card col" style="gap:8px"><p class="serif" style="font-size:26px;margin:0">Level ${l.L} <span class="sm mut">${lvName(l.L)}</span></p>
+   <div class="bar" style="background:#E6ECE2"><i style="width:${Math.min(100, l.in / l.need * 100)}%;background:var(--sage)"></i></div>
+   <p class="xs mut" style="margin:0">Noch ${de(l.need - l.in)} XP bis Level ${l.L + 1}. Insgesamt ${de(X.tot)} XP.</p></div>
+  <div class="card col" style="gap:12px"><h2 style="font-size:18px">Die letzten Wochen</h2>${rows}
+   <div class="chips" style="gap:6px">${XPR.map(([r, t], j) => `<span class="xs row" style="gap:4px"><i style="width:10px;height:10px;border-radius:3px;display:inline-block;background:${['var(--sage)', 'var(--furD)', 'var(--terra)', '#8FA7C4', '#C9A6D8'][j]}"></i>${t}</span>`).join('')}</div></div>
+  <div class="card col" style="gap:6px"><h2 style="font-size:18px">So sammelst du XP</h2>
+   ${[['Krafttraining', '40 je Einheit'], ['Cardio', '25 je Eintrag'], ['Schritte', '2 je 1.000, bis 30 am Tag'], ['Essen eingetragen', '10, im Kalorienziel 10 mehr'], ['Eiweißziel', '10'], ['Wasserziel', '5'], ['Schlaf ab 7 Stunden', '10 (ab 6 Stunden 5)'], ['Wochen-Check-in', '30']].map(([a, b]) => `<div class="hd sm"><span>${a}</span><span class="mut">${b}</span></div>`).join('')}
+   <p class="xs mut" style="margin:4px 0 0">Das Level sinkt nie. Alles wird aus deinen Einträgen berechnet, auch rückwirkend.</p></div>
+ </div>`;
+}
+
+/* ---------- 5: Wochen-Check-in ---------- */
+function ciFor() { const t = dkey(), w = wdi(); if (w === 6) return shiftK(t, 1); if (w === 0) return t; return null; }
+const ciOf = m => (T().ci || {})[m];
+function ciMode(k = dkey()) { const c = ciOf(kyMon(k)); return c ? c : null; }
+function ciWeek(mon) { // Werte der Woche vor mon
+  const ks = Array.from({ length: 7 }, (_, i) => shiftK(mon, i - 7)).filter(k => k <= dkey());
+  let tr = 0, pl = 0, sl = [], st = [];
+  for (const k of ks) { const d = S.days[k] || {}, h = hkOf(k) || {}; tr += (d.tr || []).length; if (h.sleep) sl.push(h.sleep); if (h.steps) st.push(h.steps); }
+  try { pl = week(kyIso(shiftK(mon, -7))).filter(x => x.t === 'kraft').length; } catch (e) {}
+  const av = a => a.length ? a.reduce((x, y) => x + y, 0) / a.length : 0;
+  return { tr, pl, sl: av(sl), st: av(st) };
+}
+function ciLine() {
+  const m = ciFor(); if (!m || ciOf(m) || !calc() || profErr() || (illT && illT())) return '';
+  return `<button class="lnk rise" data-a="cigo" style="animation-delay:.12s"><span class="ic">${ico('train', 24, 'var(--sageD)')}</span><span style="flex:1"><span class="xs mut" style="display:block">3 kurze Fragen</span><span class="serif" style="display:block;font-weight:500;font-size:17px">Dein Wochen-Check-in</span></span><span class="mut">›</span></button>`;
+}
+const CIQ = [
+  ['f', 'Wie fit fühlst du dich?', ['Erschöpft', 'Müde', 'Okay', 'Gut', 'Topfit']],
+  ['t', 'Wie war das Training?', ['Kaum trainiert', 'Zu schwer', 'Passend', 'Zu leicht']],
+  ['s', 'Wie hast du geschlafen?', ['Sehr schlecht', 'Schlecht', 'Geht so', 'Gut', 'Sehr gut']]
+];
+function ciPlan(a, W) {
+  const r = { mode: 'norm', cardio: 0, txt: [] };
+  if (a.f === 0 || a.s === 0 || a.t === 1 || (a.f === 1 && a.s <= 1 && a.t !== 3)) { r.mode = 'light'; r.txt.push('Leichtere Woche: je Übung ein Satz weniger und etwa 15 Prozent weniger Gewicht. So erholst du dich, ohne auszusetzen.'); }
+  else if (a.t === 3 && a.f >= 1) { r.mode = 'push'; r.txt.push('Mehr Gewicht: Wo du letztes Mal alle Wiederholungen geschafft hast, schlägt Lumi die nächste Stufe vor.'); }
+  if (a.t === 0) r.txt.push(W.pl ? `Du hast ${W.tr} von ${W.pl} geplanten Einheiten geschafft. Wenn die Woche immer zu voll ist, stell in den Einstellungen weniger Trainingstage ein.` : 'Starte mit einer Einheit, jede zählt.');
+  if (S.prof.goal === 'lose' && W.st && W.st < 6000 && r.mode !== 'light') { r.cardio = 1; r.txt.push('Mehr Bewegung: Nach jedem Krafttraining 10 bis 15 Minuten lockeres Cardio.'); }
+  if (a.s <= 2 && r.mode !== 'light') r.txt.push('Schlaf: Versuch diese Woche, eine halbe Stunde früher ins Bett zu gehen.');
+  if (!r.txt.length) r.txt.push('Alles im grünen Bereich. Dein Plan bleibt, wie er ist.');
+  return r;
+}
+function ciView() {
+  const m = U.cim || ciFor() || shiftK(kyMon(dkey()), 7), a = U.cia || (U.cia = {}), W = ciWeek(m);
+  const done = CIQ.every(([k]) => a[k] != null);
+  const facts = [W.pl ? `Training ${W.tr} von ${W.pl}` : W.tr ? `${W.tr} Trainings` : '', W.sl ? `Schlaf im Schnitt ${de(W.sl, 1)} Std.` : '', W.st ? `${de(Math.round(W.st / 100) * 100)} Schritte am Tag` : ''].filter(Boolean).join(' · ');
+  const res = done ? ciPlan(a, W) : null;
+  return `<div class="col">
+  <div class="hd"><div class="row"><button class="ib" data-a="cix" aria-label="Zurück">${ico('back', 20)}</button><h1>Wochen-Check-in</h1></div></div>
+  ${facts ? `<p class="sm mut" style="margin:0">Deine Woche: ${facts}</p>` : ''}
+  ${CIQ.map(([k, q, o]) => `<div class="card col" style="gap:8px"><p class="sm" style="margin:0;font-weight:700">${q}</p><div class="chips">${o.map((t, i) => `<button class="chip sm2 ${a[k] === i ? 'on' : ''}" data-a="cia" data-v="${k}:${i}" aria-pressed="${a[k] === i}">${t}</button>`).join('')}</div></div>`).join('')}
+  ${res ? `<div class="card col" style="gap:8px"><h2 style="font-size:18px">So geht es nächste Woche weiter</h2>${res.txt.map(t => `<p class="sm" style="margin:0">${esc(t)}</p>`).join('')}
+   <button class="btn" data-a="ciok">${res.mode === 'norm' && !res.cardio ? 'Fertig' : 'So machen'}</button>${res.mode !== 'norm' || res.cardio ? '<button class="btn3" data-a="cinone">Plan lieber so lassen</button>' : ''}</div>` : '<p class="xs mut" style="margin:0">Beantworte alle drei Fragen, dann sagt dir Lumi, wie es weitergeht.</p>'}
+ </div>`;
+}
+// Leichtere Woche: Einheiten starten wie "wenig Energie"
+{ const f = startSes; startSes = function (dk, short) { const c = ciMode(); if (c && c.mode === 'light' && !short && T().low !== dkey()) T().low = dkey(); return f.apply(this, arguments); }; }
+// Mehr Gewicht nach "zu leicht"
+{ const f = sugg; sugg = function (id, low) { const r = f.apply(this, arguments), c = ciMode(); if (c && c.mode === 'push' && !low && r.w && /^Gleiches Gewicht, bis/.test(r.note || '')) { const inc = INC[exOf(id).eq] || 2.5; return { w: r.w + inc, note: `Check-in: zu leicht, daher ${fmtW(inc)} kg mehr.` }; } return r; }; }
+// Mehr Cardio: nach jedem Krafttraining
+{ const f = week; week = function (date = new Date()) { const W = f.apply(this, arguments), c = ciOf(kyMon(dkey(date))); if (c && c.cardio) W.forEach(x => { if (x.t === 'kraft') x.after = true; }); return W; }; }
+
+/* ---------- 3: Coach am Morgen ---------- */
+function coachMsgs() {
+  const t = dkey(), y = shiftK(t, -1), p = todayPlan(), c = withK(t, () => calc()), out = [];
+  const h = hkOf(t) || {}, mj = (S.days[t] || {}).mj || {}, low = T().low === t, done = ((S.days[t] || {}).tr || []).length;
+  const poor = (h.sleep && h.sleep < 6) || (mj.sl && mj.sl <= 2), good = h.sleep >= 7.5;
+  const cy = cyOn() ? cyAt(t) : null, ci = ciMode();
+  let act = null;
+  if (p.t === 'kraft') {
+    if (done) out.push(`${dayName(p.d)} ist schon erledigt. Jetzt zählt Essen und Erholung.`);
+    else {
+      let inc = null;
+      for (const x of (T().plan.days[p.d] || [])) { const g = sugg(x.id, low, x.lo, x.hi); if (g.w && /mehr/.test(g.note || '')) { inc = [exOf(x.id).n, g.w]; break; } }
+      out.push(`Heute steht ${dayName(p.d)} an.${inc ? ` Bei ${inc[0]} versuchst du ${fmtW(inc[1])} kg.` : ''}`);
+      if (poor && !low) { out.push(h.sleep ? `Du hast nur ${de(h.sleep, 1)} Stunden geschlafen. Mach es heute etwas leichter.` : 'Du fühlst dich nicht ausgeschlafen. Mach es heute etwas leichter.'); act = ['tlow', 'Heute leichter trainieren']; }
+      else if (good && !low && !(ci && ci.mode === 'light')) out.push('Gut geschlafen, beste Voraussetzungen für ein starkes Training.');
+    }
+  } else if (p.t === 'cardio') out.push(S.tr.run ? 'Heute ist Lauftag. Ganz ruhig, du sollst dich dabei noch unterhalten können.' : 'Heute ist Cardio dran: 20 bis 40 Minuten locker bewegen.');
+  else out.push('Heute ist Pause. Ein Spaziergang tut trotzdem gut und hilft der Erholung.');
+  if (cy && p.t === 'kraft' && !done) { if (cy.ph === 'mens') out.push('Periode: Hör auf deinen Körper, leichter ist heute völlig in Ordnung.'); else if (cy.ph === 'foll' || cy.ph === 'ovu') out.push('Deine Zyklusphase ist gut für schwere Sätze.'); }
+  if (ci && ci.mode === 'light') out.push('Diese Woche ist laut Check-in leichter, die Sätze sind schon angepasst.');
+  if (ci && ci.cardio && p.t === 'kraft' && !done) out.push('Nach dem Training noch 10 bis 15 Minuten Cardio.');
+  if (c) {
+    const yd = S.days[y], yt = yd ? tot(yd) : null;
+    if (yt && yt.k > 300 && yt.p < c.prot * .8) out.push(`Gestern fehlten ${de(Math.round(c.prot - yt.p))} g Eiweiß. Plan heute eine eiweißreiche Mahlzeit ein.`);
+  }
+  const yh = hkOf(y) || {};
+  if (yh.steps && yh.steps < 5000 && p.t !== 'kraft') out.push(`Gestern waren es ${de(yh.steps)} Schritte. Heute ein kurzer Gang mehr?`);
+  return { txt: out.slice(0, 3), act };
+}
+function coachCard() {
+  if (!calc() || profErr() || (illT && illT()) || S.set.coach === 0) return '';
+  if (localStorage.getItem('lumi-coach') === dkey()) return '';
+  const m = coachMsgs(); if (!m.txt.length) return '';
+  return `<div class="card col rise coach" style="gap:6px;animation-delay:.04s;border-left:4px solid var(--sage)">
+   <div class="hd sm"><b>Dein Coach heute</b><button class="xb" data-a="coachok" aria-label="Für heute ausblenden">×</button></div>
+   ${m.txt.map(t => `<p class="sm" style="margin:0">${esc(t)}</p>`).join('')}
+   ${m.act ? `<button class="btn2" data-a="${m.act[0]}">${m.act[1]}</button>` : ''}</div>`;
+}
+
+/* ---------- Einbau ---------- */
+{ const f = homeView; homeView = function () {
+  let h = f.apply(this, arguments);
+  if (!calc() || profErr()) return h;
+  h = h.replace('<button class="card row rise tapc" data-a="tab" data-v="food"', coachCard() + '<button class="card row rise tapc" data-a="tab" data-v="food"');
+  h = h.replace(/(<\/p>)(<\/div><\/div>\s*<div class="card col rise coach"|<\/div><\/div>\s*<button class="card row rise tapc" data-a="tab" data-v="food")/, (m, a, b) => a + kcyLine() + b);
+  h = h.replace('<div class="grid2 rise"', lvCard() + ciLine() + '<div class="grid2 rise"');
+  return h;
+}; }
+{ const f = view; view = function () { if (U.tab === 'lv') return lvView(); if (U.tab === 'ci') return ciView(); return f.apply(this, arguments); }; }
+Object.assign(H, {
+  kcyt() { S.set.kcy = kcyOn() ? 0 : 1; save(); render(); },
+  lvgo() { U.tab = 'lv'; render(); scrollTo(0, 0); },
+  cigo() { U.cim = ciFor(); U.cia = {}; U.tab = 'ci'; render(); scrollTo(0, 0); },
+  cix() { U.tab = 'start'; U.cia = null; render(); scrollTo(0, 0); },
+  cia(v) { const [k, i] = v.split(':'); U.cia = U.cia || {}; U.cia[k] = +i; const y = scrollY; render(); scrollTo(0, y); },
+  ciok() { const m = U.cim || ciFor(); if (!m) return; const a = U.cia || {}, r = ciPlan(a, ciWeek(m)); T().ci = T().ci || {}; T().ci[m] = { f: a.f, t: a.t, s: a.s, mode: r.mode, cardio: r.cardio, at: dkey() }; ciTrim(); U.cia = null; U.tab = 'start'; save(); render(); scrollTo(0, 0); },
+  cinone() { const m = U.cim || ciFor(); if (!m) return; const a = U.cia || {}; T().ci = T().ci || {}; T().ci[m] = { f: a.f, t: a.t, s: a.s, mode: 'norm', cardio: 0, at: dkey() }; ciTrim(); U.cia = null; U.tab = 'start'; save(); render(); scrollTo(0, 0); },
+  coachok() { localStorage.setItem('lumi-coach', dkey()); render(); },
+});
+function ciTrim() { const c = T().ci, ks = Object.keys(c).sort(); while (ks.length > 26) delete c[ks.shift()]; }
+{ const st = document.createElement('style'); st.textContent = '.lvst{display:flex;height:10px;border-radius:5px;overflow:hidden;background:#EEF0EA}.lvst i{display:block;height:100%}.lvc .bar i{animation:none}'; document.head.appendChild(st); }
 </script>
 </body>
 </html>

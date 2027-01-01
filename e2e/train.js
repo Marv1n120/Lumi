@@ -96,7 +96,7 @@ const overflow = pg => pg.evaluate(() => document.documentElement.scrollWidth > 
   await pg.click('text=Fertig');
   // Startseite: Ziel + Training
   await pg.evaluate(() => H.tab('start'));
-  const goal0 = await pg.evaluate(() => calc().kcal), burn = sess[0].kcal;
+  const goal0 = await pg.evaluate(() => withK(dkey(), () => calc()).kcal), burn = sess[0].kcal;
   ok((await txt(pg)).includes(`von ${(goal0 + burn).toLocaleString('de-DE')} kcal`), 'Startseite: Tagesziel plus Training');
   ok((await txt(pg)).includes('Heute erledigt'), 'Startseite: Training erledigt');
   // ---- Steigerung beim nächsten Mal
