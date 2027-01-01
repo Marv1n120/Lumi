@@ -8468,7 +8468,7 @@ function kcyLine() {
 /* ---------- 2: Level für alles ---------- */
 const XPR = [['tr', 'Training'], ['mv', 'Bewegung'], ['ea', 'Essen'], ['sl', 'Schlaf'], ['ci', 'Check-in']];
 function xpDay(k) {
-  const d = S.days[k] || {}, h = (typeof hkOf === 'function' && hkOf(k)) || {}, o = { tr: 0, mv: 0, ea: 0, sl: 0, ci: 0 };
+  const d = S.days[k] || {}, h = (typeof hkOf === 'function' && hkOf(k)) || {}, o = { tr: 0, mv: 0, ea: 0, sl: 0, ci: 0, ch: 0 };
   o.tr = Math.min(2, (d.tr || []).length) * 40;
   o.mv = Math.min(2, (d.cardio || []).length) * 25 + Math.min(30, Math.floor((h.steps || 0) / 1000) * 2);
   const c = withK(k, () => calc());
@@ -8484,9 +8484,9 @@ function xpDay(k) {
 }
 function xpAll() {
   const W = {}; let tot = 0;
-  const ks = new Set([...Object.keys(S.days || {}), ...Object.keys(S.hk || {})]);
-  for (const k of ks) { if (!/^\d{4}-\d\d-\d\d$/.test(k) || k > dkey()) continue; const o = xpDay(k), m = kyMon(k), w = W[m] || (W[m] = { tr: 0, mv: 0, ea: 0, sl: 0, ci: 0 }); for (const r in o) { w[r] += o[r]; tot += o[r]; } }
-  for (const m in (T().ci || {})) { const w = W[m] || (W[m] = { tr: 0, mv: 0, ea: 0, sl: 0, ci: 0 }); w.ci += 30; tot += 30; }
+  const ks = new Set([...Object.keys(S.days || {}), ...Object.keys(S.hk || {}), ...(T().chl || []).flatMap(c => Object.keys(c.log || {}))]);
+  for (const k of ks) { if (!/^\d{4}-\d\d-\d\d$/.test(k) || k > dkey()) continue; const o = xpDay(k), m = kyMon(k), w = W[m] || (W[m] = { tr: 0, mv: 0, ea: 0, sl: 0, ci: 0, ch: 0 }); for (const r in o) { w[r] += o[r]; tot += o[r]; } }
+  for (const m in (T().ci || {})) { const w = W[m] || (W[m] = { tr: 0, mv: 0, ea: 0, sl: 0, ci: 0, ch: 0 }); w.ci += 30; tot += 30; }
   return { tot, W };
 }
 const lvNeed = L => 150 + (L - 1) * 50; // XP von Level L nach L+1
@@ -8508,16 +8508,16 @@ function lvCard() {
 function lvView() {
   const X = xpAll(), l = lvOf(X.tot), ms = Array.from({ length: 4 }, (_, i) => shiftK(kyMon(dkey()), -7 * i));
   const rows = ms.map((m, i) => { const w = X.W[m] || {}, s = XPR.reduce((a, [r]) => a + (w[r] || 0), 0); return `<div class="col" style="gap:4px"><div class="hd sm"><span>${i ? (i === 1 ? 'Letzte Woche' : `Vor ${i} Wochen`) : 'Diese Woche'}</span><b>${de(s)} XP</b></div>
-    <div class="lvst">${XPR.map(([r, t], j) => `<i title="${t}" style="width:${s ? (w[r] || 0) / s * 100 : 0}%;background:${['var(--sage)', 'var(--furD)', 'var(--terra)', '#8FA7C4', '#C9A6D8'][j]}"></i>`).join('')}</div></div>`; }).join('');
+    <div class="lvst">${XPR.map(([r, t], j) => `<i title="${t}" style="width:${s ? (w[r] || 0) / s * 100 : 0}%;background:${['var(--sage)', 'var(--furD)', 'var(--terra)', '#8FA7C4', '#E0B34A', '#C9A6D8'][j]}"></i>`).join('')}</div></div>`; }).join('');
   return `<div class="col">
   <div class="hd"><div class="row"><button class="ib" data-a="tab" data-v="start" aria-label="Zurück">${ico('back', 20)}</button><h1>Dein Level</h1></div></div>
   <div class="card col" style="gap:8px"><p class="serif" style="font-size:26px;margin:0">Level ${l.L} <span class="sm mut">${lvName(l.L)}</span></p>
    <div class="bar" style="background:#E6ECE2"><i style="width:${Math.min(100, l.in / l.need * 100)}%;background:var(--sage)"></i></div>
    <p class="xs mut" style="margin:0">Noch ${de(l.need - l.in)} XP bis Level ${l.L + 1}. Insgesamt ${de(X.tot)} XP.</p></div>
   <div class="card col" style="gap:12px"><h2 style="font-size:18px">Die letzten Wochen</h2>${rows}
-   <div class="chips" style="gap:6px">${XPR.map(([r, t], j) => `<span class="xs row" style="gap:4px"><i style="width:10px;height:10px;border-radius:3px;display:inline-block;background:${['var(--sage)', 'var(--furD)', 'var(--terra)', '#8FA7C4', '#C9A6D8'][j]}"></i>${t}</span>`).join('')}</div></div>
+   <div class="chips" style="gap:6px">${XPR.map(([r, t], j) => `<span class="xs row" style="gap:4px"><i style="width:10px;height:10px;border-radius:3px;display:inline-block;background:${['var(--sage)', 'var(--furD)', 'var(--terra)', '#8FA7C4', '#E0B34A', '#C9A6D8'][j]}"></i>${t}</span>`).join('')}</div></div>
   <div class="card col" style="gap:6px"><h2 style="font-size:18px">So sammelst du XP</h2>
-   ${[['Krafttraining', '40 je Einheit'], ['Cardio', '25 je Eintrag'], ['Schritte', '2 je 1.000, bis 30 am Tag'], ['Essen eingetragen', '10, im Kalorienziel 10 mehr'], ['Eiweißziel', '10'], ['Wasserziel', '5'], ['Schlaf ab 7 Stunden', '10 (ab 6 Stunden 5)'], ['Wochen-Check-in', '30']].map(([a, b]) => `<div class="hd sm"><span>${a}</span><span class="mut">${b}</span></div>`).join('')}
+   ${[['Krafttraining', '40 je Einheit'], ['Cardio', '25 je Eintrag'], ['Schritte', '2 je 1.000, bis 30 am Tag'], ['Essen eingetragen', '10, im Kalorienziel 10 mehr'], ['Eiweißziel', '10'], ['Wasserziel', '5'], ['Schlaf ab 7 Stunden', '10 (ab 6 Stunden 5)'], ['Challenge-Tag geschafft', '10, komplette Challenge 100 extra'], ['Wochen-Check-in', '30']].map(([a, b]) => `<div class="hd sm"><span>${a}</span><span class="mut">${b}</span></div>`).join('')}
    <p class="xs mut" style="margin:4px 0 0">Das Level sinkt nie. Alles wird aus deinen Einträgen berechnet, auch rückwirkend.</p></div>
  </div>`;
 }
@@ -8634,6 +8634,142 @@ Object.assign(H, {
 });
 function ciTrim() { const c = T().ci, ks = Object.keys(c).sort(); while (ks.length > 26) delete c[ks.shift()]; }
 { const st = document.createElement('style'); st.textContent = '.lvst{display:flex;height:10px;border-radius:5px;overflow:hidden;background:#EEF0EA}.lvst i{display:block;height:100%}.lvc .bar i{animation:none}'; document.head.appendChild(st); }
+/* ==========================================================================
+   Challenges (01.01.2027): selbst starten, jeden Tag etwas mehr
+   ========================================================================== */
+// [id, Name, Einheit (x = Wdh., s = Sekunden, st = Schritte), Start je Level {beg, adv, pro}, Plus pro Tag, Tage, Tipp]
+const CHC = [
+  ['push', 'Liegestütze', 'x', [3, 10, 20], 1, 30, 'Zu schwer? Mach sie mit den Händen auf einer Bank oder auf den Knien. Du darfst die Zahl über den Tag verteilen.'],
+  ['pull', 'Klimmzüge', 'x', [1, 3, 6], 1, 30, 'Teil die Zahl in mehrere Sätze über den Tag auf. Ohne Stange: Tür-Klimmzugstange oder am Spielplatz.'],
+  ['squat', 'Kniebeugen', 'x', [15, 25, 40], 2, 30, 'Fersen am Boden, Po nach hinten, so tief es sauber geht.'],
+  ['plank', 'Plank', 's', [20, 40, 60], 5, 30, 'Körper gerade wie ein Brett, Bauch fest, nicht ins Hohlkreuz fallen.'],
+  ['sit', 'Sit-ups', 'x', [10, 20, 30], 1, 30, 'Langsam hoch und runter, nicht am Nacken ziehen.'],
+  ['lunge', 'Ausfallschritte', 'x', [8, 12, 20], 1, 30, 'Zahl je Bein. Das hintere Knie geht fast bis zum Boden.'],
+  ['burpee', 'Burpees', 'x', [3, 8, 15], 1, 30, 'Lieber langsam und sauber als schnell. Ohne Sprung geht auch.'],
+  ['dip', 'Dips', 'x', [3, 8, 15], 1, 30, 'Zwischen zwei Stühlen oder an der Bank. Schultern weg von den Ohren.'],
+  ['wall', 'Wandsitzen', 's', [20, 40, 60], 5, 30, 'Rücken an der Wand, Knie im rechten Winkel.'],
+  ['jj', 'Hampelmänner', 'x', [20, 40, 60], 2, 30, 'Gut zum Aufwärmen, locker in den Knien landen.'],
+  ['glute', 'Po-Brücke', 'x', [15, 25, 35], 1, 30, 'Oben den Po kurz fest anspannen.'],
+  ['steps', '10.000 Schritte', 'st', [10000, 10000, 10000], 0, 30, 'Zählt automatisch über Apple Health, wenn du es verbunden hast. Sonst tippst du auf Geschafft.']
+];
+const chc = id => CHC.find(c => c[0] === id);
+const CHU = { x: 'Wdh.', s: 'Sek.', st: 'Schritte' };
+const chList = () => T().chl || (T().chl = []);
+const chAct = () => chList().filter(c => !c.end);
+function chDay(c, k = dkey()) { return dDiff(c.at, k) + 1; } // 1 = erster Tag
+function chGoal(c, n) { return c.a + c.s * (n - 1); }
+function chGot(c, k) { if (c.u === 'st') { const h = hkOf(k); if (h && h.steps >= chGoal(c, chDay(c, k))) return h.steps; } return (c.log || {})[k] || 0; }
+const chDone = (c, k) => chGot(c, k) >= chGoal(c, chDay(c, k));
+const chFmt = (c, v) => c.u === 'st' ? de(v) + ' Schritte' : c.u === 's' ? (v >= 60 ? `${Math.floor(v / 60)}:${pad(v % 60)} Min.` : v + ' Sek.') : v + ' ' + (c.n === 'Ausfallschritte' ? 'je Bein' : 'Wdh.');
+function chStats(c) {
+  const last = c.end ? Math.min(c.d, chDay(c, c.end)) : Math.min(c.d, chDay(c)); let done = 0, streak = 0, run = 0;
+  for (let i = 1; i <= last; i++) { const k = shiftK(c.at, i - 1); if (chDone(c, k)) { done++; run++; } else if (k < dkey()) run = 0; streak = run; }
+  return { last, done, streak };
+}
+// Fertig: alle Tage vorbei
+function chFix() { for (const c of chList()) if (!c.end && chDay(c) > c.d) { c.end = shiftK(c.at, c.d - 1); c.ok = chStats(c).done; } }
+function chCard() {
+  chFix();
+  const A = chAct();
+  const rows = A.map(c => { const n = chDay(c), g = chGoal(c, n), got = chGot(c, dkey()), ok = got >= g;
+    return `<button class="lrow lb chr" data-a="chd" data-v="${c.id}" style="gap:10px"><span class="chb ${ok ? 'on' : ''}">${ok ? '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7"/></svg>' : n}</span><span style="flex:1;text-align:left"><b class="sm">${esc(c.n)}</b><span class="xs mut" style="display:block">Tag ${n} von ${c.d} · heute ${chFmt(c, g)}${!ok && got ? ` · ${c.u === 's' ? got + ' Sek.' : de(got)} geschafft` : ''}</span></span><span class="mut">›</span></button>`; }).join('');
+  return `<div class="card col rise" style="gap:6px;animation-delay:.08s"><div class="hd"><h2 style="font-size:18px">Challenges</h2><button class="lnk2 sm" data-a="tv" data-v="chn">+ Neue</button></div>
+   ${rows || '<p class="sm mut" style="margin:0">Jeden Tag ein bisschen mehr: Liegestütze, Klimmzüge, Plank und mehr. Du startest, wann du willst.</p>'}
+   ${!A.length ? '<button class="btn2" data-a="tv" data-v="chn">Challenge starten</button>' : ''}
+   ${chList().some(c => c.end) ? '<button class="lnk2 xs" data-a="tv" data-v="chh" style="align-self:flex-start">Beendete Challenges</button>' : ''}</div>`;
+}
+function chNewView() {
+  const sel = U.chs && (U.chs === 'own' ? null : chc(U.chs)), L = ['beg', 'adv', 'pro'].indexOf(S.prof.lvl);
+  const back0 = `<button class="ib" data-a="tv" data-v="" aria-label="Zurück">${ico('back', 20)}</button>`;
+  if (!U.chs) return `<div class="col"><div class="hd"><div class="row">${back0}<h1>Neue Challenge</h1></div></div>
+   ${CHC.map(c => { const a = c[3][Math.max(0, L)], on = chAct().some(x => x.c === c[0]); return `<button class="opt" data-a="chpick" data-v="${c[0]}" ${on ? 'disabled' : ''}><b>${c[1]}${on ? ' · läuft schon' : ''}</b><span>${c[4] ? `Start ${c[2] === 's' ? a + ' Sek.' : a}, jeden Tag ${c[2] === 's' ? c[4] + ' Sek.' : c[4]} mehr` : 'Jeden Tag ' + de(a) + ' Schritte'} · ${c[5]} Tage</span></button>`; }).join('')}
+   <button class="opt" data-a="chpick" data-v="own"><b>Eigene Challenge</b><span>Übung, Startzahl und Steigerung selbst festlegen</span></button></div>`;
+  const F = U.chf || (U.chf = sel ? { n: sel[1], u: sel[2], a: sel[3][Math.max(0, L)], s: sel[4], d: sel[5] } : { n: '', u: 'x', a: 5, s: 1, d: 30 });
+  const num = (k, l, step) => `<div class="set"><span>${l}</span><span class="row" style="gap:6px"><button class="xb" data-a="chfv" data-v="${k}:-${step}" aria-label="${l} weniger">−</button><b style="min-width:54px;text-align:center">${k === 'd' ? F[k] + ' Tage' : F.u === 's' && k !== 'd' ? F[k] + ' Sek.' : de(F[k])}</b><button class="xb" data-a="chfv" data-v="${k}:${step}" aria-label="${l} mehr">+</button></span></div>`;
+  const endV = F.a + F.s * (F.d - 1);
+  return `<div class="col"><div class="hd"><div class="row"><button class="ib" data-a="chback" aria-label="Zurück">${ico('back', 20)}</button><h1>${esc(sel ? sel[1] : 'Eigene Challenge')}</h1></div></div>
+   <div class="card col" style="gap:10px">
+    ${sel ? `<p class="sm mut" style="margin:0">${esc(sel[6])}</p>` : `<label class="f">Übung<input class="in" id="chn" value="${esc(F.n)}" placeholder="zum Beispiel Rudern mit Band" autocomplete="off"></label><div class="chips">${[['x', 'Wiederholungen'], ['s', 'Sekunden']].map(([u, l]) => `<button class="chip sm2 ${F.u === u ? 'on' : ''}" data-a="chfu" data-v="${u}">${l}</button>`).join('')}</div>`}
+    ${F.u !== 'st' ? num('a', 'Start am ersten Tag', F.u === 's' ? 5 : 1) + num('s', 'Jeden Tag mehr', F.u === 's' ? 5 : 1) : ''}${num('d', 'Dauer', F.d < 14 ? 1 : 7)}
+    ${F.u !== 'st' ? `<p class="xs" style="margin:0;color:#3F5443">Am letzten Tag: ${F.u === 's' ? (endV >= 60 ? Math.floor(endV / 60) + ':' + pad(endV % 60) + ' Min.' : endV + ' Sek.') : endV + ' Wdh.'}</p>` : ''}
+    ${U.err ? `<div class="err">${esc(U.err)}</div>` : ''}
+    <button class="btn" data-a="chgo">Heute starten</button></div></div>`;
+}
+function chCal(c) {
+  let h = '';
+  for (let i = 1; i <= c.d; i++) { const k = shiftK(c.at, i - 1), g = chGoal(c, i), ok = chDone(c, k), now = k === dkey(), past = k < dkey() && (!c.end || k <= c.end);
+    h += `<button class="chc ${ok ? 'on' : past ? 'miss' : ''} ${now ? 'now' : ''}" data-a="chday" data-v="${c.id}|${k}" ${k > dkey() || c.end ? 'disabled' : ''} aria-label="Tag ${i}: ${chFmt(c, g)}${ok ? ', geschafft' : ''}"><small>${i}</small><b>${c.u === 'st' ? de(g / 1000, 0) + 'k' : g}</b></button>`; }
+  return `<div class="chg">${h}</div>`;
+}
+let CHT = null; // Timer für Sekunden-Challenges
+function chDetView() {
+  chFix();
+  const c = chList().find(x => x.id === U.chd); if (!c) { U.tv = ''; return trainHome(); }
+  const n = Math.min(c.d, chDay(c)), k = dkey(), g = chGoal(c, n), got = chGot(c, k), ok = !c.end && got >= g, st = chStats(c), info = chc(c.c);
+  const pct = Math.min(100, got / g * 100);
+  const plus = c.u === 'x' ? [1, 5, 10] : c.u === 's' ? [10, 30] : [];
+  const todayBox = c.end ? `<div class="ok col" style="gap:4px"><b>${st.done >= c.d ? 'Challenge komplett geschafft!' : 'Challenge beendet'}</b><span class="sm">${st.done} von ${c.d} Tagen geschafft.</span></div>`
+    : `<div class="card col" style="gap:10px;text-align:center"><p class="xs mut" style="margin:0">Tag ${n} von ${c.d} · heute</p><p class="serif" style="font-size:40px;margin:0;line-height:1">${c.u === 'st' ? de(g) : g}<span class="sm mut"> ${c.u === 'st' ? 'Schritte' : CHU[c.u]}</span></p>
+      <div class="bar" style="background:#E6ECE2"><i style="width:${pct}%;background:var(--sage);animation:none"></i></div>
+      <p class="sm" style="margin:0">${ok ? 'Geschafft für heute. Stark!' : got ? `${c.u === 'st' ? de(got) : got} von ${c.u === 'st' ? de(g) : g} · noch ${c.u === 'st' ? de(g - got) : g - got}` : c.u === 'st' ? (hkOf(k) && hkOf(k).steps ? `${de(hkOf(k).steps)} Schritte bisher` : 'Noch keine Schritte aus Health') : 'Noch offen'}</p>
+      ${c.u === 's' && !ok ? `<button class="btn2" data-a="chtim" data-v="${c.id}" id="chtb">${CHT && CHT.id === c.id ? 'Stopp' : 'Timer starten'}</button><p class="serif" id="chtv" style="font-size:28px;margin:0">${CHT && CHT.id === c.id ? CHT.s + ' Sek.' : ''}</p>` : ''}
+      ${!ok && plus.length ? `<div class="row" style="gap:8px;justify-content:center">${plus.map(p => `<button class="chip" data-a="chadd" data-v="${c.id}|${p}">+${p}${c.u === 's' ? ' Sek.' : ''}</button>`).join('')}</div>` : ''}
+      ${ok ? (got ? `<button class="btn3" data-a="chundo" data-v="${c.id}">Zurücksetzen</button>` : '') : `<button class="btn" data-a="chok" data-v="${c.id}">Geschafft</button>`}</div>`;
+  return `<div class="col"><div class="hd"><div class="row"><button class="ib" data-a="tv" data-v="${c.end ? 'chh' : ''}" aria-label="Zurück">${ico('back', 20)}</button><h1>${esc(c.n)}</h1></div></div>
+   ${todayBox}
+   <div class="grid2"><div class="tile"><p class="sm mut">Geschafft</p><p class="big">${st.done} / ${c.d}</p><p class="xs mut">Tage</p></div><div class="tile"><p class="sm mut">Serie</p><p class="big">${st.streak}</p><p class="xs mut">Tage am Stück</p></div></div>
+   <div class="card col" style="gap:8px"><h2 style="font-size:18px">Alle Tage</h2>${chCal(c)}<p class="xs mut" style="margin:0">Verpassten Tag nachtragen: Tag antippen.</p></div>
+   ${info && info[6] ? `<p class="sm mut" style="margin:0">${esc(info[6])}</p>` : ''}
+   ${c.end ? `<button class="btn3" data-a="chdel" data-v="${c.id}">Aus der Liste löschen</button>` : `<button class="btn3 danger" data-a="chend" data-v="${c.id}">Challenge beenden</button>`}</div>`;
+}
+function chHistView() {
+  const E = chList().filter(c => c.end).sort((a, b) => a.end < b.end ? 1 : -1);
+  return `<div class="col"><div class="hd"><div class="row"><button class="ib" data-a="tv" data-v="" aria-label="Zurück">${ico('back', 20)}</button><h1>Beendete Challenges</h1></div></div>
+   ${E.length ? E.map(c => { const st = chStats(c); return `<button class="lnk" data-a="chd" data-v="${c.id}"><span style="flex:1;text-align:left"><span class="xs mut" style="display:block">${cyFmt(c.at)} bis ${cyFmt(c.end)}</span><span class="serif" style="display:block;font-size:17px">${esc(c.n)}</span><span class="xs" style="color:#3F5443">${st.done} von ${c.d} Tagen${st.done >= c.d ? ' · komplett' : ''}</span></span><span class="mut">›</span></button>`; }).join('') : '<p class="sm mut">Noch keine.</p>'}</div>`;
+}
+function chHomeLine() {
+  chFix();
+  const o = chAct().filter(c => !chDone(c, dkey())); if (!o.length) return '';
+  const c = o[0], g = chGoal(c, chDay(c));
+  return `<button class="lnk rise" data-a="chd" data-v="${c.id}" data-t="1" style="animation-delay:.14s"><span class="ic">${ico('train', 24, 'var(--sageD)')}</span><span style="flex:1"><span class="xs mut" style="display:block">Challenge · Tag ${chDay(c)} von ${c.d}${o.length > 1 ? ` · noch ${o.length - 1} weitere` : ''}</span><span class="serif" style="display:block;font-weight:500;font-size:17px">Heute ${chFmt(c, g)} ${c.u === 'st' ? '' : esc(c.n)}</span></span><span class="mut">›</span></button>`;
+}
+function chTick() { if (!CHT) return; CHT.s++; const v = $('#chtv'); if (v) v.textContent = CHT.s + ' Sek.';
+  const c = chList().find(x => x.id === CHT.id); if (c && CHT.s >= chGoal(c, chDay(c))) { const k = dkey(); c.log = c.log || {}; c.log[k] = Math.max(c.log[k] || 0, CHT.s); clearInterval(CHT.iv); CHT = null; try { navigator.vibrate && navigator.vibrate([200, 100, 200]); } catch (e) {} save(); render(); } }
+function chStop() { if (CHT) { clearInterval(CHT.iv); const c = chList().find(x => x.id === CHT.id); if (c && CHT.s) { const k = dkey(); c.log = c.log || {}; c.log[k] = Math.max(c.log[k] || 0, CHT.s); save(); } CHT = null; } }
+// XP: 10 je geschafftem Tag, 100 für eine komplette Challenge
+{ const f = xpDay; xpDay = function (k) { const o = f.apply(this, arguments); let x = 0; for (const c of (T().chl || [])) { if (k < c.at || (c.end && k > c.end) || chDay(c, k) > c.d) continue; if (chDone(c, k)) { x += 10; if (chDay(c, k) === c.d && chStats(c).done >= c.d) x += 100; } } o.ch = (o.ch || 0) + x; return o; }; }
+XPR.splice(4, 0, ['ch', 'Challenges']);
+// Einbau
+{ const f = trainView; trainView = function () {
+  if (U.tv !== 'chd' && CHT) chStop();
+  if (U.tv === 'chn') return chNewView(); if (U.tv === 'chd') return chDetView(); if (U.tv === 'chh') return chHistView();
+  return f.apply(this, arguments);
+}; }
+{ const f = trainHome; trainHome = function () { const h = f.apply(this, arguments); return h.replace('<div class="grid2 rise" style="animation-delay:.1s"><button class="tile" data-a="tv" data-v="plan">', chCard() + '<div class="grid2 rise" style="animation-delay:.1s"><button class="tile" data-a="tv" data-v="plan">'); }; }
+{ const f = homeView; homeView = function () { const h = f.apply(this, arguments); const l = chHomeLine(); return l ? h.replace('<div class="grid2 rise"', l + '<div class="grid2 rise"') : h; }; }
+{ const f = coachMsgs; coachMsgs = function () { const m = f.apply(this, arguments); const o = chAct().filter(c => !chDone(c, dkey())); if (o.length && m.txt.length < 3) m.txt.push(`Challenge: heute ${chFmt(o[0], chGoal(o[0], chDay(o[0])))}${o[0].u === 'st' ? '' : ' ' + o[0].n}.`); return m; }; }
+Object.assign(H, {
+  chpick(v) { U.chs = v; U.chf = null; U.err = ''; render(); scrollTo(0, 0); },
+  chback() { U.chs = null; U.chf = null; U.err = ''; render(); scrollTo(0, 0); },
+  chfv(v) { const [k, d] = v.split(':'), F = U.chf, nm = $('#chn'); if (nm) F.n = nm.value; const lo = { a: 1, s: 0, d: 7 }[k], hi = { a: F.u === 's' ? 600 : 500, s: F.u === 's' ? 60 : 20, d: 100 }[k]; let x = F[k] + +d; if (k === 'd' && F[k] <= 14 && +d < 0) x = F[k] - 1; if (k === 'd' && F[k] < 14 && +d > 0) x = F[k] + 1; F[k] = Math.max(lo, Math.min(hi, x)); const y = scrollY; render(); scrollTo(0, y); },
+  chfu(v) { const F = U.chf, nm = $('#chn'); if (nm) F.n = nm.value; F.u = v; if (v === 's') { F.a = Math.max(F.a, 20); F.s = Math.max(5, F.s); } render(); },
+  chgo() {
+    const F = U.chf, nm = $('#chn'); if (nm) F.n = nm.value.trim().slice(0, 40);
+    if (!F.n) { U.err = 'Bitte einen Namen für die Übung eintragen.'; render(); return; }
+    const c = { id: uid(), c: U.chs, n: F.n, u: F.u, a: F.a, s: F.s, d: F.d, at: dkey(), log: {} };
+    chList().push(c); const L = chList(); while (L.length > 40) { const i = L.findIndex(x => x.end); if (i < 0) break; L.splice(i, 1); }
+    U.chs = null; U.chf = null; U.err = ''; U.chd = c.id; U.tv = 'chd'; save(); render(); scrollTo(0, 0);
+  },
+  chd(v) { U.chd = v; U.tab = 'train'; U.tv = 'chd'; render(); scrollTo(0, 0); },
+  chadd(v) { const [id, p] = v.split('|'), c = chList().find(x => x.id === id); if (!c) return; const k = dkey(); c.log = c.log || {}; c.log[k] = (c.log[k] || 0) + +p; save(); const y = scrollY; render(); scrollTo(0, y); },
+  chok(v) { const c = chList().find(x => x.id === v); if (!c) return; chStop(); const k = dkey(); c.log = c.log || {}; c.log[k] = Math.max(c.log[k] || 0, chGoal(c, chDay(c))); save(); render(); },
+  chundo(v) { const c = chList().find(x => x.id === v); if (!c) return; delete (c.log || {})[dkey()]; save(); render(); },
+  chday(v) { const [id, k] = v.split('|'), c = chList().find(x => x.id === id); if (!c || k > dkey()) return; c.log = c.log || {}; if (chDone(c, k) && c.log[k]) delete c.log[k]; else c.log[k] = chGoal(c, chDay(c, k)); save(); const y = scrollY; render(); scrollTo(0, y); },
+  chtim(v) { if (CHT && CHT.id === v) { chStop(); render(); return; } chStop(); CHT = { id: v, s: 0, iv: setInterval(chTick, 1000) }; const b = $('#chtb'); if (b) b.textContent = 'Stopp'; },
+  chend(v) { const c = chList().find(x => x.id === v); if (!c || !confirm('Challenge wirklich beenden? Deine geschafften Tage bleiben gespeichert.')) return; chStop(); c.end = dkey() >= c.at ? dkey() : c.at; save(); U.tv = ''; render(); scrollTo(0, 0); },
+  chdel(v) { const L = chList(), i = L.findIndex(x => x.id === v); if (i < 0 || !confirm('Aus der Liste löschen?')) return; L.splice(i, 1); save(); U.tv = 'chh'; render(); },
+});
+{ const st = document.createElement('style'); st.textContent = '.chb{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;background:#EEF0EA;font-weight:700;font-size:13px;flex:none;color:#3F5443}.chb.on{background:var(--sage);color:#fff}.chg{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}.chc{border:0;border-radius:10px;background:#F1EEE6;padding:4px 0;display:flex;flex-direction:column;align-items:center;min-height:40px;color:#26302A;font:inherit}.chc small{font-size:9px;opacity:.6}.chc b{font-size:12px}.chc.on{background:var(--sage);color:#fff}.chc.miss{background:#F6E3DC}.chc.now{outline:2px solid var(--sageD)}.chc:disabled{opacity:.55}.chc.on:disabled{opacity:1}.lnk2{background:none;border:0;color:var(--sageD);font-weight:700;padding:6px 2px;font:inherit;font-weight:700}'; document.head.appendChild(st); }
 </script>
 </body>
 </html>
