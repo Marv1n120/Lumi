@@ -147,9 +147,9 @@ const n=img.__pn,i=FREC.n[n]||0;FREC.n[n]=i+1;const k=n+'#'+i,o=furPos(FREC.s)[k
 FREC.list.push({k,n,x,y,dx:a,dy:b,w:img.width,h:img.height});
 if(BM&&BM.fk===k&&BM.fs===FREC.s)return;return _di4.call(this,img,x,y)}
 return _di4.apply(this,arguments)};
-const _rug4=rug;rug=function(x,cx,cy,rx,ry,c1,c2){if(!FREC||x.canvas!==FREC.c)return _rug4(x,cx,cy,rx,ry,c1,c2);
+const _rug4=rug;rug=function(x,cx,cy,rx,ry,c1,c2){if(!FREC||x.canvas!==FREC.c)return (window.RUGP||_rug4)(x,cx,cy,rx,ry,c1,c2);
 const i=FREC.n.rug||0;FREC.n.rug=i+1;const k='rug#'+i,o=furPos(FREC.s)[k],dx=cx-rx,dy=cy-ry,X0=o?o.x:dx,Y0=o?o.y:dy;
-FREC.list.push({k,n:'rug',x:X0,y:Y0,dx,dy,w:2*rx,h:2*ry+1,ra:[rx,ry,c1,c2]});if(BM&&BM.fk===k&&BM.fs===FREC.s)return;_rug4(x,X0+rx,Y0+ry,rx,ry,c1,c2)};
+FREC.list.push({k,n:'rug',x:X0,y:Y0,dx,dy,w:2*rx,h:2*ry+1,ra:[rx,ry,c1,c2]});if(BM&&BM.fk===k&&BM.fs===FREC.s)return;(window.RUGP||_rug4)(x,X0+rx,Y0+ry,rx,ry,c1,c2)};
 function furPos(s){G.fur=G.fur||{};return G.fur[s]||(G.fur[s]={})}
 function furRec(s,fn,c){const old=FREC;FREC={s,n:{},list:[],c};try{return fn()}finally{FL[s]=FREC.list;FREC=old}}
 const _roomBg4=roomBg;roomBg=function(s){if(s==='werk')return _roomBg4(s);const m=MAPS2[s];if(!RB[s])RB[s]=cv(m.w,m.h);return furRec(s,()=>_roomBg4(s),RB[s])};
@@ -181,7 +181,7 @@ fx(){const s=BM&&BM.fs;BM={k:null,sel:null};if(s)furRedraw(s);bmBar()},
 frs(){const k=BM&&BM.fsel;if(!k)return;delete furPos(scene)[k];furRedraw(scene);save();bmBar();toast('Wieder am alten Platz.')}});
 /* Vorschau beim Verschieben und Rahmen um die Auswahl */
 const _moreList4=moreList;moreList=function(list){_moreList4(list);if(!BM||!DSC.includes(scene))return;
-if(BM.fk&&BM.fs===scene&&BM.x!=null){const f=BM.ff;list.push({y:9999,f:()=>{X.globalAlpha=.75;if(f.ra)_rug4(X,BM.x+f.ra[0],BM.y+f.ra[1],...f.ra);else X.drawImage(prop(f.n),BM.x,BM.y);X.globalAlpha=1;X.strokeStyle=BM.ok?'#8fc25a':'#e07a5f';X.lineWidth=1;X.strokeRect(BM.x-.5,BM.y-.5,f.w+1,f.h+1)}})}
+if(BM.fk&&BM.fs===scene&&BM.x!=null){const f=BM.ff;list.push({y:9999,f:()=>{X.globalAlpha=.75;if(f.ra)(window.RUGP||_rug4)(X,BM.x+f.ra[0],BM.y+f.ra[1],...f.ra);else X.drawImage(prop(f.n),BM.x,BM.y);X.globalAlpha=1;X.strokeStyle=BM.ok?'#8fc25a':'#e07a5f';X.lineWidth=1;X.strokeRect(BM.x-.5,BM.y-.5,f.w+1,f.h+1)}})}
 if(BM.fsel){const f=(FL[scene]||[]).find(q=>q.k===BM.fsel);if(f)list.push({y:9999,f:()=>{X.strokeStyle='#f6d27a';X.lineWidth=1;X.strokeRect(f.x-.5,f.y-.5,f.w+1,f.h+1)}})}};
 window.moreList=moreList;
 /* Beim Standortwechsel neu erfassen */
