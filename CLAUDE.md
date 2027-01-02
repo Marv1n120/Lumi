@@ -486,3 +486,6 @@ Training › Karte "Challenges" (`chCard`, über "Mein Plan"), selbst starten, j
 
 ## Datenverlust-Schutz (01.01.2027, sw lumi-v145)
 Marvin: Auf dem iPhone war Lumi plötzlich leer (Einführung), das Tierheim-Spiel (localStorage) hatte seinen Stand noch, die Cloud hatte für seine E-Mail keine `lumi_records` (Ursache offen, SQL-Abfrage an Marvin geschickt). Also war nur die IndexedDB leer. Neu: zweite Kopie von `S` im localStorage `lumi-bak` (`bakSave`, höchstens alle 20 s aus `save`, sofort bei `flush`, nur mit `S.onb`, bis 4,5 MB). Beim Start: IndexedDB liest fehlerfrei, aber kein `S.onb` → `bakLoad()` und zurück in die IndexedDB schreiben (`U.bakRest`). Gelöscht bei "Alle Daten löschen" und Kontowechsel. Test e2e/bak.js.
+
+## Neues App-Icon (02.01.2027, sw lumi-v146)
+Marvin wollte die Katze nicht mehr als Icon (bleibt in der App). Gewählt nach mehreren Runden: "LUMI" in weiten Großbuchstaben (Serifenschrift) in Dunkel-Terrakotta #8A4A3A auf zartem Rosé-Verlauf (#F8EDE4 → #F2D4C8), darüber ein Bogen in Terrakotta #C9705A mit leuchtendem Punkt am rechten Ende, feine Linie darunter. Dateien: icon-192.png, icon-512.png (auch maskable), apple-touch-icon.png. iOS zeigt ein neues Icon erst nach Entfernen und neu Hinzufügen der Startbildschirm-App (löscht lokale Daten, vorher Abgleich prüfen).
